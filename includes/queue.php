@@ -75,7 +75,7 @@ function alarmmanager_history_purge(int $limit = 1000): int {
 					OR (o.entity = 'delivery' AND o.entity_id IN (SELECT d.id FROM plugin_alarmmanager_deliveries AS d WHERE d.event_row_id = e.id))
 					OR (o.entity = 'attempt' AND o.entity_id IN (SELECT a.id FROM plugin_alarmmanager_attempts AS a INNER JOIN plugin_alarmmanager_deliveries AS d ON d.id = a.delivery_id WHERE d.event_row_id = e.id))))";
 		}
-		$ids = array_map('intval', array_column(alarmmanager_db_rows("SELECT e.id FROM plugin_alarmmanager_events AS e
+		$ids = array_map(intval(...), array_column(alarmmanager_db_rows("SELECT e.id FROM plugin_alarmmanager_events AS e
 			WHERE e.received_at < $cutoff $unsynced
 				AND NOT EXISTS (SELECT 1 FROM plugin_alarmmanager_jobs AS j WHERE j.event_row_id = e.id AND j.status IN ('pending', 'leased', 'failed'))
 				AND NOT EXISTS (SELECT 1 FROM plugin_alarmmanager_deliveries AS d WHERE d.event_row_id = e.id AND d.status IN ('pending', 'leased', 'failed'))

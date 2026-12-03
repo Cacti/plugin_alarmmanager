@@ -120,7 +120,7 @@ function alarmmanager_mapping_template_fields(string $template): array {
 	if (str_contains($remaining, '{{') || str_contains($remaining, '}}')) {
 		throw new InvalidArgumentException('invalid_mapping_template');
 	}
-	$fields = array_map('trim', $matches[1]);
+	$fields = array_map(trim(...), $matches[1]);
 
 	if (array_diff($fields, array_keys(alarmmanager_mapping_fields([])))) {
 		throw new InvalidArgumentException('unknown_mapping_field');

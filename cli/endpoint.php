@@ -67,7 +67,7 @@ try {
 	} else {
 		print 'Test delivery queued; event row ' . alarmmanager_enqueue_test($event, $id) . ".\n";
 	}
-} catch (Throwable $error) {
+} catch (Throwable) {
 	fwrite(STDERR, "Endpoint action failed; no credentials or transport diagnostics displayed.\n");
 	exit(1);
 }

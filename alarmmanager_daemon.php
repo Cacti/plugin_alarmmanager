@@ -40,7 +40,7 @@ require_once(__DIR__ . '/includes/supervisor.php');
 
 try {
 	alarmmanager_supervise($options['config'] ?? null);
-} catch (Throwable $error) {
+} catch (Throwable) {
 	fwrite(STDERR, "Alarm Manager supervisor configuration/runtime failure.\n");
 	exit(1);
 }

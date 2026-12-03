@@ -86,7 +86,7 @@ function alarmmanager_key_ready(): bool {
 		alarmmanager_decode_key(db_fetch_cell_prepared('SELECT value FROM settings_user WHERE user_id = ? AND name = ?', [1, 'alarmmanager_key'], '', false));
 
 		return true;
-	} catch (RuntimeException $error) {
+	} catch (RuntimeException) {
 		return false;
 	}
 }

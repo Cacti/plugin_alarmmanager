@@ -96,7 +96,7 @@ function alarmmanager_transport_reference_result(array $result, string $body, ar
 	if ($result['outcome'] === 'success' && ($settings['response_reference'] ?? null) !== null) {
 		try {
 			$result['external_reference'] = alarmmanager_response_reference($body, $settings['response_reference']);
-		} catch (Throwable $error) {
+		} catch (Throwable) {
 			return ['outcome' => 'failure', 'code' => 'external_reference_invalid'];
 		}
 	}
@@ -203,7 +203,8 @@ function alarmmanager_http_transport(array $event, array $endpoint, string $idem
 
 		return alarmmanager_http_result($status, $body, $settings, $retry_after);
 	} finally {
-		curl_close($curl);
+		// curl_close() is a no-op since PHP 8.0; release the handle explicitly.
+		unset($curl);
 	}
 }
 function alarmmanager_email_transport(array $event, array $endpoint, string $idempotency): array {

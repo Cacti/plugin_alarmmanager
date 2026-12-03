@@ -37,7 +37,7 @@ require_once(__DIR__ . '/../includes/workers.php');
 
 try {
 	print json_encode(alarmmanager_metrics(), JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\n";
-} catch (Throwable $error) {
+} catch (Throwable) {
 	fwrite(STDERR, "Cannot read Alarm Manager status.\n");
 	exit(1);
 }
