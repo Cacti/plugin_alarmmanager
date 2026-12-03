@@ -431,7 +431,6 @@ final class TransportTest extends AlarmManagerTestCase {
 		$c = curl_init($url . '/stats');
 		curl_setopt_array($c, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => '{}', CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 2, CURLOPT_PROXY => '']);
 		$data = curl_exec($c);
-		curl_close($c);
 
 		return json_decode($data, true, 16, JSON_THROW_ON_ERROR);
 	}

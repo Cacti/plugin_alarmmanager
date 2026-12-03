@@ -1,5 +1,7 @@
 ## ChangeLog
 
+* compat: Replace constructs deprecated in PHP 8.5 (the no-op `curl_close()` calls); the replacements also run on PHP 8.2
+
 * Fix: the `alarmmanager_daemon.php` usage text pointed to a nonexistent Administration > Daemon page; it now names the Daemon section of the Alarm Manager tab under Console > Configuration > Settings.
 
 Documentation update (unreleased): Refresh README release/source compatibility,
