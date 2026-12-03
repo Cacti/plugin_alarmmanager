@@ -49,7 +49,7 @@ try {
 	foreach ($rows as $row) {
 		try {
 			$status = AlarmManagerProducerBridge::retry($row['receipt'], 'alarmmanager_submit');
-		} catch (Throwable $error) {
+		} catch (Throwable) {
 			$status = 'pending';
 		}
 		$results[$status] = ($results[$status] ?? 0) + 1;
@@ -59,7 +59,7 @@ try {
 	if (!empty($results['pending'])) {
 		exit(1);
 	}
-} catch (Throwable $error) {
+} catch (Throwable) {
 	fwrite(STDERR, "Producer recovery unavailable; no payloads or credentials displayed.\n");
 	exit(1);
 }

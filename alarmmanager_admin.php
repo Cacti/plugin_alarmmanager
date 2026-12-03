@@ -50,7 +50,7 @@ try {
 			raise_message('alarmmanager_notice', __('The administration action succeeded.', 'alarmmanager'), MESSAGE_LEVEL_INFO);
 		} catch (Throwable $error) {
 			$message = alarmmanager_admin_error_message($error);
-			alarmmanager_log('ERROR: Administration action failed: ' . $message . ' [' . get_class($error) . ' at ' . basename($error->getFile()) . ':' . $error->getLine() . ']');
+			alarmmanager_log('ERROR: Administration action failed: ' . $message . ' [' . $error::class . ' at ' . basename($error->getFile()) . ':' . $error->getLine() . ']');
 			raise_message('alarmmanager_notice', __($message, 'alarmmanager'), MESSAGE_LEVEL_ERROR);
 		}
 		cacti_redirect(match ($post['action'] ?? '') {

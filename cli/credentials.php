@@ -125,7 +125,7 @@ try {
 		}
 	}
 	print "Credential action completed; no secret material displayed.\n";
-} catch (Throwable $error) {
+} catch (Throwable) {
 	fwrite(STDERR, "Credential action failed; existing database changes were rolled back where transactional. Verify backup completeness before use.\n");
 	exit(1);
 }

@@ -51,7 +51,7 @@ function alarmmanager_admin_alert(mixed $alert): mixed {
 		if (is_array($result) && in_array($result['status'] ?? null, ['accepted', 'already_accepted'], true)) {
 			$alert['status'] = $result['status'];
 		}
-	} catch (Throwable $error) {
+	} catch (Throwable) {
 		// Leave core email available; logging here could recursively generate admin alerts.
 	} finally {
 		$active = false;

@@ -96,7 +96,7 @@ function alarmmanager_transport_reference_result(array $result, string $body, ar
 	if ($result['outcome'] === 'success' && ($settings['response_reference'] ?? null) !== null) {
 		try {
 			$result['external_reference'] = alarmmanager_response_reference($body, $settings['response_reference']);
-		} catch (Throwable $error) {
+		} catch (Throwable) {
 			return ['outcome' => 'failure', 'code' => 'external_reference_invalid'];
 		}
 	}

@@ -421,7 +421,7 @@ function alarmmanager_report_list(string $kind, array $scope, array $filters): a
 
 	if ($kind === 'events' && $rows) {
 		// PDO can return BIGINT identifiers as strings; NULL identifies remote history.
-		$ids = array_values(array_filter(array_map('intval', array_column($rows, 'id'))));
+		$ids = array_values(array_filter(array_map(intval(...), array_column($rows, 'id'))));
 
 		$routing = alarmmanager_report_routing($rows, $ids);
 
@@ -489,9 +489,9 @@ function alarmmanager_report_routing(array $rows, array $ids): array {
 	if ($remote) {
 		// Mirrored decisions arrive in the same sync batches as their events; the time bound keeps the scan on remote_recent
 		// and the identity lists keep only the decisions of the events on this page out of PHP memory.
-		$pollers   = array_values(array_unique(array_map('intval', array_column($remote, 'collector_id'))));
-		$instances = array_values(array_unique(array_map('strval', array_column($remote, 'remote_instance_uuid'))));
-		$events    = array_values(array_unique(array_map('intval', array_column($remote, 'remote_entity_id'))));
+		$pollers   = array_values(array_unique(array_map(intval(...), array_column($remote, 'collector_id'))));
+		$instances = array_values(array_unique(array_map(strval(...), array_column($remote, 'remote_instance_uuid'))));
+		$events    = array_values(array_unique(array_map(intval(...), array_column($remote, 'remote_entity_id'))));
 		$params    = [min(array_column($remote, 'received_at')), ...$pollers, ...$instances, ...$events];
 
 		foreach (alarmmanager_report_rows("SELECT poller_id, instance_uuid, JSON_UNQUOTE(JSON_EXTRACT(definition, '$.event_row_id')) AS event_row_id, JSON_UNQUOTE(JSON_EXTRACT(definition, '$.endpoint_id')) AS endpoint_id, JSON_UNQUOTE(JSON_EXTRACT(definition, '$.reason')) AS reason FROM plugin_alarmmanager_remote_history WHERE entity = 'decision' AND received_at >= ? - INTERVAL 1 HOUR AND poller_id IN (" . implode(',', array_fill(0, count($pollers), '?')) . ') AND instance_uuid IN (' . implode(',', array_fill(0, count($instances), '?')) . ") AND CAST(JSON_UNQUOTE(JSON_EXTRACT(definition, '$.event_row_id')) AS UNSIGNED) IN (" . implode(',', array_fill(0, count($events), '?')) . ') ORDER BY entity_id', $params) as $decision) {

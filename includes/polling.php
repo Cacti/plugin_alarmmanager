@@ -98,7 +98,7 @@ function alarmmanager_poller_bottom(array $args = []): void {
 			try {
 				require_once(__DIR__ . '/remote.php');
 				alarmmanager_sync_send(500);
-			} catch (Throwable $error) {
+			} catch (Throwable) {
 				alarmmanager_log('collector history sync failed; pending history retained');
 			}
 		}
@@ -121,7 +121,7 @@ function alarmmanager_daemon_sync(): void {
 
 	try {
 		$current = alarmmanager_supervisor_options();
-	} catch (Throwable $error) {
+	} catch (Throwable) {
 		$current    = alarmmanager_supervisor_defaults();
 		$unreadable = is_file(alarmmanager_daemon_config_path());
 	}
