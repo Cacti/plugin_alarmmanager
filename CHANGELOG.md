@@ -1,5 +1,7 @@
 ## ChangeLog
 
+* Refactor: routing decides whether a matched alarm is sent by running an ordered list of suppressors (`AlarmManager\Suppressor`): destination disabled, suppressed by source, maintenance window, acknowledged, destination disabled since the snapshot, cooldown, duplicate. Each reason is one small class in `lib/Suppressors.php`, and `alarmmanager_suppressors()` states their order, so a new reason is one class and one line there. Rules are read through `AlarmManager\RulePolicy` in both routing and the delivery recheck, which previously each spelled out the recipient and template defaults. The statements, their order and the row locks taken are unchanged. VERIFIED locally: unit lane on PHP 8.3 with every changed line covered, and the integration lane against MariaDB 11.8 with the same results as before the change.
+
 * Refactor: alarm condition state and episode history are read and written through one class, `AlarmManager\AlarmStateStore`. `alarmmanager_process_job()`, `alarmmanager_acknowledge()` and the Acknowledge action share its statements instead of each carrying a copy. No behaviour change. VERIFIED locally: unit lane on PHP 8.3 with every changed line covered, and the integration lane against MariaDB 11.8 with the same results as before the change.
 
 * compat: Replace constructs deprecated in PHP 8.5 (the no-op `curl_close()` calls); the replacements also run on PHP 8.2

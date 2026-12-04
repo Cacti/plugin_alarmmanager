@@ -25,6 +25,7 @@ require_once(__DIR__ . '/queue.php');
 require_once(__DIR__ . '/events.php');
 require_once(__DIR__ . '/transports.php');
 require_once(__DIR__ . '/schema.php');
+require_once(dirname(__DIR__) . '/lib/RulePolicy.php');
 
 /** Trusted code registry only; configuration cannot name/evaluate PHP callbacks. */
 function alarmmanager_delivery_handlers(): array {
@@ -72,12 +73,16 @@ function alarmmanager_run_delivery(array $claim): bool {
 		$allowed = (bool) alarmmanager_db_row("SELECT id FROM plugin_alarmmanager_decisions WHERE event_row_id = ? AND endpoint_id = ? AND reason = 'explicit_test_send' LIMIT 1", [$claim['event_row_id'], $claim['endpoint']['id']]);
 
 		if (!$allowed) {
-			foreach (alarmmanager_routing_snapshot()['rules'] as $rule) {
-				if (in_array((int) $claim['endpoint']['id'], $rule['endpoints'], true) && alarmmanager_rule_matches($rule['policy'], $event)) {
-					$allowed = in_array($claim['recipient'] ?? '', $rule['policy']['recipient_overrides'][(int) $claim['endpoint']['id']] ?? [''], true);
+			$endpoint_id = (int) $claim['endpoint']['id'];
 
-					if (isset($rule['policy']['template_overrides'][(int) $claim['endpoint']['id']])) {
-						$claim['endpoint']['mapping_override'] = $rule['policy']['template_overrides'][(int) $claim['endpoint']['id']];
+			foreach (alarmmanager_routing_snapshot()['rules'] as $rule) {
+				$policy = new AlarmManager\RulePolicy($rule['policy']);
+
+				if (in_array($endpoint_id, $rule['endpoints'], true) && $policy->matches($event)) {
+					$allowed = in_array($claim['recipient'] ?? '', $policy->recipients($endpoint_id), true);
+
+					if ($policy->template($endpoint_id) !== null) {
+						$claim['endpoint']['mapping_override'] = $policy->template($endpoint_id);
 					}
 
 					break;
