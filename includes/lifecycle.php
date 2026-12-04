@@ -22,6 +22,7 @@
  +-------------------------------------------------------------------------+
 */
 require_once(__DIR__ . '/runtime.php');
+require_once(dirname(__DIR__) . '/lib/AlarmStateStore.php');
 
 /** Condition state is independent of acknowledgment and notification state. */
 function alarmmanager_transition(array $state, array $event): array {
@@ -60,5 +61,5 @@ function alarmmanager_acknowledge(string $stream_key, bool $acknowledged): void 
 	if (!preg_match('/\A[a-f0-9]{64}\z/D', $stream_key)) {
 		throw new InvalidArgumentException('invalid_stream');
 	}
-	alarmmanager_db_write('UPDATE plugin_alarmmanager_states SET acknowledged = ?, updated_at = UTC_TIMESTAMP(6) WHERE stream_key = ?', [$acknowledged ? 1 : 0, $stream_key]);
+	(new AlarmManager\AlarmStateStore())->acknowledge($stream_key, $acknowledged);
 }
