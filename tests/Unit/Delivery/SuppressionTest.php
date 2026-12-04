@@ -128,6 +128,8 @@ final class SuppressionTest extends AlarmManagerTestCase {
 
 	public function testAcknowledgmentPausesEverythingButRecoveryAndOccurrence(): void {
 		$this->assertSame('acknowledged', $this->route($this->event(), [], ['acknowledged' => 1]));
+		$this->assertFalse($this->locked('plugin_alarmmanager_endpoints'), 'An acknowledged alarm is decided before the live destination row is locked.');
+		$this->assertSame('acknowledged', $this->route($this->event(), [], ['acknowledged' => 1, 'live' => 0]), 'Acknowledgment is recorded ahead of a destination disabled since the snapshot.');
 		$this->assertSame('acknowledged', $this->route($this->event('reminder'), [], ['acknowledged' => 1]));
 		$this->assertSame('queued', $this->route($this->event('recovered'), [], ['acknowledged' => 1]));
 		$this->assertSame('queued', $this->route($this->event('occurrence'), [], ['acknowledged' => 1]));
