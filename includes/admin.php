@@ -23,6 +23,7 @@
 */
 require_once(__DIR__ . '/web_auth.php');
 require_once(__DIR__ . '/routing.php');
+require_once(__DIR__ . '/lifecycle.php');
 require_once(__DIR__ . '/credentials.php');
 require_once(__DIR__ . '/delivery.php');
 require_once(__DIR__ . '/supervisor.php');
@@ -363,11 +364,9 @@ function alarmmanager_admin_action(#[\SensitiveParameter] array $input): string 
 		}
 		$value = ($input['acknowledged'] ?? '') === 'yes';
 		alarmmanager_transaction(function () use ($stream, $value): void {
-			$row = alarmmanager_db_row('SELECT last_event_id FROM plugin_alarmmanager_states WHERE stream_key = ? AND active = 1 FOR UPDATE', [$stream]);
-
-			if (!$row) {
+			if (!(new AlarmManager\AlarmStateStore())->lockActive($stream)) {
 				throw new InvalidArgumentException('active_condition_required');
-			} alarmmanager_db_write('UPDATE plugin_alarmmanager_states SET acknowledged = ?, updated_at = UTC_TIMESTAMP(6) WHERE stream_key = ?', [(int) $value, $stream]);
+			} alarmmanager_acknowledge($stream, $value);
 		});
 
 		return 'Acknowledgment updated. Detection and recovery state are unchanged.';

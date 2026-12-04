@@ -143,6 +143,35 @@ final class ChangedPathsTest extends AlarmManagerTestCase {
 		});
 	}
 
+	public function testAcknowledgeRequiresAnActiveConditionAndWritesOnlyTheFlag(): void {
+		$this->asAdministrator(function (array &$writes): void {
+			$stream                                     = str_repeat('c', 64);
+			$active                                     = true;
+			$GLOBALS['alarmmanager_test_query_handler'] = static function ($sql) use (&$active) {
+				if (str_contains($sql, 'plugin_realms')) {
+					return [['id' => 1]];
+				}
+
+				return str_contains($sql, 'active = 1 FOR UPDATE') && $active ? [['last_event_id' => 3]] : [];
+			};
+			$message = 'Acknowledgment updated. Detection and recovery state are unchanged.';
+			$this->assertSame($message, alarmmanager_admin_action(['action' => 'acknowledge', 'stream_key' => $stream, 'acknowledged' => 'yes']));
+			$this->assertSame($message, alarmmanager_admin_action(['action' => 'acknowledge', 'stream_key' => $stream]));
+			$flags = array_values(array_filter($writes, static fn (array $write): bool => str_contains($write[0], 'SET acknowledged = ?')));
+			$this->assertSame([[1, $stream], [0, $stream]], array_column($flags, 1));
+
+			$active = false;
+
+			try {
+				alarmmanager_admin_action(['action' => 'acknowledge', 'stream_key' => $stream, 'acknowledged' => 'yes']);
+				$this->fail('A recovered condition cannot be acknowledged.');
+			} catch (InvalidArgumentException $error) {
+				$this->assertSame('active_condition_required', $error->getMessage());
+			}
+			$this->assertCount(2, array_filter($writes, static fn (array $write): bool => str_contains($write[0], 'SET acknowledged = ?')));
+		});
+	}
+
 	public function testNewEndpointAndRuleAreInsertedBeforeTheConfigurationIsWritten(): void {
 		$this->asAdministrator(function (array &$writes): void {
 			$this->assertSame('Configuration saved.', alarmmanager_admin_action(['action' => 'endpoint_save', 'revision' => 1, 'id' => 0, 'name' => 'New destination',

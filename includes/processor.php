@@ -24,6 +24,7 @@
 require_once(__DIR__ . '/lifecycle.php');
 require_once(__DIR__ . '/routing.php');
 require_once(__DIR__ . '/eventlog.php');
+require_once(dirname(__DIR__) . '/lib/AlarmStateStore.php');
 
 function alarmmanager_decision(int $event_id, int $rule_id, int $endpoint_id, string $reason, int $revision = 0): void {
 	alarmmanager_db_write('INSERT INTO plugin_alarmmanager_decisions (event_row_id, rule_id, endpoint_id, reason, config_revision, created_at)
@@ -162,28 +163,22 @@ function alarmmanager_process_job(array $claim): bool {
 		if (!$record) {
 			throw new RuntimeException('event_missing');
 		}
-		$event = alarmmanager_validate_event(json_decode($record['payload'], true, 32, JSON_THROW_ON_ERROR));
-		alarmmanager_db_write('INSERT INTO plugin_alarmmanager_states (stream_key, updated_at) VALUES (?, UTC_TIMESTAMP(6)) ON DUPLICATE KEY UPDATE stream_key = stream_key', [$record['stream_key']]);
-		$state                = alarmmanager_db_row('SELECT episode_id, last_sequence, active, acknowledged, severity, summary FROM plugin_alarmmanager_states WHERE stream_key = ? FOR UPDATE', [$record['stream_key']]);
+		$event                = alarmmanager_validate_event(json_decode($record['payload'], true, 32, JSON_THROW_ON_ERROR));
+		$states               = new AlarmManager\AlarmStateStore();
+		$state                = $states->lock($record['stream_key']);
 		[$next, $disposition] = alarmmanager_transition($state, $event);
 
 		if ($disposition === 'applied' && $event['transition'] === 'raised') {
-			alarmmanager_db_write("INSERT INTO plugin_alarmmanager_episodes (stream_key, episode_id, status, raised_at) VALUES (?, ?, 'active', ?) ON DUPLICATE KEY UPDATE episode_id = episode_id", [$record['stream_key'], $event['episode_id'], str_replace(['T', 'Z'], [' ', ''], $event['occurred_at'])]);
-			$episode = alarmmanager_db_row('SELECT status FROM plugin_alarmmanager_episodes WHERE stream_key = ? AND episode_id = ? FOR UPDATE', [$record['stream_key'], $event['episode_id']]);
-
-			if ($episode && $episode['status'] !== 'active') {
+			if (!$states->openEpisode($record['stream_key'], $event['episode_id'], $event['occurred_at'])) {
 				$next        = $state;
 				$disposition = 'closed_episode';
-			} else {
-				alarmmanager_db_write("UPDATE plugin_alarmmanager_episodes SET status = 'superseded', ended_at = ? WHERE stream_key = ? AND status = 'active' AND episode_id <> ?", [str_replace(['T', 'Z'], [' ', ''], $event['occurred_at']), $record['stream_key'], $event['episode_id']]);
 			}
 		} elseif ($disposition === 'applied' && $event['transition'] === 'recovered') {
-			alarmmanager_db_write("UPDATE plugin_alarmmanager_episodes SET status = 'recovered', ended_at = ? WHERE stream_key = ? AND episode_id = ?", [str_replace(['T', 'Z'], [' ', ''], $event['occurred_at']), $record['stream_key'], $event['episode_id']]);
+			$states->recoverEpisode($record['stream_key'], $event['episode_id'], $event['occurred_at']);
 		}
 
 		if (in_array($disposition, ['applied', 'occurrence'], true)) {
-			alarmmanager_db_write('UPDATE plugin_alarmmanager_states SET episode_id = ?, last_sequence = ?, active = ?, acknowledged = ?, severity = ?, summary = ?, last_event_id = ?, updated_at = UTC_TIMESTAMP(6) WHERE stream_key = ?',
-				[$next['episode_id'], $next['last_sequence'], $next['active'], $next['acknowledged'], $next['severity'], $next['summary'], $record['id'], $record['stream_key']]);
+			$states->save($record['stream_key'], $next, (int) $record['id']);
 		}
 		alarmmanager_route_event($record, $event, $next, $disposition);
 		$owner = alarmmanager_db_row("SELECT id FROM plugin_alarmmanager_jobs WHERE id = ? AND status = 'leased' AND lease_token = ? AND lease_until > UTC_TIMESTAMP(6)", [$claim['id'], $claim['lease_token']]);

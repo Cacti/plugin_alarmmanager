@@ -1,5 +1,7 @@
 ## ChangeLog
 
+* Refactor: alarm condition state and episode history are read and written through one class, `AlarmManager\AlarmStateStore`. `alarmmanager_process_job()`, `alarmmanager_acknowledge()` and the Acknowledge action share its statements instead of each carrying a copy. No behaviour change. VERIFIED locally: unit lane on PHP 8.3 with every changed line covered, and the integration lane against MariaDB 11.8 with the same results as before the change.
+
 * compat: Replace constructs deprecated in PHP 8.5 (the no-op `curl_close()` calls); the replacements also run on PHP 8.2
 
 * Fix: the `alarmmanager_daemon.php` usage text pointed to a nonexistent Administration > Daemon page; it now names the Daemon section of the Alarm Manager tab under Console > Configuration > Settings.
