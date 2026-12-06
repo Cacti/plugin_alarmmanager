@@ -258,9 +258,10 @@ if (!class_exists('AlarmManagerProducerBridge', false)) {
 				}
 				$envelope = json_decode($row['envelope'], true, 32, JSON_THROW_ON_ERROR);
 
-				// The hook can run long; renew first, and leave the saved receipt to recovery once the entry has expired.
+				// The hook can run long; renew first. A lost entry may have a successor, which
+				// publishes this stream: report busy and leave the pending receipt to retry.
 				if ($registered && !alarmmanager_task_renew($task, $taskid)) {
-					throw new RuntimeException('producer_lease_lost');
+					return ['owned' => true, 'channels' => ['email', 'script', 'ticket'], 'status' => 'busy'];
 				}
 
 				if (function_exists('api_plugin_is_enabled') && api_plugin_is_enabled('alarmmanager') && function_exists('api_plugin_hook_function')) {
@@ -518,26 +519,21 @@ if (!function_exists('alarmmanager_task_lock')) {
 	}
 
 	/**
-	 * Register this process on a task and remember the id of its row. The
-	 * unique task key makes the row found by task and pid this process's own.
+	 * Register this process on a task and remember the id of the row its
+	 * insert created; a later lookup could find a successor's row.
 	 *
 	 * @return bool True only when this insert won.
 	 *
 	 * @phpstan-impure
 	 */
 	function alarmmanager_task_register(string $task, int $taskid, int $timeout): bool {
-		$pid = (int) getmypid();
-
 		if (alarmmanager_task_write('INSERT IGNORE INTO processes (tasktype, taskname, taskid, pid, timeout, started, last_update)
 			VALUES (?, ?, ?, ?, ?, NOW(), NOW())',
-			['alarmmanager', $task, $taskid, $pid, $timeout]) === 0) {
+			['alarmmanager', $task, $taskid, (int) getmypid(), $timeout]) === 0) {
 			return false;
 		}
 
-		$id = (int) db_fetch_cell_prepared('SELECT id
-			FROM processes
-			WHERE tasktype = ? AND taskname = ? AND taskid = ? AND pid = ?',
-			['alarmmanager', $task, $taskid, $pid]);
+		$id = (int) db_fetch_insert_id();
 
 		// Without its id the row can not be released safely; it expires on age.
 		if ($id <= 0) {

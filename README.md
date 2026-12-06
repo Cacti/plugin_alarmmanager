@@ -82,8 +82,9 @@ then Alarm Manager keeps its named locks, which are only safe when every Cacti
 connection goes to one database server.
 
 Each holder is the registry row it inserted, identified by the row's id: it renews
-that row before handing an alarm to Alarm Manager and removes only that row when
-it finishes, so a holder whose entry expired cannot remove its successor's, even
+that row before handing an alarm to Alarm Manager (if the row is gone it reports
+busy and leaves the alarm's pending receipt to `cli/producers.php --retry-pending`)
+and removes only that row when it finishes, so a holder whose entry expired cannot remove its successor's, even
 one with the same pid on another host.  An entry not renewed for 300 seconds is
 retired.  With more than one Cacti host sharing the database, use a Cacti release
 whose poller maintenance only prunes its own host's registry entries

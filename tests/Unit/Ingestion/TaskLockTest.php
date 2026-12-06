@@ -57,12 +57,6 @@ final class TaskLockTest extends AlarmManagerTestCase {
 				return str_contains($sql, 'GET_LOCK') ? $GLOBALS['alarmmanager_task_test']['named'] : 1;
 			}
 
-			if (str_contains($sql, 'FROM processes')) {
-				$GLOBALS['alarmmanager_task_test']['reads'][] = [$sql, $params];
-
-				return $GLOBALS['alarmmanager_task_test']['id'];
-			}
-
 			return 0;
 		};
 		$GLOBALS['alarmmanager_test_execute_handler'] = static function ($sql, $params) {
@@ -78,6 +72,16 @@ final class TaskLockTest extends AlarmManagerTestCase {
 				$holder = $GLOBALS['alarmmanager_task_test']['holder'];
 
 				return $holder === false ? [] : [$holder];
+			}
+
+			if (str_contains($sql, 'SELECT status, envelope FROM plugin_alarmmanager_producer_receipts')) {
+				$saved = array_values(array_filter($GLOBALS['alarmmanager_task_test']['writes'], static fn ($write) => str_starts_with($write[0], 'INSERT INTO plugin_alarmmanager_producer_receipts')));
+
+				return $saved ? [['status' => 'pending', 'envelope' => $saved[0][1][3]]] : [];
+			}
+
+			if (str_contains($sql, 'SELECT status FROM plugin_alarmmanager_producer_receipts')) {
+				return [['status' => 'accepted']];
 			}
 
 			if (str_contains($sql, 'SELECT status, envelope, channels, stream_key FROM plugin_alarmmanager_producer_receipts')) {
@@ -110,7 +114,8 @@ final class TaskLockTest extends AlarmManagerTestCase {
 	}
 
 	/**
-	 * Cacti 1.2.32's registry check and the database's affected-row count for
+	 * Cacti 1.2.32's registry check, the id of the last insert ('id'), and the
+	 * database's affected-row count for
 	 * the last write: a registration takes the next answer from 'free' (the
 	 * last repeats), the first expiry sweep removes 'expired' rows, and a
 	 * renewal reports 'renewed'.
@@ -119,6 +124,10 @@ final class TaskLockTest extends AlarmManagerTestCase {
 		if (!function_exists('cacti_process_registry_ensure_table')) {
 			function cacti_process_registry_ensure_table() {
 				return $GLOBALS['alarmmanager_task_test']['ready'];
+			}
+
+			function db_fetch_insert_id() {
+				return $GLOBALS['alarmmanager_task_test']['id'];
 			}
 
 			function db_affected_rows() {
@@ -173,15 +182,25 @@ final class TaskLockTest extends AlarmManagerTestCase {
 		$this->assertCount(1, $inserts);
 		$this->assertStringStartsWith(self::PREFIX, $inserts[0][0]);
 		$this->assertSame(['alarmmanager', 'task', 3, getmypid(), 300], $inserts[0][1]);
-		$this->assertSame([['alarmmanager', 'task', 3, getmypid()]], array_column($GLOBALS['alarmmanager_task_test']['reads'], 1));
+		// The id comes from the winning insert: no lookup that could find a successor's row.
+		$this->assertSame([], $GLOBALS['alarmmanager_task_test']['reads']);
 		$this->assertSame(['task:3' => 77], $GLOBALS['alarmmanager_task_rows']);
 	}
 
-	public function testDoesNotHoldARowWhoseIdItCannotRead(): void {
-		$GLOBALS['alarmmanager_task_test']['id'] = false;
+	/**
+	 * @return array<string, array{mixed}>
+	 */
+	public static function invalidInsertIds(): array {
+		return ['no id' => [false], 'zero' => ['0'], 'not a number' => ['']];
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('invalidInsertIds')]
+	public function testDoesNotHoldARowWhoseInsertIdIsInvalid(mixed $id): void {
+		$GLOBALS['alarmmanager_task_test']['id'] = $id;
 
 		$this->assertFalse(alarmmanager_task_lock('task', 3, 0, 300));
 		$this->assertSame([], $GLOBALS['alarmmanager_task_rows']);
+		$this->assertSame([], $this->writes('WHERE id = ?'), 'The row is left to expire.');
 	}
 
 	public function testTreatsAFailedRegistryWriteAsBusy(): void {
@@ -328,12 +347,23 @@ final class TaskLockTest extends AlarmManagerTestCase {
 		$this->assertLessThanOrEqual(40, strlen(self::TASK));
 	}
 
-	public function testPublishLeavesTheReceiptToRecoveryWhenItsEntryExpiredBeforeTheHook(): void {
+	public function testPublishReportsBusyAndKeepsThePendingReceiptWhenItsEntryExpiredBeforeTheHook(): void {
 		$GLOBALS['alarmmanager_task_test']['renewed'] = 0;
 
-		$this->assertSame(['owned' => true, 'status' => 'accepted', 'channels' => ['email']], $this->publish());
+		$this->assertSame(self::BUSY, $this->publish());
 		$this->assertSame(0, $GLOBALS['alarmmanager_task_test']['hooks']);
-		$this->assertCount(1, $this->writes('DELETE FROM processes'));
+		$this->assertCount(1, $this->writes('INSERT INTO plugin_alarmmanager_producer_receipts'));
+		$this->assertSame([], $this->writes("status = 'legacy'"), 'The receipt stays pending.');
+		$this->assertSame([[77, 'alarmmanager', self::TASK, 3]], array_column($this->writes('DELETE FROM processes'), 1), 'The task is released.');
+
+		$submitted = [];
+		$status    = AlarmManagerProducerBridge::retry(hash('sha256', 'thold|3|7|event-1'), static function ($envelope) use (&$submitted) {
+			$submitted[] = $envelope;
+		});
+
+		$this->assertSame('accepted', $status, 'Recovery submits the pending receipt.');
+		$this->assertCount(1, $submitted);
+		$this->assertSame(hash('sha256', 'thold|3|7|event-1'), $submitted[0]['producer_receipt']);
 	}
 
 	public function testPublishReportsBusyAfterTheSameWaitWhileAnotherProcessHoldsItsStream(): void {

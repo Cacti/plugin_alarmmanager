@@ -41,6 +41,13 @@ final class TaskLockDatabaseTest extends AlarmManagerTestCase {
 			$this->markTestSkipped('pcntl is required for the competing-process fixtures.');
 		}
 
+		if (!function_exists('db_fetch_insert_id')) {
+			function db_fetch_insert_id() {
+				// LAST_INSERT_ID() survives the ROW_COUNT() read the db_affected_rows() double makes.
+				return db_fetch_cell_prepared('SELECT LAST_INSERT_ID()');
+			}
+		}
+
 		if (!function_exists('db_affected_rows')) {
 			function db_affected_rows() {
 				return (int) db_fetch_cell_prepared('SELECT ROW_COUNT()');

@@ -46,12 +46,17 @@ final class TaskLockLegacyCoreTest extends AlarmManagerTestCase {
 
 			return $state === false ? [] : [$state];
 		};
-		$GLOBALS['alarmmanager_test_cell_handler']    = static fn ($sql) => str_contains($sql, 'SELECT id') ? 51 : false;
 		$GLOBALS['alarmmanager_test_execute_handler'] = static function ($sql, $params) {
 			$GLOBALS['alarmmanager_task_test']['writes'][] = [$sql, $params];
 
 			return true;
 		};
+
+		if (!function_exists('db_fetch_insert_id')) {
+			function db_fetch_insert_id() {
+				return 51;
+			}
+		}
 
 		if (!function_exists('db_affected_rows')) {
 			function db_affected_rows() {
