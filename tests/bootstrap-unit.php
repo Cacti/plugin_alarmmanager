@@ -64,6 +64,12 @@ if (!in_array($expected_version, ['1.2.x', 'develop'], true) && $cacti_version !
 }
 
 require_once $cacti_root . '/include/vendor/autoload.php';
+
+// Pest leaves this unset, and PHPUnit needs it to start a test that runs in its own process.
+if (!defined('PHPUNIT_COMPOSER_INSTALL')) {
+	define('PHPUNIT_COMPOSER_INSTALL', $cacti_root . '/include/vendor/autoload.php');
+}
+
 require_once __DIR__ . '/Helpers/CactiStubs.php';
 require_once __DIR__ . '/TestCase.php';
 
