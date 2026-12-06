@@ -367,6 +367,17 @@ final class EventLogTest extends AlarmManagerTestCase {
 		$this->assertSame(1, $xpath->query('//form[input[@value="event_log_save"]]//*[@data-event-log-targets="file"]//input[@name="event_log_path" and @value="/var/log/alarmmanager/events.jsonl"]')->length);
 		$this->assertSame(1, $xpath->query('//form[input[@value="event_log_save"]]//*[@data-event-log-targets="file"]//input[@name="event_log_max_mb" and @value="10"]')->length);
 	}
+
+	public function testAppendThrowsRuntimeExceptionWhenOpenFails(): void {
+		self::alarmmanager_test_load('includes/eventlog.php');
+		$directory = sys_get_temp_dir() . '/am-open-fail-' . bin2hex(random_bytes(4));
+		$missing   = $directory . '/missing/events.jsonl';
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('event_log_open_failed');
+
+		alarmmanager_event_log_append($missing, '{"ok":true}', 1024);
+	}
 }
 
 /** Test double: a writable stream that always reports one byte short, with no warning. */
