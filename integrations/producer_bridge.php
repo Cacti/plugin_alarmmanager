@@ -472,6 +472,8 @@ if (!function_exists('alarmmanager_task_lock')) {
 	 * Register this process on a task.
 	 *
 	 * @return bool True only when this insert won.
+	 *
+	 * @phpstan-impure
 	 */
 	function alarmmanager_task_register(string $task, int $taskid, int $timeout): bool {
 		if (function_exists('cacti_process_registry_ensure_table')) {
