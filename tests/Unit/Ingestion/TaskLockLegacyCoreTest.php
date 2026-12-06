@@ -101,6 +101,25 @@ final class TaskLockLegacyCoreTest extends AlarmManagerTestCase {
 		$this->assertSame([], $GLOBALS['alarmmanager_task_test']['writes']);
 	}
 
+	public function testRegistersThroughCoreOnCacti130OnceItsUpgradeConvertedTheTable(): void {
+		require_once $GLOBALS['config']['base_path'] . '/lib/poller.php';
+
+		if (!function_exists('alarmmanager_test_registry_hostname')) {
+			function alarmmanager_test_registry_hostname() {
+				return 'collector-a';
+			}
+		}
+		$GLOBALS['alarmmanager_task_registry_hostname'] = 'alarmmanager_test_registry_hostname';
+
+		$this->assertTrue(alarmmanager_task_lock('task', 3, 0, 300));
+		$this->assertSame([['register_process', ['alarmmanager', 'task', 3, getmypid(), 300]]], $GLOBALS['alarmmanager_task_test']['writes']);
+		$this->assertSame(['task:3' => 51], $GLOBALS['alarmmanager_task_rows']);
+
+		$GLOBALS['alarmmanager_task_test']['state'] = ['engine' => 'MEMORY', 'task_key' => 0];
+		unset($GLOBALS['alarmmanager_task_registry_converted']);
+		$this->assertNull(alarmmanager_task_lock('task', 4, 0, 300), 'Before the upgrade converted the table the named lock is kept.');
+	}
+
 	public function testChecksTheTableWhenCactisPollerLibraryIsNotFound(): void {
 		$GLOBALS['config']['base_path'] = dirname(__DIR__, 2) . '/fixtures/missing';
 

@@ -20,15 +20,18 @@
  +-------------------------------------------------------------------------+
  | http://www.cacti.net/                                                   |
  +-------------------------------------------------------------------------+
- | Stands in for lib/poller.php of Cacti 1.2.29 to 1.2.31: the registry    |
- | functions exist, but cacti_process_registry_ensure_table() does not.    |
- | The bridge must not call the core registry functions, which match a     |
- | holder by pid alone.                                                    |
+ | Stands in for lib/poller.php without cacti_process_registry_ensure_     |
+ | table(): Cacti 1.2.29 to 1.2.31, or 1.3.0 with its host-aware registry. |
+ | register_process() is recorded as a write and wins when the insert     |
+ | would; unregister_process(), which matches a holder by pid alone, must  |
+ | not be used.                                                            |
  +-------------------------------------------------------------------------+
 */
 
 function register_process($tasktype, $taskname, $taskid, $pid, $timeout) {
-	throw new LogicException('register_process() used');
+	$GLOBALS['alarmmanager_task_test']['writes'][] = ['register_process', [$tasktype, $taskname, $taskid, $pid, $timeout]];
+
+	return $GLOBALS['alarmmanager_task_test']['inserted'] > 0;
 }
 
 function unregister_process($tasktype, $taskname, $taskid = 0, $pid = -1) {

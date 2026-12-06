@@ -481,16 +481,32 @@ if (!function_exists('alarmmanager_task_lock')) {
 		global $config;
 
 		// A producer can load this bridge before Cacti has loaded its poller library.
-		if (!function_exists('cacti_process_registry_ensure_table') && isset($config['base_path']) && is_file($config['base_path'] . '/lib/poller.php')) {
+		if (!alarmmanager_task_core_registers() && isset($config['base_path']) && is_file($config['base_path'] . '/lib/poller.php')) {
 			include_once($config['base_path'] . '/lib/poller.php');
 		}
 
-		if (function_exists('cacti_process_registry_ensure_table')) {
-			return (bool) cacti_process_registry_ensure_table();
+		$core = $GLOBALS['alarmmanager_task_registry_core'] ?? 'cacti_process_registry_ensure_table';
+
+		if (function_exists($core)) {
+			return (bool) $core();
 		}
 
 		// Cacti 1.2.29 to 1.2.31 and a 1.3.0 upgrade: when the table has been converted
 		return alarmmanager_task_registry_converted();
+	}
+
+	/**
+	 * Whether Cacti's register_process() reports its own INSERT IGNORE: Cacti
+	 * 1.2.32 and later 1.2.x (with cacti_process_registry_ensure_table()) and
+	 * 1.3.0 (whose host-aware registry records the host with each row). Unit
+	 * tests name stand-ins in $GLOBALS['alarmmanager_task_registry_core'] and
+	 * $GLOBALS['alarmmanager_task_registry_hostname'].
+	 */
+	function alarmmanager_task_core_registers(): bool {
+		$core = $GLOBALS['alarmmanager_task_registry_core'] ?? 'cacti_process_registry_ensure_table';
+		$host = $GLOBALS['alarmmanager_task_registry_hostname'] ?? 'cacti_process_registry_hostname';
+
+		return function_exists($core) || function_exists($host);
 	}
 
 	/**
@@ -519,17 +535,25 @@ if (!function_exists('alarmmanager_task_lock')) {
 	}
 
 	/**
-	 * Register this process on a task and remember the id of the row its
-	 * insert created; a later lookup could find a successor's row.
+	 * Register this process on a task, through Cacti's register_process() where
+	 * it reports its insert (and on 1.3.0 records the host), else through an
+	 * own INSERT IGNORE, and remember the id of the row the winning insert
+	 * created on this connection; a later lookup could find a successor's row.
 	 *
 	 * @return bool True only when this insert won.
 	 *
 	 * @phpstan-impure
 	 */
 	function alarmmanager_task_register(string $task, int $taskid, int $timeout): bool {
-		if (alarmmanager_task_write('INSERT IGNORE INTO processes (tasktype, taskname, taskid, pid, timeout, started, last_update)
-			VALUES (?, ?, ?, ?, ?, NOW(), NOW())',
-			['alarmmanager', $task, $taskid, (int) getmypid(), $timeout]) === 0) {
+		if (alarmmanager_task_core_registers()) {
+			$won = (bool) register_process('alarmmanager', $task, $taskid, (int) getmypid(), $timeout);
+		} else {
+			$won = alarmmanager_task_write('INSERT IGNORE INTO processes (tasktype, taskname, taskid, pid, timeout, started, last_update)
+				VALUES (?, ?, ?, ?, ?, NOW(), NOW())',
+				['alarmmanager', $task, $taskid, (int) getmypid(), $timeout]) > 0;
+		}
+
+		if (!$won) {
 			return false;
 		}
 
@@ -537,6 +561,10 @@ if (!function_exists('alarmmanager_task_lock')) {
 
 		// Without its id the row can not be released safely; it expires on age.
 		if ($id <= 0) {
+			if (function_exists('cacti_log')) {
+				cacti_log(sprintf('WARNING: Alarm Manager task %s:%d was registered, but its process registry row id is unavailable.', $task, $taskid), false, 'ALARMMANAGER');
+			}
+
 			return false;
 		}
 

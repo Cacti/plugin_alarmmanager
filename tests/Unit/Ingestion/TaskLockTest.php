@@ -114,8 +114,9 @@ final class TaskLockTest extends AlarmManagerTestCase {
 	}
 
 	/**
-	 * Cacti 1.2.32's registry check, the id of the last insert ('id'), and the
-	 * database's affected-row count for
+	 * Cacti 1.2.32's registry check and register_process() (recorded as a
+	 * write), the id of the last insert ('id'), and the database's affected-row
+	 * count for
 	 * the last write: a registration takes the next answer from 'free' (the
 	 * last repeats), the first expiry sweep removes 'expired' rows, and a
 	 * renewal reports 'renewed'.
@@ -126,6 +127,17 @@ final class TaskLockTest extends AlarmManagerTestCase {
 				return $GLOBALS['alarmmanager_task_test']['ready'];
 			}
 
+			function register_process($tasktype, $taskname, $taskid, $pid, $timeout) {
+				$state             = &$GLOBALS['alarmmanager_task_test'];
+				$state['writes'][] = ['register_process', [$tasktype, $taskname, $taskid, $pid, $timeout]];
+
+				if ($state['write_fails']) {
+					return false;
+				}
+
+				return count($state['free']) > 1 ? array_shift($state['free']) : $state['free'][0];
+			}
+
 			function db_fetch_insert_id() {
 				return $GLOBALS['alarmmanager_task_test']['id'];
 			}
@@ -133,10 +145,6 @@ final class TaskLockTest extends AlarmManagerTestCase {
 			function db_affected_rows() {
 				$state = &$GLOBALS['alarmmanager_task_test'];
 				$sql   = (string) end($state['writes'])[0];
-
-				if (str_contains($sql, 'INSERT IGNORE INTO processes')) {
-					return (int) (count($state['free']) > 1 ? array_shift($state['free']) : $state['free'][0]);
-				}
 
 				if (str_contains($sql, 'UPDATE processes')) {
 					return $state['renewed'];
@@ -176,11 +184,10 @@ final class TaskLockTest extends AlarmManagerTestCase {
 		$this->assertSame([], $GLOBALS['alarmmanager_task_test']['writes']);
 	}
 
-	public function testRegistersTheTaskWithoutWaitingForARowLockAndKeepsItsRowId(): void {
+	public function testRegistersTheTaskThroughCoreAndKeepsItsRowId(): void {
 		$this->assertTrue(alarmmanager_task_lock('task', 3, 0, 300));
-		$inserts = $this->writes('INSERT IGNORE INTO processes');
+		$inserts = $this->writes('register_process');
 		$this->assertCount(1, $inserts);
-		$this->assertStringStartsWith(self::PREFIX, $inserts[0][0]);
 		$this->assertSame(['alarmmanager', 'task', 3, getmypid(), 300], $inserts[0][1]);
 		// The id comes from the winning insert: no lookup that could find a successor's row.
 		$this->assertSame([], $GLOBALS['alarmmanager_task_test']['reads']);
@@ -201,6 +208,7 @@ final class TaskLockTest extends AlarmManagerTestCase {
 		$this->assertFalse(alarmmanager_task_lock('task', 3, 0, 300));
 		$this->assertSame([], $GLOBALS['alarmmanager_task_rows']);
 		$this->assertSame([], $this->writes('WHERE id = ?'), 'The row is left to expire.');
+		$this->assertStringContainsString('row id is unavailable', (string) end($GLOBALS['alarmmanager_test_log']));
 	}
 
 	public function testTreatsAFailedRegistryWriteAsBusy(): void {
@@ -217,7 +225,7 @@ final class TaskLockTest extends AlarmManagerTestCase {
 		$start = microtime(true);
 
 		$this->assertFalse(alarmmanager_task_lock('task', 3, 0, 300));
-		$this->assertCount(1, $this->writes('INSERT IGNORE'));
+		$this->assertCount(1, $this->writes('register_process'));
 		$this->assertLessThan(0.2, microtime(true) - $start);
 	}
 
@@ -227,14 +235,14 @@ final class TaskLockTest extends AlarmManagerTestCase {
 		$this->assertFalse(alarmmanager_task_lock('task', 3, 1, 300));
 		$this->assertSame(1.0, $GLOBALS['alarmmanager_task_test']['now'] - 1000.0);
 		$this->assertSame(array_fill(0, 4, 250000), $GLOBALS['alarmmanager_task_test']['paused']);
-		$this->assertCount(5, $this->writes('INSERT IGNORE'));
+		$this->assertCount(5, $this->writes('register_process'));
 	}
 
 	public function testTakesTheTaskWhenTheHolderFinishesDuringTheWait(): void {
 		$GLOBALS['alarmmanager_task_test']['free'] = [false, false, true];
 
 		$this->assertTrue(alarmmanager_task_lock('task', 3, 5, 300));
-		$this->assertCount(3, $this->writes('INSERT IGNORE'));
+		$this->assertCount(3, $this->writes('register_process'));
 	}
 
 	public function testRetiresAHolderThatOutlivedItsTimeoutOnAge(): void {
@@ -242,7 +250,7 @@ final class TaskLockTest extends AlarmManagerTestCase {
 		$GLOBALS['alarmmanager_task_test']['expired'] = 1;
 
 		$this->assertTrue(alarmmanager_task_lock('task', 3, 0, 300));
-		$this->assertCount(2, $this->writes('INSERT IGNORE'));
+		$this->assertCount(2, $this->writes('register_process'));
 		$sweeps = $this->writes('DELETE FROM processes');
 		$this->assertCount(1, $sweeps);
 		$this->assertStringStartsWith(self::PREFIX, $sweeps[0][0]);
@@ -255,7 +263,7 @@ final class TaskLockTest extends AlarmManagerTestCase {
 		$GLOBALS['alarmmanager_task_test']['expired'] = 1;
 
 		$this->assertFalse(alarmmanager_task_lock('task', 3, 0, 300));
-		$this->assertCount(2, $this->writes('INSERT IGNORE'));
+		$this->assertCount(2, $this->writes('register_process'));
 	}
 
 	public function testKeepsAnExpiredLocalHolderWhileItsProcessRuns(): void {
@@ -340,7 +348,7 @@ final class TaskLockTest extends AlarmManagerTestCase {
 	#[\PHPUnit\Framework\Attributes\DataProvider('outcomes')]
 	public function testPublishHoldsItsStreamInTheRegistry(string $outcome, array $result, int $renewals): void {
 		$this->assertSame($result, $this->publish($outcome));
-		$this->assertSame([['alarmmanager', self::TASK, 3, getmypid(), 300]], array_column($this->writes('INSERT IGNORE INTO processes'), 1));
+		$this->assertSame([['alarmmanager', self::TASK, 3, getmypid(), 300]], array_column($this->writes('register_process'), 1));
 		$this->assertCount($renewals, $this->writes('UPDATE processes'));
 		$this->assertSame([[77, 'alarmmanager', self::TASK, 3]], array_column($this->writes('DELETE FROM processes'), 1));
 		$this->assertSame([], $GLOBALS['alarmmanager_task_test']['locks']);
