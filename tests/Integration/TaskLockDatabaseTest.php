@@ -41,18 +41,6 @@ final class TaskLockDatabaseTest extends AlarmManagerTestCase {
 			$this->markTestSkipped('pcntl is required for the competing-process fixtures.');
 		}
 
-		// Cacti 1.2.29's registry functions, which the bridge would otherwise load from lib/poller.php.
-		if (!function_exists('unregister_process')) {
-			function unregister_process($tasktype, $taskname, $taskid = 0, $pid = -1) {
-				db_execute_prepared('DELETE FROM processes
-					WHERE tasktype = ?
-					AND taskname = ?
-					AND taskid = ?
-					AND pid = ?',
-					[$tasktype, $taskname, $taskid, $pid]);
-			}
-		}
-
 		if (!function_exists('db_affected_rows')) {
 			function db_affected_rows() {
 				return (int) db_fetch_cell_prepared('SELECT ROW_COUNT()');
@@ -60,6 +48,9 @@ final class TaskLockDatabaseTest extends AlarmManagerTestCase {
 		}
 
 		self::alarmmanager_test_load('integrations/producer_bridge.php');
+		// Cacti 1.2.29 to 1.2.31: no cacti_process_registry_ensure_table() to load from lib/poller.php.
+		$base_path                       = $GLOBALS['config']['base_path'] ?? null;
+		$GLOBALS['config']['base_path']  = __DIR__;
 		$GLOBALS['alarmmanager_test_db'] = alarmmanager_test_connect();
 		$database                        = 'alarmmanager_test_' . bin2hex(random_bytes(6));
 		$GLOBALS['alarmmanager_test_db']->exec("CREATE DATABASE `$database` CHARACTER SET utf8mb4");
@@ -82,7 +73,8 @@ final class TaskLockDatabaseTest extends AlarmManagerTestCase {
 				) ENGINE=MEMORY");
 			$this->assertNull(alarmmanager_task_lock('stream', 2, 0, 300), 'A MEMORY registry leaves the named lock in place.');
 
-			// The conversion the README gives for Cacti 1.2.29 to 1.2.31.
+			// The conversion the README gives for Cacti 1.2.29 to 1.2.31, in its order.
+			$GLOBALS['alarmmanager_test_db']->exec('ALTER TABLE processes ENGINE=InnoDB');
 			$GLOBALS['alarmmanager_test_db']->exec('DELETE older
 				FROM processes AS older
 				INNER JOIN processes AS newer
@@ -90,9 +82,7 @@ final class TaskLockDatabaseTest extends AlarmManagerTestCase {
 				AND older.taskname = newer.taskname
 				AND older.taskid = newer.taskid
 				AND older.id < newer.id');
-			$GLOBALS['alarmmanager_test_db']->exec('ALTER TABLE processes
-				ENGINE=InnoDB,
-				ADD UNIQUE KEY `task` (`tasktype`, `taskname`, `taskid`)');
+			$GLOBALS['alarmmanager_test_db']->exec('ALTER TABLE processes ADD UNIQUE KEY `task` (`tasktype`, `taskname`, `taskid`)');
 			unset($GLOBALS['alarmmanager_task_registry_converted']);
 
 			$this->assertTrue(alarmmanager_task_lock('stream', 2, 0, 300), 'The converted registry admits the first holder.');
@@ -106,8 +96,18 @@ final class TaskLockDatabaseTest extends AlarmManagerTestCase {
 			db_execute_prepared('UPDATE processes SET started = NOW() - INTERVAL 1 HOUR');
 			$this->assertTrue(alarmmanager_task_lock('stream', 2, 0, 300), 'An entry past its timeout is retired.');
 			$this->assertSame([getmypid()], array_map('intval', array_column(db_fetch_assoc_prepared('SELECT pid FROM processes'), 'pid')));
+
+			db_execute_prepared('UPDATE processes SET started = NOW() - INTERVAL 1 MINUTE');
+			$this->assertTrue(alarmmanager_task_renew('stream', 2), 'The holder renews its entry.');
+			$this->assertSame(1, (int) db_fetch_cell_prepared('SELECT COUNT(*) FROM processes WHERE started >= NOW() - INTERVAL 5 SECOND'));
+
+			// The entry expired and was taken by a process with the same pid on another host.
+			db_execute_prepared('UPDATE processes SET id = id + 100');
+			$this->assertFalse(alarmmanager_task_renew('stream', 2), 'A holder whose entry was retired learns it on renewal.');
 			alarmmanager_task_unlock('stream', 2);
+			$this->assertSame(1, (int) db_fetch_cell_prepared('SELECT COUNT(*) FROM processes'), "Its release leaves the successor's entry.");
 		} finally {
+			$GLOBALS['config']['base_path'] = $base_path;
 			unset($GLOBALS['alarmmanager_task_registry_converted']);
 			$GLOBALS['alarmmanager_test_db']->exec("DROP DATABASE IF EXISTS `$database`");
 		}

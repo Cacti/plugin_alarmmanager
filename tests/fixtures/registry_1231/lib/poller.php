@@ -21,16 +21,16 @@
  | http://www.cacti.net/                                                   |
  +-------------------------------------------------------------------------+
  | Stands in for lib/poller.php of Cacti 1.2.29 to 1.2.31: the registry    |
- | functions exist, but register_process() reports nothing and neither     |
- | cacti_process_registry_ensure_table() nor cacti_process_signalable()    |
- | is defined. Recording doubles for TaskLockLegacyCoreTest.               |
+ | functions exist, but cacti_process_registry_ensure_table() does not.    |
+ | The bridge must not call the core registry functions, which match a     |
+ | holder by pid alone.                                                    |
  +-------------------------------------------------------------------------+
 */
 
 function register_process($tasktype, $taskname, $taskid, $pid, $timeout) {
-	$GLOBALS['alarmmanager_task_test']['core_registered'][] = [$tasktype, $taskname, $taskid, $pid, $timeout];
+	throw new LogicException('register_process() used');
 }
 
 function unregister_process($tasktype, $taskname, $taskid = 0, $pid = -1) {
-	$GLOBALS['alarmmanager_task_test']['unregistered'][] = [$tasktype, $taskname, $taskid, $pid];
+	throw new LogicException('unregister_process() used');
 }
