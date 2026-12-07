@@ -146,14 +146,24 @@ function alarmmanager_event_log_append(string $path, string $line, int $max_byte
 	// underlying inode rotate() then renames out from under it. It lives in the
 	// system temp directory rather than beside the log, so a destination whose
 	// directory allows appending to one pre-existing file but nothing else still
-	// works. A fopen() or flock() failure here is a resource (not bool) type
-	// mismatch a few lines down, which the caller's catch reports like any other.
-	$lock = fopen(sys_get_temp_dir() . '/alarmmanager-eventlog-' . hash('sha256', $path) . '.lock', 'cb');
+	// works.
+	$lock = @fopen(sys_get_temp_dir() . '/alarmmanager-eventlog-' . hash('sha256', $path) . '.lock', 'cb');
+
+	if (!is_resource($lock)) {
+		throw new RuntimeException('event_log_lock_failed');
+	}
 
 	try {
-		flock($lock, LOCK_EX);
+		if (!flock($lock, LOCK_EX)) {
+			throw new RuntimeException('event_log_lock_failed');
+		}
+
 		alarmmanager_event_log_rotate($path, $max_bytes);
-		$handle = fopen($path, 'ab');
+		$handle = @fopen($path, 'ab');
+
+		if (!is_resource($handle)) {
+			throw new RuntimeException('event_log_open_failed');
+		}
 
 		try {
 			if (@fwrite($handle, $line . "\n") !== strlen($line) + 1) {
