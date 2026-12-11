@@ -32,7 +32,7 @@ function plugin_alarmmanager_version(): array {
 }
 
 function plugin_alarmmanager_install(): bool {
-	if (PHP_VERSION_ID < 80200 || !extension_loaded('openssl')) {
+	if (PHP_VERSION_ID < 80200 || !extension_loaded('openssl') || !extension_loaded('sockets')) {
 		return false;
 	}
 
@@ -46,7 +46,7 @@ function plugin_alarmmanager_install(): bool {
 }
 
 function plugin_alarmmanager_check_config(): bool {
-	$ready            = PHP_VERSION_ID >= 80200 && extension_loaded('openssl') && alarmmanager_key_ready() && plugin_alarmmanager_upgrade();
+	$ready            = PHP_VERSION_ID >= 80200 && extension_loaded('openssl') && extension_loaded('sockets') && alarmmanager_key_ready() && plugin_alarmmanager_upgrade();
 	static $scheduled = false;
 
 	if ($ready && !$scheduled && alarmmanager_local_poller() === 1) {

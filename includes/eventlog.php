@@ -145,19 +145,19 @@ function alarmmanager_event_log_write(array $event): void {
  */
 function alarmmanager_event_log_append(string $path, string $line, int $max_bytes): void {
 	// A dedicated lock file sidesteps the hazard of locking a handle whose
-	// underlying inode rotate() then renames out from under it. It lives in a
-	// private directory under the system temp directory rather than beside the
-	// log, so a destination whose directory allows appending to one pre-existing
-	// file but nothing else still works, and another local user cannot plant a
-	// link at its name.
-	$lock = @fopen(alarmmanager_event_log_lock_directory() . '/' . hash('sha256', $path) . '.lock', 'cb');
+	// underlying inode rotate() then renames out from under it. It sits beside
+	// the log, so every account that writes the log (poller, web and workers)
+	// takes the same lock; rotation already needs that directory to be writable.
+	// It must be the regular file at its name, never a link planted there.
+	$lock_path = $path . '.lock';
+	$lock      = is_link($lock_path) ? false : @fopen($lock_path, 'cb');
 
 	if (!is_resource($lock)) {
 		throw new RuntimeException('event_log_lock_failed');
 	}
 
 	try {
-		if (!flock($lock, LOCK_EX)) {
+		if (!alarmmanager_event_log_opened_is_path($lock, $lock_path) || !flock($lock, LOCK_EX)) {
 			throw new RuntimeException('event_log_lock_failed');
 		}
 
@@ -186,27 +186,6 @@ function alarmmanager_event_log_append(string $path, string $line, int $max_byte
 	}
 }
 
-/**
- * A directory only this account can use, holding the event log lock files:
- * created 0700 on first use and refused when it is a link, is not this
- * account's, or is open to group or others.
- */
-function alarmmanager_event_log_lock_directory(): string {
-	$uid       = function_exists('posix_geteuid') ? posix_geteuid() : getmyuid();
-	$directory = sys_get_temp_dir() . '/alarmmanager-eventlog-' . $uid;
-
-	if (!is_dir($directory)) {
-		@mkdir($directory, 0700);
-	}
-	clearstatcache(true, $directory);
-	$state = @lstat($directory);
-
-	if ($state === false || ($state['mode'] & 0170000) !== 0040000 || ($state['mode'] & 0077) !== 0 || $state['uid'] !== $uid) {
-		throw new RuntimeException('event_log_lock_failed');
-	}
-
-	return $directory;
-}
 /**
  * Whether an opened handle is the regular file now named by $path, not a link
  * or another file swapped in between the path check and the open.

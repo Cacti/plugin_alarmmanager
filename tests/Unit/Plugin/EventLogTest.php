@@ -370,13 +370,19 @@ final class EventLogTest extends AlarmManagerTestCase {
 
 	public function testAppendThrowsRuntimeExceptionWhenOpenFails(): void {
 		self::alarmmanager_test_load('includes/eventlog.php');
+		// A directory at the log's name: its lock can be created, the log cannot be opened for append.
 		$directory = sys_get_temp_dir() . '/am-open-fail-' . bin2hex(random_bytes(4));
-		$missing   = $directory . '/missing/events.jsonl';
+		mkdir($directory . '/events.jsonl', 0700, true);
 
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('event_log_open_failed');
-
-		alarmmanager_event_log_append($missing, '{"ok":true}', 1024);
+		try {
+			$this->expectException(RuntimeException::class);
+			$this->expectExceptionMessage('event_log_open_failed');
+			alarmmanager_event_log_append($directory . '/events.jsonl', '{"ok":true}', 1024);
+		} finally {
+			unlink($directory . '/events.jsonl.lock');
+			rmdir($directory . '/events.jsonl');
+			rmdir($directory);
+		}
 	}
 
 	public function testAppendRefusesAHandleThatIsNotTheFileAtThePath(): void {
@@ -455,29 +461,36 @@ final class EventLogTest extends AlarmManagerTestCase {
 		}
 	}
 
-	public function testLockDirectoryIsPrivateAndRefusedWhenOpenedUp(): void {
+	public function testOneLockBesideTheLogServesEveryWriterAndRefusesALink(): void {
 		self::alarmmanager_test_load('includes/eventlog.php');
-		$existing = sys_get_temp_dir() . '/alarmmanager-eventlog-' . posix_geteuid();
-
-		// Start from no directory, as on a fresh host; it holds only lock files.
-		if (is_dir($existing)) {
-			array_map('unlink', glob($existing . '/*.lock') ?: []);
-			rmdir($existing);
-		}
-		$directory = alarmmanager_event_log_lock_directory();
-
-		$this->assertSame($existing, $directory);
-		$this->assertSame(0700, fileperms($directory) & 0777);
-		$this->assertSame(posix_geteuid(), fileowner($directory));
-
-		chmod($directory, 0750);
+		$directory = sys_get_temp_dir() . '/am-eventlog-lock-' . bin2hex(random_bytes(8));
+		mkdir($directory);
+		$path = $directory . '/events.jsonl';
 
 		try {
-			$this->expectException(RuntimeException::class);
-			$this->expectExceptionMessage('event_log_lock_failed');
-			alarmmanager_event_log_lock_directory();
+			// Writers under any account that can write the log share this lock.
+			alarmmanager_event_log_append($path, 'first', 1048576);
+			$this->assertFileExists($path . '.lock');
+
+			// A link planted at the lock's name is refused, and nothing is written.
+			unlink($path . '.lock');
+			symlink($directory . '/elsewhere', $path . '.lock');
+
+			try {
+				alarmmanager_event_log_append($path, 'second', 1048576);
+				$this->fail('A linked lock file was used.');
+			} catch (RuntimeException $error) {
+				$this->assertSame('event_log_lock_failed', $error->getMessage());
+			}
+			$this->assertSame("first\n", file_get_contents($path));
+			$this->assertFileDoesNotExist($directory . '/elsewhere');
 		} finally {
-			chmod($directory, 0700);
+			foreach ([$path, $path . '.lock'] as $file) {
+				if (is_file($file) || is_link($file)) {
+					unlink($file);
+				}
+			}
+			rmdir($directory);
 		}
 	}
 }
@@ -530,6 +543,10 @@ final class AlarmManagerSwappedStream {
 		return strlen($data);
 	}
 
+	public function stream_lock(int $operation): bool {
+		return true;
+	}
+
 	public function stream_eof(): bool {
 		return true;
 	}
@@ -537,9 +554,9 @@ final class AlarmManagerSwappedStream {
 	public function stream_close(): void {
 	}
 
-	/** @return array<int|string, int> */
+	/** @return array<int|string, int> The lock file keeps its identity; only the log was swapped. */
 	public function url_stat(string $path, int $flags): array {
-		return ['mode' => 0100644, 'size' => 0, 'dev' => 1, 'ino' => 2];
+		return ['mode' => 0100644, 'size' => 0, 'dev' => 1, 'ino' => str_ends_with($path, '.lock') ? 1 : 2];
 	}
 
 	/** @return array<int|string, int> */
