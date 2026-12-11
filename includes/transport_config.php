@@ -228,6 +228,7 @@ function alarmmanager_transport_configuration(string $type, $settings): array {
 			throw new InvalidArgumentException('invalid_recipients');
 		}
 		$result['html']        = alarmmanager_config_bool($settings['html'] ?? false);
+		require_once(__DIR__ . '/email_boundary.php');
 		$result['attachments'] = alarmmanager_config_list($settings['attachments'] ?? [], 8);
 
 		foreach ($result['attachments'] as &$attachment) {
@@ -253,7 +254,7 @@ function alarmmanager_transport_configuration(string $type, $settings): array {
 			}
 
 			// Attachments carry their data; a file path would mail whatever file it names.
-			if (!is_string($attachment['attachment'] ?? null) || str_starts_with($attachment['attachment'], '/') || !in_array($attachment['inline'] ?? 'attachment', ['inline', 'attachment'], true) || !in_array($attachment['encoding'] ?? 'base64', ['base64', 'quoted-printable', '8bit', '7bit', 'binary'], true)) {
+			if (!is_string($attachment['attachment'] ?? null) || alarmmanager_email_attachment_is_file($attachment['attachment']) || !in_array($attachment['inline'] ?? 'attachment', ['inline', 'attachment'], true) || !in_array($attachment['encoding'] ?? 'base64', ['base64', 'quoted-printable', '8bit', '7bit', 'binary'], true)) {
 				throw new InvalidArgumentException('invalid_attachment');
 			}
 		} unset($attachment);

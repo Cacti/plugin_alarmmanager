@@ -324,6 +324,13 @@ function alarmmanager_admin_action(#[\SensitiveParameter] array $input): string 
 	if ($action === 'credential_save') {
 		$id     = alarmmanager_admin_int($input['id'] ?? null);
 		$record = alarmmanager_admin_credential($input) ?? ['headers' => []];
+
+		// A secret URL replaces the destination URL only where the destination was set up for one.
+		$stored = alarmmanager_db_row('SELECT definition FROM plugin_alarmmanager_transports WHERE endpoint_id = ?', [$id]);
+
+		if (isset($record['secret_url']) && (json_decode($stored['definition'] ?? '{}', true, 24)['url'] ?? '') !== 'https://secret-url.invalid') {
+			throw new InvalidArgumentException('invalid_secret_url_transport');
+		}
 		alarmmanager_save_credential($id, $record);
 
 		return 'Credential saved. Existing values are never displayed.';

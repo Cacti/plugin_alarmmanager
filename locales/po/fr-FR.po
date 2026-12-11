@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-10 21:16-0500\n"
+"POT-Creation-Date: 2026-11-02 13:02-0500\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: French <https://translate.cacti.net/projects/cacti/core/fr/>\n"
@@ -760,7 +760,7 @@ msgstr "Authentification"
 msgid "Authentication type"
 msgstr "Type d'authentification"
 
-#: includes/admin_view.php:651
+#: includes/admin_view.php:649
 msgid "Saved credentials are encrypted and never displayed. New values replace the saved credential record."
 msgstr "Les identifiants enregistrés sont chiffrés et ne sont jamais affichés. Les nouvelles valeurs remplacent l'enregistrement d'identifiant existant."
 

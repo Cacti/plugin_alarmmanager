@@ -49,10 +49,22 @@ final class HttpDestinationTest extends AlarmManagerTestCase {
 
 		$this->assertSame(['hooks.example.test:8443:10.0.0.5,[2001:db8::5]'], alarmmanager_http_destination('https://hooks.example.test:8443/x'));
 		$this->assertSame(['hooks.example.test:443:10.0.0.5,[2001:db8::5]'], alarmmanager_http_destination('https://hooks.example.test/x'));
-		$this->assertSame([], alarmmanager_http_destination('https://unresolved.example.test/x'), 'An unresolved name is left to curl to report.');
 		$this->assertSame([], alarmmanager_http_destination('https://[2001:db8::7]/x'), 'An address literal needs no pin.');
 	}
 
+	public function testAnUnresolvedNameIsRetriedRatherThanLeftToAnUncheckedLookup(): void {
+		$GLOBALS['alarmmanager_http_resolver']      = static fn (string $name): array => [];
+		$GLOBALS['alarmmanager_test_query_handler'] = static fn ($sql) => str_contains($sql, 'plugin_alarmmanager_transports') ? [['definition' => json_encode(['url' => 'https://unresolved.example.test/x'])]] : [];
+		$event                                      = alarmmanager_validate_event(json_decode(file_get_contents(__DIR__ . '/../../../examples/event.json'), true));
+
+		$this->assertSame(['outcome' => 'retry', 'code' => 'http_network_error'], alarmmanager_http_transport($event, ['id' => 9, 'type' => 'restapi', 'timeout_seconds' => 1], 'key'));
+	}
+
+	public function testRefusesAZoneScopedAddressLiteral(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('http_destination_blocked');
+		alarmmanager_http_destination('https://[fe80::1%25eth0]/x');
+	}
 	public function testRefusesANameWithAnyMetadataAnswer(): void {
 		$GLOBALS['alarmmanager_http_resolver'] = static fn (string $name): array => ['10.0.0.5', '169.254.169.254'];
 

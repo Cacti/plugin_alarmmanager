@@ -1303,6 +1303,8 @@
 				form.querySelector('[name=type]').value = preset.type;
 				if (!form.querySelector('[name=type]').value) form.querySelector('[name=type]').value = 'restapi';
 				form.querySelector('[name=url]').value = transport.url;
+				// A previous Secret URL choice must not leave the next provider's URL locked.
+				form.querySelector('[name=url]').readOnly = Boolean(transport.teams_workflow);
 				form.querySelector('[name=http_method]').value = transport.method || 'POST';
 				form.querySelector('[name=allow_http]').checked = false;
 				form.querySelector('[name=enabled]').checked = false;

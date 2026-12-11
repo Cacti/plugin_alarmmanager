@@ -330,6 +330,20 @@ final class ChangedPathsTest extends AlarmManagerTestCase {
 					}
 				}
 			}
+
+			// The Credentials page cannot turn a destination with a visible URL into a secret one.
+			$inner = $GLOBALS['alarmmanager_test_query_handler'];
+
+			foreach (['https://visible.example.test/hook' => 'invalid_secret_url_transport', 'https://secret-url.invalid' => null] as $visible => $code) {
+				$GLOBALS['alarmmanager_test_query_handler'] = static fn ($sql) => str_contains($sql, 'FROM plugin_alarmmanager_transports') ? [['definition' => json_encode(['url' => $visible])]] : $inner($sql);
+
+				try {
+					$this->assertSame('Credential saved. Existing values are never displayed.', alarmmanager_admin_action(['action' => 'credential_save', 'id' => 7, 'auth_type' => 'secret_url', 'secret_url' => $secret]));
+					$this->assertNull($code, 'A secret URL was saved for ' . $visible);
+				} catch (InvalidArgumentException $error) {
+					$this->assertSame($code, $error->getMessage());
+				}
+			}
 			$GLOBALS['alarmmanager_test_query_handler'] = $query_handler;
 			$GLOBALS['alarmmanager_test_cell_handler']  = $cell_handler;
 

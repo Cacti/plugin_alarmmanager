@@ -123,17 +123,18 @@ final class EmailHtmlTest extends AlarmManagerTestCase {
 				$this->assertSame('invalid_attachment', $error->getMessage());
 			}
 
-			// A relative name passes the save check but is refused before the mail child runs.
-			$definition['attachments']                  = [['attachment' => 'secret.php']];
-			$GLOBALS['alarmmanager_test_query_handler'] = static fn () => [['definition' => json_encode($definition)]];
-			$event                                      = alarmmanager_validate_event(json_decode(file_get_contents(__DIR__ . '/../../../examples/event.json'), true));
+			// A relative name is resolved like Cacti's mailer would, from the working directory.
+			$definition['attachments'] = [['attachment' => 'secret.php']];
 
 			try {
-				alarmmanager_email_transport($event, ['id' => 1, 'type' => 'email', 'timeout_seconds' => 5], str_repeat('6', 64));
-				$this->fail('A relative file path attachment was handed to the mail child.');
+				alarmmanager_transport_configuration('email', $definition);
+				$this->fail('A relative file path attachment was saved.');
 			} catch (InvalidArgumentException $error) {
-				$this->assertSame('email_attachment_invalid', $error->getMessage());
+				$this->assertSame('invalid_attachment', $error->getMessage());
 			}
+
+			$definition['attachments'] = [['attachment' => 'fixture content', 'filename' => 'note.txt']];
+			$this->assertSame('fixture content', alarmmanager_transport_configuration('email', $definition)['attachments'][0]['attachment'], 'Attachment data is kept.');
 		} finally {
 			chdir($cwd);
 			unlink($directory . '/secret.php');

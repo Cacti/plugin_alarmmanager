@@ -133,7 +133,7 @@ function alarmmanager_http_transport(array $event, array $endpoint, string $idem
 
 		if (!empty($settings['teams_workflow'])) {
 			$target['url'] = alarmmanager_teams_webhook_url($credential);
-		} elseif (isset($credential['secret_url']) || $target['url'] === 'https://secret-url.invalid') {
+		} elseif ($target['url'] === 'https://secret-url.invalid') {
 			$target['url'] = alarmmanager_secret_url($credential);
 		}
 
@@ -153,6 +153,8 @@ function alarmmanager_http_transport(array $event, array $endpoint, string $idem
 		$resolve = alarmmanager_http_destination($target['url']);
 	} catch (InvalidArgumentException) {
 		return ['outcome' => 'failure', 'code' => 'http_destination_blocked'];
+	} catch (RuntimeException) {
+		return ['outcome' => 'retry', 'code' => 'http_network_error'];
 	}
 	$curl         = curl_init();
 	$body         = '';
@@ -232,6 +234,11 @@ function alarmmanager_http_destination(string $url): array {
 	$host  = trim((string) ($parts['host'] ?? ''), '[]');
 	$port  = (int) ($parts['port'] ?? (strtolower((string) ($parts['scheme'] ?? '')) === 'http' ? 80 : 443));
 
+	// A zone-scoped or malformed address literal is never a host name.
+	if (preg_match('/[:%]/', $host) && filter_var($host, FILTER_VALIDATE_IP) === false) {
+		throw new InvalidArgumentException('http_destination_blocked');
+	}
+
 	if (filter_var($host, FILTER_VALIDATE_IP) !== false) {
 		$addresses = [$host];
 	} else {
@@ -249,8 +256,13 @@ function alarmmanager_http_destination(string $url): array {
 		}
 	}
 
-	if (!$addresses || filter_var($host, FILTER_VALIDATE_IP) !== false) {
+	if (filter_var($host, FILTER_VALIDATE_IP) !== false) {
 		return [];
+	}
+
+	// Without a checked address cURL would resolve the name again, unchecked; try again later.
+	if (!$addresses) {
+		throw new RuntimeException('http_destination_unresolved');
 	}
 
 	return [$host . ':' . $port . ':' . implode(',', array_map(static fn (string $address): string => str_contains($address, ':') ? '[' . $address . ']' : $address, $addresses))];
@@ -267,7 +279,8 @@ function alarmmanager_http_address_blocked(string $address): bool {
 		$packed = substr($packed, 12);
 	}
 
-	foreach (['0.0.0.0/8', '169.254.0.0/16', '100.100.100.200/32', '::/128', 'fe80::/10', 'fd00:ec2::254/128'] as $range) {
+	// Deny-list of addresses a destination must never reach; matched, never connected to.
+	foreach (['0.0.0.0/8', '169.254.0.0/16', '100.100.100.200/32', '::/128', 'fe80::/10', 'fd00:ec2::254/128'] as $range) { // NOSONAR
 		[$network, $bits] = explode('/', $range);
 		$network          = (string) inet_pton($network);
 		$bytes            = intdiv((int) $bits, 8);
@@ -290,13 +303,6 @@ function alarmmanager_email_transport(array $event, array $endpoint, string $ide
 		throw new InvalidArgumentException('email_payload_invalid');
 	}
 
-	require_once(__DIR__ . '/email_boundary.php');
-
-	foreach ($settings['attachments'] as $attachment) {
-		if (alarmmanager_email_attachment_is_file($attachment)) {
-			throw new InvalidArgumentException('email_attachment_invalid');
-		}
-	}
 	$message = ['to' => $settings['to'], 'from' => $settings['from'], 'subject' => $payload->subject, 'body' => $payload->body, 'attachments' => $settings['attachments'], 'html' => $settings['html'], 'idempotency' => $idempotency];
 	$command = [PHP_BINARY];
 

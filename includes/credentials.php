@@ -65,8 +65,9 @@ function alarmmanager_key_value(bool $lock = false, mixed $connection = false): 
 
 /**
  * Move a pre-1.0 key from user 1, where resetting that user's Cacti profile
- * deletes it, to its owner-0 row. The old row is removed only once the new one
- * holds the same value; a conflicting pair is left for the administrator.
+ * deletes it, to its owner-0 row. The old row is removed once the new one
+ * holds the same value; when the move does not land this throws, so nothing
+ * writes a new key to a row that does not exist.
  */
 function alarmmanager_key_migrate(): void {
 	$current = db_fetch_cell_prepared('SELECT value FROM settings_user WHERE user_id = ? AND name = ?', [ALARMMANAGER_KEY_OWNER, 'alarmmanager_key'], '', false);
@@ -81,9 +82,11 @@ function alarmmanager_key_migrate(): void {
 	}
 	db_execute_prepared('INSERT IGNORE INTO settings_user (user_id, name, value) VALUES (?, ?, ?)', [ALARMMANAGER_KEY_OWNER, 'alarmmanager_key', $legacy], false);
 
-	if (db_fetch_cell_prepared('SELECT value FROM settings_user WHERE user_id = ? AND name = ?', [ALARMMANAGER_KEY_OWNER, 'alarmmanager_key'], '', false) === $legacy) {
-		db_execute_prepared('DELETE FROM settings_user WHERE user_id = ? AND name = ?', [1, 'alarmmanager_key'], false);
+	// A rotation or restore would otherwise write its new key to a row that does not exist.
+	if (db_fetch_cell_prepared('SELECT value FROM settings_user WHERE user_id = ? AND name = ?', [ALARMMANAGER_KEY_OWNER, 'alarmmanager_key'], '', false) !== $legacy) {
+		throw new RuntimeException('Alarm Manager credential key could not be moved.');
 	}
+	db_execute_prepared('DELETE FROM settings_user WHERE user_id = ? AND name = ?', [1, 'alarmmanager_key'], false);
 }
 
 /**

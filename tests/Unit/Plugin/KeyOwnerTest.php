@@ -81,6 +81,28 @@ final class KeyOwnerTest extends AlarmManagerTestCase {
 		$this->assertSame(32, strlen(base64_decode(self::$rows[0], true)));
 	}
 
+	public function testRotationStopsWhenThePreReleaseKeyCannotBeMoved(): void {
+		self::alarmmanager_test_load('includes/credentials.php');
+		$legacy                                       = base64_encode(random_bytes(32));
+		self::$rows                                   = [1 => $legacy];
+		$GLOBALS['alarmmanager_test_query_handler']   = static fn () => [];
+		$writes                                       = [];
+		$GLOBALS['alarmmanager_test_execute_handler'] = static function ($sql) use (&$writes) {
+			$writes[] = $sql;
+
+			// The owner-0 insert does not land.
+			return !str_starts_with($sql, 'INSERT IGNORE INTO settings_user');
+		};
+
+		try {
+			alarmmanager_rotate_key();
+			$this->fail('Rotation went ahead without a place to store its key.');
+		} catch (RuntimeException $error) {
+			$this->assertSame('Alarm Manager credential key could not be moved.', $error->getMessage());
+		}
+		$this->assertSame([1 => $legacy], self::$rows);
+		$this->assertSame([], array_values(array_filter($writes, static fn ($sql) => str_starts_with($sql, 'UPDATE'))), 'No credential or key was rewritten.');
+	}
 	public function testMainPollerReadsAnUnmigratedCollectorsKeyFromItsPreReleaseRow(): void {
 		self::alarmmanager_test_load('includes/replication.php');
 		$GLOBALS['config']['poller_id']             = 1;
