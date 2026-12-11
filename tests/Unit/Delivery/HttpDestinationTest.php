@@ -81,6 +81,14 @@ final class HttpDestinationTest extends AlarmManagerTestCase {
 		$this->assertStringContainsString('127.0.0.1', $pins[0]);
 	}
 
+	public function testDefaultResolverFindsIpv6OnlyHostsEntries(): void {
+		// Debian and Ubuntu name ::1 only as ip6-localhost; DNS lookups alone would miss it.
+		if (!preg_match('/^::1\s.*\bip6-localhost\b/m', (string) @file_get_contents('/etc/hosts'))) {
+			$this->markTestSkipped('/etc/hosts has no IPv6-only ip6-localhost entry.');
+		}
+
+		$this->assertSame(['ip6-localhost:443:[::1]'], alarmmanager_http_destination('https://ip6-localhost/x'));
+	}
 	public function testDeliveryConnectsToThePinnedAddress(): void {
 		// A listener that never answers: reaching it ends in a timeout, not a name lookup failure.
 		$server = stream_socket_server('tcp://127.0.0.1:0');

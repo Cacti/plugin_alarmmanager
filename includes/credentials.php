@@ -53,6 +53,7 @@ if (!defined('ALARMMANAGER_KEY_OWNER')) {
  * @param mixed $connection A Cacti database connection, or false for the default.
  */
 function alarmmanager_key_value(bool $lock = false, mixed $connection = false): mixed {
+	alarmmanager_secret_guard();
 	$sql   = 'SELECT value FROM settings_user WHERE user_id = ? AND name = ?' . ($lock ? ' FOR UPDATE' : '');
 	$value = db_fetch_cell_prepared($sql, [ALARMMANAGER_KEY_OWNER, 'alarmmanager_key'], '', false, $connection);
 
@@ -70,6 +71,8 @@ function alarmmanager_key_value(bool $lock = false, mixed $connection = false): 
  * writes a new key to a row that does not exist.
  */
 function alarmmanager_key_migrate(): void {
+	// SQL flow tracing logs query results, the key included.
+	alarmmanager_secret_guard();
 	$current = db_fetch_cell_prepared('SELECT value FROM settings_user WHERE user_id = ? AND name = ?', [ALARMMANAGER_KEY_OWNER, 'alarmmanager_key'], '', false);
 
 	if (is_string($current) && $current !== '') {

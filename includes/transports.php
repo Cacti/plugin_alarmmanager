@@ -243,9 +243,16 @@ function alarmmanager_http_destination(string $url): array {
 		$addresses = [$host];
 	} else {
 		$resolver  = $GLOBALS['alarmmanager_http_resolver'] ?? static function (string $name): array {
-			$ipv6 = @dns_get_record($name, DNS_AAAA);
+			// getaddrinfo(): the system resolver, /etc/hosts and NSS included, for both address families.
+			$found     = @socket_addrinfo_lookup($name, null, ['ai_socktype' => SOCK_STREAM]);
+			$addresses = [];
 
-			return [...(@gethostbynamel($name) ?: []), ...array_column(is_array($ipv6) ? $ipv6 : [], 'ipv6')];
+			foreach (is_array($found) ? $found : [] as $info) {
+				$address     = socket_addrinfo_explain($info)['ai_addr'] ?? [];
+				$addresses[] = $address['sin6_addr'] ?? $address['sin_addr'] ?? '';
+			}
+
+			return array_values(array_unique(array_filter($addresses)));
 		};
 		$addresses = $resolver($host);
 	}
