@@ -40,6 +40,58 @@ function alarmmanager_decode_key(#[\SensitiveParameter] $encoded): string {
 	return $key;
 }
 
+// The settings_user owner of the credential key. User 0 is no Cacti account,
+// so no profile reset, user deletion or user copy removes the key.
+if (!defined('ALARMMANAGER_KEY_OWNER')) {
+	define('ALARMMANAGER_KEY_OWNER', 0);
+}
+
+/**
+ * The stored credential key, read from its owner-0 row or, on an install not
+ * yet migrated (including a collector read by the main poller), from the
+ * pre-1.0 row of user 1.
+ * @param mixed $connection A Cacti database connection, or false for the default.
+ */
+function alarmmanager_key_value(bool $lock = false, mixed $connection = false): mixed {
+	alarmmanager_secret_guard();
+	$sql   = 'SELECT value FROM settings_user WHERE user_id = ? AND name = ?' . ($lock ? ' FOR UPDATE' : '');
+	$value = db_fetch_cell_prepared($sql, [ALARMMANAGER_KEY_OWNER, 'alarmmanager_key'], '', false, $connection);
+
+	if ($value === false || $value === null || $value === '') {
+		$value = db_fetch_cell_prepared($sql, [1, 'alarmmanager_key'], '', false, $connection);
+	}
+
+	return $value;
+}
+
+/**
+ * Move a pre-1.0 key from user 1, where resetting that user's Cacti profile
+ * deletes it, to its owner-0 row. The old row is removed once the new one
+ * holds the same value; when the move does not land this throws, so nothing
+ * writes a new key to a row that does not exist.
+ */
+function alarmmanager_key_migrate(): void {
+	// SQL flow tracing logs query results, the key included.
+	alarmmanager_secret_guard();
+	$current = db_fetch_cell_prepared('SELECT value FROM settings_user WHERE user_id = ? AND name = ?', [ALARMMANAGER_KEY_OWNER, 'alarmmanager_key'], '', false);
+
+	if (is_string($current) && $current !== '') {
+		return;
+	}
+	$legacy = db_fetch_cell_prepared('SELECT value FROM settings_user WHERE user_id = ? AND name = ?', [1, 'alarmmanager_key'], '', false);
+
+	if (!is_string($legacy) || $legacy === '') {
+		return;
+	}
+	db_execute_prepared('INSERT IGNORE INTO settings_user (user_id, name, value) VALUES (?, ?, ?)', [ALARMMANAGER_KEY_OWNER, 'alarmmanager_key', $legacy], false);
+
+	// A rotation or restore would otherwise write its new key to a row that does not exist.
+	if (db_fetch_cell_prepared('SELECT value FROM settings_user WHERE user_id = ? AND name = ?', [ALARMMANAGER_KEY_OWNER, 'alarmmanager_key'], '', false) !== $legacy) {
+		throw new RuntimeException('Alarm Manager credential key could not be moved.');
+	}
+	db_execute_prepared('DELETE FROM settings_user WHERE user_id = ? AND name = ?', [1, 'alarmmanager_key'], false);
+}
+
 /**
  * Servcheck-style settings_user storage, with explicit installation ownership.
  * INSERT IGNORE prevents concurrent setup calls from replacing the winning key.
@@ -51,7 +103,8 @@ function alarmmanager_setup_key(): void {
 	if (!empty($config['DEBUG_SQL_FLOW'])) {
 		throw new RuntimeException('Disable SQL flow tracing before credential-key setup.');
 	}
-	$encoded = db_fetch_cell_prepared('SELECT value FROM settings_user WHERE user_id = ? AND name = ?', [1, 'alarmmanager_key'], '', false);
+	alarmmanager_key_migrate();
+	$encoded = alarmmanager_key_value();
 
 	if ($encoded === false || $encoded === null) {
 		$credential_tables = db_fetch_cell_prepared("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'plugin_alarmmanager_credentials'", [], '', false);
@@ -66,10 +119,10 @@ function alarmmanager_setup_key(): void {
 		}
 		$candidate = base64_encode(random_bytes(32));
 
-		if (!db_execute_prepared('INSERT IGNORE INTO settings_user (user_id, name, value) VALUES (?, ?, ?)', [1, 'alarmmanager_key', $candidate], false)) {
+		if (!db_execute_prepared('INSERT IGNORE INTO settings_user (user_id, name, value) VALUES (?, ?, ?)', [ALARMMANAGER_KEY_OWNER, 'alarmmanager_key', $candidate], false)) {
 			throw new RuntimeException('Alarm Manager credential key could not be stored.');
 		}
-		$encoded = db_fetch_cell_prepared('SELECT value FROM settings_user WHERE user_id = ? AND name = ?', [1, 'alarmmanager_key'], '', false);
+		$encoded = alarmmanager_key_value();
 	}
 
 	alarmmanager_decode_key($encoded);
@@ -83,7 +136,8 @@ function alarmmanager_key_ready(): bool {
 	}
 
 	try {
-		alarmmanager_decode_key(db_fetch_cell_prepared('SELECT value FROM settings_user WHERE user_id = ? AND name = ?', [1, 'alarmmanager_key'], '', false));
+		alarmmanager_key_migrate();
+		alarmmanager_decode_key(alarmmanager_key_value());
 
 		return true;
 	} catch (RuntimeException) {
@@ -101,14 +155,14 @@ function alarmmanager_secret_guard(): void {
 function alarmmanager_secret_key(bool $lock = false): string {
 	alarmmanager_secret_guard();
 
-	return alarmmanager_decode_key(db_fetch_cell_prepared('SELECT value FROM settings_user WHERE user_id = ? AND name = ?' . ($lock ? ' FOR UPDATE' : ''), [1, 'alarmmanager_key'], '', false));
+	return alarmmanager_decode_key(alarmmanager_key_value($lock));
 }
 /** @return list<string> Endpoint types that may hold an encrypted credential record. */
 function alarmmanager_credential_types(): array {
 	return ['restapi', 'webhook', 'snmptrap'];
 }
 function alarmmanager_credential_validate(#[\SensitiveParameter] array $record): array {
-	alarmmanager_event_keys($record, ['headers', 'basic', 'teams_webhook_url', 'provider_token', 'snmp']);
+	alarmmanager_event_keys($record, ['headers', 'basic', 'teams_webhook_url', 'provider_token', 'snmp', 'secret_url']);
 	$headers = $record['headers'] ?? [];
 
 	if (!is_array($headers) || count($headers) > 32) {
@@ -190,6 +244,17 @@ function alarmmanager_credential_validate(#[\SensitiveParameter] array $record):
 		$result['teams_webhook_url'] = $url;
 	}
 
+	if (array_key_exists('secret_url', $record)) {
+		$url   = $record['secret_url'];
+		$parts = is_string($url) ? parse_url($url) : false;
+
+		// Headers and Basic authentication may accompany a secret URL, such as an API-key header.
+		if (!$parts || strlen($url) > 4096 || ($parts['scheme'] ?? '') !== 'https' || ($parts['host'] ?? '') === '' || isset($parts['user']) || isset($parts['pass']) || isset($parts['fragment']) || preg_match('/[\x00-\x20\x7f]/', $url) || isset($record['teams_webhook_url']) || isset($record['provider_token']) || isset($record['snmp'])) {
+			throw new InvalidArgumentException('invalid_secret_url');
+		}
+		$result['secret_url'] = $url;
+	}
+
 	if (strlen(json_encode($result, JSON_THROW_ON_ERROR)) > 65536) {
 		throw new InvalidArgumentException('credential_limit');
 	}
@@ -207,6 +272,18 @@ function alarmmanager_teams_webhook_url(#[\SensitiveParameter] ?array $credentia
 	}
 
 	return $credential['teams_webhook_url'];
+}
+/**
+ * Resolve only from the protected credential record; the transport keeps a placeholder URL.
+ * @param  array<string, mixed>|null $credential
+ * @return non-empty-string
+ */
+function alarmmanager_secret_url(#[\SensitiveParameter] ?array $credential): string {
+	if (empty($credential['secret_url'])) {
+		throw new InvalidArgumentException('secret_url_missing');
+	}
+
+	return $credential['secret_url'];
 }
 function alarmmanager_encrypt_credential(#[\SensitiveParameter] array $record, int $endpoint_id, #[\SensitiveParameter] string $key): string {
 	if ($endpoint_id < 1 || strlen($key) !== 32) {
@@ -281,6 +358,8 @@ function alarmmanager_load_credential(int $endpoint_id): array {
 }
 function alarmmanager_rotate_key(): void {
 	alarmmanager_transaction(function (): void {
+		// The new key is written to the owner-0 row, so a pre-1.0 row must be moved first.
+		alarmmanager_key_migrate();
 		$old  = alarmmanager_secret_key(true);
 		$new  = random_bytes(32);
 		$rows = alarmmanager_db_rows('SELECT endpoint_id, ciphertext FROM plugin_alarmmanager_credentials ORDER BY endpoint_id LIMIT 1001 FOR UPDATE');
@@ -294,7 +373,7 @@ function alarmmanager_rotate_key(): void {
 			$plain = alarmmanager_decrypt_credential($row['ciphertext'], $id, $old);
 			alarmmanager_db_write('UPDATE plugin_alarmmanager_credentials SET ciphertext = ?, updated_at = UTC_TIMESTAMP(6) WHERE endpoint_id = ?', [alarmmanager_encrypt_credential($plain, $id, $new), $id]);
 		}
-		alarmmanager_db_write('UPDATE settings_user SET value = ? WHERE user_id = ? AND name = ?', [base64_encode($new), 1, 'alarmmanager_key']);
+		alarmmanager_db_write('UPDATE settings_user SET value = ? WHERE user_id = ? AND name = ?', [base64_encode($new), ALARMMANAGER_KEY_OWNER, 'alarmmanager_key']);
 	});
 }
 function alarmmanager_credential_backup(): array {
@@ -340,8 +419,9 @@ function alarmmanager_credential_restore(#[\SensitiveParameter] array $bundle, #
 	}
 	alarmmanager_transaction(function () use ($bundle, $encoded_key): void {
 		// Lock canonical key row even when recovering a missing key.
-		alarmmanager_db_write('INSERT IGNORE INTO settings_user (user_id, name, value) VALUES (?, ?, ?)', [1, 'alarmmanager_key', $encoded_key]);
-		alarmmanager_db_row('SELECT value FROM settings_user WHERE user_id = ? AND name = ? FOR UPDATE', [1, 'alarmmanager_key']);
+		alarmmanager_key_migrate();
+		alarmmanager_db_write('INSERT IGNORE INTO settings_user (user_id, name, value) VALUES (?, ?, ?)', [ALARMMANAGER_KEY_OWNER, 'alarmmanager_key', $encoded_key]);
+		alarmmanager_db_row('SELECT value FROM settings_user WHERE user_id = ? AND name = ? FOR UPDATE', [ALARMMANAGER_KEY_OWNER, 'alarmmanager_key']);
 
 		foreach ($bundle['credentials'] as $row) {
 			if (!alarmmanager_db_row('SELECT id FROM plugin_alarmmanager_endpoints WHERE id = ? AND type IN (' . implode(', ', array_fill(0, count(alarmmanager_credential_types()), '?')) . ')', [$row['endpoint_id'], ...alarmmanager_credential_types()])) {
@@ -354,6 +434,6 @@ function alarmmanager_credential_restore(#[\SensitiveParameter] array $bundle, #
 		foreach ($bundle['credentials'] as $row) {
 			alarmmanager_db_write('INSERT INTO plugin_alarmmanager_credentials (endpoint_id, ciphertext, updated_at) VALUES (?, ?, UTC_TIMESTAMP(6))', [$row['endpoint_id'], $row['ciphertext']]);
 		}
-		alarmmanager_db_write('UPDATE settings_user SET value = ? WHERE user_id = ? AND name = ?', [$encoded_key, 1, 'alarmmanager_key']);
+		alarmmanager_db_write('UPDATE settings_user SET value = ? WHERE user_id = ? AND name = ?', [$encoded_key, ALARMMANAGER_KEY_OWNER, 'alarmmanager_key']);
 	});
 }

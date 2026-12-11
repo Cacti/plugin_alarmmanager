@@ -27,16 +27,16 @@ final class SetupTest extends AlarmManagerTestCase {
 		self::alarmmanager_test_load('setup.php');
 
 		$this->assertTrue(plugin_alarmmanager_install(), 'Installation failed.');
-		$key = $GLOBALS['alarmmanager_test_store']['1:alarmmanager_key'];
+		$key = $GLOBALS['alarmmanager_test_store']['0:alarmmanager_key'];
 		$this->assertSame(32, strlen(alarmmanager_decode_key($key)), 'Key length must be 256 bits.');
 		$this->assertTrue(plugin_alarmmanager_install(), 'Repeat install failed.');
-		$this->assertSame($key, $GLOBALS['alarmmanager_test_store']['1:alarmmanager_key'], 'Repeat install changed the key.');
+		$this->assertSame($key, $GLOBALS['alarmmanager_test_store']['0:alarmmanager_key'], 'Repeat install changed the key.');
 		$this->assertTrue(plugin_alarmmanager_upgrade(), 'Upgrade readiness failed.');
-		$this->assertSame($key, $GLOBALS['alarmmanager_test_store']['1:alarmmanager_key'], 'Upgrade changed the key.');
+		$this->assertSame($key, $GLOBALS['alarmmanager_test_store']['0:alarmmanager_key'], 'Upgrade changed the key.');
 		$this->assertSame([], array_diff($GLOBALS['alarmmanager_test_hooks'], ['config_arrays', 'config_settings', 'settings_bottom', 'global_settings_update', 'draw_navigation_text', 'alarmmanager_submit', 'admin_alert', 'poller_bottom', 'replicate_out', 'top_header_tabs', 'top_graph_header_tabs']), 'Unexpected producer/poller hook.');
 		$this->assertCount(11, array_unique($GLOBALS['alarmmanager_test_hooks']));
 		plugin_alarmmanager_uninstall();
-		$this->assertSame($key, $GLOBALS['alarmmanager_test_store']['1:alarmmanager_key'], 'Uninstall removed the key.');
+		$this->assertSame($key, $GLOBALS['alarmmanager_test_store']['0:alarmmanager_key'], 'Uninstall removed the key.');
 	}
 
 	public function testCurrentVersionRepairsMissingAdminAlertRegistration(): void {
@@ -44,25 +44,25 @@ final class SetupTest extends AlarmManagerTestCase {
 		$this->assertTrue(plugin_alarmmanager_install());
 		$GLOBALS['alarmmanager_test_version'] = plugin_alarmmanager_version()['version'];
 		$GLOBALS['alarmmanager_test_schema']  = 14;
-		$key                                  = $GLOBALS['alarmmanager_test_store']['1:alarmmanager_key'];
+		$key                                  = $GLOBALS['alarmmanager_test_store']['0:alarmmanager_key'];
 		$GLOBALS['alarmmanager_test_hooks']   = array_values(array_diff($GLOBALS['alarmmanager_test_hooks'], ['admin_alert']));
 		$this->assertTrue(plugin_alarmmanager_upgrade());
 		$this->assertContains('admin_alert', $GLOBALS['alarmmanager_test_hooks']);
-		$this->assertSame($key, $GLOBALS['alarmmanager_test_store']['1:alarmmanager_key']);
+		$this->assertSame($key, $GLOBALS['alarmmanager_test_store']['0:alarmmanager_key']);
 		$this->assertTrue(plugin_alarmmanager_upgrade());
-		unset($GLOBALS['alarmmanager_test_store']['1:alarmmanager_key']);
+		unset($GLOBALS['alarmmanager_test_store']['0:alarmmanager_key']);
 		$this->assertFalse(plugin_alarmmanager_upgrade(), 'Current-version repair must not recreate a lost encryption key.');
 	}
 
 	public function testCurrentPluginVersionUpgradesOlderSchema(): void {
 		self::alarmmanager_test_load('setup.php');
 		$this->assertTrue(plugin_alarmmanager_install());
-		$key                                  = $GLOBALS['alarmmanager_test_store']['1:alarmmanager_key'];
+		$key                                  = $GLOBALS['alarmmanager_test_store']['0:alarmmanager_key'];
 		$GLOBALS['alarmmanager_test_version'] = plugin_alarmmanager_version()['version'];
 		$GLOBALS['alarmmanager_test_schema']  = 6;
 		$this->assertTrue(plugin_alarmmanager_upgrade());
 		$this->assertSame(14, $GLOBALS['alarmmanager_test_schema']);
-		$this->assertSame($key, $GLOBALS['alarmmanager_test_store']['1:alarmmanager_key']);
+		$this->assertSame($key, $GLOBALS['alarmmanager_test_store']['0:alarmmanager_key']);
 	}
 
 	public function testMalformedKeysAreRejected(): void {
@@ -79,7 +79,7 @@ final class SetupTest extends AlarmManagerTestCase {
 			$this->assertTrue($rejected, 'Malformed key was accepted.');
 		}
 
-		$GLOBALS['alarmmanager_test_store']['1:alarmmanager_key'] = 'broken';
+		$GLOBALS['alarmmanager_test_store']['0:alarmmanager_key'] = 'broken';
 		$this->assertFalse(plugin_alarmmanager_check_config(), 'Malformed persisted key enabled plugin.');
 		$rejected = false;
 
@@ -88,7 +88,7 @@ final class SetupTest extends AlarmManagerTestCase {
 		} catch (RuntimeException $error) {
 			$rejected = true;
 		}
-		$this->assertTrue($rejected && $GLOBALS['alarmmanager_test_store']['1:alarmmanager_key'] === 'broken', 'Setup replaced a malformed key.');
+		$this->assertTrue($rejected && $GLOBALS['alarmmanager_test_store']['0:alarmmanager_key'] === 'broken', 'Setup replaced a malformed key.');
 
 		$GLOBALS['alarmmanager_test_store']       = [];
 		$GLOBALS['alarmmanager_test_credentials'] = 1;
@@ -131,10 +131,25 @@ final class SetupTest extends AlarmManagerTestCase {
 
 		$GLOBALS['alarmmanager_test_store'] = [];
 		$this->assertTrue(plugin_alarmmanager_install(), 'Install with fresh store failed.');
-		$key                                = $GLOBALS['alarmmanager_test_store']['1:alarmmanager_key'];
+		$key                                = $GLOBALS['alarmmanager_test_store']['0:alarmmanager_key'];
 		$GLOBALS['alarmmanager_test_store'] = [];
 		alarmmanager_setup_key();
-		$this->assertNotSame($key, $GLOBALS['alarmmanager_test_store']['1:alarmmanager_key'], 'Separate installation reused a key.');
+		$this->assertNotSame($key, $GLOBALS['alarmmanager_test_store']['0:alarmmanager_key'], 'Separate installation reused a key.');
+	}
+
+	/**
+	 * @return void
+	 */
+	public function testPreReleaseKeyOfUserOneMovesWhereAProfileResetCannotDeleteIt(): void {
+		self::alarmmanager_test_load('setup.php');
+		$legacy                                                   = base64_encode(random_bytes(32));
+		$GLOBALS['alarmmanager_test_store']['1:alarmmanager_key'] = $legacy;
+
+		// Before the move, readers such as the main poller replicating to a collector still find it.
+		$this->assertSame(base64_decode($legacy, true), alarmmanager_secret_key());
+		$this->assertTrue(alarmmanager_key_ready());
+		$this->assertSame($legacy, $GLOBALS['alarmmanager_test_store']['0:alarmmanager_key']);
+		$this->assertArrayNotHasKey('1:alarmmanager_key', $GLOBALS['alarmmanager_test_store'], "Cacti's reset of user 1's settings no longer reaches the key.");
 	}
 
 	/**
@@ -156,12 +171,12 @@ final class SetupTest extends AlarmManagerTestCase {
 		self::alarmmanager_test_load('setup.php');
 
 		$this->assertTrue(plugin_alarmmanager_install(), 'Initial install failed.');
-		$saved_key                           = $GLOBALS['alarmmanager_test_store']['1:alarmmanager_key'];
+		$saved_key                           = $GLOBALS['alarmmanager_test_store']['0:alarmmanager_key'];
 		$this->resetAlarmManagerTestState();
-		$GLOBALS['alarmmanager_test_store']['1:alarmmanager_key'] = $saved_key;
+		$GLOBALS['alarmmanager_test_store']['0:alarmmanager_key'] = $saved_key;
 		$GLOBALS['alarmmanager_test_registration_failure']        = true;
 		$this->assertFalse(plugin_alarmmanager_install(), 'Missing hook metadata was accepted after void registration.');
-		$this->assertSame($saved_key, $GLOBALS['alarmmanager_test_store']['1:alarmmanager_key'], 'Registration failure changed the key.');
+		$this->assertSame($saved_key, $GLOBALS['alarmmanager_test_store']['0:alarmmanager_key'], 'Registration failure changed the key.');
 		$GLOBALS['alarmmanager_test_registration_failure'] = false;
 	}
 

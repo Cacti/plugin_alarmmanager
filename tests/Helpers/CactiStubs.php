@@ -178,6 +178,12 @@ if (!function_exists('db_execute_prepared')) {
 			return true;
 		}
 
+		if (str_starts_with($sql, 'DELETE FROM settings_user WHERE user_id = ? AND name = ?')) {
+			unset($GLOBALS['alarmmanager_test_store'][$params[0] . ':' . $params[1]]);
+
+			return true;
+		}
+
 		if (!str_starts_with($sql, 'INSERT IGNORE INTO settings_user')) {
 			throw new RuntimeException('Unexpected test write.');
 		}

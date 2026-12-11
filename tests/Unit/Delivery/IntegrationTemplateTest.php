@@ -343,6 +343,51 @@ final class IntegrationTemplateTest extends AlarmManagerTestCase {
 		}
 	}
 
+	public function testSecretUrlIsAnEncryptedCredentialAndReplacesThePlaceholder(): void {
+		self::alarmmanager_test_load('includes/admin.php');
+		self::alarmmanager_test_load('includes/transports.php');
+		$secret = 'https://hooks.slack.com/services/T0/B0/fixture-secret?token=fixture-secret';
+		$this->assertSame(['headers' => [], 'secret_url' => $secret], alarmmanager_admin_credential(['auth_type' => 'secret_url', 'secret_url' => $secret]));
+		$this->assertNull(alarmmanager_admin_credential(['auth_type' => 'secret_url'], true));
+		$this->assertSame(['X-Api-Key' => 'fixture'], alarmmanager_credential_validate(['secret_url' => $secret, 'headers' => ['X-Api-Key' => 'fixture']])['headers']);
+		$this->assertSame($secret, alarmmanager_secret_url(['secret_url' => $secret]));
+		$this->assertRejects(fn () => alarmmanager_secret_url(['headers' => []]), 'secret_url_missing', 'Sending requires the protected URL');
+
+		foreach (['', 42, 'http://hooks.example.test/x', 'https://user:pass@hooks.example.test/x', 'https:///x', $secret . '#fragment', $secret . ' x', $secret . "\n", 'https://hooks.example.test/' . str_repeat('a', 4096)] as $bad) {
+			$this->assertRejects(fn () => alarmmanager_credential_validate(['secret_url' => $bad]), 'invalid_secret_url', 'Invalid secret URL rejected');
+		}
+
+		foreach (['teams_webhook_url' => 'https://prod.logic.azure.com/workflows/f?sig=x', 'provider_token' => 'fixture', 'snmp' => ['community' => 'public']] as $field => $value) {
+			$this->assertRejects(fn () => alarmmanager_credential_validate(['secret_url' => $secret, $field => $value]), 'invalid_secret_url', $field . ' is exclusive with a secret URL');
+		}
+
+		$transport = ['url' => 'https://secret-url.invalid', 'credential' => true];
+		$this->assertSame('https://secret-url.invalid', alarmmanager_transport_configuration('webhook', $transport)['url']);
+
+		foreach ([['credential' => false], ['transition_overrides' => ['recovered' => ['method' => 'PATCH']]]] as $change) {
+			$this->assertRejects(fn () => alarmmanager_transport_configuration('restapi', array_replace($transport, $change)), 'invalid_secret_url_transport', 'Secret URL requires encryption and no per-transition URL');
+		}
+
+		foreach (['invalid_secret_url', 'secret_url_missing', 'invalid_secret_url_transport'] as $code) {
+			$this->assertNotSame('Action failed. Check the submitted values and try again.', alarmmanager_admin_error_message(new InvalidArgumentException($code)));
+		}
+
+		$key                                                      = random_bytes(32);
+		$GLOBALS['alarmmanager_test_store']['1:alarmmanager_key'] = base64_encode($key);
+		$endpoint                                                 = ['id' => 7, 'type' => 'webhook', 'timeout_seconds' => 1];
+		$cipher                                                   = alarmmanager_encrypt_credential(['headers' => []], 7, $key);
+		$GLOBALS['alarmmanager_test_query_handler']               = static function ($sql) use ($transport, &$cipher) {
+			return str_contains($sql, 'plugin_alarmmanager_transports') ? [['definition' => json_encode($transport)]] : (str_contains($sql, 'SELECT ciphertext') ? [['ciphertext' => $cipher]] : []);
+		};
+		$event = alarmmanager_validate_event($this->sampleEvent());
+		$this->assertStringNotContainsString('fixture-secret', json_encode(alarmmanager_delivery_preview($event, $endpoint)));
+		$this->assertRejects(fn () => alarmmanager_http_transport($event, $endpoint, 'fixture'), 'secret_url_missing', 'The placeholder is never contacted');
+
+		// A closed loopback port exercises the secret URL request without contacting a provider.
+		$cipher = alarmmanager_encrypt_credential(['secret_url' => 'https://127.0.0.1:1/hook?token=fixture-secret'], 7, $key);
+		$this->assertSame('http_network_error', alarmmanager_http_transport($event, $endpoint, 'fixture')['code']);
+	}
+
 	public function testPreviewRedactsCredentialsAndHttpLoadsProtectedCredentials(): void {
 		self::alarmmanager_test_load('includes/transports.php');
 		$key                                                      = random_bytes(32);

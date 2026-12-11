@@ -324,6 +324,13 @@ function alarmmanager_admin_action(#[\SensitiveParameter] array $input): string 
 	if ($action === 'credential_save') {
 		$id     = alarmmanager_admin_int($input['id'] ?? null);
 		$record = alarmmanager_admin_credential($input) ?? ['headers' => []];
+
+		// A secret URL replaces the destination URL only where the destination was set up for one.
+		$stored = alarmmanager_db_row('SELECT definition FROM plugin_alarmmanager_transports WHERE endpoint_id = ?', [$id]);
+
+		if (isset($record['secret_url']) && (json_decode($stored['definition'] ?? '{}', true, 24)['url'] ?? '') !== 'https://secret-url.invalid') {
+			throw new InvalidArgumentException('invalid_secret_url_transport');
+		}
 		alarmmanager_save_credential($id, $record);
 
 		return 'Credential saved. Existing values are never displayed.';
@@ -526,22 +533,30 @@ function alarmmanager_admin_action(#[\SensitiveParameter] array $input): string 
 				$transport['method']     = $input['http_method'] ?? 'POST';
 				$transport['ca_bundle']  = ($input['ca_bundle'] ?? '') === '' ? null : $input['ca_bundle'];
 				$transport['credential'] = match ($input['auth_type'] ?? '') {
-					'teams' => true,
-					'none'  => false,
-					'keep'  => (bool) (array_column($settings['endpoints'], null, 'id')[$id]['transport']['credential'] ?? false),
-					default => isset($input['credential']) || $credential !== null
+					'teams', 'secret_url' => true,
+					'none'                => false,
+					'keep'                => (bool) (array_column($settings['endpoints'], null, 'id')[$id]['transport']['credential'] ?? false),
+					default               => isset($input['credential']) || $credential !== null
 				};
 				$transport['allow_http'] = isset($input['allow_http']);
+
+				if (($input['auth_type'] ?? '') === 'secret_url') {
+					$transport['url'] = 'https://secret-url.invalid';
+				}
 			}
 
-			if (!empty($transport['teams_workflow']) && $item['enabled']) {
+			if ((!empty($transport['teams_workflow']) || ($transport['url'] ?? '') === 'https://secret-url.invalid') && $item['enabled']) {
 				$saved = $credential;
 
 				if ($saved === null && $id > 0 && alarmmanager_db_row('SELECT endpoint_id FROM plugin_alarmmanager_credentials WHERE endpoint_id = ?', [$id])) {
 					$saved = alarmmanager_load_credential($id);
 				}
 
-				alarmmanager_teams_webhook_url($saved);
+				if (empty($transport['teams_workflow'])) {
+					alarmmanager_secret_url($saved);
+				} else {
+					alarmmanager_teams_webhook_url($saved);
+				}
 			}
 			$transport['mapping'] = alarmmanager_admin_json($input['mapping_json'] ?? '{}');
 
@@ -658,7 +673,7 @@ function alarmmanager_admin_credential(#[\SensitiveParameter] array $input, bool
 	$type = $input['auth_type'] ?? null;
 
 	if ($type !== null) {
-		if (!in_array($type, ['none', 'keep', 'bearer', 'basic', 'headers', 'teams', 'provider_token'], true)) {
+		if (!in_array($type, ['none', 'keep', 'bearer', 'basic', 'headers', 'teams', 'provider_token', 'secret_url'], true)) {
 			throw new InvalidArgumentException('invalid_credentials');
 		}
 
@@ -676,6 +691,12 @@ function alarmmanager_admin_credential(#[\SensitiveParameter] array $input, bool
 			$url = $input['teams_webhook_url'] ?? '';
 
 			return $allow_unfilled && $url === '' ? null : alarmmanager_credential_validate(['teams_webhook_url' => $url]);
+		}
+
+		if ($type === 'secret_url') {
+			$url = $input['secret_url'] ?? '';
+
+			return $allow_unfilled && $url === '' ? null : alarmmanager_credential_validate(['secret_url' => $url]);
 		}
 		$fields = match ($type) {
 			'bearer' => ['bearer_token'], 'basic' => ['basic_username', 'basic_password'], 'headers' => ['headers']
@@ -745,6 +766,9 @@ function alarmmanager_admin_error_message(Throwable $error): string {
 		'invalid_transport'              => 'Action failed. Transport settings do not match the endpoint type.',
 		'invalid_teams_webhook_url'      => 'Paste the complete signed HTTPS Teams Workflow URL from Microsoft. Legacy connector URLs and tenant-authenticated triggers are not supported.',
 		'teams_webhook_missing'          => 'Save a Teams Workflow URL under Authentication before enabling this endpoint.',
+		'invalid_secret_url'             => 'Enter the complete HTTPS destination URL, up to 4096 bytes, without user credentials, fragments or spaces. A secret URL cannot be combined with a Teams Workflow URL or provider token.',
+		'secret_url_missing'             => 'Save a destination URL under Authentication → Secret URL before enabling this endpoint.',
+		'invalid_secret_url_transport'   => 'Secret URL destinations require encrypted authentication and cannot use per-transition URL overrides. Remove transition_overrides or choose another authentication type.',
 		'invalid_twilio_message'         => 'Map nonempty Combined text to text for WhatsApp template variable 1; remove Body and ContentVariables mappings.',
 		'invalid_twilio_transport'       => 'Twilio WhatsApp requires POST, form encoding, encrypted authentication and TLS.',
 		'invalid_body_encoding'          => 'Use json or form for HTTP body_encoding; Teams Workflows require json.',

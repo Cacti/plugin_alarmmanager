@@ -133,7 +133,7 @@ function alarmmanager_replicate_configuration(PDO $connection, int $poller): voi
 			throw new RuntimeException('configuration_replication_target_invalid');
 		}
 		// Lock in the same key -> schema order as credential rotation and provisioning.
-		$key = alarmmanager_decode_key(db_fetch_cell_prepared('SELECT value FROM settings_user WHERE user_id = ? AND name = ? FOR UPDATE', [1, 'alarmmanager_key'], '', false, $connection));
+		$key = alarmmanager_decode_key(alarmmanager_key_value(true, $connection));
 		alarmmanager_db_row('SELECT config_revision FROM plugin_alarmmanager_schema WHERE id = 1 FOR UPDATE', [], $connection);
 		$digest   = hash_hmac('sha256', 'alarmmanager:configuration:v1:' . $poller . ':' . json_encode($bundle, JSON_THROW_ON_ERROR), $key);
 		$marker   = alarmmanager_db_row('SELECT value FROM settings_user WHERE user_id = ? AND name = ?', [1, 'alarmmanager_replicated_configuration'], $connection);

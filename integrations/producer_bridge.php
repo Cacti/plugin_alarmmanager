@@ -176,8 +176,10 @@ if (!class_exists('AlarmManagerProducerBridge', false)) {
 
 					return $known && $known['status'] !== 'pending' ? self::decision($known) : $legacy;
 				}
-				// A producer can publish from a web request, so an abandoned entry expires on age alone.
-				$registered = alarmmanager_task_lock($task, $taskid, 2, 300);
+				// A producer can publish from a web request, so an abandoned entry expires on age
+				// alone: soon while the receipt is prepared, and after the longer submission
+				// lease once the hook, which cannot renew, has started.
+				$registered = alarmmanager_task_lock($task, $taskid, 2, ALARMMANAGER_TASK_TIMEOUT);
 				$acquired   = $registered === null ? db_fetch_cell_prepared('SELECT GET_LOCK(?, 2)', [$lock], '', false) : (int) $registered;
 
 				if ($acquired === false || $acquired === null) {
@@ -260,7 +262,7 @@ if (!class_exists('AlarmManagerProducerBridge', false)) {
 
 				// The hook can run long; renew first. A lost entry may have a successor, which
 				// publishes this stream: report busy and leave the pending receipt to retry.
-				if ($registered && !alarmmanager_task_renew($task, $taskid)) {
+				if ($registered && !alarmmanager_task_renew($task, $taskid, ALARMMANAGER_TASK_SUBMIT_TIMEOUT)) {
 					return ['owned' => true, 'channels' => ['email', 'script', 'ticket'], 'status' => 'busy'];
 				}
 
@@ -319,6 +321,16 @@ if (!class_exists('AlarmManagerProducerBridge', false)) {
 	}
 }
 
+if (!defined('ALARMMANAGER_TASK_TIMEOUT')) {
+	// Seconds before a producer stream's registry entry counts as abandoned.
+	define('ALARMMANAGER_TASK_TIMEOUT', 60);
+}
+
+if (!defined('ALARMMANAGER_TASK_SUBMIT_TIMEOUT')) {
+	// The lease taken for the submit hook, which runs without renewing it.
+	define('ALARMMANAGER_TASK_SUBMIT_TIMEOUT', 300);
+}
+
 if (!function_exists('alarmmanager_task_lock')) {
 	/**
 	 * Hold an Alarm Manager task in Cacti's process registry instead of a named lock.
@@ -326,33 +338,33 @@ if (!function_exists('alarmmanager_task_lock')) {
 	 * GET_LOCK() belongs to one database server, so two Galera nodes can grant
 	 * the same lock (Cacti/plugin_syslog#502). The registry is a table in the
 	 * Cacti database; once it is InnoDB with a unique task key, its insert admits
-	 * one holder across the cluster. Until then the caller keeps its named lock.
+	 * one holder across the cluster. That holds only on a Cacti whose registry
+	 * records each row's host and whose poller maintenance prunes only its own
+	 * host's rows: Cacti 1.2.x prunes every row whose pid is not alive locally,
+	 * including another host's live holder (Cacti/cacti#9360). Elsewhere the
+	 * caller keeps its named lock.
 	 *
 	 * The holder is the registry row this process inserted, identified by its
 	 * id: renewal and release key on that id, so a holder whose entry was
 	 * retired cannot touch its successor's, even one with the same pid on
-	 * another host.
+	 * another host. The row is released in the caller's `finally` and, should
+	 * the process end without reaching it, at shutdown.
 	 *
 	 * A holder is never signalled, and register_process_start() is not used: it
 	 * treats a holder running another script as dead and signals a holder that
 	 * outlives its timeout. An entry older than $timeout seconds is retired, so
-	 * $timeout must exceed the longest stretch between renewals, except that
-	 * with $pid_is_local an expired entry is kept while its process still runs.
+	 * $timeout must exceed the longest stretch between renewals. A killed
+	 * holder's entry is freed after that timeout, so keep it short and renew.
 	 *
-	 * $pid_is_local is only for tasks that run from the command line and whose
-	 * $taskid is this host's poller id. A task a web request can take keeps the
-	 * expiry on age alone, because a PHP-FPM worker's pid outlives the request.
-	 *
-	 * @param string $task         Task name (at most 40 characters), unique among Alarm Manager tasks.
-	 * @param int    $taskid       The collector whose data the task protects.
-	 * @param int    $wait         Seconds to wait for another holder; 0 tries once.
-	 * @param int    $timeout      Seconds after which the entry counts as abandoned.
-	 * @param bool   $pid_is_local Retire an expired entry only once its process has exited.
+	 * @param string $task    Task name (at most 40 characters), unique among Alarm Manager tasks.
+	 * @param int    $taskid  The collector whose data the task protects.
+	 * @param int    $wait    Seconds to wait for another holder; 0 tries once.
+	 * @param int    $timeout Seconds after which the entry counts as abandoned.
 	 *
 	 * @return bool|null Whether the task was acquired, or null when the caller
 	 *                   must use its named lock.
 	 */
-	function alarmmanager_task_lock(string $task, int $taskid, int $wait, int $timeout, bool $pid_is_local = false): ?bool {
+	function alarmmanager_task_lock(string $task, int $taskid, int $wait, int $timeout): ?bool {
 		if (!alarmmanager_task_registry_ready()) {
 			return null;
 		}
@@ -365,24 +377,10 @@ if (!function_exists('alarmmanager_task_lock')) {
 				return true;
 			}
 
-			if ($pid_is_local) {
-				$holder = db_fetch_row_prepared('SELECT id, pid
-					FROM processes
-					WHERE tasktype = ? AND taskname = ? AND taskid = ?
-					AND UNIX_TIMESTAMP(started) + timeout < UNIX_TIMESTAMP()',
-					['alarmmanager', $task, $taskid]);
-
-				$swept = is_array($holder) && isset($holder['id'], $holder['pid']) && !alarmmanager_task_pid_running((int) $holder['pid'])
-					&& alarmmanager_task_write('DELETE FROM processes
-						WHERE id = ? AND tasktype = ? AND taskname = ? AND taskid = ?
-						AND UNIX_TIMESTAMP(started) + timeout < UNIX_TIMESTAMP()',
-						[(int) $holder['id'], 'alarmmanager', $task, $taskid]) > 0;
-			} else {
-				$swept = alarmmanager_task_write('DELETE FROM processes
-					WHERE tasktype = ? AND taskname = ? AND taskid = ?
-					AND UNIX_TIMESTAMP(started) + timeout < UNIX_TIMESTAMP()',
-					['alarmmanager', $task, $taskid]) > 0;
-			}
+			$swept = alarmmanager_task_write('DELETE FROM processes
+				WHERE tasktype = ? AND taskname = ? AND taskid = ?
+				AND UNIX_TIMESTAMP(started) + timeout < UNIX_TIMESTAMP()',
+				['alarmmanager', $task, $taskid]) > 0;
 
 			if ($swept && alarmmanager_task_register($task, $taskid, $timeout)) {
 				return true;
@@ -412,15 +410,6 @@ if (!function_exists('alarmmanager_task_lock')) {
 	}
 
 	/**
-	 * Whether a pid on this host still runs: a bare signal-0 probe where EPERM
-	 * also means running. Without posix_kill() no process can be shown to have
-	 * exited.
-	 */
-	function alarmmanager_task_pid_running(int $pid): bool {
-		return !function_exists('posix_kill') || posix_kill($pid, 0) || posix_get_last_error() === 1;
-	}
-
-	/**
 	 * Run one registry write without waiting for a row lock, returning the rows
 	 * it affected. A conflict fails at once instead of after
 	 * innodb_lock_wait_timeout, so the caller's wait bounds the contention.
@@ -447,7 +436,7 @@ if (!function_exists('alarmmanager_task_lock')) {
 	 */
 	function alarmmanager_task_unlock(string $task, int $taskid): void {
 		$id = $GLOBALS['alarmmanager_task_rows'][$task . ':' . $taskid] ?? 0;
-		unset($GLOBALS['alarmmanager_task_rows'][$task . ':' . $taskid]);
+		unset($GLOBALS['alarmmanager_task_rows'][$task . ':' . $taskid], $GLOBALS['alarmmanager_task_owners'][$task . ':' . $taskid]);
 
 		if ($id > 0) {
 			db_execute_prepared('DELETE FROM processes
@@ -459,30 +448,86 @@ if (!function_exists('alarmmanager_task_lock')) {
 	/**
 	 * Restart the expiry of a task this process holds.
 	 *
-	 * @param string $task   Task name passed to alarmmanager_task_lock().
-	 * @param int    $taskid Task id passed to alarmmanager_task_lock().
+	 * @param string   $task    Task name passed to alarmmanager_task_lock().
+	 * @param int      $taskid  Task id passed to alarmmanager_task_lock().
+	 * @param int|null $timeout A new expiry in seconds for the next stretch of work, or null to keep the current one.
 	 *
 	 * @return bool False when the entry is gone: it expired and may have a successor.
 	 */
-	function alarmmanager_task_renew(string $task, int $taskid): bool {
+	function alarmmanager_task_renew(string $task, int $taskid, ?int $timeout = null): bool {
 		$id = $GLOBALS['alarmmanager_task_rows'][$task . ':' . $taskid] ?? 0;
 
+		if ($id <= 0) {
+			return false;
+		}
+
 		// Cacti connects with FOUND_ROWS, so an entry renewed within the same second still counts.
-		return $id > 0 && alarmmanager_task_write('UPDATE processes
-			SET started = NOW(), last_update = NOW()
+		if ($timeout === null) {
+			return alarmmanager_task_write('UPDATE processes
+				SET started = NOW(), last_update = NOW()
+				WHERE id = ? AND tasktype = ? AND taskname = ? AND taskid = ?',
+				[$id, 'alarmmanager', $task, $taskid]) > 0;
+		}
+
+		return alarmmanager_task_write('UPDATE processes
+			SET started = NOW(), last_update = NOW(), timeout = ?
 			WHERE id = ? AND tasktype = ? AND taskname = ? AND taskid = ?',
-			[$id, 'alarmmanager', $task, $taskid]) > 0;
+			[$timeout, $id, 'alarmmanager', $task, $taskid]) > 0;
 	}
 
 	/**
-	 * Whether the registry can admit exactly one holder across a cluster.
+	 * Release every task this process still holds. Registered as a shutdown
+	 * function by the first successful registration, so a holder that ends
+	 * without reaching its `finally` (exit() or a fatal error) frees its row
+	 * at once instead of after its timeout.
+	 *
+	 * A forked child inherits this function and the parent's rows, so only rows
+	 * this pid registered are released. A transaction the holder left open is
+	 * rolled back first; a release inside it would be undone on disconnect.
+	 */
+	function alarmmanager_task_release_all(): void {
+		$pid  = (int) getmypid();
+		$keys = array_keys(array_filter($GLOBALS['alarmmanager_task_owners'] ?? [], static fn ($owner): bool => $owner === $pid));
+
+		if (!$keys) {
+			return;
+		}
+
+		try {
+			if ((int) db_fetch_cell_prepared('SELECT @@in_transaction', [], '', false) !== 0) {
+				db_execute_prepared('ROLLBACK', [], false);
+			}
+		} catch (Throwable $ignored) {
+		}
+
+		foreach ($keys as $key) {
+			$split = (int) strrpos((string) $key, ':');
+
+			try {
+				alarmmanager_task_unlock(substr((string) $key, 0, $split), (int) substr((string) $key, $split + 1));
+			} catch (Throwable $ignored) {
+			}
+		}
+	}
+
+	/**
+	 * Whether the registry can admit exactly one holder across a cluster: the
+	 * core registry must be host-aware (Cacti/cacti#9360), and its table InnoDB
+	 * with the unique task key.
 	 */
 	function alarmmanager_task_registry_ready(): bool {
 		global $config;
 
+		$host = $GLOBALS['alarmmanager_task_registry_hostname'] ?? 'cacti_process_registry_hostname';
+
 		// A producer can load this bridge before Cacti has loaded its poller library.
-		if (!alarmmanager_task_core_registers() && isset($config['base_path']) && is_file($config['base_path'] . '/lib/poller.php')) {
+		if (!function_exists($host) && isset($config['base_path']) && is_file($config['base_path'] . '/lib/poller.php')) {
 			include_once($config['base_path'] . '/lib/poller.php');
+		}
+
+		// Cacti 1.2.x poller maintenance prunes other hosts' live entries.
+		if (!function_exists($host)) {
+			return false;
 		}
 
 		$core = $GLOBALS['alarmmanager_task_registry_core'] ?? 'cacti_process_registry_ensure_table';
@@ -491,22 +536,8 @@ if (!function_exists('alarmmanager_task_lock')) {
 			return (bool) $core();
 		}
 
-		// Cacti 1.2.29 to 1.2.31 and a 1.3.0 upgrade: when the table has been converted
+		// A 1.3.0 upgrade converts the table; until then the named lock is kept.
 		return alarmmanager_task_registry_converted();
-	}
-
-	/**
-	 * Whether Cacti's register_process() reports its own INSERT IGNORE: Cacti
-	 * 1.2.32 and later 1.2.x (with cacti_process_registry_ensure_table()) and
-	 * 1.3.0 (whose host-aware registry records the host with each row). Unit
-	 * tests name stand-ins in $GLOBALS['alarmmanager_task_registry_core'] and
-	 * $GLOBALS['alarmmanager_task_registry_hostname'].
-	 */
-	function alarmmanager_task_core_registers(): bool {
-		$core = $GLOBALS['alarmmanager_task_registry_core'] ?? 'cacti_process_registry_ensure_table';
-		$host = $GLOBALS['alarmmanager_task_registry_hostname'] ?? 'cacti_process_registry_hostname';
-
-		return function_exists($core) || function_exists($host);
 	}
 
 	/**
@@ -535,25 +566,17 @@ if (!function_exists('alarmmanager_task_lock')) {
 	}
 
 	/**
-	 * Register this process on a task, through Cacti's register_process() where
-	 * it reports its insert (and on 1.3.0 records the host), else through an
-	 * own INSERT IGNORE, and remember the id of the row the winning insert
-	 * created on this connection; a later lookup could find a successor's row.
+	 * Register this process on a task through Cacti's register_process(), which
+	 * reports its insert and records the host, and remember the id of the row
+	 * the winning insert created on this connection; a later lookup could find
+	 * a successor's row.
 	 *
 	 * @return bool True only when this insert won.
 	 *
 	 * @phpstan-impure
 	 */
 	function alarmmanager_task_register(string $task, int $taskid, int $timeout): bool {
-		if (alarmmanager_task_core_registers()) {
-			$won = (bool) register_process('alarmmanager', $task, $taskid, (int) getmypid(), $timeout);
-		} else {
-			$won = alarmmanager_task_write('INSERT IGNORE INTO processes (tasktype, taskname, taskid, pid, timeout, started, last_update)
-				VALUES (?, ?, ?, ?, ?, NOW(), NOW())',
-				['alarmmanager', $task, $taskid, (int) getmypid(), $timeout]) > 0;
-		}
-
-		if (!$won) {
+		if (!register_process('alarmmanager', $task, $taskid, (int) getmypid(), $timeout)) {
 			return false;
 		}
 
@@ -568,7 +591,13 @@ if (!function_exists('alarmmanager_task_lock')) {
 			return false;
 		}
 
-		$GLOBALS['alarmmanager_task_rows'][$task . ':' . $taskid] = $id;
+		$GLOBALS['alarmmanager_task_rows'][$task . ':' . $taskid]   = $id;
+		$GLOBALS['alarmmanager_task_owners'][$task . ':' . $taskid] = (int) getmypid();
+
+		if (empty($GLOBALS['alarmmanager_task_shutdown'])) {
+			$GLOBALS['alarmmanager_task_shutdown'] = true;
+			register_shutdown_function('alarmmanager_task_release_all');
+		}
 
 		return true;
 	}

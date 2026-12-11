@@ -27,7 +27,7 @@ final class ActivationReplicationTest extends AlarmManagerTestCase {
 			preg_match('/function api_plugin_enable\(.*?^}\R/ms', $source, $matches);
 			eval($matches[0]);
 			if (!plugin_alarmmanager_install()) { throw new RuntimeException('fixture install failed'); }
-			if ($scenario === 'invalid') { $GLOBALS['alarmmanager_test_store']['1:alarmmanager_key'] = 'invalid'; }
+			if ($scenario === 'invalid') { $GLOBALS['alarmmanager_test_store']['0:alarmmanager_key'] = 'invalid'; }
 			plugin_alarmmanager_check_config();
 			plugin_alarmmanager_check_config();
 			api_plugin_enable('alarmmanager');

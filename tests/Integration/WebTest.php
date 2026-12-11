@@ -330,9 +330,9 @@ final class WebTest extends AlarmManagerTestCase {
 			$native['bearer_token']  = 'REJECTED_TOKEN_MARKER';
 			$native['auth_type']     = 'bearer';
 			$key_before_failure      = alarmmanager_secret_key();
-			alarmmanager_db_write("UPDATE settings_user SET value = 'broken' WHERE user_id = 1 AND name = 'alarmmanager_key'");
+			alarmmanager_db_write("UPDATE settings_user SET value = 'broken' WHERE user_id = 0 AND name = 'alarmmanager_key'");
 			$this->wreject(fn () => $this->waction($native), 'Credential failure rejects endpoint save');
-			alarmmanager_db_write('UPDATE settings_user SET value = ? WHERE user_id = 1 AND name = ?', [base64_encode($key_before_failure), 'alarmmanager_key']);
+			alarmmanager_db_write('UPDATE settings_user SET value = ? WHERE user_id = 0 AND name = ?', [base64_encode($key_before_failure), 'alarmmanager_key']);
 			$this->assertSame($revision_before_failure, alarmmanager_admin_configuration()['revision'], 'Credential failure rolls back configuration revision');
 			$this->assertSame($inline, alarmmanager_load_credential(1), 'Credential failure preserves the previous encrypted credential');
 			$this->waction(['action' => 'credential_save', 'id' => '1', 'headers' => json_encode($record['headers'])]);

@@ -68,7 +68,8 @@ function alarmmanager_event_log_path_validate(string $path): string {
 	$directory = realpath(dirname($path));
 	$name      = basename($path);
 
-	if (!$directory || $name === '') {
+	// A name PHP or a web server would execute or obey is never a log, wherever it lives.
+	if (!$directory || $name === '' || preg_match('/\.(php\d*|pht|phtml|phar|inc|shtml|cgi|pl|py)$|^\.ht|^\.user\.ini$/i', $name)) {
 		throw new RuntimeException('invalid_event_log_path');
 	}
 	$resolved = $directory . '/' . $name;
@@ -120,7 +121,8 @@ function alarmmanager_event_log_write(array $event): void {
 		if (!$settings['enabled']) {
 			return;
 		}
-		$line = json_encode(alarmmanager_event_log_record($event), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+		// Hex-escape markup so event text can never form a script or PHP tag in the file.
+		$line = json_encode(alarmmanager_event_log_record($event), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
 
 		if ($settings['target'] === 'cacti_log') {
 			cacti_log($line, false, 'ALARMMANAGER-EVENT');
@@ -143,18 +145,34 @@ function alarmmanager_event_log_write(array $event): void {
  */
 function alarmmanager_event_log_append(string $path, string $line, int $max_bytes): void {
 	// A dedicated lock file sidesteps the hazard of locking a handle whose
-	// underlying inode rotate() then renames out from under it. It lives in the
-	// system temp directory rather than beside the log, so a destination whose
-	// directory allows appending to one pre-existing file but nothing else still
-	// works.
-	$lock = @fopen(sys_get_temp_dir() . '/alarmmanager-eventlog-' . hash('sha256', $path) . '.lock', 'cb');
+	// underlying inode rotate() then renames out from under it. It sits beside
+	// the log, so every account that writes the log (poller, web and workers,
+	// sharing its group) takes the same lock; rotation already needs that
+	// directory to be writable. A missing lock is made under a private random
+	// name and hard-linked into place, which fails rather than follows anything
+	// already at the name; fopen() would create the target of a planted link.
+	// Anything but a regular file there is refused, and 'r+b' neither creates a
+	// file nor blocks on a FIFO swapped in after the check; the handle must then
+	// be the regular file at its name.
+	$lock_path = $path . '.lock';
+
+	if (!file_exists($lock_path) && !is_link($lock_path)) {
+		$temporary = @tempnam(dirname($lock_path), '.alarmmanager-lock-');
+
+		if ($temporary !== false) {
+			@chmod($temporary, 0660);
+			@link($temporary, $lock_path);
+			@unlink($temporary);
+		}
+	}
+	$lock = is_link($lock_path) || !is_file($lock_path) ? false : @fopen($lock_path, 'r+b');
 
 	if (!is_resource($lock)) {
 		throw new RuntimeException('event_log_lock_failed');
 	}
 
 	try {
-		if (!flock($lock, LOCK_EX)) {
+		if (!alarmmanager_event_log_opened_is_path($lock, $lock_path) || !flock($lock, LOCK_EX)) {
 			throw new RuntimeException('event_log_lock_failed');
 		}
 
@@ -166,6 +184,11 @@ function alarmmanager_event_log_append(string $path, string $line, int $max_byte
 		}
 
 		try {
+			// The path was checked before opening; a link swapped in since then is refused here.
+			if (!alarmmanager_event_log_opened_is_path($handle, $path)) {
+				throw new RuntimeException('event_log_open_failed');
+			}
+
 			if (@fwrite($handle, $line . "\n") !== strlen($line) + 1) {
 				throw new RuntimeException('event_log_write_failed');
 			}
@@ -176,4 +199,17 @@ function alarmmanager_event_log_append(string $path, string $line, int $max_byte
 		flock($lock, LOCK_UN);
 		fclose($lock);
 	}
+}
+
+/**
+ * Whether an opened handle is the regular file now named by $path, not a link
+ * or another file swapped in between the path check and the open.
+ * @param resource $handle
+ */
+function alarmmanager_event_log_opened_is_path($handle, string $path): bool {
+	$opened = fstat($handle);
+	clearstatcache(true, $path);
+	$named = @lstat($path);
+
+	return $opened !== false && $named !== false && ($named['mode'] & 0170000) === 0100000 && $opened['dev'] === $named['dev'] && $opened['ino'] === $named['ino'];
 }

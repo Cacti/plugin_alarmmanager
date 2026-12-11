@@ -1134,6 +1134,25 @@
 							);
 						}
 					);
+					// A secret URL is stored only in the encrypted credential; the visible URL keeps a placeholder.
+					const url = fieldset.form?.querySelector('[name=url]'), placeholder = 'https://secret-url.invalid';
+					if (url && select.value === 'secret_url') {
+						if (url.value !== placeholder && !('previousUrl' in url.dataset)) {
+							url.dataset.previousUrl = url.value;
+							url.dataset.previousReadOnly = url.readOnly ? '1' : '';
+						}
+						url.value = placeholder;
+						url.readOnly = true;
+					} else if (url && 'previousUrl' in url.dataset) {
+						// Leaving Secret URL, Keep included, restores the destination URL it replaced.
+						url.value = url.dataset.previousUrl;
+						url.readOnly = url.dataset.previousReadOnly === '1';
+						delete url.dataset.previousUrl;
+						delete url.dataset.previousReadOnly;
+					} else if (url && url.value === placeholder && select.value !== 'keep') {
+						url.value = '';
+						url.readOnly = false;
+					}
 				}
 				jQuery(fieldset)
 					.off('change.alarmmanagerAuth')
@@ -1294,6 +1313,10 @@
 				form.querySelector('[name=type]').value = preset.type;
 				if (!form.querySelector('[name=type]').value) form.querySelector('[name=type]').value = 'restapi';
 				form.querySelector('[name=url]').value = transport.url;
+				// A previous Secret URL choice must not leave the next provider's URL locked.
+				form.querySelector('[name=url]').readOnly = Boolean(transport.teams_workflow);
+				delete form.querySelector('[name=url]').dataset.previousUrl;
+				delete form.querySelector('[name=url]').dataset.previousReadOnly;
 				form.querySelector('[name=http_method]').value = transport.method || 'POST';
 				form.querySelector('[name=allow_http]').checked = false;
 				form.querySelector('[name=enabled]').checked = false;

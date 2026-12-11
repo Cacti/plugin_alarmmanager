@@ -284,7 +284,7 @@ final class ChangedPathsTest extends AlarmManagerTestCase {
 			$query_handler                              = $GLOBALS['alarmmanager_test_query_handler'];
 			$cell_handler                               = $GLOBALS['alarmmanager_test_cell_handler'];
 			$GLOBALS['alarmmanager_test_cell_handler']  = static fn ($sql) => str_contains($sql, 'settings_user') ? base64_encode($key) : $cell_handler($sql);
-			$GLOBALS['alarmmanager_test_query_handler'] = static function ($sql) use ($query_handler, $cipher) {
+			$GLOBALS['alarmmanager_test_query_handler'] = static function ($sql) use ($query_handler, &$cipher) {
 				if (str_contains($sql, 'SELECT id FROM plugin_alarmmanager_endpoints')) {
 					return [['id' => 7]];
 				}
@@ -304,6 +304,45 @@ final class ChangedPathsTest extends AlarmManagerTestCase {
 				$this->assertSame('Configuration saved.', alarmmanager_admin_action(['action' => 'endpoint_save', 'revision' => 1, 'id' => 7, 'name' => 'Teams',
 					'enabled'                                                                    => 'yes', 'type' => 'webhook', 'url' => $teams['url'], 'auth_type' => $auth, 'teams_webhook_url' => $url,
 					'transport_json'                                                             => json_encode($teams), 'mapping_json' => json_encode($teams['mapping'])]));
+			}
+			$secret = 'https://hooks.example.test/services/T0/B0/fixture-secret?token=fixture-secret';
+			$writes = [];
+			$this->assertSame('Configuration saved.', alarmmanager_admin_action(['action' => 'endpoint_save', 'revision' => 1, 'id' => 7, 'name' => 'Secret',
+				'enabled'                                                                    => 'yes', 'type' => 'webhook', 'url' => 'https://visible.example.test/hook', 'auth_type' => 'secret_url', 'secret_url' => $secret,
+				'transport_json'                                                             => '{}', 'mapping_json' => '{}']));
+			$configuration = implode("\n", array_map(static fn ($write) => json_encode($write[1]), array_filter($writes, static fn ($write) => !str_contains($write[0], 'plugin_alarmmanager_credentials'))));
+			$this->assertStringContainsString('secret-url.invalid', $configuration, 'The transport stores only the placeholder URL.');
+			$this->assertStringNotContainsString('fixture-secret', $configuration, 'The secret URL never reaches configuration history.');
+
+			foreach ([['teams_webhook_url' => $url], ['secret_url' => $secret]] as $record) {
+				$cipher = alarmmanager_encrypt_credential($record, 7, $key);
+				$save   = static fn () => alarmmanager_admin_action(['action' => 'endpoint_save', 'revision' => 1, 'id' => 7, 'name' => 'Secret',
+					'enabled'                                                    => 'yes', 'type' => 'webhook', 'url' => 'https://secret-url.invalid', 'auth_type' => 'keep', 'transport_json' => '{}', 'mapping_json' => '{}']);
+
+				if (isset($record['secret_url'])) {
+					$this->assertSame('Configuration saved.', $save());
+				} else {
+					try {
+						$save();
+						$this->fail('Enabling a secret URL destination requires a saved secret URL.');
+					} catch (InvalidArgumentException $error) {
+						$this->assertSame('secret_url_missing', $error->getMessage());
+					}
+				}
+			}
+
+			// The Credentials page cannot turn a destination with a visible URL into a secret one.
+			$inner = $GLOBALS['alarmmanager_test_query_handler'];
+
+			foreach (['https://visible.example.test/hook' => 'invalid_secret_url_transport', 'https://secret-url.invalid' => null] as $visible => $code) {
+				$GLOBALS['alarmmanager_test_query_handler'] = static fn ($sql) => str_contains($sql, 'FROM plugin_alarmmanager_transports') ? [['definition' => json_encode(['url' => $visible])]] : $inner($sql);
+
+				try {
+					$this->assertSame('Credential saved. Existing values are never displayed.', alarmmanager_admin_action(['action' => 'credential_save', 'id' => 7, 'auth_type' => 'secret_url', 'secret_url' => $secret]));
+					$this->assertNull($code, 'A secret URL was saved for ' . $visible);
+				} catch (InvalidArgumentException $error) {
+					$this->assertSame($code, $error->getMessage());
+				}
 			}
 			$GLOBALS['alarmmanager_test_query_handler'] = $query_handler;
 			$GLOBALS['alarmmanager_test_cell_handler']  = $cell_handler;
