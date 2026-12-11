@@ -98,6 +98,12 @@ final class EmailHtmlTest extends AlarmManagerTestCase {
 			// Cacti's mailer would attach a relative path too, resolved in the child's working directory.
 			$this->assertTrue(alarmmanager_email_attachment_is_file(['attachment' => 'secret.php']));
 			$this->assertTrue(alarmmanager_email_attachment_is_file('/nonexistent/but/absolute'));
+			// Cacti's send_mail() decodes base64 values before looking for a file.
+			$this->assertTrue(alarmmanager_email_attachment_is_file(base64_encode('/etc/hostname')));
+			$this->assertTrue(alarmmanager_email_attachment_is_file(['attachment' => base64_encode('secret.php')]));
+			$this->assertFalse(alarmmanager_email_attachment_is_file(['attachment' => base64_encode('report text')]));
+			$this->assertFalse(alarmmanager_email_attachment_is_file(''));
+			$this->assertFalse(alarmmanager_email_attachment_is_file(['attachment' => 42]));
 			$this->assertFalse(alarmmanager_email_attachment_is_file(['attachment' => 'fixture content']));
 			$this->assertFalse(alarmmanager_email_attachment_is_file(['attachment' => "PNG\0data"]));
 
@@ -119,6 +125,13 @@ final class EmailHtmlTest extends AlarmManagerTestCase {
 			try {
 				alarmmanager_transport_configuration('email', $definition);
 				$this->fail('An absolute file path attachment was saved.');
+			} catch (InvalidArgumentException $error) {
+				$this->assertSame('invalid_attachment', $error->getMessage());
+			}
+
+			try {
+				alarmmanager_transport_configuration('email', ['attachments' => [['attachment' => base64_encode('/etc/hostname')]]] + $definition);
+				$this->fail('A base64-encoded file path attachment was saved.');
 			} catch (InvalidArgumentException $error) {
 				$this->assertSame('invalid_attachment', $error->getMessage());
 			}

@@ -65,6 +65,7 @@ final class HttpDestinationTest extends AlarmManagerTestCase {
 		$this->expectExceptionMessage('http_destination_blocked');
 		alarmmanager_http_destination('https://[fe80::1%25eth0]/x');
 	}
+
 	public function testRefusesANameWithAnyMetadataAnswer(): void {
 		$GLOBALS['alarmmanager_http_resolver'] = static fn (string $name): array => ['10.0.0.5', '169.254.169.254'];
 
@@ -89,6 +90,7 @@ final class HttpDestinationTest extends AlarmManagerTestCase {
 
 		$this->assertSame(['ip6-localhost:443:[::1]'], alarmmanager_http_destination('https://ip6-localhost/x'));
 	}
+
 	public function testDeliveryConnectsToThePinnedAddress(): void {
 		// A listener that never answers: reaching it ends in a timeout, not a name lookup failure.
 		$server = stream_socket_server('tcp://127.0.0.1:0');

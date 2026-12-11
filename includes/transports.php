@@ -227,7 +227,9 @@ function alarmmanager_http_transport(array $event, array $endpoint, string $idem
  * addresses checked here so a second DNS answer cannot move it there.
  * Private and loopback addresses stay allowed: internal ticketing systems and
  * relays are ordinary destinations.
- * @return list<string> CURLOPT_RESOLVE entries; empty for an address literal or a name that does not resolve.
+ * @return list<string>             CURLOPT_RESOLVE entries; empty for an address literal, which needs no pin.
+ * @throws InvalidArgumentException http_destination_blocked: the host is, or resolves to, a refused address, or is a malformed or zone-scoped literal.
+ * @throws RuntimeException         http_destination_unresolved: the name has no address to check, so the delivery is retried.
  */
 function alarmmanager_http_destination(string $url): array {
 	$parts = parse_url($url);

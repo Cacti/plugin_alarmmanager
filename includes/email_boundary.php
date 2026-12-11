@@ -23,13 +23,30 @@
 */
 /**
  * Whether an attachment value names a file. Cacti's mailer attaches any value
- * that exists as a path, relative ones included, so a destination could mail
- * any file the poller can read; only attachment data is accepted.
+ * that exists as a path, relative ones included, and on newer cores decodes a
+ * base64 value first, so a destination could mail any file the poller can
+ * read; only attachment data is accepted.
  */
 function alarmmanager_email_attachment_is_file(mixed $attachment): bool {
 	$data = is_array($attachment) ? ($attachment['attachment'] ?? '') : $attachment;
 
-	return is_string($data) && $data !== '' && !str_contains($data, "\0") && (str_starts_with($data, '/') || @file_exists($data));
+	if (!is_string($data) || $data === '') {
+		return false;
+	}
+	$candidates = [$data];
+
+	// The same test as Cacti's is_base64_encoded(), without its re-encoding step, so it covers more.
+	if (preg_match('/^[a-zA-Z0-9\/\r\n+]*={0,2}$/', $data) && ($decoded = base64_decode($data, true)) !== false) {
+		$candidates[] = $decoded;
+	}
+
+	foreach ($candidates as $candidate) {
+		if ($candidate !== '' && !str_contains($candidate, "\0") && (str_starts_with($candidate, '/') || @file_exists($candidate))) {
+			return true;
+		}
+	}
+
+	return false;
 }
 
 /** Called inside the disposable Cacti child. Preserve the native mailer arguments. */

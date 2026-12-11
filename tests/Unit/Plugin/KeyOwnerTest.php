@@ -103,6 +103,7 @@ final class KeyOwnerTest extends AlarmManagerTestCase {
 		$this->assertSame([1 => $legacy], self::$rows);
 		$this->assertSame([], array_values(array_filter($writes, static fn ($sql) => str_starts_with($sql, 'UPDATE'))), 'No credential or key was rewritten.');
 	}
+
 	public function testRotationReadsNoKeyWhileSqlFlowTracingIsOn(): void {
 		self::alarmmanager_test_load('includes/credentials.php');
 		self::$rows                          = [1 => base64_encode(random_bytes(32))];
@@ -118,6 +119,7 @@ final class KeyOwnerTest extends AlarmManagerTestCase {
 		}
 		$this->assertSame([], self::$reads, 'Tracing would have logged the key.');
 	}
+
 	public function testMainPollerReadsAnUnmigratedCollectorsKeyFromItsPreReleaseRow(): void {
 		self::alarmmanager_test_load('includes/replication.php');
 		$GLOBALS['config']['poller_id']             = 1;
