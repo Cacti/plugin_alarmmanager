@@ -1,0 +1,95 @@
+<?php
+/*
+ +-------------------------------------------------------------------------+
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ |                                                                         |
+ | This program is distributed in the hope that it will be useful,         |
+ | but WITHOUT ANY WARRANTY; without even the implied warranty of          |
+ | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the           |
+ | GNU General Public License for more details.                            |
+ +-------------------------------------------------------------------------+
+ | Cacti: The Complete RRDTool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+ | This code is designed, written, and maintained by the Cacti Group. See  |
+ | about.php and/or the AUTHORS file for specific developer information.   |
+ +-------------------------------------------------------------------------+
+ | http://www.cacti.net/                                                   |
+ +-------------------------------------------------------------------------+
+*/
+
+/** HTTP destinations may not reach link-local or cloud instance-metadata addresses. */
+final class HttpDestinationTest extends AlarmManagerTestCase {
+	protected function setUp(): void {
+		parent::setUp();
+		self::alarmmanager_test_load('includes/transports.php');
+	}
+
+	protected function tearDown(): void {
+		unset($GLOBALS['alarmmanager_http_resolver'], $GLOBALS['alarmmanager_test_query_handler']);
+		parent::tearDown();
+	}
+
+	public function testBlocksUnspecifiedLinkLocalAndMetadataAddressesOnly(): void {
+		foreach (['169.254.169.254', '::ffff:169.254.169.254', '0.0.0.0', '::', 'fe80::1', 'febf::1', 'fd00:ec2::254', '100.100.100.200', 'not-an-address'] as $address) {
+			$this->assertTrue(alarmmanager_http_address_blocked($address), $address);
+		}
+
+		foreach (['10.0.0.1', '127.0.0.1', '192.168.1.10', '8.8.8.8', '::1', '2001:db8::1', 'fec0::1', 'fd00:ec2::253', '100.100.100.201'] as $address) {
+			$this->assertFalse(alarmmanager_http_address_blocked($address), $address);
+		}
+	}
+
+	public function testPinsANameToTheAddressesItWasCheckedAgainst(): void {
+		$GLOBALS['alarmmanager_http_resolver'] = static fn (string $name): array => $name === 'hooks.example.test' ? ['10.0.0.5', '2001:db8::5'] : [];
+
+		$this->assertSame(['hooks.example.test:8443:10.0.0.5,[2001:db8::5]'], alarmmanager_http_destination('https://hooks.example.test:8443/x'));
+		$this->assertSame(['hooks.example.test:443:10.0.0.5,[2001:db8::5]'], alarmmanager_http_destination('https://hooks.example.test/x'));
+		$this->assertSame(['hooks.example.test:80:10.0.0.5,[2001:db8::5]'], alarmmanager_http_destination('http://hooks.example.test/x'));
+		$this->assertSame([], alarmmanager_http_destination('https://unresolved.example.test/x'), 'An unresolved name is left to curl to report.');
+		$this->assertSame([], alarmmanager_http_destination('https://[2001:db8::7]/x'), 'An address literal needs no pin.');
+	}
+
+	public function testRefusesANameWithAnyMetadataAnswer(): void {
+		$GLOBALS['alarmmanager_http_resolver'] = static fn (string $name): array => ['10.0.0.5', '169.254.169.254'];
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('http_destination_blocked');
+		alarmmanager_http_destination('https://rebind.example.test/x');
+	}
+
+	public function testDefaultResolverReadsTheSystemResolver(): void {
+		$pins = alarmmanager_http_destination('https://localhost/x');
+
+		$this->assertCount(1, $pins);
+		$this->assertStringStartsWith('localhost:443:', $pins[0]);
+		$this->assertStringContainsString('127.0.0.1', $pins[0]);
+	}
+
+	public function testDeliveryConnectsToThePinnedAddress(): void {
+		// A listener that never answers: reaching it ends in a timeout, not a name lookup failure.
+		$server = stream_socket_server('tcp://127.0.0.1:0');
+		$port   = (int) substr((string) stream_socket_get_name($server, false), strrpos((string) stream_socket_get_name($server, false), ':') + 1);
+
+		$GLOBALS['alarmmanager_http_resolver']      = static fn (string $name): array => $name === 'pinned.invalid' ? ['127.0.0.1'] : [];
+		$GLOBALS['alarmmanager_test_query_handler'] = static fn ($sql) => str_contains($sql, 'plugin_alarmmanager_transports') ? [['definition' => json_encode(['url' => 'http://pinned.invalid:' . $port . '/x', 'allow_http' => true])]] : [];
+		$event                                      = alarmmanager_validate_event(json_decode(file_get_contents(__DIR__ . '/../../../examples/event.json'), true));
+
+		try {
+			$this->assertSame('http_timeout', alarmmanager_http_transport($event, ['id' => 9, 'type' => 'restapi', 'timeout_seconds' => 1], 'key')['code']);
+		} finally {
+			fclose($server);
+		}
+	}
+
+	public function testDeliveryToAMetadataAddressFailsWithoutARequest(): void {
+		$GLOBALS['alarmmanager_test_query_handler'] = static fn ($sql) => str_contains($sql, 'plugin_alarmmanager_transports') ? [['definition' => json_encode(['url' => 'http://169.254.169.254/latest/meta-data/', 'allow_http' => true])]] : [];
+		$event                                      = alarmmanager_validate_event(json_decode(file_get_contents(__DIR__ . '/../../../examples/event.json'), true));
+
+		$this->assertSame(['outcome' => 'failure', 'code' => 'http_destination_blocked'], alarmmanager_http_transport($event, ['id' => 9, 'type' => 'restapi', 'timeout_seconds' => 1], 'key'));
+	}
+}

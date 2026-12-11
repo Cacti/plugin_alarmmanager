@@ -52,14 +52,15 @@ See [CHANGELOG.md](https://github.com/Cacti/plugin_alarmmanager/blob/main/CHANGE
 2. Disable Cacti's `DEBUG_SQL_FLOW` tracing before installation or enablement, as it can expose encryption-key material.
 3. Install and enable **Alarm Manager** through Cacti's **Plugin Management** page. Installation creates the database schema and a plugin-specific encryption key.
 4. Grant **Alarm Manager View** to readers. Administrators also need **Alarm Manager Administration** and Cacti realm 1.
-5. Securely back up the `alarmmanager_key` record in Cacti's `settings_user` table (owner 1). Preserve the original key: encrypted credentials require it, and enablement or upgrades fail if it is missing or malformed.
+5. Securely back up the `alarmmanager_key` record in Cacti's `settings_user` table (`user_id` 0; installs from before 1.0 move it there from user 1 automatically, so resetting the admin account's Cacti profile cannot delete it), or write a key backup with `cli/credentials.php --backup-dir=...`. Preserve the original key: encrypted credentials require it, and enablement or upgrades fail if it is missing or malformed.
 
 ### Configure notifications
 
 1. Open **Alarm Manager Settings → Alarm Destinations** and choose a provider preset or a generic integration. Presets start as disabled drafts.
-2. Replace placeholder values, configure authentication and message fields, and use the preview and test controls to check the destination before enabling it.
+2. Replace placeholder values, configure authentication and message fields, and use the preview and test controls to check the destination before enabling it. If a generic REST API or webhook URL contains a token (for example a Slack incoming-webhook URL), choose **Secret URL** authentication and paste the URL there: it is stored encrypted like other credentials, is never displayed, and stays out of configuration history and exports.
 3. Open **Alarm Rules → Create a rule**, select one or more destinations, configure the filters you need, and enable the rule. **Notifications require an enabled, matching rule; an enabled endpoint alone does not send alarms.**
-4. Review **Events** for processing and delivery results, and **Alarm Queue** for waiting messages and pause controls.
+4. HTTP destinations may use public, private and loopback addresses, but a destination whose host is or resolves to a link-local, unspecified or cloud instance-metadata address (for example 169.254.169.254) is refused with `http_destination_blocked`. Email attachments carry their data; a file path is refused.
+5. Review **Events** for processing and delivery results, and **Alarm Queue** for waiting messages and pause controls.
 
 For custom source-plugin integrations, see the [sample event](https://github.com/Cacti/plugin_alarmmanager/blob/main/examples/event.json) and [examples](https://github.com/Cacti/plugin_alarmmanager/tree/main/examples).
 

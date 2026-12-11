@@ -147,7 +147,7 @@ function alarmmanager_endpoint_editor(array $endpoint, int $revision, bool $new 
 		print '<p class="alarmmanagerFullWidth" data-integration-hint>' . __esc($endpoint['hint'], 'alarmmanager') . '</p>';
 	}
 	print '<fieldset class="alarmmanagerFullWidth alarmmanagerDestination" data-endpoint-types="restapi webhook"><legend>' . __esc('Destination', 'alarmmanager') . '</legend>';
-	alarmmanager_input('url', 'URL', $transport['url'] ?? '', 'url', 'maxlength="2048"' . (!empty($transport['teams_workflow']) ? ' readonly' : ''));
+	alarmmanager_input('url', 'URL', $transport['url'] ?? '', 'url', 'maxlength="2048"' . (!empty($transport['teams_workflow']) || ($transport['url'] ?? '') === 'https://secret-url.invalid' ? ' readonly' : ''));
 	print '</fieldset>';
 	print '<div class="alarmmanagerFullWidth" data-endpoint-types="restapi webhook">';
 	alarmmanager_auth_editor(!$new ? (!empty($transport['credential']) ? 'keep' : 'none') : ($providers[$provider]['auth'] ?? ($endpoint['auth'] ?? 'none')), false, $new);
@@ -628,7 +628,7 @@ function alarmmanager_auth_editor(string $selected, bool $replacement = false, b
 	if ($selected === 'keep') {
 		$options['keep'] = 'Keep saved authentication';
 	}
-	$options += ['bearer' => 'Bearer token', 'basic' => 'Basic authentication', 'headers' => 'Custom authentication headers', 'teams' => 'Teams Workflow URL', 'provider_token' => 'Provider token'];
+	$options += ['bearer' => 'Bearer token', 'basic' => 'Basic authentication', 'headers' => 'Custom authentication headers', 'secret_url' => 'Secret URL', 'teams' => 'Teams Workflow URL', 'provider_token' => 'Provider token'];
 
 	foreach ($options as $value => $label) {
 		print '<option value="' . $value . '"' . ($selected === $value ? ' selected' : '') . '>' . __esc($label, 'alarmmanager') . '</option>';
@@ -637,6 +637,8 @@ function alarmmanager_auth_editor(string $selected, bool $replacement = false, b
 	alarmmanager_input('provider_token', 'Provider token', '', 'password', 'autocomplete="new-password" maxlength="4096"');
 	print '</div><div class="alarmmanagerAuthFields" data-auth-type="teams">';
 	alarmmanager_input('teams_webhook_url', 'Teams Workflow URL (secret)', '', 'password', 'autocomplete="new-password" maxlength="4096"');
+	print '</div><div class="alarmmanagerAuthFields" data-auth-type="secret_url">';
+	alarmmanager_input('secret_url', 'Destination URL (secret)', '', 'password', 'autocomplete="new-password" maxlength="4096"');
 	print '</div><div class="alarmmanagerAuthFields" data-auth-type="bearer">';
 	alarmmanager_input('bearer_token', 'Bearer token', '', 'password', 'autocomplete="new-password" maxlength="4089"');
 	print '</div><div class="alarmmanagerAuthFields" data-auth-type="basic">';

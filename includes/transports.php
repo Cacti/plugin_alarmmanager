@@ -133,6 +133,8 @@ function alarmmanager_http_transport(array $event, array $endpoint, string $idem
 
 		if (!empty($settings['teams_workflow'])) {
 			$target['url'] = alarmmanager_teams_webhook_url($credential);
+		} elseif (isset($credential['secret_url']) || $target['url'] === 'https://secret-url.invalid') {
+			$target['url'] = alarmmanager_secret_url($credential);
 		}
 
 		[$target, $payload] = alarmmanager_provider_request($settings, $target, $payload, $credential);
@@ -146,6 +148,12 @@ function alarmmanager_http_transport(array $event, array $endpoint, string $idem
 		}
 	}
 	$payload      = $form ? http_build_query($payload, '', '&', PHP_QUERY_RFC3986) : json_encode($payload, JSON_THROW_ON_ERROR);
+
+	try {
+		$resolve = alarmmanager_http_destination($target['url']);
+	} catch (InvalidArgumentException) {
+		return ['outcome' => 'failure', 'code' => 'http_destination_blocked'];
+	}
 	$curl         = curl_init();
 	$body         = '';
 	$header_bytes = 0;
@@ -189,6 +197,10 @@ function alarmmanager_http_transport(array $event, array $endpoint, string $idem
 		if ($settings['ca_bundle'] !== null) {
 			curl_setopt($curl, CURLOPT_CAINFO, $settings['ca_bundle']);
 		}
+
+		if ($resolve) {
+			curl_setopt($curl, CURLOPT_RESOLVE, $resolve);
+		}
 		$ok     = curl_exec($curl);
 		$status = (int) curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
 		$errno  = curl_errno($curl);
@@ -207,6 +219,68 @@ function alarmmanager_http_transport(array $event, array $endpoint, string $idem
 		unset($curl);
 	}
 }
+/**
+ * Refuse a destination whose host is, or resolves to, an unspecified,
+ * link-local or cloud instance-metadata address, and pin the request to the
+ * addresses checked here so a second DNS answer cannot move it there.
+ * Private and loopback addresses stay allowed: internal ticketing systems and
+ * relays are ordinary destinations.
+ * @return list<string> CURLOPT_RESOLVE entries; empty for an address literal or a name that does not resolve.
+ */
+function alarmmanager_http_destination(string $url): array {
+	$parts = parse_url($url);
+	$host  = trim((string) ($parts['host'] ?? ''), '[]');
+	$port  = (int) ($parts['port'] ?? (strtolower((string) ($parts['scheme'] ?? '')) === 'http' ? 80 : 443));
+
+	if (filter_var($host, FILTER_VALIDATE_IP) !== false) {
+		$addresses = [$host];
+	} else {
+		$resolver  = $GLOBALS['alarmmanager_http_resolver'] ?? static function (string $name): array {
+			$ipv6 = @dns_get_record($name, DNS_AAAA);
+
+			return [...(@gethostbynamel($name) ?: []), ...array_column(is_array($ipv6) ? $ipv6 : [], 'ipv6')];
+		};
+		$addresses = $resolver($host);
+	}
+
+	foreach ($addresses as $address) {
+		if (alarmmanager_http_address_blocked($address)) {
+			throw new InvalidArgumentException('http_destination_blocked');
+		}
+	}
+
+	if (!$addresses || filter_var($host, FILTER_VALIDATE_IP) !== false) {
+		return [];
+	}
+
+	return [$host . ':' . $port . ':' . implode(',', array_map(static fn (string $address): string => str_contains($address, ':') ? '[' . $address . ']' : $address, $addresses))];
+}
+/** Whether an address is unspecified, link-local or a cloud instance-metadata address, including its IPv4-mapped IPv6 form. */
+function alarmmanager_http_address_blocked(string $address): bool {
+	$packed = @inet_pton($address);
+
+	if ($packed === false) {
+		return true;
+	}
+
+	if (strlen($packed) === 16 && str_starts_with($packed, str_repeat("\0", 10) . "\xff\xff")) {
+		$packed = substr($packed, 12);
+	}
+
+	foreach (['0.0.0.0/8', '169.254.0.0/16', '100.100.100.200/32', '::/128', 'fe80::/10', 'fd00:ec2::254/128'] as $range) {
+		[$network, $bits] = explode('/', $range);
+		$network          = (string) inet_pton($network);
+		$bytes            = intdiv((int) $bits, 8);
+		$mask             = (0xff << (8 - (int) $bits % 8)) & 0xff;
+
+		if (strlen($network) === strlen($packed) && substr($packed, 0, $bytes) === substr($network, 0, $bytes)
+			&& ($mask === 0 || ((ord($packed[$bytes]) ^ ord($network[$bytes])) & $mask) === 0)) {
+			return true;
+		}
+	}
+
+	return false;
+}
 function alarmmanager_email_transport(array $event, array $endpoint, string $idempotency): array {
 	global $config;
 	$settings = alarmmanager_endpoint_transport($endpoint);
@@ -216,10 +290,10 @@ function alarmmanager_email_transport(array $event, array $endpoint, string $ide
 		throw new InvalidArgumentException('email_payload_invalid');
 	}
 
-	foreach ($settings['attachments'] as $attachment) {
-		$data = $attachment['attachment'];
+	require_once(__DIR__ . '/email_boundary.php');
 
-		if (str_starts_with($data, '/') && (!is_file($data) || !is_readable($data) || filesize($data) > 1048576)) {
+	foreach ($settings['attachments'] as $attachment) {
+		if (alarmmanager_email_attachment_is_file($attachment)) {
 			throw new InvalidArgumentException('email_attachment_invalid');
 		}
 	}

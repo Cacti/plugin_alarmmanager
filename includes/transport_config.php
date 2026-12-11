@@ -151,6 +151,10 @@ function alarmmanager_transport_configuration(string $type, $settings): array {
 			$result['teams_workflow'] = true;
 		}
 
+		if ($url === 'https://secret-url.invalid' && (!$result['credential'] || !empty($settings['transition_overrides']))) {
+			throw new InvalidArgumentException('invalid_secret_url_transport');
+		}
+
 		if (alarmmanager_config_bool($settings['twilio_whatsapp'] ?? false)) {
 			if (($result['body_encoding'] ?? 'json') !== 'form' || $method !== 'POST' || $allow_http || !$result['credential'] || !empty($settings['teams_workflow'])) {
 				throw new InvalidArgumentException('invalid_twilio_transport');
@@ -248,7 +252,8 @@ function alarmmanager_transport_configuration(string $type, $settings): array {
 				}
 			}
 
-			if (!is_string($attachment['attachment'] ?? null) || !in_array($attachment['inline'] ?? 'attachment', ['inline', 'attachment'], true) || !in_array($attachment['encoding'] ?? 'base64', ['base64', 'quoted-printable', '8bit', '7bit', 'binary'], true)) {
+			// Attachments carry their data; a file path would mail whatever file it names.
+			if (!is_string($attachment['attachment'] ?? null) || str_starts_with($attachment['attachment'], '/') || !in_array($attachment['inline'] ?? 'attachment', ['inline', 'attachment'], true) || !in_array($attachment['encoding'] ?? 'base64', ['base64', 'quoted-printable', '8bit', '7bit', 'binary'], true)) {
 				throw new InvalidArgumentException('invalid_attachment');
 			}
 		} unset($attachment);

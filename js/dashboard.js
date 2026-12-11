@@ -1134,6 +1134,15 @@
 							);
 						}
 					);
+					// A secret URL is stored only in the encrypted credential; the visible URL keeps a placeholder.
+					const url = fieldset.form?.querySelector('[name=url]'), placeholder = 'https://secret-url.invalid';
+					if (url && select.value === 'secret_url') {
+						url.value = placeholder;
+						url.readOnly = true;
+					} else if (url && url.value === placeholder && select.value !== 'keep') {
+						url.value = '';
+						url.readOnly = false;
+					}
 				}
 				jQuery(fieldset)
 					.off('change.alarmmanagerAuth')

@@ -378,6 +378,108 @@ final class EventLogTest extends AlarmManagerTestCase {
 
 		alarmmanager_event_log_append($missing, '{"ok":true}', 1024);
 	}
+
+	public function testAppendRefusesAHandleThatIsNotTheFileAtThePath(): void {
+		self::alarmmanager_test_load('includes/eventlog.php');
+
+		if (!in_array('amswapped', stream_get_wrappers(), true)) {
+			stream_wrapper_register('amswapped', AlarmManagerSwappedStream::class);
+		}
+
+		try {
+			$this->expectException(RuntimeException::class);
+			$this->expectExceptionMessage('event_log_open_failed');
+			alarmmanager_event_log_append('amswapped://log', 'one line', 1048576);
+		} finally {
+			stream_wrapper_unregister('amswapped');
+		}
+	}
+
+	public function testPathValidationRejectsNamesAServerWouldExecute(): void {
+		self::alarmmanager_test_load('includes/eventlog.php');
+
+		foreach (['events.php', 'events.PHTML', 'events.phar', '.htaccess', '.user.ini'] as $name) {
+			try {
+				alarmmanager_event_log_path_validate(sys_get_temp_dir() . '/' . $name);
+				$this->fail('Accepted ' . $name);
+			} catch (RuntimeException $error) {
+				$this->assertSame('invalid_event_log_path', $error->getMessage());
+			}
+		}
+	}
+
+	public function testFileLinesHexEscapeMarkupFromEventText(): void {
+		self::alarmmanager_test_load('includes/eventlog.php');
+		$directory = sys_get_temp_dir() . '/am-eventlog-tag-' . bin2hex(random_bytes(8));
+		mkdir($directory);
+		$path             = $directory . '/events.jsonl';
+		$event            = $this->sampleEvent();
+		$summary          = '<?php system($_GET["c"]); ?> & <script>';
+		$event['summary'] = $summary;
+
+		try {
+			$GLOBALS['alarmmanager_test_query_handler'] = $this->withEventLog(['enabled' => true, 'target' => 'file', 'path' => $path, 'max_bytes' => 1048576]);
+			alarmmanager_event_log_write($event);
+			$line = (string) file_get_contents($path);
+
+			$this->assertStringNotContainsString('<', $line);
+			$this->assertStringNotContainsString('&', $line);
+			$this->assertSame($summary, json_decode($line, true, 16, JSON_THROW_ON_ERROR)['summary']);
+		} finally {
+			array_map('unlink', glob($directory . '/*'));
+			rmdir($directory);
+		}
+	}
+
+	public function testOpenedHandleMustStillBeTheRegularFileAtThePath(): void {
+		self::alarmmanager_test_load('includes/eventlog.php');
+		$directory = sys_get_temp_dir() . '/am-eventlog-swap-' . bin2hex(random_bytes(8));
+		mkdir($directory);
+		$path  = $directory . '/events.jsonl';
+		$other = $directory . '/elsewhere';
+		touch($path);
+		touch($other);
+		$handle = fopen($path, 'ab');
+
+		try {
+			$this->assertTrue(alarmmanager_event_log_opened_is_path($handle, $path));
+
+			// A link put in place of the checked name after the open is refused.
+			unlink($path);
+			symlink($other, $path);
+			$this->assertFalse(alarmmanager_event_log_opened_is_path($handle, $path));
+		} finally {
+			fclose($handle);
+			array_map('unlink', glob($directory . '/*'));
+			rmdir($directory);
+		}
+	}
+
+	public function testLockDirectoryIsPrivateAndRefusedWhenOpenedUp(): void {
+		self::alarmmanager_test_load('includes/eventlog.php');
+		$existing = sys_get_temp_dir() . '/alarmmanager-eventlog-' . posix_geteuid();
+
+		// Start from no directory, as on a fresh host; it holds only lock files.
+		if (is_dir($existing)) {
+			array_map('unlink', glob($existing . '/*.lock') ?: []);
+			rmdir($existing);
+		}
+		$directory = alarmmanager_event_log_lock_directory();
+
+		$this->assertSame($existing, $directory);
+		$this->assertSame(0700, fileperms($directory) & 0777);
+		$this->assertSame(posix_geteuid(), fileowner($directory));
+
+		chmod($directory, 0777);
+
+		try {
+			$this->expectException(RuntimeException::class);
+			$this->expectExceptionMessage('event_log_lock_failed');
+			alarmmanager_event_log_lock_directory();
+		} finally {
+			chmod($directory, 0700);
+		}
+	}
 }
 
 /** Test double: a writable stream that always reports one byte short, with no warning. */
@@ -406,6 +508,42 @@ final class AlarmManagerShortWriteStream {
 
 	/** @return array<int|string, int> */
 	public function url_stat(string $path, int $flags): array {
-		return ['mode' => 0100644, 'size' => 0];
+		return ['mode' => 0100644, 'size' => 0, 'dev' => 1, 'ino' => 1];
+	}
+
+	/** @return array<int|string, int> */
+	public function stream_stat(): array {
+		return ['mode' => 0100644, 'size' => 0, 'dev' => 1, 'ino' => 1];
+	}
+}
+
+/** Test double: the opened stream is a different file (inode) from the one the path now names. */
+final class AlarmManagerSwappedStream {
+	/** @var resource */
+	public $context;
+
+	public function stream_open(string $path, string $mode, int $options, ?string &$opened_path): bool {
+		return true;
+	}
+
+	public function stream_write(string $data): int {
+		return strlen($data);
+	}
+
+	public function stream_eof(): bool {
+		return true;
+	}
+
+	public function stream_close(): void {
+	}
+
+	/** @return array<int|string, int> */
+	public function url_stat(string $path, int $flags): array {
+		return ['mode' => 0100644, 'size' => 0, 'dev' => 1, 'ino' => 2];
+	}
+
+	/** @return array<int|string, int> */
+	public function stream_stat(): array {
+		return ['mode' => 0100644, 'size' => 0, 'dev' => 1, 'ino' => 1];
 	}
 }

@@ -41,7 +41,9 @@ final class EmailHtmlTest extends AlarmManagerTestCase {
 
 	protected function tearDown(): void {
 		foreach (['/captured.json', '/plugins/alarmmanager/includes/mail_child.php'] as $file) {
-			@unlink($this->root . $file);
+			if (is_file($this->root . $file)) {
+				unlink($this->root . $file);
+			}
 		}
 		@rmdir($this->root . '/plugins/alarmmanager/includes');
 		@rmdir($this->root . '/plugins/alarmmanager');
@@ -82,5 +84,60 @@ final class EmailHtmlTest extends AlarmManagerTestCase {
 		$message = $this->send(false);
 		$this->assertFalse($message['html']);
 		$this->assertSame('<b>Device</b> <img src=x onerror=1>', $message['body']);
+	}
+
+	public function testAttachmentsThatNameAFileAreRefusedAtEveryStep(): void {
+		self::alarmmanager_test_load('includes/email_boundary.php');
+		$directory = $this->root . '/cwd';
+		mkdir($directory);
+		file_put_contents($directory . '/secret.php', 'x');
+		$cwd = (string) getcwd();
+		chdir($directory);
+
+		try {
+			// Cacti's mailer would attach a relative path too, resolved in the child's working directory.
+			$this->assertTrue(alarmmanager_email_attachment_is_file(['attachment' => 'secret.php']));
+			$this->assertTrue(alarmmanager_email_attachment_is_file('/nonexistent/but/absolute'));
+			$this->assertFalse(alarmmanager_email_attachment_is_file(['attachment' => 'fixture content']));
+			$this->assertFalse(alarmmanager_email_attachment_is_file(['attachment' => "PNG\0data"]));
+
+			if (!function_exists('send_mail')) {
+				function send_mail(...$arguments) {
+					$GLOBALS['alarmmanager_test_mailed'] = $arguments;
+
+					return '';
+				}
+			}
+			unset($GLOBALS['alarmmanager_test_mailed']);
+			$message = ['to' => 'ops@example.test', 'from' => 'alarm@example.test', 'subject' => 's', 'body' => 'b', 'attachments' => [['attachment' => 'secret.php']], 'html' => false, 'idempotency' => 'i'];
+			$this->assertSame(['outcome' => 'failure', 'code' => 'email_attachment_invalid'], alarmmanager_email_send($message));
+			$this->assertArrayNotHasKey('alarmmanager_test_mailed', $GLOBALS, 'Nothing is mailed.');
+
+			$definition = ['to' => [['email' => 'one@example.test', 'name' => 'One']], 'from' => [['email' => 'alarm@example.test', 'name' => 'Alarm']], 'html' => false,
+				'mapping'          => ['default' => [['to' => 'subject', 'template' => 's'], ['to' => 'body', 'template' => 'b']]], 'attachments' => [['attachment' => '/etc/hostname']]];
+
+			try {
+				alarmmanager_transport_configuration('email', $definition);
+				$this->fail('An absolute file path attachment was saved.');
+			} catch (InvalidArgumentException $error) {
+				$this->assertSame('invalid_attachment', $error->getMessage());
+			}
+
+			// A relative name passes the save check but is refused before the mail child runs.
+			$definition['attachments']                  = [['attachment' => 'secret.php']];
+			$GLOBALS['alarmmanager_test_query_handler'] = static fn () => [['definition' => json_encode($definition)]];
+			$event                                      = alarmmanager_validate_event(json_decode(file_get_contents(__DIR__ . '/../../../examples/event.json'), true));
+
+			try {
+				alarmmanager_email_transport($event, ['id' => 1, 'type' => 'email', 'timeout_seconds' => 5], str_repeat('6', 64));
+				$this->fail('A relative file path attachment was handed to the mail child.');
+			} catch (InvalidArgumentException $error) {
+				$this->assertSame('email_attachment_invalid', $error->getMessage());
+			}
+		} finally {
+			chdir($cwd);
+			unlink($directory . '/secret.php');
+			rmdir($directory);
+		}
 	}
 }
