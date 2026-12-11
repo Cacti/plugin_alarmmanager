@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-11-02 13:02-0500\n"
+"POT-Creation-Date: 2026-12-10 21:16-0500\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.cacti.net/projects/cacti/core/zh_Hans/>\n"
@@ -760,7 +760,7 @@ msgstr "认证"
 msgid "Authentication type"
 msgstr "认证类型"
 
-#: includes/admin_view.php:649
+#: includes/admin_view.php:651
 msgid "Saved credentials are encrypted and never displayed. New values replace the saved credential record."
 msgstr "已保存的凭据均已加密，永不显示。输入的新值将替换已保存的凭据记录。"
 
