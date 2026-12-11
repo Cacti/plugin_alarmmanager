@@ -471,6 +471,18 @@ final class EventLogTest extends AlarmManagerTestCase {
 			// Writers under any account that can write the log share this lock.
 			alarmmanager_event_log_append($path, 'first', 1048576);
 			$this->assertFileExists($path . '.lock');
+			$this->assertSame(0660, fileperms($path . '.lock') & 0777, 'Group writers can open it; others cannot.');
+
+			// A FIFO at the lock's name is refused at once instead of blocking the writer.
+			unlink($path . '.lock');
+			posix_mkfifo($path . '.lock', 0600);
+
+			try {
+				alarmmanager_event_log_append($path, 'fifo', 1048576);
+				$this->fail('A FIFO lock was used.');
+			} catch (RuntimeException $error) {
+				$this->assertSame('event_log_lock_failed', $error->getMessage());
+			}
 
 			// A link planted at the lock's name is refused and creates nothing where it points.
 			unlink($path . '.lock');

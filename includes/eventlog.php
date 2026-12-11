@@ -146,12 +146,13 @@ function alarmmanager_event_log_write(array $event): void {
 function alarmmanager_event_log_append(string $path, string $line, int $max_bytes): void {
 	// A dedicated lock file sidesteps the hazard of locking a handle whose
 	// underlying inode rotate() then renames out from under it. It sits beside
-	// the log, so every account that writes the log (poller, web and workers)
-	// takes the same lock; rotation already needs that directory to be writable.
-	// A missing lock is made under a private random name and hard-linked into
-	// place, which fails rather than follows anything already at the name;
-	// fopen() would create the target of a planted link. It is then opened
-	// read-only, which flock() allows and which cannot create a file, and must
+	// the log, so every account that writes the log (poller, web and workers,
+	// sharing its group) takes the same lock; rotation already needs that
+	// directory to be writable. A missing lock is made under a private random
+	// name and hard-linked into place, which fails rather than follows anything
+	// already at the name; fopen() would create the target of a planted link.
+	// Anything but a regular file there is refused, and 'r+b' neither creates a
+	// file nor blocks on a FIFO swapped in after the check; the handle must then
 	// be the regular file at its name.
 	$lock_path = $path . '.lock';
 
@@ -159,12 +160,12 @@ function alarmmanager_event_log_append(string $path, string $line, int $max_byte
 		$temporary = @tempnam(dirname($lock_path), '.alarmmanager-lock-');
 
 		if ($temporary !== false) {
-			@chmod($temporary, 0644);
+			@chmod($temporary, 0660);
 			@link($temporary, $lock_path);
 			@unlink($temporary);
 		}
 	}
-	$lock = is_link($lock_path) ? false : @fopen($lock_path, 'rb');
+	$lock = is_link($lock_path) || !is_file($lock_path) ? false : @fopen($lock_path, 'r+b');
 
 	if (!is_resource($lock)) {
 		throw new RuntimeException('event_log_lock_failed');
