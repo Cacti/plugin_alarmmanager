@@ -98,6 +98,10 @@ if (!function_exists('intropage_register_panel')) {
 		return 0;
 	}
 
+	function get_panel_lines_count(string $height, int $user_id): int {
+		return 5;
+	}
+
 	/** @param array<string, mixed> $panel */
 	function save_panel_result(array $panel, int $user_id = 0): void {
 	}

@@ -92,6 +92,7 @@ final class IntropageTest extends AlarmManagerTestCase {
 			$this->assertLessThanOrEqual(30, strlen($panel['class']));
 			$this->assertLessThanOrEqual(30, strlen($panel['update_func']));
 			$this->assertSame('quarter-panel', $panel['width'], 'Intropage columns: every Alarm Manager card fits one column.');
+			$this->assertSame('normal', $panel['height'], 'Users grow panels; content follows the row budget.');
 			$this->assertSame(0, $panel['level'], 'Fleet panels are system panels.');
 			$this->assertSame([], $panel['request_vars'], 'Alarm Manager has no site filter.');
 			$this->assertFileExists(dirname(__DIR__, 3) . '/' . substr($panel['include_file'], strlen('plugins/alarmmanager/')));
@@ -287,6 +288,56 @@ final class IntropageTest extends AlarmManagerTestCase {
 		self::installIntropage();
 		alarmmanager_intropage_update(['id' => 1, 'panel_id' => 'alarmmanager_fleet_workers'], 0);
 		$this->assertStringNotContainsString('<link', $GLOBALS['alarmmanager_test_intropage']['saved'][0][0]['data']);
+	}
+
+	public function testRowBudgetFollowsIntropageLines(): void {
+		if (!function_exists('get_panel_lines_count')) {
+			$this->assertSame(5, alarmmanager_intropage_lines(['height' => 'triple'], 1), 'Without Intropage the core default applies.');
+
+			function get_panel_lines_count(string $height, int $user_id): int {
+				$lines = $GLOBALS['alarmmanager_test_lines'][$user_id] ?? 5;
+
+				return $height === 'double' ? $lines * 2 : ($height === 'triple' ? $lines * 3 : $lines);
+			}
+		}
+
+		$GLOBALS['alarmmanager_test_lines'] = [3 => 7];
+		$this->assertSame([5, 10, 15, 5], [alarmmanager_intropage_lines(['height' => 'normal'], 0), alarmmanager_intropage_lines(['height' => 'double'], 0), alarmmanager_intropage_lines(['height' => 'triple'], 0), alarmmanager_intropage_lines([], 0)]);
+		$this->assertSame(14, alarmmanager_intropage_lines(['height' => 'double'], 3), 'The user\'s "Number of lines" setting is the base.');
+	}
+
+	public function testCardBodiesFitTheRowBudget(): void {
+		$sources = array_map(static fn (int $i): array => ['label' => 'source' . $i, 'count' => 20 - $i], range(1, 10));
+		$more    = static fn (int $n): string => '<p class="ccEmpty"><a href="/cacti/plugins/alarmmanager/alarmmanager.php?tab=dashboard">+' . $n . ' more</a></p>';
+
+		$html = alarmmanager_dashboard_card_body('source', $sources, 5);
+		$this->assertSame(4, substr_count($html, 'class="ccDistRow"'));
+		$this->assertStringEndsWith($more(6), $html);
+		$this->assertStringContainsString('ccDistFill--none" style="width:100.00%"', $html, 'Bars keep their full-list scale.');
+		$this->assertSame(1, substr_count(alarmmanager_dashboard_card_body('source', $sources, 1), 'class="ccDistRow"'), 'At least one data row is shown.');
+		$this->assertSame(10, substr_count(alarmmanager_dashboard_card_body('source', $sources), 'class="ccDistRow"'), 'Without a budget every row renders.');
+		$this->assertStringNotContainsString('more</a>', alarmmanager_dashboard_card_body('source', array_slice($sources, 0, 5), 5), 'Rows that fit are not cut.');
+
+		$this->assertStringNotContainsString('more</a>', alarmmanager_dashboard_card_body('transitions', [], 5), 'Five tiles take three rows.');
+		$this->assertStringEndsWith($more(3), alarmmanager_dashboard_card_body('transitions', [], 2));
+
+		$workers = array_fill(0, 12, ['role' => 'delivery', 'status' => 'running', 'pid' => 1, 'poller_id' => 1, 'age_seconds' => 1]);
+		$html    = alarmmanager_dashboard_card_body('workers', $workers, 5);
+		$this->assertSame(8, substr_count($html, 'class="ccTile '));
+		$this->assertStringEndsWith($more(4), $html);
+	}
+
+	public function testUpdateRendersTheRowBudgetOfThePanelHeight(): void {
+		self::installIntropage();
+		self::answer(['e.source AS label' => array_map(static fn (int $i): array => ['label' => 'source' . $i, 'count' => 20 - $i], range(1, 10))]);
+
+		alarmmanager_intropage_update(['id' => 3, 'panel_id' => 'alarmmanager_fleet_source', 'height' => 'normal'], 0);
+		alarmmanager_intropage_update(['id' => 3, 'panel_id' => 'alarmmanager_fleet_source', 'height' => 'double'], 0);
+		[[$normal], [$double]] = $GLOBALS['alarmmanager_test_intropage']['saved'];
+
+		$this->assertSame(4, substr_count($normal['data'], 'class="ccDistRow"'));
+		$this->assertStringContainsString('+6 more</a>', $normal['data']);
+		$this->assertSame(10, substr_count($double['data'], 'class="ccDistRow"'), 'A double panel fits all ten sources.');
 	}
 
 	public function testOversizedPanelHtmlFallsBackToANotice(): void {

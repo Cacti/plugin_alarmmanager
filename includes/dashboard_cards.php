@@ -128,61 +128,109 @@ function alarmmanager_dashboard_empty(string $text): string {
 	return '<p class="ccEmpty">' . html_escape($text) . '</p>';
 }
 /**
- * Compact, JavaScript-free body of one dashboard card (no card chrome).
+ * Keep a list within a row budget: when it does not fit, show (budget - 1)
+ * rows, at least one, and leave the last row for the "+N more" line.
  *
- * @param array<int|string, mixed> $data The card's alarmmanager_dashboard_card_data() result.
+ * @param list<mixed> $items
+ *
+ * @return array{0: list<mixed>, 1: int} The visible items and how many were cut.
  */
-function alarmmanager_dashboard_card_body(string $card, array $data): string {
-	$rows = [];
-
-	if ($card === 'transitions') {
-		$html = '<div class="ccTiles">';
-
-		foreach (alarmmanager_dashboard_transition_totals($data) as $kind => $count) {
-			$html .= '<div class="ccTile ccTile--' . alarmmanager_dashboard_label_tone('transitions', $kind) . '"><span class="ccTileValue">' . number_format($count) . '</span><span class="ccTileLabel">' . html_escape($kind) . '</span></div>';
-		}
-
-		return $html . '</div>';
+function alarmmanager_dashboard_budget(array $items, int $limit, int $per_row = 1): array {
+	if ($limit < 1 || count($items) <= $limit * $per_row) {
+		return [$items, 0];
 	}
 
+	$visible = array_slice($items, 0, max(1, $limit - 1) * $per_row);
+
+	return [$visible, count($items) - count($visible)];
+}
+/** One muted "+N more" line linking to the full dashboard, or nothing when no row was cut. */
+function alarmmanager_dashboard_more(int $hidden): string {
+	global $config;
+
+	if ($hidden < 1) {
+		return '';
+	}
+
+	return '<p class="ccEmpty"><a href="' . html_escape(($config['url_path'] ?? '') . 'plugins/alarmmanager/alarmmanager.php?tab=dashboard') . '">' . html_escape(__('+%d more', $hidden, 'alarmmanager')) . '</a></p>';
+}
+/**
+ * Card API tile grid.
+ *
+ * @param list<array{value: string, label: string, tone: string}> $tiles
+ */
+function alarmmanager_dashboard_tiles(array $tiles): string {
+	$html = '<div class="ccTiles">';
+
+	foreach ($tiles as $tile) {
+		$html .= '<div class="ccTile ccTile--' . $tile['tone'] . '"><span class="ccTileValue">' . html_escape($tile['value']) . '</span><span class="ccTileLabel">' . html_escape($tile['label']) . '</span></div>';
+	}
+
+	return $html . '</div>';
+}
+/**
+ * Compact, JavaScript-free body of one dashboard card (no card chrome).
+ *
+ * @param array<int|string, mixed> $data  The card's alarmmanager_dashboard_card_data() result.
+ * @param int                      $limit Row budget (a tile row holds two tiles); 0 renders every row.
+ */
+function alarmmanager_dashboard_card_body(string $card, array $data, int $limit = 0): string {
+	$rows  = [];
+	$tiles = [];
+
+	if ($card === 'transitions') {
+		foreach (alarmmanager_dashboard_transition_totals($data) as $kind => $count) {
+			$tiles[] = ['value' => number_format($count), 'label' => $kind, 'tone' => alarmmanager_dashboard_label_tone('transitions', $kind)];
+		}
+	} elseif ($card === 'workers') {
+		if (!$data) {
+			return alarmmanager_dashboard_empty(__('No recent workers.', 'alarmmanager'));
+		}
+
+		foreach ($data as $row) {
+			$tiles[] = ['value' => (string) $row['role'], 'label' => __('%s, poller %d, PID %d, heartbeat %ds ago', (string) $row['status'], (int) $row['poller_id'], (int) $row['pid'], (int) $row['age_seconds'], 'alarmmanager'), 'tone' => alarmmanager_dashboard_row_tone('workers', $row)];
+		}
+	}
+
+	if ($tiles) {
+		[$tiles, $hidden] = alarmmanager_dashboard_budget($tiles, $limit, 2);
+
+		return alarmmanager_dashboard_tiles($tiles) . alarmmanager_dashboard_more($hidden);
+	}
+
+	$max   = 0;
+	$empty = __('No matching records.', 'alarmmanager');
+
 	if ($card === 'endpoints') {
+		$max   = 100;
+		$empty = __('No attempts in this window.', 'alarmmanager');
+
 		foreach ($data as $row) {
 			$attempts = (int) $row['attempts'];
 			$rows[]   = ['label' => (string) $row['label'], 'value' => $attempts > 0 ? 100 * (int) $row['successes'] / $attempts : 0, 'display' => __('%d/%d ok, %d ms', (int) $row['successes'], $attempts, (int) $row['average_ms'], 'alarmmanager'), 'tone' => alarmmanager_dashboard_row_tone('endpoints', $row)];
 		}
-
-		return $rows ? alarmmanager_dashboard_distribution($rows, 100) : alarmmanager_dashboard_empty(__('No attempts in this window.', 'alarmmanager'));
-	}
-
-	if ($card === 'queues') {
+	} elseif ($card === 'queues') {
 		$names = ['processing' => __('Processing', 'alarmmanager'), 'delivery' => __('Delivery', 'alarmmanager')];
+		$empty = __('Queues are empty.', 'alarmmanager');
 
 		foreach ($data as $queue => $items) {
 			foreach ($items as $row) {
 				$rows[] = ['label' => $names[$queue] . ' ' . $row['label'], 'value' => (int) $row['count'], 'display' => __('%d, oldest %ds', (int) $row['count'], (int) $row['oldest_age_seconds'], 'alarmmanager'), 'tone' => alarmmanager_dashboard_row_tone('queues', $row)];
 			}
 		}
-
-		return $rows ? alarmmanager_dashboard_distribution($rows) : alarmmanager_dashboard_empty(__('Queues are empty.', 'alarmmanager'));
-	}
-
-	if ($card === 'workers') {
-		if (!$data) {
-			return alarmmanager_dashboard_empty(__('No recent workers.', 'alarmmanager'));
-		}
-
-		$html = '<div class="ccTiles">';
-
+	} else {
 		foreach ($data as $row) {
-			$html .= '<div class="ccTile ccTile--' . alarmmanager_dashboard_row_tone('workers', $row) . '"><span class="ccTileValue">' . html_escape((string) $row['role']) . '</span><span class="ccTileLabel">' . html_escape(__('%s, poller %d, PID %d, heartbeat %ds ago', (string) $row['status'], (int) $row['poller_id'], (int) $row['pid'], (int) $row['age_seconds'], 'alarmmanager')) . '</span></div>';
+			$rows[] = ['label' => (string) $row['label'], 'value' => (int) $row['count'], 'display' => number_format((int) $row['count']), 'tone' => alarmmanager_dashboard_row_tone($card, $row)];
 		}
-
-		return $html . '</div>';
 	}
 
-	foreach ($data as $row) {
-		$rows[] = ['label' => (string) $row['label'], 'value' => (int) $row['count'], 'display' => number_format((int) $row['count']), 'tone' => alarmmanager_dashboard_row_tone($card, $row)];
+	if (!$rows) {
+		return alarmmanager_dashboard_empty($empty);
 	}
 
-	return $rows ? alarmmanager_dashboard_distribution($rows) : alarmmanager_dashboard_empty(__('No matching records.', 'alarmmanager'));
+	// Scale the bars against every row, so cutting rows never changes the visible bars.
+	$max                = max($max, ...array_column($rows, 'value'));
+	[$visible, $hidden] = alarmmanager_dashboard_budget($rows, $limit);
+
+	return alarmmanager_dashboard_distribution($visible, (float) $max) . alarmmanager_dashboard_more($hidden);
 }

@@ -37,19 +37,19 @@ const ALARMMANAGER_INTROPAGE_PREFIX = 'alarmmanager_fleet_';
  */
 function alarmmanager_intropage_panels(): array {
 	$cards = [
-		'transitions' => [__('Transitions received', 'alarmmanager'), __('Alarm transitions received in the last 24 hours, by kind.', 'alarmmanager'), 'normal'],
-		'severity'    => [__('Severity breakdown', 'alarmmanager'), __('Alarm events received in the last 24 hours, by severity.', 'alarmmanager'), 'normal'],
-		'source'      => [__('Source breakdown (top 10)', 'alarmmanager'), __('The ten alarm sources with the most events in the last 24 hours.', 'alarmmanager'), 'double'],
-		'deliveries'  => [__('Delivery jobs created', 'alarmmanager'), __('Delivery jobs created in the last 24 hours, by status.', 'alarmmanager'), 'normal'],
-		'attempts'    => [__('Attempts started', 'alarmmanager'), __('Delivery attempts started in the last 24 hours, by outcome.', 'alarmmanager'), 'normal'],
-		'suppression' => [__('Routing and suppression', 'alarmmanager'), __('Routing and suppression decisions made in the last 24 hours, by reason.', 'alarmmanager'), 'double'],
-		'endpoints'   => [__('Endpoint performance (top 10)', 'alarmmanager'), __('Successful attempts and average duration of the ten busiest endpoints in the last 24 hours.', 'alarmmanager'), 'double'],
-		'queues'      => [__('Current queues', 'alarmmanager'), __('Processing and delivery jobs that are pending, in progress or failed.', 'alarmmanager'), 'normal'],
-		'workers'     => [__('Current worker health', 'alarmmanager'), __('Alarm Manager worker processes on the main poller and their heartbeats.', 'alarmmanager'), 'normal']
+		'transitions' => [__('Transitions received', 'alarmmanager'), __('Alarm transitions received in the last 24 hours, by kind.', 'alarmmanager')],
+		'severity'    => [__('Severity breakdown', 'alarmmanager'), __('Alarm events received in the last 24 hours, by severity.', 'alarmmanager')],
+		'source'      => [__('Source breakdown (top 10)', 'alarmmanager'), __('The ten alarm sources with the most events in the last 24 hours.', 'alarmmanager')],
+		'deliveries'  => [__('Delivery jobs created', 'alarmmanager'), __('Delivery jobs created in the last 24 hours, by status.', 'alarmmanager')],
+		'attempts'    => [__('Attempts started', 'alarmmanager'), __('Delivery attempts started in the last 24 hours, by outcome.', 'alarmmanager')],
+		'suppression' => [__('Routing and suppression', 'alarmmanager'), __('Routing and suppression decisions made in the last 24 hours, by reason.', 'alarmmanager')],
+		'endpoints'   => [__('Endpoint performance (top 10)', 'alarmmanager'), __('Successful attempts and average duration of the ten busiest endpoints in the last 24 hours.', 'alarmmanager')],
+		'queues'      => [__('Current queues', 'alarmmanager'), __('Processing and delivery jobs that are pending, in progress or failed.', 'alarmmanager')],
+		'workers'     => [__('Current worker health', 'alarmmanager'), __('Alarm Manager worker processes on the main poller and their heartbeats.', 'alarmmanager')]
 	];
 	$panels = [];
 
-	foreach ($cards as $card => [$name, $description, $height]) {
+	foreach ($cards as $card => [$name, $description]) {
 		$panels[] = [
 			'panel_id'     => ALARMMANAGER_INTROPAGE_PREFIX . $card,
 			'plugin'       => 'alarmmanager',
@@ -59,7 +59,7 @@ function alarmmanager_intropage_panels(): array {
 			'level'        => defined('PANEL_SYSTEM') ? PANEL_SYSTEM : 0,
 			'alarm'        => 'grey',
 			'width'        => 'quarter-panel',
-			'height'       => $height,
+			'height'       => 'normal',
 			'refresh'      => 300,
 			'trefresh'     => 0,
 			'include_file' => 'plugins/alarmmanager/includes/intropage.php',
@@ -134,6 +134,16 @@ function alarmmanager_intropage_fit(string $html): string {
 	return strlen($html) < 60000 ? $html : alarmmanager_dashboard_empty(__('Too much data to show here; open the Alarm Manager dashboard.', 'alarmmanager'));
 }
 /**
+ * Rows the panel body may use, the way Intropage's own panels size their
+ * content: the user's "Number of lines" setting, doubled or tripled for
+ * taller panels, or 5 when Intropage does not provide it.
+ *
+ * @param array<string, mixed> $panel
+ */
+function alarmmanager_intropage_lines(array $panel, int $user_id): int {
+	return function_exists('get_panel_lines_count') ? (int) get_panel_lines_count((string) ($panel['height'] ?? 'normal'), $user_id) : 5;
+}
+/**
  * Intropage update_func shared by every Alarm Manager panel. The panels are
  * system panels: they summarize the whole installation over the dashboard's
  * default 24 hour window, and Intropage's panel grants decide who sees them.
@@ -147,7 +157,7 @@ function alarmmanager_intropage_update(array $panel, int $user_id): void {
 
 	try {
 		$data           = alarmmanager_dashboard_card_data($card, ['user_id' => 0, 'admin' => true, 'device_sql' => '1 = 1'], alarmmanager_report_filters(['range' => 86400]));
-		$panel['data']  = alarmmanager_intropage_fit(alarmmanager_dashboard_card_body($card, $data));
+		$panel['data']  = alarmmanager_intropage_fit(alarmmanager_dashboard_card_body($card, $data, alarmmanager_intropage_lines($panel, $user_id)));
 		$panel['alarm'] = alarmmanager_intropage_alarm(alarmmanager_dashboard_card_severity($card, $data));
 	} catch (Throwable $error) {
 		alarmmanager_log('Intropage panel ' . $panel['panel_id'] . ' could not be rendered: ' . $error->getMessage());
