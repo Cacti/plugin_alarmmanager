@@ -249,12 +249,44 @@ final class IntropageTest extends AlarmManagerTestCase {
 		$this->assertStringContainsString('<span class="ccDistValue">2/4 ok, 15 ms</span>', alarmmanager_dashboard_card_body('endpoints', [['label' => 'Slack', 'attempts' => 4, 'successes' => 2, 'average_ms' => 15]]));
 		$this->assertStringContainsString('ccDistFill--down" style="width:0.00%"', alarmmanager_dashboard_card_body('endpoints', [['label' => 'Idle', 'attempts' => 0, 'successes' => 0, 'average_ms' => 0]]));
 		$this->assertStringContainsString('<span class="ccDistLabel" title="Delivery pending">', alarmmanager_dashboard_card_body('queues', ['processing' => [], 'delivery' => [['label' => 'pending', 'count' => 2, 'oldest_age_seconds' => 40]]]));
-		$this->assertStringContainsString('<span class="ccPill ccPill--down">running</span></td><td>45s ago</td>', alarmmanager_dashboard_card_body('workers', [['role' => 'delivery', 'status' => 'running', 'pid' => 7, 'poller_id' => 1, 'age_seconds' => 45]]));
+		$this->assertStringContainsString('<div class="ccTile ccTile--down"><span class="ccTileValue">delivery</span><span class="ccTileLabel">running, poller 1, PID 7, heartbeat 45s ago</span></div>', alarmmanager_dashboard_card_body('workers', [['role' => 'delivery', 'status' => 'running', 'pid' => 7, 'poller_id' => 1, 'age_seconds' => 45]]));
 
 		$this->assertSame('<p class="ccEmpty">No matching records.</p>', alarmmanager_dashboard_card_body('severity', []));
 		$this->assertSame('<p class="ccEmpty">No attempts in this window.</p>', alarmmanager_dashboard_card_body('endpoints', []));
 		$this->assertSame('<p class="ccEmpty">Queues are empty.</p>', alarmmanager_dashboard_card_body('queues', ['processing' => [], 'delivery' => []]));
 		$this->assertSame('<p class="ccEmpty">No recent workers.</p>', alarmmanager_dashboard_card_body('workers', []));
+	}
+
+	/** Intropage loads only the Card API stylesheets, so panels may use no other class and link no plugin stylesheet. */
+	public function testPanelBodiesUseOnlyCardApiClassesAndLinkNoStylesheet(): void {
+		$css     = self::alarmmanager_test_read_source('css/card-widgets.css');
+		$samples = [
+			'transitions' => [['bucket' => 0, 'label' => 'raised', 'count' => 1], ['bucket' => 0, 'label' => 'occurrence', 'count' => 1]],
+			'severity'    => [['label' => 'critical', 'count' => 1], ['label' => 'minor', 'count' => 1], ['label' => 'info', 'count' => 1], ['label' => 'other', 'count' => 1]],
+			'source'      => [],
+			'deliveries'  => [['label' => 'failed', 'count' => 1]],
+			'attempts'    => [['label' => 'success', 'count' => 1]],
+			'suppression' => [['label' => 'matched', 'count' => 1]],
+			'endpoints'   => [['label' => 'a', 'attempts' => 2, 'successes' => 1, 'average_ms' => 1]],
+			'queues'      => ['processing' => [['label' => 'leased', 'count' => 1, 'oldest_age_seconds' => 1]], 'delivery' => []],
+			'workers'     => [['role' => 'delivery', 'status' => 'running', 'pid' => 1, 'poller_id' => 1, 'age_seconds' => 1]]
+		];
+
+		foreach ($samples as $card => $data) {
+			$html = alarmmanager_dashboard_card_body($card, $data);
+			$this->assertStringNotContainsString('<link', $html, $card);
+			preg_match_all('/class="([^"]*)"/', $html, $matches);
+
+			foreach (preg_split('/\s+/', implode(' ', $matches[1]), -1, PREG_SPLIT_NO_EMPTY) as $class) {
+				// Core lib/html.php emits the neutral "--none" modifier unstyled as well; its base class carries the look.
+				$styled = str_ends_with($class, '--none') ? substr($class, 0, -6) : $class;
+				$this->assertMatchesRegularExpression('/\.' . preg_quote($styled, '/') . '\b/', $css, "$card uses $class");
+			}
+		}
+
+		self::installIntropage();
+		alarmmanager_intropage_update(['id' => 1, 'panel_id' => 'alarmmanager_fleet_workers'], 0);
+		$this->assertStringNotContainsString('<link', $GLOBALS['alarmmanager_test_intropage']['saved'][0][0]['data']);
 	}
 
 	public function testOversizedPanelHtmlFallsBackToANotice(): void {

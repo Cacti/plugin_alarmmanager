@@ -171,13 +171,13 @@ function alarmmanager_dashboard_card_body(string $card, array $data): string {
 			return alarmmanager_dashboard_empty(__('No recent workers.', 'alarmmanager'));
 		}
 
-		$html = '<table class="cactiTable"><tr class="tableHeader"><th>' . __esc('Role', 'alarmmanager') . '</th><th>' . __esc('Poller', 'alarmmanager') . '</th><th>' . __esc('PID', 'alarmmanager') . '</th><th>' . __esc('Status', 'alarmmanager') . '</th><th>' . __esc('Heartbeat', 'alarmmanager') . '</th></tr>';
+		$html = '<div class="ccTiles">';
 
 		foreach ($data as $row) {
-			$html .= '<tr><td>' . html_escape((string) $row['role']) . '</td><td>' . (int) $row['poller_id'] . '</td><td>' . (int) $row['pid'] . '</td><td><span class="ccPill ccPill--' . alarmmanager_dashboard_row_tone('workers', $row) . '">' . html_escape((string) $row['status']) . '</span></td><td>' . html_escape(__('%ds ago', (int) $row['age_seconds'], 'alarmmanager')) . '</td></tr>';
+			$html .= '<div class="ccTile ccTile--' . alarmmanager_dashboard_row_tone('workers', $row) . '"><span class="ccTileValue">' . html_escape((string) $row['role']) . '</span><span class="ccTileLabel">' . html_escape(__('%s, poller %d, PID %d, heartbeat %ds ago', (string) $row['status'], (int) $row['poller_id'], (int) $row['pid'], (int) $row['age_seconds'], 'alarmmanager')) . '</span></div>';
 		}
 
-		return $html . '</table>';
+		return $html . '</div>';
 	}
 
 	foreach ($data as $row) {
