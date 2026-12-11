@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-11 12:04-0500\n"
+"POT-Creation-Date: 2026-12-11 14:06-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Alarm Manager Developers <https://github.com/bmfmancini/plugin_alarmmanager>\n"
 "Language-Team: Alarm Manager Developers <https://github.com/bmfmancini/plugin_alarmmanager>\n"
@@ -765,47 +765,47 @@ msgstr ""
 msgid "Saved credentials are encrypted and never displayed. New values replace the saved credential record."
 msgstr ""
 
-#: includes/dashboard_cards.php:155
+#: includes/dashboard_cards.php:156
 #, php-format
 msgid "+%d more"
 msgstr ""
 
-#: includes/dashboard_cards.php:187
+#: includes/dashboard_cards.php:188
 msgid "No recent workers."
 msgstr ""
 
-#: includes/dashboard_cards.php:191
+#: includes/dashboard_cards.php:192
 #, php-format
 msgid "%s, poller %d, PID %d, heartbeat %ds ago"
 msgstr ""
 
-#: includes/dashboard_cards.php:202 includes/web_view.php:270
+#: includes/dashboard_cards.php:203 includes/web_view.php:270
 msgid "No matching records."
 msgstr ""
 
-#: includes/dashboard_cards.php:206
+#: includes/dashboard_cards.php:207
 msgid "No attempts in this window."
 msgstr ""
 
-#: includes/dashboard_cards.php:210
+#: includes/dashboard_cards.php:211
 #, php-format
 msgid "%d/%d ok, %d ms"
 msgstr ""
 
-#: includes/dashboard_cards.php:213
+#: includes/dashboard_cards.php:214
 msgid "Delivery"
 msgstr ""
 
-#: includes/dashboard_cards.php:213 includes/reports.php:543
+#: includes/dashboard_cards.php:214 includes/reports.php:543
 #: includes/web_view.php:264
 msgid "Processing"
 msgstr ""
 
-#: includes/dashboard_cards.php:214
+#: includes/dashboard_cards.php:215
 msgid "Queues are empty."
 msgstr ""
 
-#: includes/dashboard_cards.php:218
+#: includes/dashboard_cards.php:219
 #, php-format
 msgid "%d, oldest %ds"
 msgstr ""
@@ -882,11 +882,11 @@ msgstr ""
 msgid "Current worker health"
 msgstr ""
 
-#: includes/intropage.php:134
+#: includes/intropage.php:139
 msgid "Too much data to show here; open the Alarm Manager dashboard."
 msgstr ""
 
-#: includes/intropage.php:164
+#: includes/intropage.php:169
 msgid "Statistics unavailable."
 msgstr ""
 
