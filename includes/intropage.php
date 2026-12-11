@@ -56,7 +56,7 @@ function alarmmanager_intropage_panels(): array {
 			'name'         => $name,
 			'description'  => $description,
 			'class'        => 'alarmmanager',
-			'level'        => defined('PANEL_SYSTEM') ? PANEL_SYSTEM : 0,
+			'level'        => defined('PANEL_USER') ? PANEL_USER : 1,
 			'alarm'        => 'grey',
 			'width'        => 'quarter-panel',
 			'height'       => 'normal',
@@ -64,7 +64,6 @@ function alarmmanager_intropage_panels(): array {
 			'trefresh'     => 0,
 			'include_file' => 'plugins/alarmmanager/includes/intropage.php',
 			'update_func'  => 'alarmmanager_intropage_update',
-			'enabled'      => true,
 			'request_vars' => []
 		];
 	}
@@ -72,8 +71,23 @@ function alarmmanager_intropage_panels(): array {
 	return $panels;
 }
 /**
+ * Locale-independent fingerprint of the panel definitions: the translated
+ * name and description are left out, and the source of this file and the
+ * plugin version stand in for them, so any change to a definition (or to its
+ * untranslated text) re-registers while the poller's locale never does.
+ *
+ * @param list<array<string, mixed>> $panels
+ */
+function alarmmanager_intropage_hash(array $panels): string {
+	$info = parse_ini_file(dirname(__DIR__) . '/INFO', true);
+	$data = array_map(static fn (array $panel): array => array_diff_key($panel, ['name' => true, 'description' => true]), $panels);
+
+	return hash('sha256', json_encode($data, JSON_THROW_ON_ERROR) . hash_file('sha256', __FILE__) . ($info['info']['version'] ?? ''));
+}
+/**
  * Register the panels with Intropage when the definitions or the plugin
- * version changed since the last successful sync, or when forced.
+ * version changed since the last successful sync, or when forced. A panel an
+ * administrator disabled in Intropage stays disabled.
  */
 function alarmmanager_intropage_sync(bool $force = false): void {
 	if (!function_exists('intropage_register_panel')) {
@@ -81,13 +95,11 @@ function alarmmanager_intropage_sync(bool $force = false): void {
 	}
 
 	$panels     = alarmmanager_intropage_panels();
-	$info       = parse_ini_file(dirname(__DIR__) . '/INFO', true);
-	$hash       = hash('sha256', json_encode($panels, JSON_THROW_ON_ERROR) . ($info['info']['version'] ?? ''));
-	$registered = intropage_get_panel_registrations('alarmmanager');
-
+	$hash       = alarmmanager_intropage_hash($panels);
+	$registered = array_column(intropage_get_panel_registrations('alarmmanager'), null, 'panel_id');
 	$ids        = array_column($panels, 'panel_id');
 	$expected   = $ids;
-	$current    = array_column($registered, 'panel_id');
+	$current    = array_keys($registered);
 	sort($expected);
 	sort($current);
 
@@ -96,20 +108,33 @@ function alarmmanager_intropage_sync(bool $force = false): void {
 		return;
 	}
 
-	foreach ($registered as $row) {
-		if (!in_array($row['panel_id'], $ids, true)) {
-			intropage_unregister_panel((string) $row['panel_id']);
+	foreach ($current as $id) {
+		if (!in_array($id, $ids, true)) {
+			intropage_unregister_panel((string) $id);
 		}
 	}
 
 	$synced = true;
 
 	foreach ($panels as $panel) {
-		$result = intropage_register_panel($panel);
+		$previous         = $registered[$panel['panel_id']] ?? null;
+		$panel['enabled'] = $previous === null || !empty($previous['enabled']);
+		$result           = intropage_register_panel($panel);
 
 		if ($result !== true) {
 			$synced = false;
 			alarmmanager_log('Intropage panel ' . $panel['panel_id'] . ' was not registered: ' . (is_array($result) ? implode(' ', $result) : 'unknown error'));
+
+			continue;
+		}
+
+		// Intropage reads a user's panel data with user_id IN (0, user), so the shared
+		// row of a former system panel would keep being served to every user.
+		if ($previous !== null && (int) $previous['level'] === 0 && (int) $panel['level'] !== 0) {
+			db_execute_prepared('DELETE FROM plugin_intropage_panel_data
+				WHERE panel_id = ?
+				AND user_id = 0',
+				[$panel['panel_id']], false);
 		}
 	}
 
@@ -149,21 +174,38 @@ function alarmmanager_intropage_lines(array $panel, int $user_id): int {
 	return function_exists('get_panel_lines_count') ? (int) get_panel_lines_count((string) ($panel['height'] ?? 'normal'), $user_id) : 5;
 }
 /**
+ * Whether a user may see Alarm Manager statistics: the Alarm Manager View
+ * realm, or Alarm Manager administration, exactly as alarmmanager.php requires.
+ * Plugin realms are resolved from plugin_realms (id + 100) and checked for the
+ * given user, so this works from Intropage's poller without a session.
+ */
+function alarmmanager_intropage_realm_allowed(int $user_id): bool {
+	return $user_id > 0 && (alarmmanager_web_realm('Alarm Manager View', $user_id) || alarmmanager_web_admin($user_id));
+}
+/**
  * Intropage update_func shared by every Alarm Manager panel. The panels are
- * system panels: they summarize the whole installation over the dashboard's
- * default 24 hour window, and Intropage's panel grants decide who sees them.
+ * user panels: each user's render is limited to the devices their Cacti
+ * permissions allow, over the dashboard's default 24 hour window, and worker
+ * health is shown to Alarm Manager administrators only, like the dashboard.
  *
  * @param array<string, mixed> $panel
  */
 function alarmmanager_intropage_update(array $panel, int $user_id): void {
 	require_once(__DIR__ . '/dashboard_cards.php');
 
-	$card = substr((string) $panel['panel_id'], strlen(ALARMMANAGER_INTROPAGE_PREFIX));
+	$card           = substr((string) $panel['panel_id'], strlen(ALARMMANAGER_INTROPAGE_PREFIX));
+	$panel['alarm'] = 'grey';
 
 	try {
-		$data           = alarmmanager_dashboard_card_data($card, ['user_id' => 0, 'admin' => true, 'device_sql' => '1 = 1'], alarmmanager_report_filters(['range' => 86400]));
-		$panel['data']  = alarmmanager_intropage_fit(alarmmanager_dashboard_card_body($card, $data, alarmmanager_intropage_lines($panel, $user_id)));
-		$panel['alarm'] = alarmmanager_intropage_alarm(alarmmanager_dashboard_card_severity($card, $data));
+		if (!alarmmanager_intropage_realm_allowed($user_id)) {
+			$panel['data'] = alarmmanager_dashboard_empty(__('You do not have permission to view Alarm Manager statistics.', 'alarmmanager'));
+		} elseif ($card === 'workers' && !alarmmanager_web_admin($user_id)) {
+			$panel['data'] = alarmmanager_dashboard_empty(__('Worker health is shown to Alarm Manager administrators only.', 'alarmmanager'));
+		} else {
+			$data           = alarmmanager_dashboard_card_data($card, alarmmanager_web_scope($user_id), alarmmanager_report_filters(['range' => 86400]));
+			$panel['data']  = alarmmanager_intropage_fit(alarmmanager_dashboard_card_body($card, $data, alarmmanager_intropage_lines($panel, $user_id)));
+			$panel['alarm'] = alarmmanager_intropage_alarm(alarmmanager_dashboard_card_severity($card, $data));
+		}
 	} catch (Throwable $error) {
 		alarmmanager_log('Intropage panel ' . $panel['panel_id'] . ' could not be rendered: ' . $error->getMessage());
 		$panel['data']  = alarmmanager_dashboard_empty(__('Statistics unavailable.', 'alarmmanager'));

@@ -178,6 +178,12 @@ if (!function_exists('db_execute_prepared')) {
 			return true;
 		}
 
+		if (str_starts_with($sql, 'DELETE FROM plugin_intropage_panel_data')) {
+			$GLOBALS['alarmmanager_test_intropage_deletes'][] = $params[0];
+
+			return true;
+		}
+
 		if ($sql === 'DELETE FROM settings WHERE name = ?') {
 			unset($GLOBALS['alarmmanager_test_config_options'][$params[0]]);
 
@@ -312,8 +318,11 @@ if (!function_exists('raise_message')) {
 }
 
 if (!function_exists('is_realm_allowed')) {
+	// Like core, $check_user false checks the signed-in user; a user id checks that user's realms.
 	function is_realm_allowed($realm, $check_user = false) {
-		return !empty($GLOBALS['alarmmanager_test_allowed_realms']) && in_array($realm, $GLOBALS['alarmmanager_test_allowed_realms'], true);
+		$allowed = $check_user === false ? ($GLOBALS['alarmmanager_test_allowed_realms'] ?? []) : ($GLOBALS['alarmmanager_test_user_realms'][$check_user] ?? []);
+
+		return !empty($allowed) && in_array($realm, $allowed, true);
 	}
 }
 

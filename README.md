@@ -118,17 +118,17 @@ When the [Intropage](https://github.com/Cacti/plugin_intropage) plugin is instal
 
 | Panel id | Title | Level | Width |
 | --- | --- | --- | --- |
-| `alarmmanager_fleet_transitions` | Transitions received | System | quarter-panel |
-| `alarmmanager_fleet_severity` | Severity breakdown | System | quarter-panel |
-| `alarmmanager_fleet_source` | Source breakdown (top 10) | System | quarter-panel |
-| `alarmmanager_fleet_deliveries` | Delivery jobs created | System | quarter-panel |
-| `alarmmanager_fleet_attempts` | Attempts started | System | quarter-panel |
-| `alarmmanager_fleet_suppression` | Routing and suppression | System | quarter-panel |
-| `alarmmanager_fleet_endpoints` | Endpoint performance (top 10) | System | quarter-panel |
-| `alarmmanager_fleet_queues` | Current queues | System | quarter-panel |
-| `alarmmanager_fleet_workers` | Current worker health | System | quarter-panel |
+| `alarmmanager_fleet_transitions` | Transitions received | User | quarter-panel |
+| `alarmmanager_fleet_severity` | Severity breakdown | User | quarter-panel |
+| `alarmmanager_fleet_source` | Source breakdown (top 10) | User | quarter-panel |
+| `alarmmanager_fleet_deliveries` | Delivery jobs created | User | quarter-panel |
+| `alarmmanager_fleet_attempts` | Attempts started | User | quarter-panel |
+| `alarmmanager_fleet_suppression` | Routing and suppression | User | quarter-panel |
+| `alarmmanager_fleet_endpoints` | Endpoint performance (top 10) | User | quarter-panel |
+| `alarmmanager_fleet_queues` | Current queues | User | quarter-panel |
+| `alarmmanager_fleet_workers` | Current worker health | User | quarter-panel |
 
-Each panel is rendered on the server from the same statistics as the dashboard's `dashboard_data` response, using the dashboard's default 24 hour window and no other filters, and refreshes every 5 minutes. Every panel is one Intropage column (`quarter-panel`) and starts at normal height. Like Intropage's own panels, a panel shows as many rows as the viewer's Intropage "Number of lines" setting allows (5 by default, doubled or tripled for taller panels; a row of tiles holds two tiles). When rows are cut, the last line reads "+N more" and links to the Alarm Manager dashboard. The panels are system panels: they summarize every device, and Intropage's panel permissions decide who sees them. The panel alarm follows the card: red for failed deliveries or attempts, critical or major alarms, endpoints with no successful attempts or a worker whose heartbeat is over 30 seconds old (workers that stopped cleanly are ignored); yellow for pending work, retries, minor or warning alarms, or more raised than recovered transitions; green otherwise, and grey when there is nothing to report. Alarm Manager has no site filter, so its panels declare no request variables.
+Each panel is rendered on the server from the same statistics as the dashboard's `dashboard_data` response, using the dashboard's default 24 hour window and no other filters, and refreshes every 5 minutes. Every panel is one Intropage column (`quarter-panel`) and starts at normal height. Like Intropage's own panels, a panel shows as many rows as the viewer's Intropage "Number of lines" setting allows (5 by default, doubled or tripled for taller panels; a row of tiles holds two tiles). When rows are cut, the last line reads "+N more" and links to the Alarm Manager dashboard. The panels are user panels (Intropage keeps one render per user). A panel shows data only to a user with the **Alarm Manager View** or **Alarm Manager Administration** realm, limited to the devices that user's Cacti permissions allow, like the dashboard; other users see a short permission notice. **Current worker health** is shown to Alarm Manager administrators only. A re-sync keeps a panel an administrator disabled in Intropage disabled, and the sync fingerprint ignores translated text, so the poller's locale never triggers a re-registration. The panel alarm follows the card: red for failed deliveries or attempts, critical or major alarms, endpoints with no successful attempts or a worker whose heartbeat is over 30 seconds old (workers that stopped cleanly are ignored); yellow for pending work, retries, minor or warning alarms, or more raised than recovered transitions; green otherwise, and grey when there is nothing to report. Alarm Manager has no site filter, so its panels declare no request variables.
 ### Provider setup
 
 Selecting an integration opens its provider-specific fields and standard payload. Slack asks for a bot token, channel ID, and message. Twilio asks for account credentials, sender, recipient, and message. Telegram and PagerDuty keys use encrypted credentials rather than exported URLs or mappings. The selected provider is preserved through save/reopen, export/import, and collector synchronization.

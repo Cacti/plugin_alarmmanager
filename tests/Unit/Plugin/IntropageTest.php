@@ -6,10 +6,12 @@ final class IntropageTest extends AlarmManagerTestCase {
 		parent::setUp();
 		self::alarmmanager_test_load('includes/intropage.php');
 		self::alarmmanager_test_load('includes/dashboard_cards.php');
-		$GLOBALS['alarmmanager_test_config_options'] = [];
-		$GLOBALS['alarmmanager_test_log']            = [];
-		$GLOBALS['alarmmanager_test_intropage']      = ['registered' => [], 'register_calls' => 0, 'result' => true, 'unregistered' => [], 'plugin_unregistered' => [], 'saved' => []];
-		$GLOBALS['alarmmanager_test_lines']          = [];
+		$GLOBALS['alarmmanager_test_config_options']    = [];
+		$GLOBALS['alarmmanager_test_log']               = [];
+		$GLOBALS['alarmmanager_test_intropage']         = ['registered' => [], 'register_calls' => 0, 'result' => true, 'unregistered' => [], 'plugin_unregistered' => [], 'saved' => []];
+		$GLOBALS['alarmmanager_test_lines']             = [];
+		$GLOBALS['alarmmanager_test_user_realms']       = [];
+		$GLOBALS['alarmmanager_test_intropage_deletes'] = [];
 
 		// Intropage's line-count helper, declared for every test so row budgets never depend on test order.
 		if (!function_exists('get_panel_lines_count')) {
@@ -62,9 +64,20 @@ final class IntropageTest extends AlarmManagerTestCase {
 		}
 	}
 
-	/** @param array<string, list<array<string, mixed>>> $rows Rows keyed by a fragment of the SQL that returns them. */
+	/**
+	 * Answer queries by SQL fragment; Alarm Manager's realms resolve to ids 1 (View) and 2 (Administration).
+	 *
+	 * @param array<string, list<array<string, mixed>>> $rows Rows keyed by a fragment of the SQL that returns them.
+	 */
 	private static function answer(array $rows): void {
-		$GLOBALS['alarmmanager_test_query_handler'] = static function (string $sql) use ($rows): array {
+		$GLOBALS['alarmmanager_test_queries']       = [];
+		$GLOBALS['alarmmanager_test_query_handler'] = static function (string $sql, array $params) use ($rows): array {
+			if (str_contains($sql, 'FROM plugin_realms')) {
+				return [['id' => $params[1] === 'alarmmanager.php' ? 1 : 2]];
+			}
+
+			$GLOBALS['alarmmanager_test_queries'][] = [$sql, $params];
+
 			foreach ($rows as $fragment => $result) {
 				if (str_contains($sql, $fragment)) {
 					return $result;
@@ -73,6 +86,12 @@ final class IntropageTest extends AlarmManagerTestCase {
 
 			return [];
 		};
+	}
+
+	/** Give a user the Alarm Manager View realm (101), and Cacti and Alarm Manager administration (1, 102) when $admin. */
+	private static function grant(int $user_id, bool $admin): void {
+		$GLOBALS['alarmmanager_test_config_options']['auth_method'] = '1';
+		$GLOBALS['alarmmanager_test_user_realms'][$user_id]         = $admin ? [1, 101, 102] : [101];
 	}
 
 	public function testSyncDoesNothingWithoutIntropage(): void {
@@ -107,7 +126,8 @@ final class IntropageTest extends AlarmManagerTestCase {
 			$this->assertLessThanOrEqual(30, strlen($panel['update_func']));
 			$this->assertSame('quarter-panel', $panel['width'], 'Intropage columns: every Alarm Manager card fits one column.');
 			$this->assertSame('normal', $panel['height'], 'Users grow panels; content follows the row budget.');
-			$this->assertSame(0, $panel['level'], 'Fleet panels are system panels.');
+			$this->assertSame(1, $panel['level'], 'Panels render per user, within the permissions of each user.');
+			$this->assertArrayNotHasKey('enabled', $panel, 'The sync decides enabled, keeping a panel an administrator disabled.');
 			$this->assertSame([], $panel['request_vars'], 'Alarm Manager has no site filter.');
 			$this->assertFileExists(dirname(__DIR__, 3) . '/' . substr($panel['include_file'], strlen('plugins/alarmmanager/')));
 		}
@@ -347,8 +367,10 @@ final class IntropageTest extends AlarmManagerTestCase {
 		self::installIntropage();
 		self::answer(['e.source AS label' => array_map(static fn (int $i): array => ['label' => 'source' . $i, 'count' => 20 - $i], range(1, 10))]);
 
-		alarmmanager_intropage_update(['id' => 3, 'panel_id' => 'alarmmanager_fleet_source', 'height' => 'normal'], 0);
-		alarmmanager_intropage_update(['id' => 3, 'panel_id' => 'alarmmanager_fleet_source', 'height' => 'double'], 0);
+		self::grant(1, true);
+
+		alarmmanager_intropage_update(['id' => 3, 'panel_id' => 'alarmmanager_fleet_source', 'height' => 'normal'], 1);
+		alarmmanager_intropage_update(['id' => 3, 'panel_id' => 'alarmmanager_fleet_source', 'height' => 'double'], 1);
 		[[$normal], [$double]] = $GLOBALS['alarmmanager_test_intropage']['saved'];
 
 		$this->assertSame(4, substr_count($normal['data'], 'class="ccDistRow"'));
@@ -364,21 +386,104 @@ final class IntropageTest extends AlarmManagerTestCase {
 	public function testUpdateSavesTheCardBodyAndAlarm(): void {
 		self::installIntropage();
 		self::answer(['d.status AS label' => [['label' => 'failed', 'count' => 3]]]);
+		self::grant(1, true);
 
-		alarmmanager_intropage_update(['id' => 11, 'panel_id' => 'alarmmanager_fleet_deliveries'], 0);
+		alarmmanager_intropage_update(['id' => 11, 'panel_id' => 'alarmmanager_fleet_deliveries'], 1);
 		[$panel, $user] = $GLOBALS['alarmmanager_test_intropage']['saved'][0];
 
-		$this->assertSame(0, $user);
+		$this->assertSame(1, $user, 'The render is stored for the panel user.');
 		$this->assertSame(11, $panel['id']);
 		$this->assertSame('red', $panel['alarm']);
 		$this->assertStringContainsString('<span class="ccDistLabel" title="failed">failed</span>', $panel['data']);
 		$this->assertStringNotContainsString('ccCardHeader', $panel['data'], 'Only the card body is stored.');
 
-		alarmmanager_intropage_update(['id' => 12, 'panel_id' => 'alarmmanager_fleet_unknown'], 0);
+		alarmmanager_intropage_update(['id' => 12, 'panel_id' => 'alarmmanager_fleet_unknown'], 1);
 		[$panel] = $GLOBALS['alarmmanager_test_intropage']['saved'][1];
 
 		$this->assertSame('grey', $panel['alarm']);
 		$this->assertSame('<p class="ccEmpty">Statistics unavailable.</p>', $panel['data']);
 		$this->assertStringContainsString('Intropage panel alarmmanager_fleet_unknown could not be rendered: invalid_report', implode("\n", $GLOBALS['alarmmanager_test_log']));
+	}
+
+	public function testRealmDeniedUsersGetAGreyNoticeAndNoData(): void {
+		self::installIntropage();
+		self::answer(['e.source AS label' => [['label' => 'thold', 'count' => 3]]]);
+		self::grant(7, true);
+
+		foreach ([0, 5] as $user_id) {
+			alarmmanager_intropage_update(['id' => 4, 'panel_id' => 'alarmmanager_fleet_source'], $user_id);
+		}
+
+		foreach ($GLOBALS['alarmmanager_test_intropage']['saved'] as [$panel, $user_id]) {
+			$this->assertSame('grey', $panel['alarm'], "user $user_id");
+			$this->assertSame('<p class="ccEmpty">You do not have permission to view Alarm Manager statistics.</p>', $panel['data'], "user $user_id");
+		}
+
+		$this->assertSame([], $GLOBALS['alarmmanager_test_queries'], 'No statistics are read for a user without the realm.');
+	}
+
+	public function testRealmAllowedUsersGetDataScopedToTheirDevices(): void {
+		self::installIntropage();
+		self::answer(['e.source AS label' => [['label' => 'thold', 'count' => 3]]]);
+		self::grant(5, false);
+		$GLOBALS['alarmmanager_test_config_options']['graph_auth_method'] = '1';
+
+		if (!function_exists('get_policies')) {
+			function get_policies($user_id) {
+				$GLOBALS['alarmmanager_test_policy_users'][] = $user_id;
+
+				return [['type' => 'user', 'id' => $user_id, 'policy_graphs' => 1, 'policy_hosts' => 2, 'policy_graph_templates' => 1, 'policy_trees' => 1]];
+			}
+
+			function get_policy_where($graph_auth_method, $policies, $sql_where) {
+				return $sql_where . ' AND h.id IN (SELECT item_id FROM user_auth_perms WHERE user_id = ' . (int) $policies[0]['id'] . ')';
+			}
+
+			function read_user_setting($config_name, $default = false, $force = false, $user = 0) {
+				return $default;
+			}
+		}
+
+		$GLOBALS['alarmmanager_test_policy_users'] = [];
+		alarmmanager_intropage_update(['id' => 4, 'panel_id' => 'alarmmanager_fleet_source'], 5);
+		alarmmanager_intropage_update(['id' => 9, 'panel_id' => 'alarmmanager_fleet_workers'], 5);
+		[[$source], [$workers]] = $GLOBALS['alarmmanager_test_intropage']['saved'];
+
+		$this->assertSame('green', $source['alarm']);
+		$this->assertStringContainsString('title="thold"', $source['data']);
+		$this->assertSame([5], $GLOBALS['alarmmanager_test_policy_users'], 'The device policy is the panel user\'s, not the session\'s.');
+		$this->assertStringContainsString('user_auth_perms WHERE user_id = 5', $GLOBALS['alarmmanager_test_queries'][0][0]);
+		$this->assertSame('grey', $workers['alarm']);
+		$this->assertSame('<p class="ccEmpty">Worker health is shown to Alarm Manager administrators only.</p>', $workers['data']);
+	}
+
+	public function testSyncKeepsDisabledPanelsAndDropsTheSharedRowOfFormerSystemPanels(): void {
+		self::installIntropage();
+		$state = &$GLOBALS['alarmmanager_test_intropage'];
+
+		foreach (alarmmanager_intropage_panels() as $panel) {
+			$state['registered'][$panel['panel_id']] = ['level' => 0, 'enabled' => 1] + $panel;
+		}
+
+		$state['registered']['alarmmanager_fleet_queues']['enabled'] = 0;
+		alarmmanager_intropage_sync(true);
+
+		$this->assertFalse($state['registered']['alarmmanager_fleet_queues']['enabled'], 'A panel an administrator disabled stays disabled.');
+		$this->assertTrue($state['registered']['alarmmanager_fleet_source']['enabled']);
+		$this->assertSame(array_column(alarmmanager_intropage_panels(), 'panel_id'), $GLOBALS['alarmmanager_test_intropage_deletes'], 'The shared user 0 row of each former system panel is removed.');
+
+		$GLOBALS['alarmmanager_test_intropage_deletes'] = [];
+		alarmmanager_intropage_sync(true);
+		$this->assertSame([], $GLOBALS['alarmmanager_test_intropage_deletes'], 'User panels keep their rows.');
+	}
+
+	public function testSyncHashDoesNotDependOnTheLocale(): void {
+		$panels                = alarmmanager_intropage_panels();
+		$translated            = array_map(static fn (array $panel): array => ['name' => 'Übersetzt', 'description' => 'Beschreibung'] + $panel, $panels);
+		$changed               = $panels;
+		$changed[0]['refresh'] = 60;
+
+		$this->assertSame(alarmmanager_intropage_hash($panels), alarmmanager_intropage_hash($translated));
+		$this->assertNotSame(alarmmanager_intropage_hash($panels), alarmmanager_intropage_hash($changed));
 	}
 }

@@ -36,40 +36,45 @@ function alarmmanager_web_user(): int {
 function alarmmanager_web_username(): string {
 	return (string) get_username(alarmmanager_web_user());
 }
-function alarmmanager_web_realm(string $display): bool {
+/** @param int|false $user A user to check from outside their session (for example Intropage's poller); false checks the signed-in user. */
+function alarmmanager_web_realm(string $display, int|false $user = false): bool {
 	$file = match ($display) {
 		'Alarm Manager View' => 'alarmmanager.php', 'Alarm Manager Administration' => 'alarmmanager_admin.php', default => throw new InvalidArgumentException('invalid_realm')
 	};
 	$rows = alarmmanager_db_rows('SELECT id FROM plugin_realms WHERE plugin = ? AND file = ?', ['alarmmanager', $file]);
 
 	foreach ($rows as $row) {
-		if (is_realm_allowed((int) $row['id'] + 100)) {
+		if (is_realm_allowed((int) $row['id'] + 100, $user)) {
 			return true;
 		}
 	}
 
 	return false;
 }
-function alarmmanager_web_admin(): bool {
-	$user = alarmmanager_web_user();
+function alarmmanager_web_admin(int|false $check = false): bool {
+	$user = $check === false ? alarmmanager_web_user() : $check;
 
 	if ((int) get_guest_account() === $user) {
 		return false;
 	}
 
-	return (int) read_config_option('auth_method') > 0 && is_realm_allowed(1) && alarmmanager_web_realm('Alarm Manager Administration');
+	return (int) read_config_option('auth_method') > 0 && is_realm_allowed(1, $check) && alarmmanager_web_realm('Alarm Manager Administration', $check);
 }
 function alarmmanager_web_mutation_guard(): void {
 	if (!alarmmanager_web_admin() || ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !csrf_check(false)) {
 		throw new RuntimeException('permission_denied');
 	}
 }
-/** Mirrors core get_allowed_devices() SQL policies without loading all hosts into PHP. */
-function alarmmanager_web_scope(): array {
-	$user  = alarmmanager_web_user();
-	$admin = alarmmanager_web_admin();
+/**
+ * Mirrors core get_allowed_devices() SQL policies without loading all hosts into PHP.
+ * $for_user scopes to that user instead of the signed-in one, for renders outside their session.
+ */
+function alarmmanager_web_scope(?int $for_user = null): array {
+	$check = $for_user ?? false;
+	$user  = $for_user ?? alarmmanager_web_user();
+	$admin = alarmmanager_web_admin($check);
 
-	if (!$admin && !alarmmanager_web_realm('Alarm Manager View')) {
+	if (!$admin && !alarmmanager_web_realm('Alarm Manager View', $check)) {
 		throw new RuntimeException('permission_denied');
 	}
 
