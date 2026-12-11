@@ -112,6 +112,23 @@ The `cli/` directory contains administration scripts. Run them with PHP from the
 - `cli/producers.php --retry-pending [--limit=100]` retries pending producer receipts using their original event IDs.
 - `cli/remote.php` manages remote collectors: `--identity`, `--export-for=POLLER --endpoints=1,2 --output=...`, `--provision=...`, `--configure=...`, `--grant-file=...`, `--send [--limit=100]` and `--seed=event|processing|decision|delivery|attempt [--after=0 --limit=100]`. Secrets are read and written only through owner-private files.
 
+### Intropage integration
+
+When the [Intropage](https://github.com/Cacti/plugin_intropage) plugin is installed, Alarm Manager publishes its statistics dashboard cards as Intropage panels through Intropage's panel registration API. The panels are registered when Alarm Manager is installed, re-synchronized by the main poller on each cycle (a hash of the definitions and plugin version makes an unchanged sync a no-op), and withdrawn when Alarm Manager is uninstalled. Without Intropage nothing is registered and Alarm Manager works as before.
+
+| Panel id | Title | Level | Width |
+| --- | --- | --- | --- |
+| `alarmmanager_fleet_transitions` | Transitions received | System | quarter-panel |
+| `alarmmanager_fleet_severity` | Severity breakdown | System | quarter-panel |
+| `alarmmanager_fleet_source` | Source breakdown (top 10) | System | quarter-panel (double height) |
+| `alarmmanager_fleet_deliveries` | Delivery jobs created | System | quarter-panel |
+| `alarmmanager_fleet_attempts` | Attempts started | System | quarter-panel |
+| `alarmmanager_fleet_suppression` | Routing and suppression | System | quarter-panel (double height) |
+| `alarmmanager_fleet_endpoints` | Endpoint performance (top 10) | System | quarter-panel (double height) |
+| `alarmmanager_fleet_queues` | Current queues | System | quarter-panel |
+| `alarmmanager_fleet_workers` | Current worker health | System | quarter-panel |
+
+Each panel is rendered on the server from the same statistics as the dashboard's `dashboard_data` response, using the dashboard's default 24 hour window and no other filters, and refreshes every 5 minutes. The panels are system panels: they summarize every device, and Intropage's panel permissions decide who sees them. The panel alarm follows the card: red for failed deliveries or attempts, critical or major alarms, endpoints with no successful attempts or stale workers; yellow for pending work, retries, minor or warning alarms, or more raised than recovered transitions; green otherwise, and grey when there is nothing to report. Alarm Manager has no site filter, so its panels declare no request variables.
 ### Provider setup
 
 Selecting an integration opens its provider-specific fields and standard payload. Slack asks for a bot token, channel ID, and message. Twilio asks for account credentials, sender, recipient, and message. Telegram and PagerDuty keys use encrypted credentials rather than exported URLs or mappings. The selected provider is preserved through save/reopen, export/import, and collector synchronization.

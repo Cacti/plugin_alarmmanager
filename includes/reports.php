@@ -578,39 +578,117 @@ function alarmmanager_dashboard_data(array $scope, array $filters): array {
 	$result                          = ['can_admin' => $scope['admin'], 'filters' => $filters, 'historical' => [], 'current' => [], 'panels' => [], 'workers' => []];
 	$result['historical']['events']  = alarmmanager_report_row("SELECT COUNT(*) AS events, COALESCE(SUM(e.transition = 'raised'), 0) AS raised, COALESCE(SUM(e.transition = 'recovered'), 0) AS recovered, COALESCE(SUM(e.transition = 'occurrence'), 0) AS occurrences FROM plugin_alarmmanager_events AS e WHERE $where", $params);
 	$result['current']['conditions'] = alarmmanager_report_row("SELECT COUNT(*) AS active, COALESCE(SUM(s.acknowledged = 1), 0) AS acknowledged FROM plugin_alarmmanager_states AS s INNER JOIN plugin_alarmmanager_events AS e ON e.id = s.last_event_id WHERE s.active = 1 AND $current", $current_params);
-	$bucket                          = 60;
+	$result['bucket_seconds']        = alarmmanager_dashboard_bucket($filters['range']);
 
-	foreach ([60, 600, 3600, 86400] as $step) {
-		$bucket = $step;
-
-		if ($filters['range'] / $bucket <= 240) {
-			break;
-		}
-	}
-	$result['bucket_seconds']        = $bucket;
-	$result['panels']['transitions'] = alarmmanager_report_rows("SELECT FLOOR(TIMESTAMPDIFF(SECOND, '1970-01-01 00:00:00', e.received_at) / $bucket) * $bucket AS bucket, e.transition AS label, COUNT(*) AS count FROM plugin_alarmmanager_events AS e WHERE $where GROUP BY bucket, e.transition ORDER BY bucket LIMIT 1205", $params);
-
-	foreach (['severity' => 'e.severity', 'source' => 'e.source'] as $panel => $column) {
-		$result['panels'][$panel] = alarmmanager_report_rows("SELECT $column AS label, COUNT(*) AS count FROM plugin_alarmmanager_events AS e WHERE $where GROUP BY $column ORDER BY count DESC, label LIMIT 10", $params);
+	foreach (['transitions', 'severity', 'source', 'deliveries', 'attempts', 'suppression', 'endpoints'] as $card) {
+		$result['panels'][$card] = alarmmanager_dashboard_card_data($card, $scope, $filters);
 	}
 
-	foreach (['deliveries' => ['d.status', 'plugin_alarmmanager_deliveries AS d INNER JOIN plugin_alarmmanager_events AS e ON e.id = d.event_row_id', 'd.created_at'], 'attempts' => ['a.outcome', 'plugin_alarmmanager_attempts AS a INNER JOIN plugin_alarmmanager_deliveries AS d ON d.id = a.delivery_id INNER JOIN plugin_alarmmanager_events AS e ON e.id = d.event_row_id', 'a.started_at'], 'suppression' => ['r.reason', 'plugin_alarmmanager_decisions AS r INNER JOIN plugin_alarmmanager_events AS e ON e.id = r.event_row_id', 'r.created_at']] as $panel => [$column, $base, $time]) {
-		[$w, $p]                  = alarmmanager_report_where($scope, $filters, $time);
-		$result['panels'][$panel] = alarmmanager_report_rows("SELECT $column AS label, COUNT(*) AS count FROM $base WHERE $w GROUP BY $column ORDER BY count DESC, label LIMIT 20", $p);
-	}
-	[$w, $p]                       = alarmmanager_report_where($scope, $filters, 'a.started_at');
-	$result['panels']['endpoints'] = alarmmanager_report_rows("SELECT d.endpoint_id, COALESCE(ep.name, CONCAT('Deleted endpoint #', d.endpoint_id)) AS label, COUNT(*) AS attempts, COALESCE(SUM(a.outcome = 'success'), 0) AS successes, ROUND(AVG(a.duration_ms)) AS average_ms FROM plugin_alarmmanager_attempts AS a INNER JOIN plugin_alarmmanager_deliveries AS d ON d.id = a.delivery_id INNER JOIN plugin_alarmmanager_events AS e ON e.id = d.event_row_id LEFT JOIN plugin_alarmmanager_endpoints AS ep ON ep.id = d.endpoint_id WHERE $w GROUP BY d.endpoint_id, ep.name ORDER BY attempts DESC, d.endpoint_id LIMIT 10", $p);
-
-	foreach (['processing' => ['plugin_alarmmanager_jobs AS j', 'j'], 'delivery' => ['plugin_alarmmanager_deliveries AS j', 'j']] as $queue => [$table, $alias]) {
-		[$w, $p]                             = alarmmanager_report_where($scope, $filters, null);
-		$result['current']['queues'][$queue] = alarmmanager_report_rows("SELECT j.status AS label, COUNT(*) AS count, COALESCE(MAX(TIMESTAMPDIFF(SECOND, j.created_at, UTC_TIMESTAMP())), 0) AS oldest_age_seconds FROM $table INNER JOIN plugin_alarmmanager_events AS e ON e.id = j.event_row_id WHERE $w AND j.status IN ('pending', 'leased', 'failed') GROUP BY j.status", $p);
-	}
-
+	$result['current']['queues']    = alarmmanager_dashboard_card_data('queues', $scope, $filters);
 	$result['notifications_paused'] = alarmmanager_notifications_paused();
-
-	if ($scope['admin']) {
-		$result['workers'] = alarmmanager_report_rows('SELECT role, status, pid, poller_id, TIMESTAMPDIFF(SECOND, heartbeat_at, UTC_TIMESTAMP()) AS age_seconds FROM plugin_alarmmanager_workers WHERE poller_id = ? ORDER BY heartbeat_at DESC LIMIT 32', [alarmmanager_local_poller()]);
-	}
+	$result['workers']              = alarmmanager_dashboard_card_data('workers', $scope, $filters);
 
 	return $result;
+}
+/** Width of the transition chart's time buckets: the smallest step that keeps the range within 240 buckets. */
+function alarmmanager_dashboard_bucket(int $range): int {
+	foreach ([60, 600, 3600] as $step) {
+		if ($range / $step <= 240) {
+			return $step;
+		}
+	}
+
+	return 86400;
+}
+/**
+ * Statistics behind one dashboard card, shared by the dashboard_data JSON
+ * response and the server-rendered Intropage panels.
+ *
+ * @param array<string, mixed> $scope
+ * @param array<string, mixed> $filters
+ *
+ * @return array<int|string, mixed>
+ */
+function alarmmanager_dashboard_card_data(string $card, array $scope, array $filters): array {
+	$breakdowns = [
+		'deliveries'  => ['d.status', 'plugin_alarmmanager_deliveries AS d INNER JOIN plugin_alarmmanager_events AS e ON e.id = d.event_row_id', 'd.created_at'],
+		'attempts'    => ['a.outcome', 'plugin_alarmmanager_attempts AS a INNER JOIN plugin_alarmmanager_deliveries AS d ON d.id = a.delivery_id INNER JOIN plugin_alarmmanager_events AS e ON e.id = d.event_row_id', 'a.started_at'],
+		'suppression' => ['r.reason', 'plugin_alarmmanager_decisions AS r INNER JOIN plugin_alarmmanager_events AS e ON e.id = r.event_row_id', 'r.created_at']
+	];
+
+	if ($card === 'transitions') {
+		[$where, $params] = alarmmanager_report_where($scope, $filters);
+		$bucket           = alarmmanager_dashboard_bucket($filters['range']);
+
+		return alarmmanager_report_rows("SELECT FLOOR(TIMESTAMPDIFF(SECOND, '1970-01-01 00:00:00', e.received_at) / $bucket) * $bucket AS bucket, e.transition AS label, COUNT(*) AS count
+			FROM plugin_alarmmanager_events AS e
+			WHERE $where
+			GROUP BY bucket, e.transition
+			ORDER BY bucket
+			LIMIT 1205", $params);
+	}
+
+	if ($card === 'severity' || $card === 'source') {
+		[$where, $params] = alarmmanager_report_where($scope, $filters);
+		$column           = 'e.' . $card;
+
+		return alarmmanager_report_rows("SELECT $column AS label, COUNT(*) AS count
+			FROM plugin_alarmmanager_events AS e
+			WHERE $where
+			GROUP BY $column
+			ORDER BY count DESC, label
+			LIMIT 10", $params);
+	}
+
+	if (isset($breakdowns[$card])) {
+		[$column, $base, $time] = $breakdowns[$card];
+		[$where, $params]       = alarmmanager_report_where($scope, $filters, $time);
+
+		return alarmmanager_report_rows("SELECT $column AS label, COUNT(*) AS count
+			FROM $base
+			WHERE $where
+			GROUP BY $column
+			ORDER BY count DESC, label
+			LIMIT 20", $params);
+	}
+
+	if ($card === 'endpoints') {
+		[$where, $params] = alarmmanager_report_where($scope, $filters, 'a.started_at');
+
+		return alarmmanager_report_rows("SELECT d.endpoint_id, COALESCE(ep.name, CONCAT('Deleted endpoint #', d.endpoint_id)) AS label, COUNT(*) AS attempts, COALESCE(SUM(a.outcome = 'success'), 0) AS successes, ROUND(AVG(a.duration_ms)) AS average_ms
+			FROM plugin_alarmmanager_attempts AS a
+			INNER JOIN plugin_alarmmanager_deliveries AS d ON d.id = a.delivery_id
+			INNER JOIN plugin_alarmmanager_events AS e ON e.id = d.event_row_id
+			LEFT JOIN plugin_alarmmanager_endpoints AS ep ON ep.id = d.endpoint_id
+			WHERE $where
+			GROUP BY d.endpoint_id, ep.name
+			ORDER BY attempts DESC, d.endpoint_id
+			LIMIT 10", $params);
+	}
+
+	if ($card === 'queues') {
+		$queues = [];
+
+		foreach (['processing' => 'plugin_alarmmanager_jobs AS j', 'delivery' => 'plugin_alarmmanager_deliveries AS j'] as $queue => $table) {
+			[$where, $params] = alarmmanager_report_where($scope, $filters, null);
+			$queues[$queue]   = alarmmanager_report_rows("SELECT j.status AS label, COUNT(*) AS count, COALESCE(MAX(TIMESTAMPDIFF(SECOND, j.created_at, UTC_TIMESTAMP())), 0) AS oldest_age_seconds
+				FROM $table
+				INNER JOIN plugin_alarmmanager_events AS e ON e.id = j.event_row_id
+				WHERE $where
+				AND j.status IN ('pending', 'leased', 'failed')
+				GROUP BY j.status", $params);
+		}
+
+		return $queues;
+	}
+
+	if ($card === 'workers') {
+		return $scope['admin'] ? alarmmanager_report_rows('SELECT role, status, pid, poller_id, TIMESTAMPDIFF(SECOND, heartbeat_at, UTC_TIMESTAMP()) AS age_seconds
+			FROM plugin_alarmmanager_workers
+			WHERE poller_id = ?
+			ORDER BY heartbeat_at DESC
+			LIMIT 32', [alarmmanager_local_poller()]) : [];
+	}
+
+	throw new InvalidArgumentException('invalid_report');
 }

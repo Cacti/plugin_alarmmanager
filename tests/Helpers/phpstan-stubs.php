@@ -68,3 +68,37 @@ require_once $cacti_root . '/include/global_languages.php';
 require_once $cacti_root . '/include/global_arrays.php';
 require_once $cacti_root . '/include/global_form.php';
 require_once $cacti_root . '/include/global_settings.php';
+
+// Intropage's panel registration API is optional at runtime and is not part of
+// Cacti core; declare the signatures the plugin calls behind function_exists().
+if (!defined('PANEL_SYSTEM')) {
+	define('PANEL_SYSTEM', 0);
+}
+
+if (!function_exists('intropage_register_panel')) {
+	/**
+	 * @param array<string, mixed> $panel
+	 *
+	 * @return true|list<string>
+	 */
+	function intropage_register_panel(array $panel): bool|array {
+		return true;
+	}
+
+	/** @return list<array<string, mixed>> */
+	function intropage_get_panel_registrations(string $plugin = ''): array {
+		return [];
+	}
+
+	function intropage_unregister_panel(string $panel_id): bool {
+		return true;
+	}
+
+	function intropage_unregister_plugin_panels(string $plugin): int {
+		return 0;
+	}
+
+	/** @param array<string, mixed> $panel */
+	function save_panel_result(array $panel, int $user_id = 0): void {
+	}
+}

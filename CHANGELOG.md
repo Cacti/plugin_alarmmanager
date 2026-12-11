@@ -1,5 +1,9 @@
 ## ChangeLog
 
+--- develop ---
+
+* feature: Publish the statistics dashboard cards as Intropage panels when Intropage is installed, rendered on the server with the shared Card API widgets, registered on install, re-synchronized by the main poller and withdrawn on uninstall
+
 --- 1.0 ---
 
 * security: Apply the viewer's Cacti device policy, filters and search conditions to mirrored remote-collector alarms in the Events and Active conditions reports, which previously showed every device's mirrored alarms to any viewer
