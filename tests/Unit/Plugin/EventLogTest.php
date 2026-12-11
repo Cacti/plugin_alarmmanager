@@ -472,7 +472,7 @@ final class EventLogTest extends AlarmManagerTestCase {
 			alarmmanager_event_log_append($path, 'first', 1048576);
 			$this->assertFileExists($path . '.lock');
 
-			// A link planted at the lock's name is refused, and nothing is written.
+			// A link planted at the lock's name is refused and creates nothing where it points.
 			unlink($path . '.lock');
 			symlink($directory . '/elsewhere', $path . '.lock');
 
@@ -482,10 +482,21 @@ final class EventLogTest extends AlarmManagerTestCase {
 			} catch (RuntimeException $error) {
 				$this->assertSame('event_log_lock_failed', $error->getMessage());
 			}
-			$this->assertSame("first\n", file_get_contents($path));
 			$this->assertFileDoesNotExist($directory . '/elsewhere');
+
+			// A link to an existing file is opened read-only, then refused by the inode check.
+			touch($directory . '/elsewhere');
+
+			try {
+				alarmmanager_event_log_append($path, 'third', 1048576);
+				$this->fail('A linked lock file was used.');
+			} catch (RuntimeException $error) {
+				$this->assertSame('event_log_lock_failed', $error->getMessage());
+			}
+			$this->assertSame("first\n", file_get_contents($path));
+			$this->assertSame(0, filesize($directory . '/elsewhere'));
 		} finally {
-			foreach ([$path, $path . '.lock'] as $file) {
+			foreach ([$path, $path . '.lock', $directory . '/elsewhere'] as $file) {
 				if (is_file($file) || is_link($file)) {
 					unlink($file);
 				}
