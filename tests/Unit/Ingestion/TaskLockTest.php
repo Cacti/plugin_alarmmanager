@@ -24,7 +24,8 @@
 
 /**
  * The producer bridge's task lock on a Cacti whose process registry is
- * cluster-safe (1.2.32 and later), and its named-lock fallback elsewhere.
+ * host-aware and cluster-safe, and its named-lock fallback elsewhere,
+ * including Cacti 1.2.x, whose poller maintenance prunes other hosts' entries.
  * Cacti without cacti_process_registry_ensure_table() is covered by
  * TaskLockLegacyCoreTest.
  */
@@ -110,19 +111,23 @@ final class TaskLockTest extends AlarmManagerTestCase {
 	}
 
 	protected function tearDown(): void {
-		unset($GLOBALS['alarmmanager_task_test'], $GLOBALS['alarmmanager_task_lock_clock'], $GLOBALS['alarmmanager_test_plugin_enabled'], $GLOBALS['alarmmanager_task_rows'], $GLOBALS['config']['poller_id']);
+		unset($GLOBALS['alarmmanager_task_test'], $GLOBALS['alarmmanager_task_lock_clock'], $GLOBALS['alarmmanager_test_plugin_enabled'], $GLOBALS['alarmmanager_task_rows'], $GLOBALS['alarmmanager_task_registry_hostname'], $GLOBALS['config']['poller_id']);
 	}
 
 	/**
-	 * Cacti 1.2.32's registry check and register_process() (recorded as a
-	 * write), the id of the last insert ('id'), and the database's affected-row
-	 * count for
-	 * the last write: a registration takes the next answer from 'free' (the
-	 * last repeats), the first expiry sweep removes 'expired' rows, and a
-	 * renewal reports 'renewed'.
+	 * A host-aware Cacti registry: its host name, table check and
+	 * register_process() (recorded as a write), the id of the last insert
+	 * ('id'), and the database's affected-row count for the last write: a
+	 * registration takes the next answer from 'free' (the last repeats), the
+	 * first expiry sweep removes 'expired' rows, and a renewal reports
+	 * 'renewed'.
 	 */
 	private static function registryDoubles(): void {
 		if (!function_exists('cacti_process_registry_ensure_table')) {
+			function cacti_process_registry_hostname() {
+				return 'collector-a';
+			}
+
 			function cacti_process_registry_ensure_table() {
 				return $GLOBALS['alarmmanager_task_test']['ready'];
 			}
@@ -168,20 +173,24 @@ final class TaskLockTest extends AlarmManagerTestCase {
 		return array_values(array_filter($GLOBALS['alarmmanager_task_test']['writes'], static fn ($write) => str_contains($write[0], $statement)));
 	}
 
-	/** A pid that names no process: a child that has exited and been reaped. */
-	private static function exitedPid(): int {
-		$process = proc_open(['true'], [], $pipes);
-		$pid     = proc_get_status($process)['pid'];
-		proc_close($process);
-
-		return $pid;
-	}
-
 	public function testRegistryThatIsNotClusterSafeLeavesTheCallerOnItsNamedLock(): void {
 		$GLOBALS['alarmmanager_task_test']['ready'] = false;
 
 		$this->assertNull(alarmmanager_task_lock('task', 3, 0, 300));
 		$this->assertSame([], $GLOBALS['alarmmanager_task_test']['writes']);
+	}
+
+	public function testCacti12xRegistryWithoutHostNamesLeavesTheCallerOnItsNamedLock(): void {
+		// Cacti 1.2.x: an InnoDB registry, but poller maintenance prunes other hosts' live entries.
+		$GLOBALS['alarmmanager_task_registry_hostname'] = 'alarmmanager_test_no_registry_hostname';
+		$GLOBALS['config']['base_path']                 = dirname(__DIR__, 2) . '/fixtures/missing';
+
+		$this->assertNull(alarmmanager_task_lock('task', 3, 0, 300));
+		$this->assertSame([], $GLOBALS['alarmmanager_task_test']['writes']);
+
+		$this->publish();
+		$this->assertSame([['SELECT GET_LOCK(?, 2)', self::LOCK], ['SELECT RELEASE_LOCK(?)', self::LOCK]], $GLOBALS['alarmmanager_task_test']['locks']);
+		$this->assertSame([], $this->writes('processes'));
 	}
 
 	public function testRegistersTheTaskThroughCoreAndKeepsItsRowId(): void {
@@ -266,39 +275,32 @@ final class TaskLockTest extends AlarmManagerTestCase {
 		$this->assertCount(2, $this->writes('register_process'));
 	}
 
-	public function testKeepsAnExpiredLocalHolderWhileItsProcessRuns(): void {
-		$GLOBALS['alarmmanager_task_test']['free']   = [false];
-		$GLOBALS['alarmmanager_task_test']['holder'] = ['id' => 41, 'pid' => (string) posix_getppid()];
+	public function testReleasesHeldRowsAtShutdownWhenTheHolderSkipsItsFinally(): void {
+		alarmmanager_task_lock('task', 3, 0, 300);
+		alarmmanager_task_lock('other:name', 4, 0, 300);
+		$this->assertTrue($GLOBALS['alarmmanager_task_shutdown'], 'The shutdown release is registered.');
+		$GLOBALS['alarmmanager_task_test']['writes'] = [];
 
-		$this->assertFalse(alarmmanager_task_lock('task', 3, 1, 300, true));
-		$this->assertSame([], $this->writes('DELETE FROM processes'));
+		alarmmanager_task_release_all();
+
+		$this->assertSame([[77, 'alarmmanager', 'task', 3], [77, 'alarmmanager', 'other:name', 4]], array_column($this->writes('DELETE FROM processes'), 1));
+		$this->assertSame([], $GLOBALS['alarmmanager_task_rows']);
 	}
 
-	public function testRetiresAnExpiredLocalHolderByItsRowIdOnceItsProcessHasExited(): void {
-		$GLOBALS['alarmmanager_task_test']['free']    = [false, true];
-		$GLOBALS['alarmmanager_task_test']['holder']  = ['id' => 41, 'pid' => (string) self::exitedPid()];
-		$GLOBALS['alarmmanager_task_test']['expired'] = 1;
+	public function testShutdownReleaseContinuesPastARowItCouldNotRemove(): void {
+		$GLOBALS['alarmmanager_task_rows']            = ['first:3' => 41, 'second:3' => 42];
+		$GLOBALS['alarmmanager_test_execute_handler'] = static function ($sql, $params) {
+			if ($params[0] === 41) {
+				throw new RuntimeException('connection lost');
+			}
+			$GLOBALS['alarmmanager_task_test']['writes'][] = [$sql, $params];
 
-		$this->assertTrue(alarmmanager_task_lock('task', 3, 0, 300, true));
-		$sweeps = $this->writes('DELETE FROM processes');
-		$this->assertCount(1, $sweeps);
-		$this->assertStringContainsString('WHERE id = ?', $sweeps[0][0]);
-		$this->assertStringContainsString('UNIX_TIMESTAMP(started) + timeout < UNIX_TIMESTAMP()', $sweeps[0][0]);
-		$this->assertSame([41, 'alarmmanager', 'task', 3], $sweeps[0][1]);
-	}
+			return true;
+		};
 
-	public function testSweepsNothingWhenNoLocalEntryHasExpired(): void {
-		$GLOBALS['alarmmanager_task_test']['free'] = [false];
+		alarmmanager_task_release_all();
 
-		$this->assertFalse(alarmmanager_task_lock('task', 3, 0, 300, true));
-		$this->assertSame([], $this->writes('DELETE FROM processes'));
-	}
-
-	public function testCountsAProcessItMayNotSignalAsRunning(): void {
-		// pid 1 is init: running, and not signalable unless the suite runs as root.
-		$this->assertTrue(alarmmanager_task_pid_running(1));
-		$this->assertTrue(alarmmanager_task_pid_running(getmypid()));
-		$this->assertFalse(alarmmanager_task_pid_running(self::exitedPid()));
+		$this->assertSame([[42, 'alarmmanager', 'second', 3]], array_column($this->writes('DELETE FROM processes'), 1));
 	}
 
 	public function testPausesForTheTimeItIsGivenAndReadsTheTimeAsAFloat(): void {
@@ -348,7 +350,7 @@ final class TaskLockTest extends AlarmManagerTestCase {
 	#[\PHPUnit\Framework\Attributes\DataProvider('outcomes')]
 	public function testPublishHoldsItsStreamInTheRegistry(string $outcome, array $result, int $renewals): void {
 		$this->assertSame($result, $this->publish($outcome));
-		$this->assertSame([['alarmmanager', self::TASK, 3, getmypid(), 300]], array_column($this->writes('register_process'), 1));
+		$this->assertSame([['alarmmanager', self::TASK, 3, getmypid(), ALARMMANAGER_TASK_TIMEOUT]], array_column($this->writes('register_process'), 1));
 		$this->assertCount($renewals, $this->writes('UPDATE processes'));
 		$this->assertSame([[77, 'alarmmanager', self::TASK, 3]], array_column($this->writes('DELETE FROM processes'), 1));
 		$this->assertSame([], $GLOBALS['alarmmanager_task_test']['locks']);

@@ -26,10 +26,10 @@ use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
- * The task lock on a Cacti without cacti_process_registry_ensure_table()
- * (1.2.29 to 1.2.31). Each test runs in its own process, so Cacti's poller
- * library is loaded from the fixture by the bridge itself and the 1.2.32
- * doubles of TaskLockTest are absent.
+ * The task lock on a Cacti without cacti_process_registry_ensure_table():
+ * 1.2.29 to 1.2.31, or 1.3.0 with its host-aware registry. Each test runs in
+ * its own process, so Cacti's poller library is loaded from the fixture by the
+ * bridge itself and the host-aware doubles of TaskLockTest are absent.
  */
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
@@ -65,17 +65,42 @@ final class TaskLockLegacyCoreTest extends AlarmManagerTestCase {
 		}
 	}
 
-	public function testUsesAConvertedTableAndReleasesItsOwnRow(): void {
+	/** Name a host-aware registry, as Cacti 1.3.0's lib/poller.php provides. */
+	private static function hostAware(): void {
+		require_once $GLOBALS['config']['base_path'] . '/lib/poller.php';
+
+		if (!function_exists('alarmmanager_test_registry_hostname')) {
+			function alarmmanager_test_registry_hostname() {
+				return 'collector-a';
+			}
+		}
+		$GLOBALS['alarmmanager_task_registry_hostname'] = 'alarmmanager_test_registry_hostname';
+	}
+
+	public function testKeepsTheNamedLockOnCacti1231EvenWithAConvertedTable(): void {
+		// Without host names, poller maintenance can prune another host's live entry.
+		$this->assertNull(alarmmanager_task_lock('task', 3, 0, 300));
+
+		$this->assertSame([], $GLOBALS['alarmmanager_task_test']['writes']);
+		$this->assertSame(0, $GLOBALS['alarmmanager_task_test']['checks']);
+		$this->assertTrue(function_exists('unregister_process'), "The bridge loads Cacti's poller library.");
+	}
+
+	public function testRegistersThroughCoreOnCacti130OnceItsUpgradeConvertedTheTable(): void {
+		self::hostAware();
+
 		$this->assertTrue(alarmmanager_task_lock('task', 3, 0, 300));
 		alarmmanager_task_unlock('task', 3);
 		$this->assertTrue(alarmmanager_task_lock('task', 3, 0, 300));
 
 		$this->assertSame([['alarmmanager', 'task', 3, getmypid(), 300], [51, 'alarmmanager', 'task', 3], ['alarmmanager', 'task', 3, getmypid(), 300]], array_column($GLOBALS['alarmmanager_task_test']['writes'], 1));
+		$this->assertSame('register_process', $GLOBALS['alarmmanager_task_test']['writes'][0][0]);
+		$this->assertSame(['task:3' => 51], $GLOBALS['alarmmanager_task_rows']);
 		$this->assertSame(1, $GLOBALS['alarmmanager_task_test']['checks'], 'The table check is cached for the process.');
-		$this->assertTrue(function_exists('unregister_process'), "The bridge loads Cacti's poller library.");
 	}
 
 	public function testReportsBusyWhenItsInsertLost(): void {
+		self::hostAware();
 		$GLOBALS['alarmmanager_task_test']['inserted'] = 0;
 
 		$this->assertFalse(alarmmanager_task_lock('task', 3, 0, 300));
@@ -95,36 +120,18 @@ final class TaskLockLegacyCoreTest extends AlarmManagerTestCase {
 
 	#[\PHPUnit\Framework\Attributes\DataProvider('unconvertedTables')]
 	public function testLeavesAnUnconvertedTableToTheNamedLock(array|false $state): void {
+		self::hostAware();
 		$GLOBALS['alarmmanager_task_test']['state'] = $state;
 
-		$this->assertNull(alarmmanager_task_lock('task', 3, 0, 300));
+		$this->assertNull(alarmmanager_task_lock('task', 3, 0, 300), 'Before the upgrade converted the table the named lock is kept.');
 		$this->assertSame([], $GLOBALS['alarmmanager_task_test']['writes']);
 	}
 
-	public function testRegistersThroughCoreOnCacti130OnceItsUpgradeConvertedTheTable(): void {
-		require_once $GLOBALS['config']['base_path'] . '/lib/poller.php';
-
-		if (!function_exists('alarmmanager_test_registry_hostname')) {
-			function alarmmanager_test_registry_hostname() {
-				return 'collector-a';
-			}
-		}
-		$GLOBALS['alarmmanager_task_registry_hostname'] = 'alarmmanager_test_registry_hostname';
-
-		$this->assertTrue(alarmmanager_task_lock('task', 3, 0, 300));
-		$this->assertSame([['register_process', ['alarmmanager', 'task', 3, getmypid(), 300]]], $GLOBALS['alarmmanager_task_test']['writes']);
-		$this->assertSame(['task:3' => 51], $GLOBALS['alarmmanager_task_rows']);
-
-		$GLOBALS['alarmmanager_task_test']['state'] = ['engine' => 'MEMORY', 'task_key' => 0];
-		unset($GLOBALS['alarmmanager_task_registry_converted']);
-		$this->assertNull(alarmmanager_task_lock('task', 4, 0, 300), 'Before the upgrade converted the table the named lock is kept.');
-	}
-
-	public function testChecksTheTableWhenCactisPollerLibraryIsNotFound(): void {
+	public function testKeepsTheNamedLockWhenCactisPollerLibraryIsNotFound(): void {
 		$GLOBALS['config']['base_path'] = dirname(__DIR__, 2) . '/fixtures/missing';
 
-		$this->assertTrue(alarmmanager_task_lock('task', 3, 0, 300));
-		$this->assertSame(1, $GLOBALS['alarmmanager_task_test']['checks']);
+		$this->assertNull(alarmmanager_task_lock('task', 3, 0, 300));
+		$this->assertSame(0, $GLOBALS['alarmmanager_task_test']['checks']);
 		$this->assertFalse(function_exists('unregister_process'));
 	}
 }

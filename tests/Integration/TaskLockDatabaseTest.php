@@ -25,8 +25,9 @@
 use PHPUnit\Framework\Attributes\Group;
 
 /**
- * The producer bridge's task lock against a real processes table, as Cacti
- * 1.2.29 to 1.2.31 create it and after the README's conversion.
+ * The producer bridge's task lock against a real processes table: kept on its
+ * named lock while Cacti's registry is not host-aware, then held in the
+ * registry by a host-aware core once the table is converted.
  */
 #[Group('db')]
 final class TaskLockDatabaseTest extends AlarmManagerTestCase {
@@ -54,8 +55,23 @@ final class TaskLockDatabaseTest extends AlarmManagerTestCase {
 			}
 		}
 
+		if (!function_exists('register_process')) {
+			// Cacti develop's register_process() on a table without the hostname column.
+			function register_process($tasktype, $taskname, $taskid, $pid, $timeout) {
+				$inserted = db_execute_prepared('INSERT IGNORE INTO processes (tasktype, taskname, taskid, pid, timeout, started, last_update)
+					VALUES (?, ?, ?, ?, ?, NOW(), NOW())',
+					[$tasktype, $taskname, $taskid, $pid, $timeout]);
+
+				return $inserted !== false && db_affected_rows() > 0;
+			}
+
+			function alarmmanager_test_db_registry_hostname() {
+				return 'collector-a';
+			}
+		}
+
 		self::alarmmanager_test_load('integrations/producer_bridge.php');
-		// Cacti 1.2.29 to 1.2.31: no cacti_process_registry_ensure_table() to load from lib/poller.php.
+		// No lib/poller.php to load: the registry's host awareness is switched on below.
 		$base_path                       = $GLOBALS['config']['base_path'] ?? null;
 		$GLOBALS['config']['base_path']  = __DIR__;
 		$GLOBALS['alarmmanager_test_db'] = alarmmanager_test_connect();
@@ -91,7 +107,9 @@ final class TaskLockDatabaseTest extends AlarmManagerTestCase {
 				AND older.id < newer.id');
 			$GLOBALS['alarmmanager_test_db']->exec('ALTER TABLE processes ADD UNIQUE KEY `task` (`tasktype`, `taskname`, `taskid`)');
 			unset($GLOBALS['alarmmanager_task_registry_converted']);
+			$this->assertNull(alarmmanager_task_lock('stream', 2, 0, 300), 'A converted table without a host-aware registry keeps the named lock.');
 
+			$GLOBALS['alarmmanager_task_registry_hostname'] = 'alarmmanager_test_db_registry_hostname';
 			$this->assertTrue(alarmmanager_task_lock('stream', 2, 0, 300), 'The converted registry admits the first holder.');
 			$this->assertSame(1, $this->contender(), 'Another process is refused while the task is held.');
 			alarmmanager_task_unlock('stream', 2);
@@ -115,7 +133,7 @@ final class TaskLockDatabaseTest extends AlarmManagerTestCase {
 			$this->assertSame(1, (int) db_fetch_cell_prepared('SELECT COUNT(*) FROM processes'), "Its release leaves the successor's entry.");
 		} finally {
 			$GLOBALS['config']['base_path'] = $base_path;
-			unset($GLOBALS['alarmmanager_task_registry_converted']);
+			unset($GLOBALS['alarmmanager_task_registry_converted'], $GLOBALS['alarmmanager_task_registry_hostname']);
 			$GLOBALS['alarmmanager_test_db']->exec("DROP DATABASE IF EXISTS `$database`");
 		}
 	}

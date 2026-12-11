@@ -74,79 +74,32 @@ For distributed installations, deploy the plugin files on the main poller and co
 Alarm Manager keeps the work that must not run twice at once (publishing the next
 alarm of one producer stream, which the bridge used by thold, syslog and Cacti
 device status does on each collector) in Cacti's process registry rather than in
-`GET_LOCK()`.  A named lock lives on one database server, so it is neither shared
-by the nodes of a Galera cluster or a proxy that spreads connections over them,
-nor kept across a failover.  The registry is a table in the Cacti database, so it
-is shared by every node once it is InnoDB with a unique key on the task.  Until
-then Alarm Manager keeps its named locks, which are only safe when every Cacti
-connection goes to one database server.
+`GET_LOCK()` when the registry can be trusted across hosts.  A named lock lives on
+one database server, so it is neither shared by the nodes of a Galera cluster or a
+proxy that spreads connections over them, nor kept across a failover.  The
+registry is a table in the Cacti database, so it is shared by every node once it
+is InnoDB with a unique key on the task, and each row records the host that
+registered it so that poller maintenance prunes only its own host's entries.
 
-Each holder is the registry row it inserted, identified by the row's id: it renews
+| Cacti version | Lock used | Safe with more than one database node |
+| --- | --- | --- |
+| 1.3.0 and later (develop) | Process registry, once the 1.3.0 upgrade has converted the `processes` table | Yes |
+| 1.2.x (1.2.29 and later) | `GET_LOCK()` | No: 1.2.x poller maintenance removes every registry entry whose pid is not alive on the local host, including a live entry from another host (Cacti/cacti#9360), so Alarm Manager does not use the registry there |
+
+On Cacti 1.2.x, run Alarm Manager against a single database server (or a cluster
+whose connections all go to one node) until a 1.2.x release with a host-aware
+registry is available; Alarm Manager detects it and switches to the registry
+without any change on your part.  No manual conversion of the `processes` table
+is needed or used.
+
+Each registry holder is the row it inserted, identified by the row's id: it renews
 that row before handing an alarm to Alarm Manager (if the row is gone it reports
 busy and leaves the alarm's pending receipt to `cli/producers.php --retry-pending`)
-and removes only that row when it finishes, so a holder whose entry expired cannot remove its successor's, even
-one with the same pid on another host.  An entry not renewed for 300 seconds is
-retired.  With more than one Cacti host sharing the database, use a Cacti release
-whose poller maintenance only prunes its own host's registry entries
-(Cacti/cacti#9353).
-
-#### The process registry must be InnoDB in an HA setup
-
-| Cacti version | `processes` table | Action |
-| --- | --- | --- |
-| 1.2.32 and later 1.2.x | Converted to InnoDB with the unique `task` key by Cacti itself | None |
-| 1.3.0 and later | Converted to InnoDB with the unique `task` key by the 1.3.0 upgrade; each row records its host | None |
-| 1.2.29 to 1.2.31 | Created as `MEMORY`, keyed on the pid | Convert it by hand, as below, before relying on Alarm Manager's locks in an HA setup |
-
-On Cacti 1.2.29, 1.2.30 or 1.2.31 only, run the same change that 1.2.32 makes,
-once, against the Cacti database, on one node and while the poller is stopped
-(between cycles).  Run the three statements in this order: Galera does not
-replicate changes to the rows of a `MEMORY` table, so the table is made InnoDB
-first and the `DELETE`, which keeps the newest row of any task registered twice,
-then replicates before the unique key, which can not be added while duplicates
-exist:
-
-```sql
-ALTER TABLE processes ENGINE=InnoDB;
-
-DELETE older
-	FROM processes AS older
-	INNER JOIN processes AS newer
-	ON older.tasktype = newer.tasktype
-	AND older.taskname = newer.taskname
-	AND older.taskid = newer.taskid
-	AND older.id < newer.id;
-
-ALTER TABLE processes ADD UNIQUE KEY `task` (`tasktype`, `taskname`, `taskid`);
-```
-
-Each node converts its own `MEMORY` rows, and the `DELETE` replicates the rows
-it removed rather than its condition, so nodes that held different
-registrations still differ afterwards.  On a Galera cluster, stop the poller on
-every Cacti host and run `TRUNCATE TABLE processes;` in place of the `DELETE`,
-which empties the registry on every node before the key is added.
-
-Check the result with:
-
-```sql
-SELECT t.ENGINE,
-	(SELECT COUNT(*)
-		FROM information_schema.STATISTICS AS s
-		WHERE s.TABLE_SCHEMA = t.TABLE_SCHEMA
-		AND s.TABLE_NAME = t.TABLE_NAME
-		AND s.INDEX_NAME = 'task'
-		AND s.NON_UNIQUE = 0) AS task_key
-	FROM information_schema.TABLES AS t
-	WHERE t.TABLE_SCHEMA = SCHEMA()
-	AND t.TABLE_NAME = 'processes';
-```
-
-which should report `InnoDB` and a `task_key` of 3.  Alarm Manager detects the
-converted table and uses the registry from then on (a running daemon checks once,
-so restart it after the change).  Do not run it on other Cacti versions: later
-ones convert the table themselves.  A single database server without failover
-does not need the change.
-
+and removes only that row when it finishes, so a holder whose entry expired cannot
+remove its successor's, even one with the same pid on another host.  The row is
+also removed at PHP shutdown when a holder ends early (for example on a fatal
+error).  An entry not renewed for 60 seconds, such as one left by a killed
+process, is retired.
 ### Command-line tools
 
 The `cli/` directory contains administration scripts. Run them with PHP from the plugin directory. Each prints its usage when called with invalid arguments.
