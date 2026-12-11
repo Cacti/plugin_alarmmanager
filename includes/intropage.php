@@ -85,11 +85,16 @@ function alarmmanager_intropage_sync(bool $force = false): void {
 	$hash       = hash('sha256', json_encode($panels, JSON_THROW_ON_ERROR) . ($info['info']['version'] ?? ''));
 	$registered = intropage_get_panel_registrations('alarmmanager');
 
-	if (!$force && read_config_option('alarmmanager_intropage_sync') === $hash && count($registered) === count($panels)) {
+	$ids        = array_column($panels, 'panel_id');
+	$expected   = $ids;
+	$current    = array_column($registered, 'panel_id');
+	sort($expected);
+	sort($current);
+
+	// Compare the ids, not just the count: a retired panel can stand in for a missing one.
+	if (!$force && read_config_option('alarmmanager_intropage_sync') === $hash && $current === $expected) {
 		return;
 	}
-
-	$ids = array_column($panels, 'panel_id');
 
 	foreach ($registered as $row) {
 		if (!in_array($row['panel_id'], $ids, true)) {

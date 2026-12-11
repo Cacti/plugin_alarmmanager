@@ -9,6 +9,16 @@ final class IntropageTest extends AlarmManagerTestCase {
 		$GLOBALS['alarmmanager_test_config_options'] = [];
 		$GLOBALS['alarmmanager_test_log']            = [];
 		$GLOBALS['alarmmanager_test_intropage']      = ['registered' => [], 'register_calls' => 0, 'result' => true, 'unregistered' => [], 'plugin_unregistered' => [], 'saved' => []];
+		$GLOBALS['alarmmanager_test_lines']          = [];
+
+		// Intropage's line-count helper, declared for every test so row budgets never depend on test order.
+		if (!function_exists('get_panel_lines_count')) {
+			function get_panel_lines_count(string $height, int $user_id): int {
+				$lines = $GLOBALS['alarmmanager_test_lines'][$user_id] ?? 5;
+
+				return $height === 'double' ? $lines * 2 : ($height === 'triple' ? $lines * 3 : $lines);
+			}
+		}
 	}
 
 	/** Recording doubles for Intropage's registration API, declared only once Intropage is "installed". */
@@ -67,7 +77,11 @@ final class IntropageTest extends AlarmManagerTestCase {
 
 	public function testSyncDoesNothingWithoutIntropage(): void {
 		if (function_exists('intropage_register_panel')) {
-			$this->markTestSkipped('Intropage doubles are already declared in this process.');
+			// The Intropage doubles are already declared here; check the absent case in a fresh process.
+			$script = 'define("POLLER_VERBOSITY_MEDIUM", 5); require ' . var_export(dirname(__DIR__, 3) . '/includes/intropage.php', true) . '; alarmmanager_intropage_sync(true); echo "skipped";';
+			$this->assertSame('skipped', (string) shell_exec(escapeshellarg(PHP_BINARY) . ' -r ' . escapeshellarg($script)));
+
+			return;
 		}
 
 		alarmmanager_intropage_sync(true);
@@ -117,9 +131,12 @@ final class IntropageTest extends AlarmManagerTestCase {
 		alarmmanager_intropage_sync();
 		$this->assertSame(27, $state['register_calls'], 'A missing registration triggers a re-sync.');
 
+		// Same count, different ids: a retired panel stands in for a missing one.
+		unset($state['registered']['alarmmanager_fleet_queues']);
 		$state['registered']['alarmmanager_fleet_retired'] = ['panel_id' => 'alarmmanager_fleet_retired', 'plugin' => 'alarmmanager'];
 		alarmmanager_intropage_sync();
 		$this->assertSame(['alarmmanager_fleet_retired'], $state['unregistered'], 'Panels no longer defined are withdrawn.');
+		$this->assertArrayHasKey('alarmmanager_fleet_queues', $state['registered'], 'The missing panel is restored.');
 		$this->assertCount(9, $state['registered']);
 	}
 
@@ -229,8 +246,9 @@ final class IntropageTest extends AlarmManagerTestCase {
 			['queues', ['processing' => [], 'delivery' => []], 'ok'],
 			['queues', ['processing' => [['label' => 'pending', 'count' => 1]], 'delivery' => [['label' => 'failed', 'count' => 0]]], 'warn'],
 			['queues', ['processing' => [], 'delivery' => [['label' => 'failed', 'count' => 2]]], 'crit'],
-			['workers', [['age_seconds' => 31]], 'crit'],
-			['workers', [['age_seconds' => 5]], 'ok']
+			['workers', [['status' => 'idle', 'age_seconds' => 31]], 'crit'],
+			['workers', [['status' => 'busy', 'age_seconds' => 5]], 'ok'],
+			['workers', [['status' => 'stopped', 'age_seconds' => 900], ['status' => 'idle', 'age_seconds' => 5]], 'ok']
 		];
 
 		foreach ($cases as [$card, $data, $expected]) {
@@ -295,15 +313,9 @@ final class IntropageTest extends AlarmManagerTestCase {
 	}
 
 	public function testRowBudgetFollowsIntropageLines(): void {
-		if (!function_exists('get_panel_lines_count')) {
-			$this->assertSame(5, alarmmanager_intropage_lines(['height' => 'triple'], 1), 'Without Intropage the core default applies.');
-
-			function get_panel_lines_count(string $height, int $user_id): int {
-				$lines = $GLOBALS['alarmmanager_test_lines'][$user_id] ?? 5;
-
-				return $height === 'double' ? $lines * 2 : ($height === 'triple' ? $lines * 3 : $lines);
-			}
-		}
+		// Without Intropage the core default of 5 applies; check it in a process that has no line-count helper.
+		$script = 'define("POLLER_VERBOSITY_MEDIUM", 5); require ' . var_export(dirname(__DIR__, 3) . '/includes/intropage.php', true) . '; echo alarmmanager_intropage_lines(["height" => "triple"], 1);';
+		$this->assertSame('5', (string) shell_exec(escapeshellarg(PHP_BINARY) . ' -r ' . escapeshellarg($script)), 'Without Intropage the core default applies.');
 
 		$GLOBALS['alarmmanager_test_lines'] = [3 => 7];
 		$this->assertSame([5, 10, 15, 5], [alarmmanager_intropage_lines(['height' => 'normal'], 0), alarmmanager_intropage_lines(['height' => 'double'], 0), alarmmanager_intropage_lines(['height' => 'triple'], 0), alarmmanager_intropage_lines([], 0)]);

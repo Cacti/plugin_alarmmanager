@@ -51,7 +51,8 @@ function alarmmanager_dashboard_label_tone(string $card, string $label): string 
 function alarmmanager_dashboard_row_tone(string $card, array $row): string {
 	return match ($card) {
 		'endpoints' => (int) $row['successes'] === 0 ? 'down' : ((int) $row['successes'] < (int) $row['attempts'] ? 'warn' : 'up'),
-		'workers'   => (int) $row['age_seconds'] > 30 ? 'down' : 'up',
+		// A worker that exited cleanly records "stopped" and is not expected to heartbeat.
+		'workers'   => $row['status'] === 'stopped' ? 'none' : ((int) $row['age_seconds'] > 30 ? 'down' : 'up'),
 		'queues'    => (int) $row['count'] > 0 ? alarmmanager_dashboard_label_tone('queues', (string) $row['label']) : 'up',
 		default     => alarmmanager_dashboard_label_tone($card, (string) $row['label'])
 	};
