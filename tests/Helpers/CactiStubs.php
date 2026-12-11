@@ -312,7 +312,7 @@ if (!function_exists('raise_message')) {
 }
 
 if (!function_exists('is_realm_allowed')) {
-	function is_realm_allowed($realm) {
+	function is_realm_allowed($realm, $check_user = false) {
 		return !empty($GLOBALS['alarmmanager_test_allowed_realms']) && in_array($realm, $GLOBALS['alarmmanager_test_allowed_realms'], true);
 	}
 }

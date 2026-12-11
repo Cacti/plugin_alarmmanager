@@ -105,7 +105,7 @@ final class IntropageTest extends AlarmManagerTestCase {
 
 		alarmmanager_intropage_sync();
 		$this->assertSame(9, $state['register_calls']);
-		$this->assertMatchesRegularExpression('/\A[a-f0-9]{40}\z/', $GLOBALS['alarmmanager_test_config_options']['alarmmanager_intropage_sync']);
+		$this->assertMatchesRegularExpression('/\A[a-f0-9]{64}\z/', $GLOBALS['alarmmanager_test_config_options']['alarmmanager_intropage_sync']);
 
 		alarmmanager_intropage_sync();
 		$this->assertSame(9, $state['register_calls'], 'An unchanged sync is skipped.');
@@ -127,15 +127,19 @@ final class IntropageTest extends AlarmManagerTestCase {
 		self::installIntropage();
 		$state = &$GLOBALS['alarmmanager_test_intropage'];
 
-		$state['result'] = ['The \'name\' must be 30 characters or fewer.'];
-		alarmmanager_intropage_sync();
-		$state['result'] = false;
-		alarmmanager_intropage_sync();
+		$failures = [
+			'Intropage panel alarmmanager_fleet_transitions was not registered: The \'name\' must be 30 characters or fewer.' => ['The \'name\' must be 30 characters or fewer.'],
+			'Intropage panel alarmmanager_fleet_transitions was not registered: unknown error'                                => false
+		];
 
-		$log = implode("\n", $GLOBALS['alarmmanager_test_log']);
-		$this->assertArrayNotHasKey('alarmmanager_intropage_sync', $GLOBALS['alarmmanager_test_config_options'], 'A failed sync is retried next cycle.');
-		$this->assertStringContainsString('Intropage panel alarmmanager_fleet_transitions was not registered: The \'name\' must be 30 characters or fewer.', $log);
-		$this->assertStringContainsString('was not registered: unknown error', $log);
+		foreach ($failures as $message => $result) {
+			$state['result']                  = $result;
+			$GLOBALS['alarmmanager_test_log'] = [];
+			alarmmanager_intropage_sync();
+
+			$this->assertContains($message, $GLOBALS['alarmmanager_test_log']);
+			$this->assertArrayNotHasKey('alarmmanager_intropage_sync', $GLOBALS['alarmmanager_test_config_options'], 'A failed sync is retried next cycle.');
+		}
 	}
 
 	public function testUnregisterWithdrawsPanelsAndForgetsSyncState(): void {

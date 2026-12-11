@@ -82,7 +82,7 @@ function alarmmanager_intropage_sync(bool $force = false): void {
 
 	$panels     = alarmmanager_intropage_panels();
 	$info       = parse_ini_file(dirname(__DIR__) . '/INFO', true);
-	$hash       = sha1(json_encode($panels, JSON_THROW_ON_ERROR) . ($info['info']['version'] ?? ''));
+	$hash       = hash('sha256', json_encode($panels, JSON_THROW_ON_ERROR) . ($info['info']['version'] ?? ''));
 	$registered = intropage_get_panel_registrations('alarmmanager');
 
 	if (!$force && read_config_option('alarmmanager_intropage_sync') === $hash && count($registered) === count($panels)) {

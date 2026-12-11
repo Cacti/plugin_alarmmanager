@@ -392,7 +392,7 @@ final class SnmpSyslogTest extends AlarmManagerTestCase {
 		}
 
 		if (!function_exists('get_filter_request_var')) {
-			function get_filter_request_var($name, $filter, $options) {
+			function get_filter_request_var($name, $filter = FILTER_VALIDATE_INT, $options = []) {
 				return $options['options']($_REQUEST[$name] ?? '') ?: ($options['default'] ?? '');
 			}
 		}
