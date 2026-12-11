@@ -147,7 +147,7 @@ function alarmmanager_http_transport(array $event, array $endpoint, string $idem
 			$headers[] = 'Authorization: Basic ' . base64_encode($credential['basic']['username'] . ':' . $credential['basic']['password']);
 		}
 	}
-	$payload      = $form ? http_build_query($payload, '', '&', PHP_QUERY_RFC3986) : json_encode($payload, JSON_THROW_ON_ERROR);
+	$payload      = $form ? http_build_query(is_object($payload) ? get_object_vars($payload) : $payload, '', '&', PHP_QUERY_RFC3986) : json_encode($payload, JSON_THROW_ON_ERROR);
 
 	try {
 		$resolve = alarmmanager_http_destination($target['url']);
@@ -275,7 +275,8 @@ function alarmmanager_http_address_blocked(string $address): bool {
 		return true;
 	}
 
-	if (strlen($packed) === 16 && str_starts_with($packed, str_repeat("\0", 10) . "\xff\xff")) {
+	// IPv4-mapped and NAT64 well-known-prefix (64:ff9b::/96) forms carry an IPv4 address.
+	if (strlen($packed) === 16 && (str_starts_with($packed, str_repeat("\0", 10) . "\xff\xff") || str_starts_with($packed, "\x00\x64\xff\x9b" . str_repeat("\0", 8)))) {
 		$packed = substr($packed, 12);
 	}
 

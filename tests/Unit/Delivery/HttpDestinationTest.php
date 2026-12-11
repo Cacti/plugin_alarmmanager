@@ -35,11 +35,11 @@ final class HttpDestinationTest extends AlarmManagerTestCase {
 	}
 
 	public function testBlocksUnspecifiedLinkLocalAndMetadataAddressesOnly(): void {
-		foreach (['169.254.169.254', '::ffff:169.254.169.254', '0.0.0.0', '::', 'fe80::1', 'febf::1', 'fd00:ec2::254', '100.100.100.200', 'not-an-address'] as $address) {
+		foreach (['169.254.169.254', '::ffff:169.254.169.254', '0.0.0.0', '::', 'fe80::1', 'febf::1', 'fd00:ec2::254', '100.100.100.200', '64:ff9b::a9fe:a9fe', 'not-an-address'] as $address) {
 			$this->assertTrue(alarmmanager_http_address_blocked($address), $address);
 		}
 
-		foreach (['10.0.0.1', '127.0.0.1', '192.168.1.10', '8.8.8.8', '::1', '2001:db8::1', 'fec0::1', 'fd00:ec2::253', '100.100.100.201'] as $address) {
+		foreach (['10.0.0.1', '127.0.0.1', '192.168.1.10', '8.8.8.8', '::1', '2001:db8::1', 'fec0::1', 'fd00:ec2::253', '100.100.100.201', '64:ff9b::808:808'] as $address) {
 			$this->assertFalse(alarmmanager_http_address_blocked($address), $address);
 		}
 	}
