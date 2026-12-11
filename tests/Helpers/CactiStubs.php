@@ -178,12 +178,6 @@ if (!function_exists('db_execute_prepared')) {
 			return true;
 		}
 
-		if (str_starts_with($sql, 'DELETE FROM plugin_intropage_panel_data')) {
-			$GLOBALS['alarmmanager_test_intropage_deletes'][] = $params[0];
-
-			return true;
-		}
-
 		if ($sql === 'DELETE FROM settings WHERE name = ?') {
 			unset($GLOBALS['alarmmanager_test_config_options'][$params[0]]);
 
@@ -233,7 +227,7 @@ if (!function_exists('db_fetch_assoc')) {
 
 if (!function_exists('db_table_exists')) {
 	function db_table_exists($table, $log = true) {
-		return false;
+		return in_array($table, $GLOBALS['alarmmanager_test_tables'] ?? [], true);
 	}
 }
 

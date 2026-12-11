@@ -128,18 +128,88 @@ function alarmmanager_intropage_sync(bool $force = false): void {
 			continue;
 		}
 
-		// Intropage reads a user's panel data with user_id IN (0, user), so the shared
-		// row of a former system panel would keep being served to every user.
 		if ($previous !== null && (int) $previous['level'] === 0 && (int) $panel['level'] !== 0) {
-			db_execute_prepared('DELETE FROM plugin_intropage_panel_data
-				WHERE panel_id = ?
-				AND user_id = 0',
-				[$panel['panel_id']], false);
+			alarmmanager_intropage_migrate_system_rows($panel['panel_id']);
 		}
 	}
 
 	if ($synced) {
 		set_config_option('alarmmanager_intropage_sync', $hash);
+	}
+}
+/**
+ * Move a former system panel to per-user results without losing anyone's
+ * dashboard. Intropage reads a user's panel data with user_id IN (0, user), so
+ * the shared user 0 row would go on serving every viewer the old unchecked
+ * render, but dashboards place the panel by that row's id. Each user placing
+ * it gets an empty row of their own, due at once so the next poller run fills
+ * it through the realm check; their placements move to it keeping position and
+ * height; then the shared row and its cached renders go. Repeating it is a
+ * no-op, and tables an older Intropage lacks are skipped.
+ */
+function alarmmanager_intropage_migrate_system_rows(string $panel_id): void {
+	if (!db_table_exists('plugin_intropage_panel_data')) {
+		return;
+	}
+
+	$shared = db_fetch_assoc_prepared('SELECT id, priority, refresh_interval, trend_interval, height
+		FROM plugin_intropage_panel_data
+		WHERE panel_id = ?
+		AND user_id = 0',
+		[$panel_id]) ?: [];
+	$own    = array_column(db_fetch_assoc_prepared('SELECT id, user_id
+		FROM plugin_intropage_panel_data
+		WHERE panel_id = ?
+		AND user_id > 0',
+		[$panel_id]) ?: [], 'id', 'user_id');
+	$placed = db_table_exists('plugin_intropage_panel_dashboard');
+	$cached = db_table_exists('plugin_intropage_panel_render_cache');
+
+	foreach ($shared as $row) {
+		$users = $placed ? (db_fetch_assoc_prepared('SELECT DISTINCT user_id
+			FROM plugin_intropage_panel_dashboard
+			WHERE panel_id = ?
+			AND user_id > 0',
+			[$row['id']]) ?: []) : [];
+
+		foreach ($users as $user) {
+			$user_id = (int) $user['user_id'];
+
+			if (!isset($own[$user_id])) {
+				db_execute_prepared("INSERT INTO plugin_intropage_panel_data
+					(panel_id, user_id, data, priority, alarm, refresh_interval, trend_interval, height, last_update)
+					VALUES (?, ?, '', ?, 'grey', ?, ?, ?, DATE_SUB(NOW(), INTERVAL ? SECOND))",
+					[$panel_id, $user_id, $row['priority'], $row['refresh_interval'], $row['trend_interval'], $row['height'], (int) $row['refresh_interval'] + 1]);
+				$own[$user_id] = (int) db_fetch_cell_prepared('SELECT id
+					FROM plugin_intropage_panel_data
+					WHERE panel_id = ?
+					AND user_id = ?',
+					[$panel_id, $user_id]);
+			}
+
+			// IGNORE: the user may already place their own row on that dashboard.
+			db_execute_prepared('UPDATE IGNORE plugin_intropage_panel_dashboard
+				SET panel_id = ?
+				WHERE panel_id = ?
+				AND user_id = ?',
+				[$own[$user_id], $row['id'], $user_id]);
+		}
+
+		if ($placed) {
+			db_execute_prepared('DELETE FROM plugin_intropage_panel_dashboard
+				WHERE panel_id = ?',
+				[$row['id']]);
+		}
+
+		if ($cached) {
+			db_execute_prepared('DELETE FROM plugin_intropage_panel_render_cache
+				WHERE panel_data_id = ?',
+				[$row['id']]);
+		}
+
+		db_execute_prepared('DELETE FROM plugin_intropage_panel_data
+			WHERE id = ?',
+			[$row['id']]);
 	}
 }
 /** Withdraw every Alarm Manager panel from Intropage and forget the sync state. */

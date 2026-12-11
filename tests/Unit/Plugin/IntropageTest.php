@@ -2,6 +2,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 final class IntropageTest extends AlarmManagerTestCase {
+	protected function tearDown(): void {
+		unset($GLOBALS['alarmmanager_test_tables'], $GLOBALS['alarmmanager_test_db']);
+		parent::tearDown();
+	}
+
 	protected function setUp(): void {
 		parent::setUp();
 		self::alarmmanager_test_load('includes/intropage.php');
@@ -11,7 +16,7 @@ final class IntropageTest extends AlarmManagerTestCase {
 		$GLOBALS['alarmmanager_test_intropage']         = ['registered' => [], 'register_calls' => 0, 'result' => true, 'unregistered' => [], 'plugin_unregistered' => [], 'saved' => []];
 		$GLOBALS['alarmmanager_test_lines']             = [];
 		$GLOBALS['alarmmanager_test_user_realms']       = [];
-		$GLOBALS['alarmmanager_test_intropage_deletes'] = [];
+		$GLOBALS['alarmmanager_test_tables']            = [];
 
 		// Intropage's line-count helper, declared for every test so row budgets never depend on test order.
 		if (!function_exists('get_panel_lines_count')) {
@@ -457,12 +462,12 @@ final class IntropageTest extends AlarmManagerTestCase {
 		$this->assertSame('<p class="ccEmpty">Worker health is shown to Alarm Manager administrators only.</p>', $workers['data']);
 	}
 
-	public function testSyncKeepsDisabledPanelsAndDropsTheSharedRowOfFormerSystemPanels(): void {
+	public function testSyncKeepsPanelsAnAdministratorDisabled(): void {
 		self::installIntropage();
 		$state = &$GLOBALS['alarmmanager_test_intropage'];
 
 		foreach (alarmmanager_intropage_panels() as $panel) {
-			$state['registered'][$panel['panel_id']] = ['level' => 0, 'enabled' => 1] + $panel;
+			$state['registered'][$panel['panel_id']] = ['enabled' => 1] + $panel;
 		}
 
 		$state['registered']['alarmmanager_fleet_queues']['enabled'] = 0;
@@ -470,13 +475,126 @@ final class IntropageTest extends AlarmManagerTestCase {
 
 		$this->assertFalse($state['registered']['alarmmanager_fleet_queues']['enabled'], 'A panel an administrator disabled stays disabled.');
 		$this->assertTrue($state['registered']['alarmmanager_fleet_source']['enabled']);
-		$this->assertSame(array_column(alarmmanager_intropage_panels(), 'panel_id'), $GLOBALS['alarmmanager_test_intropage_deletes'], 'The shared user 0 row of each former system panel is removed.');
-
-		$GLOBALS['alarmmanager_test_intropage_deletes'] = [];
-		alarmmanager_intropage_sync(true);
-		$this->assertSame([], $GLOBALS['alarmmanager_test_intropage_deletes'], 'User panels keep their rows.');
 	}
 
+	/**
+	 * In-memory Intropage panel tables behind the database doubles: data rows by id,
+	 * dashboard placements keyed "panel_id:user_id:dashboard_id", and render-cache rows.
+	 *
+	 * @param array<int, array<string, mixed>> $data
+	 * @param list<array<string, int|string>>  $placements
+	 * @param list<int>                        $cache
+	 */
+	private static function intropageTables(array $data, array $placements, array $cache): void {
+		$GLOBALS['alarmmanager_test_tables'] = ['plugin_intropage_panel_data', 'plugin_intropage_panel_dashboard', 'plugin_intropage_panel_render_cache'];
+		$GLOBALS['alarmmanager_test_db']     = ['data' => $data, 'placements' => [], 'cache' => $cache, 'next' => max(array_keys($data)) + 1];
+
+		foreach ($placements as $placement) {
+			$GLOBALS['alarmmanager_test_db']['placements'][$placement['panel_id'] . ':' . $placement['user_id'] . ':' . $placement['dashboard_id']] = $placement;
+		}
+
+		$GLOBALS['alarmmanager_test_query_handler'] = static function (string $sql, array $params): array {
+			$db = $GLOBALS['alarmmanager_test_db'];
+
+			if (str_contains($sql, 'FROM plugin_intropage_panel_dashboard')) {
+				$users = array_unique(array_column(array_filter($db['placements'], static fn (array $p): bool => $p['panel_id'] === $params[0] && $p['user_id'] > 0), 'user_id'));
+
+				return array_map(static fn (int $user): array => ['user_id' => $user], array_values($users));
+			}
+
+			$shared = str_contains($sql, 'user_id = 0');
+			$rows   = array_filter($db['data'], static fn (array $row): bool => $row['panel_id'] === $params[0] && ($shared ? $row['user_id'] === 0 : $row['user_id'] > 0));
+
+			return array_map(static fn (int $id, array $row): array => ['id' => $id] + $row, array_keys($rows), array_values($rows));
+		};
+		$GLOBALS['alarmmanager_test_execute_handler'] = static function (string $sql, array $params): bool {
+			$db = &$GLOBALS['alarmmanager_test_db'];
+
+			if (str_starts_with($sql, 'INSERT INTO plugin_intropage_panel_data')) {
+				$db['data'][$db['next']++] = ['panel_id' => $params[0], 'user_id' => $params[1], 'priority' => $params[2], 'refresh_interval' => $params[3], 'trend_interval' => $params[4], 'height' => $params[5], 'due' => $params[6]];
+			} elseif (str_starts_with($sql, 'UPDATE IGNORE plugin_intropage_panel_dashboard')) {
+				foreach ($db['placements'] as $key => $placement) {
+					$moved = $params[0] . ':' . $params[2] . ':' . $placement['dashboard_id'];
+
+					if ($placement['panel_id'] === $params[1] && $placement['user_id'] === $params[2] && !isset($db['placements'][$moved])) {
+						unset($db['placements'][$key]);
+						$db['placements'][$moved] = ['panel_id' => $params[0]] + $placement;
+					}
+				}
+			} elseif (str_starts_with($sql, 'DELETE FROM plugin_intropage_panel_dashboard')) {
+				$db['placements'] = array_filter($db['placements'], static fn (array $p): bool => $p['panel_id'] !== $params[0]);
+			} elseif (str_starts_with($sql, 'DELETE FROM plugin_intropage_panel_render_cache')) {
+				$db['cache'] = array_values(array_diff($db['cache'], [$params[0]]));
+			} elseif (str_starts_with($sql, 'DELETE FROM plugin_intropage_panel_data')) {
+				unset($db['data'][$params[0]]);
+			} else {
+				throw new RuntimeException('Unexpected test write: ' . $sql);
+			}
+
+			return true;
+		};
+
+		$GLOBALS['alarmmanager_test_cell_handler'] = static function (string $sql, array $params): int|false {
+			foreach ($GLOBALS['alarmmanager_test_db']['data'] as $id => $row) {
+				if (str_contains($sql, 'FROM plugin_intropage_panel_data') && $row['panel_id'] === $params[0] && $row['user_id'] === $params[1]) {
+					return $id;
+				}
+			}
+
+			return false;
+		};
+	}
+
+	public function testFormerSystemPanelsMoveEachPlacementToTheUsersOwnRow(): void {
+		self::installIntropage();
+		$id = 'alarmmanager_fleet_source';
+		self::intropageTables(
+			[
+				10 => ['panel_id' => $id, 'user_id' => 0, 'priority' => 40, 'refresh_interval' => 300, 'trend_interval' => 0, 'height' => 'normal'],
+				11 => ['panel_id' => $id, 'user_id' => 3, 'priority' => 40, 'refresh_interval' => 300, 'trend_interval' => 0, 'height' => 'normal'],
+				20 => ['panel_id' => 'other', 'user_id' => 0, 'priority' => 1, 'refresh_interval' => 60, 'trend_interval' => 0, 'height' => 'normal']
+			],
+			[
+				['panel_id' => 10, 'user_id' => 2, 'dashboard_id' => 1, 'priority' => 7, 'height' => 'double'],
+				['panel_id' => 10, 'user_id' => 2, 'dashboard_id' => 4, 'priority' => 2, 'height' => 'triple'],
+				['panel_id' => 10, 'user_id' => 3, 'dashboard_id' => 1, 'priority' => 5, 'height' => 'normal'],
+				['panel_id' => 20, 'user_id' => 2, 'dashboard_id' => 1, 'priority' => 9, 'height' => 'normal']
+			],
+			[10, 20]
+		);
+		$GLOBALS['alarmmanager_test_intropage']['registered'][$id] = ['panel_id' => $id, 'plugin' => 'alarmmanager', 'level' => 0, 'enabled' => 1];
+
+		alarmmanager_intropage_sync(true);
+		$db = $GLOBALS['alarmmanager_test_db'];
+
+		$this->assertArrayNotHasKey(10, $db['data'], 'The shared user 0 row is gone.');
+		$this->assertSame([20], $db['cache'], 'Its cached renders are gone; other panels keep theirs.');
+		$this->assertSame(['panel_id' => $id, 'user_id' => 2, 'priority' => 40, 'refresh_interval' => 300, 'trend_interval' => 0, 'height' => 'normal', 'due' => 301], $db['data'][21], 'User 2 gets an own row, due at once.');
+		$placements = $db['placements'];
+		ksort($placements);
+		$this->assertSame([
+			'11:3:1' => ['panel_id' => 11, 'user_id' => 3, 'dashboard_id' => 1, 'priority' => 5, 'height' => 'normal'],
+			'20:2:1' => ['panel_id' => 20, 'user_id' => 2, 'dashboard_id' => 1, 'priority' => 9, 'height' => 'normal'],
+			'21:2:1' => ['panel_id' => 21, 'user_id' => 2, 'dashboard_id' => 1, 'priority' => 7, 'height' => 'double'],
+			'21:2:4' => ['panel_id' => 21, 'user_id' => 2, 'dashboard_id' => 4, 'priority' => 2, 'height' => 'triple']
+		], $placements, 'Placements keep their dashboard, position and height; user 3 reuses the own row.');
+
+		alarmmanager_intropage_sync(true);
+		alarmmanager_intropage_migrate_system_rows($id);
+		$this->assertSame($db, $GLOBALS['alarmmanager_test_db'], 'Running it again changes nothing.');
+	}
+
+	public function testMigrationSkipsTablesAnOlderIntropageLacks(): void {
+		$GLOBALS['alarmmanager_test_tables'] = [];
+		alarmmanager_intropage_migrate_system_rows('alarmmanager_fleet_source');
+
+		self::intropageTables([10 => ['panel_id' => 'alarmmanager_fleet_source', 'user_id' => 0, 'priority' => 40, 'refresh_interval' => 300, 'trend_interval' => 0, 'height' => 'normal']], [], [10]);
+		$GLOBALS['alarmmanager_test_tables'] = ['plugin_intropage_panel_data'];
+		alarmmanager_intropage_migrate_system_rows('alarmmanager_fleet_source');
+
+		$this->assertSame([], $GLOBALS['alarmmanager_test_db']['data'], 'The shared row still goes.');
+		$this->assertSame([10], $GLOBALS['alarmmanager_test_db']['cache'], 'A missing render-cache table is not touched.');
+	}
 	public function testSyncHashDoesNotDependOnTheLocale(): void {
 		$panels                = alarmmanager_intropage_panels();
 		$translated            = array_map(static fn (array $panel): array => ['name' => 'Übersetzt', 'description' => 'Beschreibung'] + $panel, $panels);
