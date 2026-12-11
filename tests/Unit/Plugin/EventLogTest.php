@@ -470,7 +470,7 @@ final class EventLogTest extends AlarmManagerTestCase {
 		$this->assertSame(0700, fileperms($directory) & 0777);
 		$this->assertSame(posix_geteuid(), fileowner($directory));
 
-		chmod($directory, 0777);
+		chmod($directory, 0750);
 
 		try {
 			$this->expectException(RuntimeException::class);

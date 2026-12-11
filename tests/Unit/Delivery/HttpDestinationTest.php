@@ -49,7 +49,6 @@ final class HttpDestinationTest extends AlarmManagerTestCase {
 
 		$this->assertSame(['hooks.example.test:8443:10.0.0.5,[2001:db8::5]'], alarmmanager_http_destination('https://hooks.example.test:8443/x'));
 		$this->assertSame(['hooks.example.test:443:10.0.0.5,[2001:db8::5]'], alarmmanager_http_destination('https://hooks.example.test/x'));
-		$this->assertSame(['hooks.example.test:80:10.0.0.5,[2001:db8::5]'], alarmmanager_http_destination('http://hooks.example.test/x'));
 		$this->assertSame([], alarmmanager_http_destination('https://unresolved.example.test/x'), 'An unresolved name is left to curl to report.');
 		$this->assertSame([], alarmmanager_http_destination('https://[2001:db8::7]/x'), 'An address literal needs no pin.');
 	}
@@ -76,7 +75,7 @@ final class HttpDestinationTest extends AlarmManagerTestCase {
 		$port   = (int) substr((string) stream_socket_get_name($server, false), strrpos((string) stream_socket_get_name($server, false), ':') + 1);
 
 		$GLOBALS['alarmmanager_http_resolver']      = static fn (string $name): array => $name === 'pinned.invalid' ? ['127.0.0.1'] : [];
-		$GLOBALS['alarmmanager_test_query_handler'] = static fn ($sql) => str_contains($sql, 'plugin_alarmmanager_transports') ? [['definition' => json_encode(['url' => 'http://pinned.invalid:' . $port . '/x', 'allow_http' => true])]] : [];
+		$GLOBALS['alarmmanager_test_query_handler'] = static fn ($sql) => str_contains($sql, 'plugin_alarmmanager_transports') ? [['definition' => json_encode(['url' => 'https://pinned.invalid:' . $port . '/x'])]] : [];
 		$event                                      = alarmmanager_validate_event(json_decode(file_get_contents(__DIR__ . '/../../../examples/event.json'), true));
 
 		try {
@@ -87,7 +86,7 @@ final class HttpDestinationTest extends AlarmManagerTestCase {
 	}
 
 	public function testDeliveryToAMetadataAddressFailsWithoutARequest(): void {
-		$GLOBALS['alarmmanager_test_query_handler'] = static fn ($sql) => str_contains($sql, 'plugin_alarmmanager_transports') ? [['definition' => json_encode(['url' => 'http://169.254.169.254/latest/meta-data/', 'allow_http' => true])]] : [];
+		$GLOBALS['alarmmanager_test_query_handler'] = static fn ($sql) => str_contains($sql, 'plugin_alarmmanager_transports') ? [['definition' => json_encode(['url' => 'https://169.254.169.254/latest/meta-data/'])]] : [];
 		$event                                      = alarmmanager_validate_event(json_decode(file_get_contents(__DIR__ . '/../../../examples/event.json'), true));
 
 		$this->assertSame(['outcome' => 'failure', 'code' => 'http_destination_blocked'], alarmmanager_http_transport($event, ['id' => 9, 'type' => 'restapi', 'timeout_seconds' => 1], 'key'));
