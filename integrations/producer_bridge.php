@@ -177,7 +177,8 @@ if (!class_exists('AlarmManagerProducerBridge', false)) {
 					return $known && $known['status'] !== 'pending' ? self::decision($known) : $legacy;
 				}
 				// A producer can publish from a web request, so an abandoned entry expires on age
-				// alone. The entry is renewed before the hook, so a short timeout suffices.
+				// alone: soon while the receipt is prepared, and after the longer submission
+				// lease once the hook, which cannot renew, has started.
 				$registered = alarmmanager_task_lock($task, $taskid, 2, ALARMMANAGER_TASK_TIMEOUT);
 				$acquired   = $registered === null ? db_fetch_cell_prepared('SELECT GET_LOCK(?, 2)', [$lock], '', false) : (int) $registered;
 
@@ -261,7 +262,7 @@ if (!class_exists('AlarmManagerProducerBridge', false)) {
 
 				// The hook can run long; renew first. A lost entry may have a successor, which
 				// publishes this stream: report busy and leave the pending receipt to retry.
-				if ($registered && !alarmmanager_task_renew($task, $taskid)) {
+				if ($registered && !alarmmanager_task_renew($task, $taskid, ALARMMANAGER_TASK_SUBMIT_TIMEOUT)) {
 					return ['owned' => true, 'channels' => ['email', 'script', 'ticket'], 'status' => 'busy'];
 				}
 
@@ -323,6 +324,11 @@ if (!class_exists('AlarmManagerProducerBridge', false)) {
 if (!defined('ALARMMANAGER_TASK_TIMEOUT')) {
 	// Seconds before a producer stream's registry entry counts as abandoned.
 	define('ALARMMANAGER_TASK_TIMEOUT', 60);
+}
+
+if (!defined('ALARMMANAGER_TASK_SUBMIT_TIMEOUT')) {
+	// The lease taken for the submit hook, which runs without renewing it.
+	define('ALARMMANAGER_TASK_SUBMIT_TIMEOUT', 300);
 }
 
 if (!function_exists('alarmmanager_task_lock')) {
@@ -430,7 +436,7 @@ if (!function_exists('alarmmanager_task_lock')) {
 	 */
 	function alarmmanager_task_unlock(string $task, int $taskid): void {
 		$id = $GLOBALS['alarmmanager_task_rows'][$task . ':' . $taskid] ?? 0;
-		unset($GLOBALS['alarmmanager_task_rows'][$task . ':' . $taskid]);
+		unset($GLOBALS['alarmmanager_task_rows'][$task . ':' . $taskid], $GLOBALS['alarmmanager_task_owners'][$task . ':' . $taskid]);
 
 		if ($id > 0) {
 			db_execute_prepared('DELETE FROM processes
@@ -442,19 +448,31 @@ if (!function_exists('alarmmanager_task_lock')) {
 	/**
 	 * Restart the expiry of a task this process holds.
 	 *
-	 * @param string $task   Task name passed to alarmmanager_task_lock().
-	 * @param int    $taskid Task id passed to alarmmanager_task_lock().
+	 * @param string   $task    Task name passed to alarmmanager_task_lock().
+	 * @param int      $taskid  Task id passed to alarmmanager_task_lock().
+	 * @param int|null $timeout A new expiry in seconds for the next stretch of work, or null to keep the current one.
 	 *
 	 * @return bool False when the entry is gone: it expired and may have a successor.
 	 */
-	function alarmmanager_task_renew(string $task, int $taskid): bool {
+	function alarmmanager_task_renew(string $task, int $taskid, ?int $timeout = null): bool {
 		$id = $GLOBALS['alarmmanager_task_rows'][$task . ':' . $taskid] ?? 0;
 
+		if ($id <= 0) {
+			return false;
+		}
+
 		// Cacti connects with FOUND_ROWS, so an entry renewed within the same second still counts.
-		return $id > 0 && alarmmanager_task_write('UPDATE processes
-			SET started = NOW(), last_update = NOW()
+		if ($timeout === null) {
+			return alarmmanager_task_write('UPDATE processes
+				SET started = NOW(), last_update = NOW()
+				WHERE id = ? AND tasktype = ? AND taskname = ? AND taskid = ?',
+				[$id, 'alarmmanager', $task, $taskid]) > 0;
+		}
+
+		return alarmmanager_task_write('UPDATE processes
+			SET started = NOW(), last_update = NOW(), timeout = ?
 			WHERE id = ? AND tasktype = ? AND taskname = ? AND taskid = ?',
-			[$id, 'alarmmanager', $task, $taskid]) > 0;
+			[$timeout, $id, 'alarmmanager', $task, $taskid]) > 0;
 	}
 
 	/**
@@ -462,9 +480,27 @@ if (!function_exists('alarmmanager_task_lock')) {
 	 * function by the first successful registration, so a holder that ends
 	 * without reaching its `finally` (exit() or a fatal error) frees its row
 	 * at once instead of after its timeout.
+	 *
+	 * A forked child inherits this function and the parent's rows, so only rows
+	 * this pid registered are released. A transaction the holder left open is
+	 * rolled back first; a release inside it would be undone on disconnect.
 	 */
 	function alarmmanager_task_release_all(): void {
-		foreach (array_keys($GLOBALS['alarmmanager_task_rows'] ?? []) as $key) {
+		$pid  = (int) getmypid();
+		$keys = array_keys(array_filter($GLOBALS['alarmmanager_task_owners'] ?? [], static fn ($owner): bool => $owner === $pid));
+
+		if (!$keys) {
+			return;
+		}
+
+		try {
+			if ((int) db_fetch_cell_prepared('SELECT @@in_transaction', [], '', false) !== 0) {
+				db_execute_prepared('ROLLBACK', [], false);
+			}
+		} catch (Throwable $ignored) {
+		}
+
+		foreach ($keys as $key) {
 			$split = (int) strrpos((string) $key, ':');
 
 			try {
@@ -555,7 +591,8 @@ if (!function_exists('alarmmanager_task_lock')) {
 			return false;
 		}
 
-		$GLOBALS['alarmmanager_task_rows'][$task . ':' . $taskid] = $id;
+		$GLOBALS['alarmmanager_task_rows'][$task . ':' . $taskid]   = $id;
+		$GLOBALS['alarmmanager_task_owners'][$task . ':' . $taskid] = (int) getmypid();
 
 		if (empty($GLOBALS['alarmmanager_task_shutdown'])) {
 			$GLOBALS['alarmmanager_task_shutdown'] = true;

@@ -111,7 +111,7 @@ final class TaskLockTest extends AlarmManagerTestCase {
 	}
 
 	protected function tearDown(): void {
-		unset($GLOBALS['alarmmanager_task_test'], $GLOBALS['alarmmanager_task_lock_clock'], $GLOBALS['alarmmanager_test_plugin_enabled'], $GLOBALS['alarmmanager_task_rows'], $GLOBALS['alarmmanager_task_registry_hostname'], $GLOBALS['config']['poller_id']);
+		unset($GLOBALS['alarmmanager_task_test'], $GLOBALS['alarmmanager_task_lock_clock'], $GLOBALS['alarmmanager_test_plugin_enabled'], $GLOBALS['alarmmanager_task_rows'], $GLOBALS['alarmmanager_task_owners'], $GLOBALS['alarmmanager_task_registry_hostname'], $GLOBALS['config']['poller_id']);
 	}
 
 	/**
@@ -289,6 +289,7 @@ final class TaskLockTest extends AlarmManagerTestCase {
 
 	public function testShutdownReleaseContinuesPastARowItCouldNotRemove(): void {
 		$GLOBALS['alarmmanager_task_rows']            = ['first:3' => 41, 'second:3' => 42];
+		$GLOBALS['alarmmanager_task_owners']          = ['first:3' => getmypid(), 'second:3' => getmypid()];
 		$GLOBALS['alarmmanager_test_execute_handler'] = static function ($sql, $params) {
 			if ($params[0] === 41) {
 				throw new RuntimeException('connection lost');
@@ -301,6 +302,42 @@ final class TaskLockTest extends AlarmManagerTestCase {
 		alarmmanager_task_release_all();
 
 		$this->assertSame([[42, 'alarmmanager', 'second', 3]], array_column($this->writes('DELETE FROM processes'), 1));
+	}
+
+	public function testShutdownReleaseLeavesRowsAForkedParentHolds(): void {
+		// A forked child inherits the parent's rows and its shutdown function.
+		$GLOBALS['alarmmanager_task_rows']   = ['parent:3' => 41, 'own:3' => 42];
+		$GLOBALS['alarmmanager_task_owners'] = ['parent:3' => getmypid() + 1, 'own:3' => getmypid()];
+
+		alarmmanager_task_release_all();
+
+		$this->assertSame([[42, 'alarmmanager', 'own', 3]], array_column($this->writes('DELETE FROM processes'), 1));
+		$this->assertSame(['parent:3' => 41], $GLOBALS['alarmmanager_task_rows']);
+
+		$GLOBALS['alarmmanager_task_test']['writes'] = [];
+		$GLOBALS['alarmmanager_task_rows']           = ['parent:3' => 41];
+		alarmmanager_task_release_all();
+		$this->assertSame([], $GLOBALS['alarmmanager_task_test']['writes'], 'Nothing of its own: no statement at all.');
+	}
+
+	public function testShutdownReleaseRollsBackAnAbandonedTransactionFirst(): void {
+		alarmmanager_task_lock('task', 3, 0, 300);
+		$GLOBALS['alarmmanager_task_test']['writes'] = [];
+		$GLOBALS['alarmmanager_test_cell_handler']   = static fn ($sql) => str_contains($sql, '@@in_transaction') ? 1 : 0;
+
+		alarmmanager_task_release_all();
+
+		$this->assertSame(['ROLLBACK', "DELETE FROM processes\n\t\t\t\tWHERE id = ? AND tasktype = ? AND taskname = ? AND taskid = ?"], array_column($GLOBALS['alarmmanager_task_test']['writes'], 0));
+	}
+
+	public function testShutdownReleaseStillRemovesRowsWhenTheTransactionCheckFails(): void {
+		alarmmanager_task_lock('task', 3, 0, 300);
+		$GLOBALS['alarmmanager_task_test']['writes'] = [];
+		$GLOBALS['alarmmanager_test_cell_handler']   = static fn () => throw new RuntimeException('connection lost');
+
+		alarmmanager_task_release_all();
+
+		$this->assertSame([[77, 'alarmmanager', 'task', 3]], array_column($this->writes('DELETE FROM processes'), 1));
 	}
 
 	public function testPausesForTheTimeItIsGivenAndReadsTheTimeAsAFloat(): void {
@@ -352,6 +389,11 @@ final class TaskLockTest extends AlarmManagerTestCase {
 		$this->assertSame($result, $this->publish($outcome));
 		$this->assertSame([['alarmmanager', self::TASK, 3, getmypid(), ALARMMANAGER_TASK_TIMEOUT]], array_column($this->writes('register_process'), 1));
 		$this->assertCount($renewals, $this->writes('UPDATE processes'));
+
+		if ($renewals > 0) {
+			// The hook cannot renew, so the renewal before it takes the longer submission lease.
+			$this->assertSame([ALARMMANAGER_TASK_SUBMIT_TIMEOUT, 77, 'alarmmanager', self::TASK, 3], $this->writes('UPDATE processes')[0][1]);
+		}
 		$this->assertSame([[77, 'alarmmanager', self::TASK, 3]], array_column($this->writes('DELETE FROM processes'), 1));
 		$this->assertSame([], $GLOBALS['alarmmanager_task_test']['locks']);
 		$this->assertLessThanOrEqual(40, strlen(self::TASK));

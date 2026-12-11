@@ -112,6 +112,7 @@ final class TaskLockDatabaseTest extends AlarmManagerTestCase {
 			$GLOBALS['alarmmanager_task_registry_hostname'] = 'alarmmanager_test_db_registry_hostname';
 			$this->assertTrue(alarmmanager_task_lock('stream', 2, 0, 300), 'The converted registry admits the first holder.');
 			$this->assertSame(1, $this->contender(), 'Another process is refused while the task is held.');
+			$this->assertSame(1, (int) db_fetch_cell_prepared('SELECT COUNT(*) FROM processes'), 'A refused contender, forked from the holder, leaves its entry in place.');
 			alarmmanager_task_unlock('stream', 2);
 			$this->assertSame(0, $this->contender(), 'Another process takes the task once it is released.');
 			$this->assertSame(0, (int) db_fetch_cell_prepared('SELECT COUNT(*) FROM processes'), 'Each holder removes its entry.');
