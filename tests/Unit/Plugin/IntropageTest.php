@@ -91,7 +91,7 @@ final class IntropageTest extends AlarmManagerTestCase {
 			$this->assertLessThanOrEqual(200, strlen($panel['description']), $panel['panel_id'] . ' description');
 			$this->assertLessThanOrEqual(30, strlen($panel['class']));
 			$this->assertLessThanOrEqual(30, strlen($panel['update_func']));
-			$this->assertLessThanOrEqual(20, strlen($panel['width']));
+			$this->assertSame('quarter-panel', $panel['width'], 'Intropage columns: every Alarm Manager card fits one column.');
 			$this->assertSame(0, $panel['level'], 'Fleet panels are system panels.');
 			$this->assertSame([], $panel['request_vars'], 'Alarm Manager has no site filter.');
 			$this->assertFileExists(dirname(__DIR__, 3) . '/' . substr($panel['include_file'], strlen('plugins/alarmmanager/')));
