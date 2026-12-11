@@ -40,8 +40,9 @@ function alarmmanager_email_attachment_is_file(mixed $attachment): bool {
 		$candidates[] = $decoded;
 	}
 
-	foreach ($candidates as $candidate) {
-		if ($candidate !== '' && !str_contains($candidate, "\0") && (str_starts_with($candidate, '/') || @file_exists($candidate))) {
+	foreach ($candidates as $index => $candidate) {
+		// A decoded value only matters to Cacti when it names an existing file, so text that begins with '/' stays data.
+		if ($candidate !== '' && !str_contains($candidate, "\0") && (($index === 0 && str_starts_with($candidate, '/')) || @file_exists($candidate))) {
 			return true;
 		}
 	}
