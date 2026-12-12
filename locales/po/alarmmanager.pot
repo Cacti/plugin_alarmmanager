@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 1.0.1\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-11 20:56-0500\n"
+"POT-Creation-Date: 2026-12-12 11:54-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Alarm Manager Developers <https://github.com/bmfmancini/plugin_alarmmanager>\n"
 "Language-Team: Alarm Manager Developers <https://github.com/bmfmancini/plugin_alarmmanager>\n"
@@ -1060,8 +1060,8 @@ msgstr ""
 msgid "Statistics could not be rendered."
 msgstr ""
 
-#: includes/web_view.php:129 setup.php:136 setup.php:278 setup.php:294
-#: setup.php:295
+#: includes/web_view.php:129 setup.php:136 setup.php:264 setup.php:270
+#: setup.php:278 setup.php:294 setup.php:295
 msgid "Alarm Manager"
 msgstr ""
 
@@ -1351,6 +1351,6 @@ msgstr ""
 msgid "Import/Export"
 msgstr ""
 
-#: setup.php:264 setup.php:270 setup.php:276
+#: setup.php:276
 msgid "Alarm Manager Settings"
 msgstr ""
