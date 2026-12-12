@@ -112,6 +112,23 @@ The `cli/` directory contains administration scripts. Run them with PHP from the
 - `cli/producers.php --retry-pending [--limit=100]` retries pending producer receipts using their original event IDs.
 - `cli/remote.php` manages remote collectors: `--identity`, `--export-for=POLLER --endpoints=1,2 --output=...`, `--provision=...`, `--configure=...`, `--grant-file=...`, `--send [--limit=100]` and `--seed=event|processing|decision|delivery|attempt [--after=0 --limit=100]`. Secrets are read and written only through owner-private files.
 
+### Intropage integration
+
+When the [Intropage](https://github.com/Cacti/plugin_intropage) plugin is installed, Alarm Manager publishes its statistics dashboard cards as Intropage panels through Intropage's panel registration API. The panels are registered when Alarm Manager is installed, re-synchronized by the main poller on each cycle (a hash of the definitions and plugin version makes an unchanged sync a no-op), and withdrawn when Alarm Manager is uninstalled. Without Intropage nothing is registered and Alarm Manager works as before.
+
+| Panel id | Title | Level | Width |
+| --- | --- | --- | --- |
+| `alarmmanager_fleet_transitions` | Transitions received | User | quarter-panel |
+| `alarmmanager_fleet_severity` | Severity breakdown | User | quarter-panel |
+| `alarmmanager_fleet_source` | Source breakdown (top 10) | User | quarter-panel |
+| `alarmmanager_fleet_deliveries` | Delivery jobs created | User | quarter-panel |
+| `alarmmanager_fleet_attempts` | Attempts started | User | quarter-panel |
+| `alarmmanager_fleet_suppression` | Routing and suppression | User | quarter-panel |
+| `alarmmanager_fleet_endpoints` | Endpoint performance (top 10) | User | quarter-panel |
+| `alarmmanager_fleet_queues` | Current queues | User | quarter-panel |
+| `alarmmanager_fleet_workers` | Current worker health | User | quarter-panel |
+
+Each panel is rendered on the server from the same statistics as the dashboard's `dashboard_data` response, using the dashboard's default 24 hour window and no other filters, and refreshes every 5 minutes. Every panel is one Intropage column (`quarter-panel`) and starts at normal height. Like Intropage's own panels, a panel shows as many rows as the viewer's Intropage "Number of lines" setting allows (5 by default, doubled or tripled for taller panels; a row of tiles holds two tiles). When rows are cut, the last line reads "+N more" and links to the Alarm Manager dashboard. The panels are user panels (Intropage keeps one render per user). A panel shows data only to a user with the **Alarm Manager View** or **Alarm Manager Administration** realm, limited to the devices that user's Cacti permissions allow, like the dashboard; other users see a short permission notice. **Current worker health** is shown to Alarm Manager administrators only. On an install that registered the earlier system-level panels, the first sync moves each user's dashboard placements of a panel onto that user's own panel row, keeping their position and height. It then removes the shared row and its cached renders, and the next poller run fills each user's panel. A re-sync keeps a panel an administrator disabled in Intropage disabled, and the sync fingerprint ignores translated text, so the poller's locale never triggers a re-registration. The panel alarm follows the card: red for failed deliveries or attempts, critical or major alarms, endpoints with no successful attempts or a worker whose heartbeat is over 30 seconds old (workers that stopped cleanly are ignored); yellow for pending work, retries, minor or warning alarms, or more raised than recovered transitions; green otherwise, and grey when there is nothing to report. Alarm Manager has no site filter, so its panels declare no request variables.
 ### Provider setup
 
 Selecting an integration opens its provider-specific fields and standard payload. Slack asks for a bot token, channel ID, and message. Twilio asks for account credentials, sender, recipient, and message. Telegram and PagerDuty keys use encrypted credentials rather than exported URLs or mappings. The selected provider is preserved through save/reopen, export/import, and collector synchronization.

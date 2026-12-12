@@ -38,11 +38,14 @@ function plugin_alarmmanager_install(): bool {
 
 	alarmmanager_setup_key();
 
-	if (!alarmmanager_schema_install()) {
+	if (!alarmmanager_schema_install() || !alarmmanager_registration_setup()) {
 		return false;
 	}
 
-	return alarmmanager_registration_setup();
+	require_once(__DIR__ . '/includes/intropage.php');
+	alarmmanager_intropage_sync(true);
+
+	return true;
 }
 
 function plugin_alarmmanager_check_config(): bool {
@@ -111,6 +114,8 @@ function alarmmanager_registration_setup(bool $enable = false): bool {
 function plugin_alarmmanager_uninstall(): void {
 	// Keep installation key and, in later phases, alarm history for recovery.
 	// Cacti removes framework hook/realm registrations itself.
+	require_once(__DIR__ . '/includes/intropage.php');
+	alarmmanager_intropage_unregister();
 }
 
 /**

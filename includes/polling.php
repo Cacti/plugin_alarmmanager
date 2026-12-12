@@ -25,6 +25,7 @@ require_once(__DIR__ . '/workers.php');
 require_once(__DIR__ . '/supervisor.php');
 require_once(__DIR__ . '/device.php');
 require_once(__DIR__ . '/schema.php');
+require_once(__DIR__ . '/intropage.php');
 
 /** Bounded per-role drain options for the poller-integrated mode, matching alarmmanager_worker_loop()'s contract.
  * @return array{max_jobs: int, max_seconds: int, lease_seconds: int, idle_ms: int}
@@ -74,6 +75,14 @@ function alarmmanager_poller_bottom(array $args = []): void {
 			alarmmanager_history_purge();
 		} catch (Throwable $error) {
 			alarmmanager_log('history purge failed; aged history retained');
+		}
+
+		try {
+			if (alarmmanager_local_poller() === 1) {
+				alarmmanager_intropage_sync();
+			}
+		} catch (Throwable $error) {
+			alarmmanager_log('Intropage panel sync failed; panels re-sync on the next poller cycle');
 		}
 
 		if (alarmmanager_supervisor_options()['enabled'] && (alarmmanager_local_poller() === 1 || alarmmanager_daemon_status())) {

@@ -178,6 +178,12 @@ if (!function_exists('db_execute_prepared')) {
 			return true;
 		}
 
+		if ($sql === 'DELETE FROM settings WHERE name = ?') {
+			unset($GLOBALS['alarmmanager_test_config_options'][$params[0]]);
+
+			return true;
+		}
+
 		if (str_starts_with($sql, 'DELETE FROM settings_user WHERE user_id = ? AND name = ?')) {
 			unset($GLOBALS['alarmmanager_test_store'][$params[0] . ':' . $params[1]]);
 
@@ -221,7 +227,7 @@ if (!function_exists('db_fetch_assoc')) {
 
 if (!function_exists('db_table_exists')) {
 	function db_table_exists($table, $log = true) {
-		return false;
+		return in_array($table, $GLOBALS['alarmmanager_test_tables'] ?? [], true);
 	}
 }
 
@@ -306,8 +312,11 @@ if (!function_exists('raise_message')) {
 }
 
 if (!function_exists('is_realm_allowed')) {
-	function is_realm_allowed($realm) {
-		return !empty($GLOBALS['alarmmanager_test_allowed_realms']) && in_array($realm, $GLOBALS['alarmmanager_test_allowed_realms'], true);
+	// Like core, $check_user false checks the signed-in user; a user id checks that user's realms.
+	function is_realm_allowed($realm, $check_user = false) {
+		$allowed = $check_user === false ? ($GLOBALS['alarmmanager_test_allowed_realms'] ?? []) : ($GLOBALS['alarmmanager_test_user_realms'][$check_user] ?? []);
+
+		return !empty($allowed) && in_array($realm, $allowed, true);
 	}
 }
 
