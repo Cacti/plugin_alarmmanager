@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-10 21:16-0500\n"
+"POT-Creation-Date: 2026-12-11 20:56-0500\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Hindi <https://translate.cacti.net/projects/cacti/core/hi/>\n"
@@ -260,7 +260,7 @@ msgstr "Syslog सेटिंग्स"
 msgid "TLS verifies the receiver certificate and hostname. Use port 6514 for TLS. UDP and TCP are unencrypted, and a UDP message is confirmed only as sent."
 msgstr "TLS प्राप्तकर्ता प्रमाणपत्र और होस्टनाम को सत्यापित करता है। TLS के लिए पोर्ट 6514 का उपयोग करें। UDP और TCP अनएन्क्रिप्टेड हैं, और UDP संदेश की पुष्टि केवल भेजे गए के रूप में होती है।"
 
-#: includes/admin_view.php:278 setup.php:191
+#: includes/admin_view.php:278 setup.php:196
 msgid "Days"
 msgstr "दिन"
 
@@ -764,11 +764,158 @@ msgstr "प्रमाणीकरण प्रकार"
 msgid "Saved credentials are encrypted and never displayed. New values replace the saved credential record."
 msgstr "सहेजे गए क्रेडेंशियल एन्क्रिप्टेड होते हैं और कभी प्रदर्शित नहीं किए जाते। नए मान सहेजे गए क्रेडेंशियल रिकॉर्ड को बदल देते हैं।"
 
-#: includes/polling.php:150
+#: includes/dashboard_cards.php:156
+#, php-format
+msgid "+%d more"
+msgstr ""
+
+#: includes/dashboard_cards.php:188
+#, fuzzy
+#| msgid "Processing Workers"
+msgid "No recent workers."
+msgstr "प्रोसेसिंग वर्कर"
+
+#: includes/dashboard_cards.php:192
+#, php-format
+msgid "%s, poller %d, PID %d, heartbeat %ds ago"
+msgstr ""
+
+#: includes/dashboard_cards.php:203 includes/web_view.php:270
+msgid "No matching records."
+msgstr "कोई मेल खाता रिकॉर्ड नहीं।"
+
+#: includes/dashboard_cards.php:207
+msgid "No attempts in this window."
+msgstr ""
+
+#: includes/dashboard_cards.php:211
+#, php-format
+msgid "%d/%d ok, %d ms"
+msgstr ""
+
+#: includes/dashboard_cards.php:214
+#, fuzzy
+#| msgid "Delivered"
+msgid "Delivery"
+msgstr "डिलीवर किया गया"
+
+#: includes/dashboard_cards.php:214 includes/reports.php:543
+#: includes/web_view.php:264
+msgid "Processing"
+msgstr "प्रोसेसिंग"
+
+#: includes/dashboard_cards.php:215
+msgid "Queues are empty."
+msgstr ""
+
+#: includes/dashboard_cards.php:219
+#, php-format
+msgid "%d, oldest %ds"
+msgstr ""
+
+#: includes/intropage.php:40
+msgid "Alarm transitions received in the last 24 hours, by kind."
+msgstr ""
+
+#: includes/intropage.php:40
+msgid "Transitions received"
+msgstr ""
+
+#: includes/intropage.php:41
+msgid "Alarm events received in the last 24 hours, by severity."
+msgstr ""
+
+#: includes/intropage.php:41
+#, fuzzy
+#| msgid "Severity"
+msgid "Severity breakdown"
+msgstr "तीव्रता"
+
+#: includes/intropage.php:42
+msgid "Source breakdown (top 10)"
+msgstr ""
+
+#: includes/intropage.php:42
+msgid "The ten alarm sources with the most events in the last 24 hours."
+msgstr ""
+
+#: includes/intropage.php:43
+#, fuzzy
+#| msgid "Delivery Workers"
+msgid "Delivery jobs created"
+msgstr "डिलीवरी वर्कर"
+
+#: includes/intropage.php:43
+msgid "Delivery jobs created in the last 24 hours, by status."
+msgstr ""
+
+#: includes/intropage.php:44
+msgid "Attempts started"
+msgstr ""
+
+#: includes/intropage.php:44
+msgid "Delivery attempts started in the last 24 hours, by outcome."
+msgstr ""
+
+#: includes/intropage.php:45
+#, fuzzy
+#| msgid "Routing decisions"
+msgid "Routing and suppression"
+msgstr "रूटिंग निर्णय"
+
+#: includes/intropage.php:45
+msgid "Routing and suppression decisions made in the last 24 hours, by reason."
+msgstr ""
+
+#: includes/intropage.php:46
+msgid "Endpoint performance (top 10)"
+msgstr ""
+
+#: includes/intropage.php:46
+msgid "Successful attempts and average duration of the ten busiest endpoints in the last 24 hours."
+msgstr ""
+
+#: includes/intropage.php:47
+#, fuzzy
+#| msgid "Current job"
+msgid "Current queues"
+msgstr "वर्तमान जॉब"
+
+#: includes/intropage.php:47
+msgid "Processing and delivery jobs that are pending, in progress or failed."
+msgstr ""
+
+#: includes/intropage.php:48
+msgid "Alarm Manager worker processes on the main poller and their heartbeats."
+msgstr ""
+
+#: includes/intropage.php:48
+#, fuzzy
+#| msgid "Local worker health"
+msgid "Current worker health"
+msgstr "स्थानीय वर्कर स्वास्थ्य"
+
+#: includes/intropage.php:234
+msgid "Too much data to show here; open the Alarm Manager dashboard."
+msgstr ""
+
+#: includes/intropage.php:271
+msgid "You do not have permission to view Alarm Manager statistics."
+msgstr ""
+
+#: includes/intropage.php:273
+msgid "Worker health is shown to Alarm Manager administrators only."
+msgstr ""
+
+#: includes/intropage.php:281
+msgid "Statistics unavailable."
+msgstr ""
+
+#: includes/polling.php:159
 msgid "Start the Alarm Manager service on this collector before enabling daemon workers."
 msgstr "डेमन वर्कर सक्षम करने से पहले इस कलेक्टर पर अलार्म प्रबंधक सेवा प्रारंभ करें।"
 
-#: includes/polling.php:163
+#: includes/polling.php:172
 msgid "Daemon settings could not be saved. Check the Cacti cache directory permissions."
 msgstr "डेमन सेटिंग्स सहेजी नहीं जा सकीं। Cacti कैश निर्देशिका की अनुमतियां जांचें।"
 
@@ -858,10 +1005,6 @@ msgstr "प्रोसेसिंग विफल"
 msgid "Pending processing"
 msgstr "प्रोसेसिंग लंबित"
 
-#: includes/reports.php:543 includes/web_view.php:264
-msgid "Processing"
-msgstr "प्रोसेसिंग"
-
 #: includes/reports.php:544
 msgid "No matching integration"
 msgstr "कोई मेल खाता एकीकरण नहीं"
@@ -930,8 +1073,8 @@ msgstr "रिपोर्ट अनुपलब्ध है या अनु�
 msgid "Statistics could not be rendered."
 msgstr "आंकड़े प्रदर्शित नहीं किए जा सके।"
 
-#: includes/web_view.php:129 setup.php:131 setup.php:273 setup.php:289
-#: setup.php:290
+#: includes/web_view.php:129 setup.php:136 setup.php:278 setup.php:294
+#: setup.php:295
 msgid "Alarm Manager"
 msgstr "अलार्म प्रबंधक (Alarm Manager)"
 
@@ -1051,10 +1194,6 @@ msgstr "रूटिंग निर्णय"
 msgid "conditions"
 msgstr "शर्तें"
 
-#: includes/web_view.php:270
-msgid "No matching records."
-msgstr "कोई मेल खाता रिकॉर्ड नहीं।"
-
 #: includes/web_view.php:290
 msgid "Integration status"
 msgstr "एकीकरण स्थिति"
@@ -1112,119 +1251,119 @@ msgstr "मेटाडेटा दिखाएं"
 msgid "Confirm replay may repeat an external effect"
 msgstr "पुष्टि करें कि पुनः चलाने से बाहरी प्रभाव दोहराया जा सकता है"
 
-#: setup.php:102
+#: setup.php:105
 msgid "Alarm Manager View"
 msgstr "अलार्म प्रबंधक दृश्य"
 
-#: setup.php:103
+#: setup.php:106
 msgid "Alarm Manager Administration"
 msgstr "अलार्म प्रबंधक प्रशासन"
 
-#: setup.php:133
+#: setup.php:138
 msgid "0 Worker Processes"
 msgstr "0 वर्कर प्रक्रियाएं"
 
-#: setup.php:133
+#: setup.php:138
 msgid "1 Worker Process"
 msgstr "1 वर्कर प्रक्रिया"
 
-#: setup.php:136
+#: setup.php:141
 #, php-format
 msgid "%d Worker Processes"
 msgstr "%d वर्कर प्रक्रियाएं"
 
-#: setup.php:144
+#: setup.php:149
 msgid "Device Alarm Summaries"
 msgstr "डिवाइस अलार्म सारांश"
 
-#: setup.php:148
+#: setup.php:153
 msgid "Offline Summary"
 msgstr "ऑफ़लाइन सारांश"
 
-#: setup.php:149
+#: setup.php:154
 msgid "Summary for new Cacti device down alarms. Existing history retains its original summary."
 msgstr "नए Cacti डिवाइस डाउन अलार्म के लिए सारांश। मौजूदा इतिहास अपना मूल सारांश बनाए रखता है।"
 
-#: setup.php:156
+#: setup.php:161
 msgid "Recovering Summary"
 msgstr "पुनर्प्राप्ति सारांश"
 
-#: setup.php:157
+#: setup.php:162
 msgid "Summary for device recovering updates within the same outage."
 msgstr "उसी आउटेज के भीतर डिवाइस पुनर्प्राप्ति अपडेट के लिए सारांश।"
 
-#: setup.php:164
+#: setup.php:169
 msgid "Online Summary"
 msgstr "ऑनलाइन सारांश"
 
-#: setup.php:165
+#: setup.php:170
 msgid "Summary for device recovery alarms once Cacti confirms the device is up."
 msgstr "Cacti द्वारा डिवाइस के चालू होने की पुष्टि करने के बाद डिवाइस पुनर्प्राप्ति अलार्म के लिए सारांश।"
 
-#: setup.php:172
+#: setup.php:177
 msgid "Alert History Retention"
 msgstr "अलर्ट इतिहास प्रतिधारण"
 
-#: setup.php:177
+#: setup.php:182
 msgid "Keep Alert History For"
 msgstr "अलर्ट इतिहास रखने की अवधि"
 
-#: setup.php:178
+#: setup.php:183
 msgid "Enter how many days, weeks or months to keep alert history, or choose Indefinitely to keep everything (the number is then ignored). Maximum 3650 days, 520 weeks or 120 months. A purge job runs with the Cacti poller and removes aged events with their decisions, deliveries and attempts. Active conditions and queued or failed work are never purged. Each collector purges its own history."
 msgstr "अलर्ट इतिहास रखने के लिए दिनों, सप्ताहों या महीनों की संख्या दर्ज करें, या सब कुछ रखने के लिए अनिश्चित काल चुनें (तब संख्या को अनदेखा कर दिया जाता है)। अधिकतम 3650 दिन, 520 सप्ताह या 120 महीने। एक पर्ज जॉब Cacti पोलर के साथ चलता है और पुरानी घटनाओं को उनके निर्णयों, डिलीवरी और प्रयासों सहित हटा देता है। सक्रिय स्थितियां और कतारबद्ध या विफल कार्य कभी नहीं हटाए जाते। प्रत्येक कलेक्टर अपना इतिहास स्वयं साफ़ करता है।"
 
-#: setup.php:187
+#: setup.php:192
 msgid "Retention Unit"
 msgstr "प्रतिधारण इकाई"
 
-#: setup.php:188
+#: setup.php:193
 msgid "The unit for the retention period."
 msgstr "प्रतिधारण अवधि के लिए इकाई।"
 
-#: setup.php:191
+#: setup.php:196
 msgid "Indefinitely"
 msgstr "अनिश्चित काल तक"
 
-#: setup.php:191
+#: setup.php:196
 msgid "Months"
 msgstr "महीने"
 
-#: setup.php:191
+#: setup.php:196
 msgid "Weeks"
 msgstr "सप्ताह"
 
-#: setup.php:194
+#: setup.php:199
 msgid "Daemon"
 msgstr "डेमन"
 
-#: setup.php:198
+#: setup.php:203
 msgid "Enable Daemon"
 msgstr "डेमन सक्षम करें"
 
-#: setup.php:199
+#: setup.php:204
 msgid "Run processing and delivery workers in the resident Alarm Manager service instead of the Cacti poller. The service must be installed and running; disabling it lets current jobs finish and returns processing to the poller. Changes apply within a few seconds and synchronize to collectors."
 msgstr "Cacti पोलर के बजाय स्थायी अलार्म प्रबंधक सेवा में प्रोसेसिंग और डिलीवरी वर्कर चलाएं। सेवा स्थापित और चालू होनी चाहिए; इसे अक्षम करने से वर्तमान जॉब पूरे हो जाते हैं और प्रोसेसिंग पोलर पर वापस आ जाती है। परिवर्तन कुछ ही सेकंड में लागू होते हैं और कलेक्टरों के साथ सिंक्रनाइज़ हो जाते हैं।"
 
-#: setup.php:204
+#: setup.php:209
 msgid "Processing Workers"
 msgstr "प्रोसेसिंग वर्कर"
 
-#: setup.php:205
+#: setup.php:210
 msgid "Number of daemon workers that evaluate rules."
 msgstr "नियमों का मूल्यांकन करने वाले डेमन वर्करों की संख्या।"
 
-#: setup.php:211
+#: setup.php:216
 msgid "Delivery Workers"
 msgstr "डिलीवरी वर्कर"
 
-#: setup.php:212
+#: setup.php:217
 msgid "Number of daemon workers that deliver notifications."
 msgstr "सूचनाएं डिलीवर करने वाले डेमन वर्करों की संख्या।"
 
-#: setup.php:257
+#: setup.php:262
 msgid "Import/Export"
 msgstr "आयात/निर्यात"
 
-#: setup.php:259 setup.php:265 setup.php:271
+#: setup.php:264 setup.php:270 setup.php:276
 msgid "Alarm Manager Settings"
 msgstr "अलार्म प्रबंधक सेटिंग्स"
