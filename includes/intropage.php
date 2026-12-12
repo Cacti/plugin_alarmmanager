@@ -272,8 +272,9 @@ function alarmmanager_intropage_update(array $panel, int $user_id): void {
 		} elseif ($card === 'workers' && !alarmmanager_web_admin($user_id)) {
 			$panel['data'] = alarmmanager_dashboard_empty(__('Worker health is shown to Alarm Manager administrators only.', 'alarmmanager'));
 		} else {
-			$data           = alarmmanager_dashboard_card_data($card, alarmmanager_web_scope($user_id), alarmmanager_report_filters(['range' => 86400]));
-			$panel['data']  = alarmmanager_intropage_fit(alarmmanager_dashboard_card_body($card, $data, alarmmanager_intropage_lines($panel, $user_id)));
+			$filters        = alarmmanager_report_filters(['range' => 86400]);
+			$data           = alarmmanager_dashboard_card_data($card, alarmmanager_web_scope($user_id), $filters);
+			$panel['data']  = alarmmanager_intropage_fit(alarmmanager_dashboard_card_body($card, $data, alarmmanager_intropage_lines($panel, $user_id), $filters));
 			$panel['alarm'] = alarmmanager_intropage_alarm(alarmmanager_dashboard_card_severity($card, $data));
 		}
 	} catch (Throwable $error) {

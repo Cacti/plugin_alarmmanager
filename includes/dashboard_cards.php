@@ -156,15 +156,56 @@ function alarmmanager_dashboard_more(int $hidden): string {
 	return '<p class="ccEmpty"><a href="' . html_escape(($config['url_path'] ?? '') . 'plugins/alarmmanager/alarmmanager.php?tab=dashboard') . '">' . html_escape(__('+%d more', $hidden, 'alarmmanager')) . '</a></p>';
 }
 /**
- * Card API tile grid.
+ * Events report URL listing exactly the events one transitions tile counts:
+ * the card's window and scope, every other report filter set explicitly so a
+ * filter remembered in the session cannot hide rows, and the tile's transition.
  *
- * @param list<array{value: string, label: string, tone: string}> $tiles
+ * @param array<string, mixed> $filters The alarmmanager_report_filters() the card was counted with.
+ */
+function alarmmanager_dashboard_events_url(array $filters, string $transition): string {
+	global $config;
+
+	$query = [
+		'tab'          => 'events',
+		'range'        => (int) $filters['range'],
+		'until'        => (int) $filters['until'],
+		'transition'   => $transition,
+		'severity'     => (string) $filters['severity'],
+		'source'       => (string) $filters['source'],
+		'device_id'    => (int) $filters['device_id'],
+		'collector_id' => (int) $filters['collector_id'],
+		'query'        => (string) $filters['query'],
+		'job'          => 'delivery',
+		'status'       => '',
+		'reason'       => '',
+		'endpoint_id'  => 0,
+		'event_id'     => 0,
+		'current'      => '0',
+		'acknowledged' => '',
+		'page'         => 1
+	];
+
+	return ($config['url_path'] ?? '') . 'plugins/alarmmanager/alarmmanager.php?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
+}
+/**
+ * Card API tile grid. A tile with an href opens the list behind its number.
+ *
+ * @param list<array{value: string, label: string, tone: string, href?: string, title?: string}> $tiles
  */
 function alarmmanager_dashboard_tiles(array $tiles): string {
 	$html = '<div class="ccTiles">';
 
 	foreach ($tiles as $tile) {
-		$html .= '<div class="ccTile ccTile--' . $tile['tone'] . '"><span class="ccTileValue">' . html_escape($tile['value']) . '</span><span class="ccTileLabel">' . html_escape($tile['label']) . '</span></div>';
+		$class = 'ccTile ccTile--' . $tile['tone'];
+		$title = isset($tile['title']) ? ' title="' . html_escape($tile['title']) . '"' : '';
+		$inner = '<span class="ccTileValue">' . html_escape($tile['value']) . '</span><span class="ccTileLabel">' . html_escape($tile['label']) . '</span>';
+
+		if (isset($tile['href'])) {
+			// Inline style too: Intropage, which renders these tiles, does not load the plugin stylesheet.
+			$html .= '<a class="' . $class . ' alarmmanagerDashTileLink" href="' . html_escape($tile['href']) . '"' . $title . ' style="color:inherit;text-decoration:none">' . $inner . '</a>';
+		} else {
+			$html .= '<div class="' . $class . '"' . $title . '>' . $inner . '</div>';
+		}
 	}
 
 	return $html . '</div>';
@@ -172,16 +213,25 @@ function alarmmanager_dashboard_tiles(array $tiles): string {
 /**
  * Compact, JavaScript-free body of one dashboard card (no card chrome).
  *
- * @param array<int|string, mixed> $data  The card's alarmmanager_dashboard_card_data() result.
- * @param int                      $limit Row budget (a tile row holds two tiles); 0 renders every row.
+ * @param array<int|string, mixed> $data    The card's alarmmanager_dashboard_card_data() result.
+ * @param int                      $limit   Row budget (a tile row holds two tiles); 0 renders every row.
+ * @param array<string, mixed>     $filters The filters $data was counted with, for a viewer allowed to open
+ *                                          the Events report; the transitions tiles then link to their events.
  */
-function alarmmanager_dashboard_card_body(string $card, array $data, int $limit = 0): string {
+function alarmmanager_dashboard_card_body(string $card, array $data, int $limit = 0, array $filters = []): string {
 	$rows  = [];
 	$tiles = [];
 
 	if ($card === 'transitions') {
 		foreach (alarmmanager_dashboard_transition_totals($data) as $kind => $count) {
-			$tiles[] = ['value' => number_format($count), 'label' => $kind, 'tone' => alarmmanager_dashboard_label_tone('transitions', $kind)];
+			$tile = ['value' => number_format($count), 'label' => $kind, 'tone' => alarmmanager_dashboard_label_tone('transitions', $kind)];
+
+			if ($filters) {
+				$tile['href']  = alarmmanager_dashboard_events_url($filters, $kind);
+				$tile['title'] = __('List these events', 'alarmmanager');
+			}
+
+			$tiles[] = $tile;
 		}
 	} elseif ($card === 'workers') {
 		if (!$data) {

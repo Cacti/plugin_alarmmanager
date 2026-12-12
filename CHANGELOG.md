@@ -3,6 +3,7 @@
 --- develop ---
 
 * feature#46: Rename the "Alarm Manager Settings" console menu to "Alarm Manager" and title its administration pages "Alarm Manager Administration"
+* feature: Open the Events report from each tile of the "Transitions received" Intropage panel, filtered to the panel's window and that transition, and count mirrored remote-collector events in the transitions totals the way the Events report lists them
 
 --- 1.0.1 ---
 
