@@ -258,6 +258,14 @@ final class SetupTest extends AlarmManagerTestCase {
 		}
 	}
 
+	public function testAdministrationBreadcrumbIsDistinctFromTheViewPage(): void {
+		self::alarmmanager_test_load('setup.php');
+		$navigation = alarmmanager_draw_navigation_text([]);
+
+		$this->assertSame('Alarm Manager Administration', $navigation['alarmmanager_admin.php:']['title']);
+		$this->assertSame('Alarm Manager', $navigation['alarmmanager.php:']['title']);
+	}
+
 	public function testDeviceBackfillAvoidsCollationMixAndLogsFailedSteps(): void {
 		self::alarmmanager_test_load('includes/schema.php');
 		$writes                                       = [];
