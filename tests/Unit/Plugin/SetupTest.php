@@ -221,7 +221,7 @@ final class SetupTest extends AlarmManagerTestCase {
 			$GLOBALS['menu_glyphs']                       = [];
 			$GLOBALS['alarmmanager_test_plugin_enabled']  = true;
 			alarmmanager_config_arrays();
-			$items = $GLOBALS['menu']['Alarm Manager Settings'];
+			$items = $GLOBALS['menu']['Alarm Manager'];
 			$this->assertCount(6, $items);
 
 			foreach (alarmmanager_admin_sections() as $section => $label) {
@@ -249,7 +249,7 @@ final class SetupTest extends AlarmManagerTestCase {
 			$GLOBALS['menu_glyphs']                       = [];
 			$GLOBALS['alarmmanager_test_plugin_enabled']  = false;
 			alarmmanager_config_arrays();
-			$this->assertArrayNotHasKey('Alarm Manager Settings', $GLOBALS['menu'], 'A disabled plugin must not advertise its administration menu.');
+			$this->assertArrayNotHasKey('Alarm Manager', $GLOBALS['menu'], 'A disabled plugin must not advertise its administration menu.');
 			$this->assertSame(['Management' => ['host.php' => 'Devices'], 'Import/Export' => []], $GLOBALS['menu']);
 		} finally {
 			$GLOBALS['menu']                              = $previous_menu;

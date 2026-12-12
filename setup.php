@@ -261,13 +261,13 @@ function alarmmanager_config_arrays(): void {
 
 		if ($header === __('Import/Export')) {
 			foreach (alarmmanager_admin_sections() as $section => $label) {
-				$extended[__('Alarm Manager Settings', 'alarmmanager')]['plugins/alarmmanager/alarmmanager_admin.php?action=' . $section . '&section=' . $section] = __($label, 'alarmmanager');
+				$extended[__('Alarm Manager', 'alarmmanager')]['plugins/alarmmanager/alarmmanager_admin.php?action=' . $section . '&section=' . $section] = __($label, 'alarmmanager');
 			}
 		}
 	}
 
-	$menu                                                        = $extended;
-	$menu_glyphs[__('Alarm Manager Settings', 'alarmmanager')]   = 'fa fa-bell';
+	$menu                                              = $extended;
+	$menu_glyphs[__('Alarm Manager', 'alarmmanager')] = 'fa fa-bell';
 }
 
 function alarmmanager_draw_navigation_text($navigation): array {
