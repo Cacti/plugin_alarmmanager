@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-10 21:16-0500\n"
+"POT-Creation-Date: 2026-12-11 20:56-0500\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Korean <https://translate.cacti.net/projects/cacti/core/ko/>\n"
@@ -260,7 +260,7 @@ msgstr "Syslog 설정"
 msgid "TLS verifies the receiver certificate and hostname. Use port 6514 for TLS. UDP and TCP are unencrypted, and a UDP message is confirmed only as sent."
 msgstr "TLS는 수신자 인증서와 호스트 이름을 검증합니다. TLS에는 포트 6514를 사용하십시오. UDP와 TCP는 암호화되지 않으며, UDP 메시지는 전송됨 상태만 확인됩니다."
 
-#: includes/admin_view.php:278 setup.php:191
+#: includes/admin_view.php:278 setup.php:196
 msgid "Days"
 msgstr "일"
 
@@ -764,11 +764,158 @@ msgstr "인증 유형"
 msgid "Saved credentials are encrypted and never displayed. New values replace the saved credential record."
 msgstr "저장된 자격 증명은 암호화되며 표시되지 않습니다. 새 값을 입력하면 저장된 자격 증명 레코드가 교체됩니다."
 
-#: includes/polling.php:150
+#: includes/dashboard_cards.php:156
+#, php-format
+msgid "+%d more"
+msgstr ""
+
+#: includes/dashboard_cards.php:188
+#, fuzzy
+#| msgid "Processing Workers"
+msgid "No recent workers."
+msgstr "처리 워커"
+
+#: includes/dashboard_cards.php:192
+#, php-format
+msgid "%s, poller %d, PID %d, heartbeat %ds ago"
+msgstr ""
+
+#: includes/dashboard_cards.php:203 includes/web_view.php:270
+msgid "No matching records."
+msgstr "일치하는 레코드가 없습니다."
+
+#: includes/dashboard_cards.php:207
+msgid "No attempts in this window."
+msgstr ""
+
+#: includes/dashboard_cards.php:211
+#, php-format
+msgid "%d/%d ok, %d ms"
+msgstr ""
+
+#: includes/dashboard_cards.php:214
+#, fuzzy
+#| msgid "Delivered"
+msgid "Delivery"
+msgstr "전송됨"
+
+#: includes/dashboard_cards.php:214 includes/reports.php:543
+#: includes/web_view.php:264
+msgid "Processing"
+msgstr "처리 중"
+
+#: includes/dashboard_cards.php:215
+msgid "Queues are empty."
+msgstr ""
+
+#: includes/dashboard_cards.php:219
+#, php-format
+msgid "%d, oldest %ds"
+msgstr ""
+
+#: includes/intropage.php:40
+msgid "Alarm transitions received in the last 24 hours, by kind."
+msgstr ""
+
+#: includes/intropage.php:40
+msgid "Transitions received"
+msgstr ""
+
+#: includes/intropage.php:41
+msgid "Alarm events received in the last 24 hours, by severity."
+msgstr ""
+
+#: includes/intropage.php:41
+#, fuzzy
+#| msgid "Severity"
+msgid "Severity breakdown"
+msgstr "중요도"
+
+#: includes/intropage.php:42
+msgid "Source breakdown (top 10)"
+msgstr ""
+
+#: includes/intropage.php:42
+msgid "The ten alarm sources with the most events in the last 24 hours."
+msgstr ""
+
+#: includes/intropage.php:43
+#, fuzzy
+#| msgid "Delivery Workers"
+msgid "Delivery jobs created"
+msgstr "전송 워커"
+
+#: includes/intropage.php:43
+msgid "Delivery jobs created in the last 24 hours, by status."
+msgstr ""
+
+#: includes/intropage.php:44
+msgid "Attempts started"
+msgstr ""
+
+#: includes/intropage.php:44
+msgid "Delivery attempts started in the last 24 hours, by outcome."
+msgstr ""
+
+#: includes/intropage.php:45
+#, fuzzy
+#| msgid "Routing decisions"
+msgid "Routing and suppression"
+msgstr "라우팅 결정"
+
+#: includes/intropage.php:45
+msgid "Routing and suppression decisions made in the last 24 hours, by reason."
+msgstr ""
+
+#: includes/intropage.php:46
+msgid "Endpoint performance (top 10)"
+msgstr ""
+
+#: includes/intropage.php:46
+msgid "Successful attempts and average duration of the ten busiest endpoints in the last 24 hours."
+msgstr ""
+
+#: includes/intropage.php:47
+#, fuzzy
+#| msgid "Current job"
+msgid "Current queues"
+msgstr "현재 작업"
+
+#: includes/intropage.php:47
+msgid "Processing and delivery jobs that are pending, in progress or failed."
+msgstr ""
+
+#: includes/intropage.php:48
+msgid "Alarm Manager worker processes on the main poller and their heartbeats."
+msgstr ""
+
+#: includes/intropage.php:48
+#, fuzzy
+#| msgid "Local worker health"
+msgid "Current worker health"
+msgstr "로컬 워커 상태"
+
+#: includes/intropage.php:234
+msgid "Too much data to show here; open the Alarm Manager dashboard."
+msgstr ""
+
+#: includes/intropage.php:271
+msgid "You do not have permission to view Alarm Manager statistics."
+msgstr ""
+
+#: includes/intropage.php:273
+msgid "Worker health is shown to Alarm Manager administrators only."
+msgstr ""
+
+#: includes/intropage.php:281
+msgid "Statistics unavailable."
+msgstr ""
+
+#: includes/polling.php:159
 msgid "Start the Alarm Manager service on this collector before enabling daemon workers."
 msgstr "데몬 워커를 활성화하기 전에 이 수집기에서 알람 관리자 서비스를 시작하십시오."
 
-#: includes/polling.php:163
+#: includes/polling.php:172
 msgid "Daemon settings could not be saved. Check the Cacti cache directory permissions."
 msgstr "데몬 설정을 저장할 수 없습니다. Cacti 캐시 디렉터리 권한을 확인하십시오."
 
@@ -858,10 +1005,6 @@ msgstr "처리 실패"
 msgid "Pending processing"
 msgstr "처리 대기 중"
 
-#: includes/reports.php:543 includes/web_view.php:264
-msgid "Processing"
-msgstr "처리 중"
-
 #: includes/reports.php:544
 msgid "No matching integration"
 msgstr "일치하는 연동 없음"
@@ -930,8 +1073,8 @@ msgstr "보고서를 사용할 수 없거나 권한이 거부되었습니다."
 msgid "Statistics could not be rendered."
 msgstr "통계를 렌더링할 수 없습니다."
 
-#: includes/web_view.php:129 setup.php:131 setup.php:273 setup.php:289
-#: setup.php:290
+#: includes/web_view.php:129 setup.php:136 setup.php:278 setup.php:294
+#: setup.php:295
 msgid "Alarm Manager"
 msgstr "알람 관리자"
 
@@ -1051,10 +1194,6 @@ msgstr "라우팅 결정"
 msgid "conditions"
 msgstr "조건"
 
-#: includes/web_view.php:270
-msgid "No matching records."
-msgstr "일치하는 레코드가 없습니다."
-
 #: includes/web_view.php:290
 msgid "Integration status"
 msgstr "연동 상태"
@@ -1112,119 +1251,119 @@ msgstr "메타데이터 표시"
 msgid "Confirm replay may repeat an external effect"
 msgstr "재실행 시 외부 효과가 반복될 수 있음을 확인"
 
-#: setup.php:102
+#: setup.php:105
 msgid "Alarm Manager View"
 msgstr "알람 관리자 보기"
 
-#: setup.php:103
+#: setup.php:106
 msgid "Alarm Manager Administration"
 msgstr "알람 관리자 관리"
 
-#: setup.php:133
+#: setup.php:138
 msgid "0 Worker Processes"
 msgstr "워커 프로세스 0개"
 
-#: setup.php:133
+#: setup.php:138
 msgid "1 Worker Process"
 msgstr "워커 프로세스 1개"
 
-#: setup.php:136
+#: setup.php:141
 #, php-format
 msgid "%d Worker Processes"
 msgstr "작업자 프로세스 %d개"
 
-#: setup.php:144
+#: setup.php:149
 msgid "Device Alarm Summaries"
 msgstr "장치 알람 요약"
 
-#: setup.php:148
+#: setup.php:153
 msgid "Offline Summary"
 msgstr "오프라인 요약"
 
-#: setup.php:149
+#: setup.php:154
 msgid "Summary for new Cacti device down alarms. Existing history retains its original summary."
 msgstr "새 Cacti 장치 다운 알람에 대한 요약입니다. 기존 기록은 원래 요약을 유지합니다."
 
-#: setup.php:156
+#: setup.php:161
 msgid "Recovering Summary"
 msgstr "복구 중 요약"
 
-#: setup.php:157
+#: setup.php:162
 msgid "Summary for device recovering updates within the same outage."
 msgstr "동일한 장애 중 장치 복구 진행 업데이트에 대한 요약입니다."
 
-#: setup.php:164
+#: setup.php:169
 msgid "Online Summary"
 msgstr "온라인 요약"
 
-#: setup.php:165
+#: setup.php:170
 msgid "Summary for device recovery alarms once Cacti confirms the device is up."
 msgstr "Cacti가 장치 가동을 확인한 후 발생하는 장치 복구 알람 요약입니다."
 
-#: setup.php:172
+#: setup.php:177
 msgid "Alert History Retention"
 msgstr "알림 기록 보관 기간"
 
-#: setup.php:177
+#: setup.php:182
 msgid "Keep Alert History For"
 msgstr "알림 기록 보관 기간"
 
-#: setup.php:178
+#: setup.php:183
 msgid "Enter how many days, weeks or months to keep alert history, or choose Indefinitely to keep everything (the number is then ignored). Maximum 3650 days, 520 weeks or 120 months. A purge job runs with the Cacti poller and removes aged events with their decisions, deliveries and attempts. Active conditions and queued or failed work are never purged. Each collector purges its own history."
 msgstr "알림 기록을 보관할 일, 주 또는 개월 수를 입력하거나 모든 기록을 보관하려면 무기한을 선택하십시오(이 경우 숫자는 무시됨). 최대 3650일, 520주 또는 120개월입니다. 정리 작업은 Cacti 폴러와 함께 실행되며 오래된 이벤트와 관련 결정, 전송 및 시도를 제거합니다. 활성 상태와 대기 중이거나 실패한 작업은 절대 삭제되지 않습니다. 각 수집기는 자체 기록을 정리합니다."
 
-#: setup.php:187
+#: setup.php:192
 msgid "Retention Unit"
 msgstr "보관 단위"
 
-#: setup.php:188
+#: setup.php:193
 msgid "The unit for the retention period."
 msgstr "보관 기간의 단위입니다."
 
-#: setup.php:191
+#: setup.php:196
 msgid "Indefinitely"
 msgstr "무기한"
 
-#: setup.php:191
+#: setup.php:196
 msgid "Months"
 msgstr "개월"
 
-#: setup.php:191
+#: setup.php:196
 msgid "Weeks"
 msgstr "주"
 
-#: setup.php:194
+#: setup.php:199
 msgid "Daemon"
 msgstr "데몬"
 
-#: setup.php:198
+#: setup.php:203
 msgid "Enable Daemon"
 msgstr "데몬 활성화"
 
-#: setup.php:199
+#: setup.php:204
 msgid "Run processing and delivery workers in the resident Alarm Manager service instead of the Cacti poller. The service must be installed and running; disabling it lets current jobs finish and returns processing to the poller. Changes apply within a few seconds and synchronize to collectors."
 msgstr "Cacti 폴러 대신 상주 알람 관리자 서비스에서 처리 및 전송 워커를 실행합니다. 서비스가 설치되어 실행 중이어야 하며, 비활성화하면 현재 작업이 완료된 후 처리가 폴러로 돌아갑니다. 변경 사항은 몇 초 내에 적용되고 수집기와 동기화됩니다."
 
-#: setup.php:204
+#: setup.php:209
 msgid "Processing Workers"
 msgstr "처리 워커"
 
-#: setup.php:205
+#: setup.php:210
 msgid "Number of daemon workers that evaluate rules."
 msgstr "규칙을 평가하는 데몬 워커 수입니다."
 
-#: setup.php:211
+#: setup.php:216
 msgid "Delivery Workers"
 msgstr "전송 워커"
 
-#: setup.php:212
+#: setup.php:217
 msgid "Number of daemon workers that deliver notifications."
 msgstr "알림을 전송하는 데몬 워커 수입니다."
 
-#: setup.php:257
+#: setup.php:262
 msgid "Import/Export"
 msgstr "가져오기/내보내기"
 
-#: setup.php:259 setup.php:265 setup.php:271
+#: setup.php:264 setup.php:270 setup.php:276
 msgid "Alarm Manager Settings"
 msgstr "알람 관리자 설정"
