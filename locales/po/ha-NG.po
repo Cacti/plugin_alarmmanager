@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-10 21:16-0500\n"
+"POT-Creation-Date: 2026-12-11 20:56-0500\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Hausa <developers@cacti.net>\n"
@@ -260,7 +260,7 @@ msgstr "Saitunan Syslog"
 msgid "TLS verifies the receiver certificate and hostname. Use port 6514 for TLS. UDP and TCP are unencrypted, and a UDP message is confirmed only as sent."
 msgstr "TLS tana tabbatar da takardar shaida da sunan uwar garken mai karɓa. Yi amfani da tashar 6514 don TLS. UDP da TCP ba a ɓoye su ba, kuma saƙon UDP ana tabbatar da shi kawai a matsayin wanda aka aika."
 
-#: includes/admin_view.php:278 setup.php:191
+#: includes/admin_view.php:278 setup.php:196
 msgid "Days"
 msgstr "Kwanaki"
 
@@ -764,11 +764,158 @@ msgstr "Nau'in tabbatarwa"
 msgid "Saved credentials are encrypted and never displayed. New values replace the saved credential record."
 msgstr "Shaidun shiga da aka ajiye an ɓoye su kuma ba a taɓa nuna su ba. Sabbin ƙimomi suna maye gurbin rikodin shaidar shiga da aka ajiye."
 
-#: includes/polling.php:150
+#: includes/dashboard_cards.php:156
+#, php-format
+msgid "+%d more"
+msgstr ""
+
+#: includes/dashboard_cards.php:188
+#, fuzzy
+#| msgid "Processing Workers"
+msgid "No recent workers."
+msgstr "Ma'aikatan Sarrafawa"
+
+#: includes/dashboard_cards.php:192
+#, php-format
+msgid "%s, poller %d, PID %d, heartbeat %ds ago"
+msgstr ""
+
+#: includes/dashboard_cards.php:203 includes/web_view.php:270
+msgid "No matching records."
+msgstr "Babu rikodi masu dacewa."
+
+#: includes/dashboard_cards.php:207
+msgid "No attempts in this window."
+msgstr ""
+
+#: includes/dashboard_cards.php:211
+#, php-format
+msgid "%d/%d ok, %d ms"
+msgstr ""
+
+#: includes/dashboard_cards.php:214
+#, fuzzy
+#| msgid "Delivered"
+msgid "Delivery"
+msgstr "An isar"
+
+#: includes/dashboard_cards.php:214 includes/reports.php:543
+#: includes/web_view.php:264
+msgid "Processing"
+msgstr "Ana sarrafawa"
+
+#: includes/dashboard_cards.php:215
+msgid "Queues are empty."
+msgstr ""
+
+#: includes/dashboard_cards.php:219
+#, php-format
+msgid "%d, oldest %ds"
+msgstr ""
+
+#: includes/intropage.php:40
+msgid "Alarm transitions received in the last 24 hours, by kind."
+msgstr ""
+
+#: includes/intropage.php:40
+msgid "Transitions received"
+msgstr ""
+
+#: includes/intropage.php:41
+msgid "Alarm events received in the last 24 hours, by severity."
+msgstr ""
+
+#: includes/intropage.php:41
+#, fuzzy
+#| msgid "Severity"
+msgid "Severity breakdown"
+msgstr "Tsanani"
+
+#: includes/intropage.php:42
+msgid "Source breakdown (top 10)"
+msgstr ""
+
+#: includes/intropage.php:42
+msgid "The ten alarm sources with the most events in the last 24 hours."
+msgstr ""
+
+#: includes/intropage.php:43
+#, fuzzy
+#| msgid "Delivery Workers"
+msgid "Delivery jobs created"
+msgstr "Ma'aikatan Isarwa"
+
+#: includes/intropage.php:43
+msgid "Delivery jobs created in the last 24 hours, by status."
+msgstr ""
+
+#: includes/intropage.php:44
+msgid "Attempts started"
+msgstr ""
+
+#: includes/intropage.php:44
+msgid "Delivery attempts started in the last 24 hours, by outcome."
+msgstr ""
+
+#: includes/intropage.php:45
+#, fuzzy
+#| msgid "Routing decisions"
+msgid "Routing and suppression"
+msgstr "Shawarwarin turawa"
+
+#: includes/intropage.php:45
+msgid "Routing and suppression decisions made in the last 24 hours, by reason."
+msgstr ""
+
+#: includes/intropage.php:46
+msgid "Endpoint performance (top 10)"
+msgstr ""
+
+#: includes/intropage.php:46
+msgid "Successful attempts and average duration of the ten busiest endpoints in the last 24 hours."
+msgstr ""
+
+#: includes/intropage.php:47
+#, fuzzy
+#| msgid "Current job"
+msgid "Current queues"
+msgstr "Aikin yanzu"
+
+#: includes/intropage.php:47
+msgid "Processing and delivery jobs that are pending, in progress or failed."
+msgstr ""
+
+#: includes/intropage.php:48
+msgid "Alarm Manager worker processes on the main poller and their heartbeats."
+msgstr ""
+
+#: includes/intropage.php:48
+#, fuzzy
+#| msgid "Local worker health"
+msgid "Current worker health"
+msgstr "Lafiyar ma'aikacin gida"
+
+#: includes/intropage.php:234
+msgid "Too much data to show here; open the Alarm Manager dashboard."
+msgstr ""
+
+#: includes/intropage.php:271
+msgid "You do not have permission to view Alarm Manager statistics."
+msgstr ""
+
+#: includes/intropage.php:273
+msgid "Worker health is shown to Alarm Manager administrators only."
+msgstr ""
+
+#: includes/intropage.php:281
+msgid "Statistics unavailable."
+msgstr ""
+
+#: includes/polling.php:159
 msgid "Start the Alarm Manager service on this collector before enabling daemon workers."
 msgstr "Fara sabis ɗin Mai Gudanar da Ƙararrawa akan wannan mai tattarawa kafin kunna ma'aikatan daemon."
 
-#: includes/polling.php:163
+#: includes/polling.php:172
 msgid "Daemon settings could not be saved. Check the Cacti cache directory permissions."
 msgstr "Ba a iya ajiye saitunan daemon ba. Duba izinin kundin adana wucin gadi (cache) na Cacti."
 
@@ -858,10 +1005,6 @@ msgstr "Sarrafawa ta gaza"
 msgid "Pending processing"
 msgstr "Ana jiran sarrafawa"
 
-#: includes/reports.php:543 includes/web_view.php:264
-msgid "Processing"
-msgstr "Ana sarrafawa"
-
 #: includes/reports.php:544
 msgid "No matching integration"
 msgstr "Babu haɗin tsari mai dacewa"
@@ -930,8 +1073,8 @@ msgstr "Rahoto ba ya samuwa ko an hana izini."
 msgid "Statistics could not be rendered."
 msgstr "Ba a iya zana ƙididdiga ba."
 
-#: includes/web_view.php:129 setup.php:131 setup.php:273 setup.php:289
-#: setup.php:290
+#: includes/web_view.php:129 setup.php:136 setup.php:278 setup.php:294
+#: setup.php:295
 msgid "Alarm Manager"
 msgstr "Mai Gudanar da Ƙararrawa"
 
@@ -1051,10 +1194,6 @@ msgstr "Shawarwarin turawa"
 msgid "conditions"
 msgstr "sharuɗɗa"
 
-#: includes/web_view.php:270
-msgid "No matching records."
-msgstr "Babu rikodi masu dacewa."
-
 #: includes/web_view.php:290
 msgid "Integration status"
 msgstr "Matsayin haɗin tsari"
@@ -1112,119 +1251,119 @@ msgstr "Nuna metadata"
 msgid "Confirm replay may repeat an external effect"
 msgstr "Tabbatar da sake kunnawa na iya maimaita tasiri na waje"
 
-#: setup.php:102
+#: setup.php:105
 msgid "Alarm Manager View"
 msgstr "Kallon Mai Gudanar da Ƙararrawa"
 
-#: setup.php:103
+#: setup.php:106
 msgid "Alarm Manager Administration"
 msgstr "Gudanarwar Mai Gudanar da Ƙararrawa"
 
-#: setup.php:133
+#: setup.php:138
 msgid "0 Worker Processes"
 msgstr "Tsarin Aiki 0"
 
-#: setup.php:133
+#: setup.php:138
 msgid "1 Worker Process"
 msgstr "Tsarin Aiki 1"
 
-#: setup.php:136
+#: setup.php:141
 #, php-format
 msgid "%d Worker Processes"
 msgstr "Tsare-tsaren Aiki %d"
 
-#: setup.php:144
+#: setup.php:149
 msgid "Device Alarm Summaries"
 msgstr "Taƙaitaccen Ƙararrawar Na'ura"
 
-#: setup.php:148
+#: setup.php:153
 msgid "Offline Summary"
 msgstr "Taƙaitaccen Rashin Aiki"
 
-#: setup.php:149
+#: setup.php:154
 msgid "Summary for new Cacti device down alarms. Existing history retains its original summary."
 msgstr "Taƙaitawa don sabbin ƙararrawar faɗuwar na'urar Cacti. Tarihin da ke akwai yana riƙe da tsohon taƙaitawarsa."
 
-#: setup.php:156
+#: setup.php:161
 msgid "Recovering Summary"
 msgstr "Taƙaitaccen Farfaɗowa"
 
-#: setup.php:157
+#: setup.php:162
 msgid "Summary for device recovering updates within the same outage."
 msgstr "Taƙaitawa don sabunta farfaɗowar na'ura a cikin wannan matsalar guda."
 
-#: setup.php:164
+#: setup.php:169
 msgid "Online Summary"
 msgstr "Taƙaitaccen Kan Layi"
 
-#: setup.php:165
+#: setup.php:170
 msgid "Summary for device recovery alarms once Cacti confirms the device is up."
 msgstr "Taƙaitawa don ƙararrawar farfaɗowar na'ura da zarar Cacti ya tabbatar na'urar tana aiki."
 
-#: setup.php:172
+#: setup.php:177
 msgid "Alert History Retention"
 msgstr "Adana Tarihin Faɗakarwa"
 
-#: setup.php:177
+#: setup.php:182
 msgid "Keep Alert History For"
 msgstr "Adana Tarihin Faɗakarwa Har Tsawon"
 
-#: setup.php:178
+#: setup.php:183
 msgid "Enter how many days, weeks or months to keep alert history, or choose Indefinitely to keep everything (the number is then ignored). Maximum 3650 days, 520 weeks or 120 months. A purge job runs with the Cacti poller and removes aged events with their decisions, deliveries and attempts. Active conditions and queued or failed work are never purged. Each collector purges its own history."
 msgstr "Shigar da adadin kwanaki, makonni ko watanni don adana tarihin faɗakarwa, ko zaɓi Har abada don adana komai (za a yi watsi da lambar). Matsakaici kwanaki 3650, makonni 520 ko watanni 120. Aikin sharewa yana gudana tare da poller na Cacti kuma yana cire tsofaffin lamurra tare da shawarwarinsu, isarwa da ƙoƙari. Ba a taɓa share yanayin aiki na yanzu da ayyuka masu jira ko waɗanda suka gaza ba. Kowane mai tattarawa yana share nasa tarihin."
 
-#: setup.php:187
+#: setup.php:192
 msgid "Retention Unit"
 msgstr "Na'urar Adana"
 
-#: setup.php:188
+#: setup.php:193
 msgid "The unit for the retention period."
 msgstr "Na'urar lokacin adana."
 
-#: setup.php:191
+#: setup.php:196
 msgid "Indefinitely"
 msgstr "Ba tare da iyaka ba"
 
-#: setup.php:191
+#: setup.php:196
 msgid "Months"
 msgstr "Watanni"
 
-#: setup.php:191
+#: setup.php:196
 msgid "Weeks"
 msgstr "Makonni"
 
-#: setup.php:194
+#: setup.php:199
 msgid "Daemon"
 msgstr "Daemon"
 
-#: setup.php:198
+#: setup.php:203
 msgid "Enable Daemon"
 msgstr "Kunna Daemon"
 
-#: setup.php:199
+#: setup.php:204
 msgid "Run processing and delivery workers in the resident Alarm Manager service instead of the Cacti poller. The service must be installed and running; disabling it lets current jobs finish and returns processing to the poller. Changes apply within a few seconds and synchronize to collectors."
 msgstr "Gudanar da ma'aikatan sarrafawa da isarwa a cikin sabis ɗin Mai Gudanar da Ƙararrawa mai zama maimakon poller na Cacti. Dole ne a shigar da sabis ɗin kuma yana gudana; kashe shi yana barin ayyukan yanzu su ƙare kuma yana mayar da sarrafawa zuwa poller. Canje-canje suna aiki cikin 'yan daƙiƙu kuma suna daidaitawa ga masu tattarawa."
 
-#: setup.php:204
+#: setup.php:209
 msgid "Processing Workers"
 msgstr "Ma'aikatan Sarrafawa"
 
-#: setup.php:205
+#: setup.php:210
 msgid "Number of daemon workers that evaluate rules."
 msgstr "Adadin ma'aikatan daemon da ke tantance ƙa'idoji."
 
-#: setup.php:211
+#: setup.php:216
 msgid "Delivery Workers"
 msgstr "Ma'aikatan Isarwa"
 
-#: setup.php:212
+#: setup.php:217
 msgid "Number of daemon workers that deliver notifications."
 msgstr "Adadin ma'aikatan daemon da ke isar da sanarwa."
 
-#: setup.php:257
+#: setup.php:262
 msgid "Import/Export"
 msgstr "Shigarwa/Fitarwa"
 
-#: setup.php:259 setup.php:265 setup.php:271
+#: setup.php:264 setup.php:270 setup.php:276
 msgid "Alarm Manager Settings"
 msgstr "Saitunan Mai Gudanar da Ƙararrawa"
