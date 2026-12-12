@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-10 21:16-0500\n"
+"POT-Creation-Date: 2026-12-11 20:56-0500\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Spanish <https://translate.cacti.net/projects/cacti/core/es/>\n"
@@ -260,7 +260,7 @@ msgstr "Configuración de Syslog"
 msgid "TLS verifies the receiver certificate and hostname. Use port 6514 for TLS. UDP and TCP are unencrypted, and a UDP message is confirmed only as sent."
 msgstr "TLS verifica el certificado y el nombre de host del receptor. Use el puerto 6514 para TLS. UDP y TCP no están cifrados, y un mensaje UDP solo se confirma como enviado."
 
-#: includes/admin_view.php:278 setup.php:191
+#: includes/admin_view.php:278 setup.php:196
 msgid "Days"
 msgstr "Días"
 
@@ -764,11 +764,158 @@ msgstr "Tipo de autenticación"
 msgid "Saved credentials are encrypted and never displayed. New values replace the saved credential record."
 msgstr "Las credenciales guardadas están cifradas y nunca se muestran. Los nuevos valores sustituyen al registro de credencial guardado."
 
-#: includes/polling.php:150
+#: includes/dashboard_cards.php:156
+#, php-format
+msgid "+%d more"
+msgstr ""
+
+#: includes/dashboard_cards.php:188
+#, fuzzy
+#| msgid "Processing Workers"
+msgid "No recent workers."
+msgstr "Trabajadores de procesamiento"
+
+#: includes/dashboard_cards.php:192
+#, php-format
+msgid "%s, poller %d, PID %d, heartbeat %ds ago"
+msgstr ""
+
+#: includes/dashboard_cards.php:203 includes/web_view.php:270
+msgid "No matching records."
+msgstr "No hay registros coincidentes."
+
+#: includes/dashboard_cards.php:207
+msgid "No attempts in this window."
+msgstr ""
+
+#: includes/dashboard_cards.php:211
+#, php-format
+msgid "%d/%d ok, %d ms"
+msgstr ""
+
+#: includes/dashboard_cards.php:214
+#, fuzzy
+#| msgid "Delivered"
+msgid "Delivery"
+msgstr "Entregado"
+
+#: includes/dashboard_cards.php:214 includes/reports.php:543
+#: includes/web_view.php:264
+msgid "Processing"
+msgstr "Procesando"
+
+#: includes/dashboard_cards.php:215
+msgid "Queues are empty."
+msgstr ""
+
+#: includes/dashboard_cards.php:219
+#, php-format
+msgid "%d, oldest %ds"
+msgstr ""
+
+#: includes/intropage.php:40
+msgid "Alarm transitions received in the last 24 hours, by kind."
+msgstr ""
+
+#: includes/intropage.php:40
+msgid "Transitions received"
+msgstr ""
+
+#: includes/intropage.php:41
+msgid "Alarm events received in the last 24 hours, by severity."
+msgstr ""
+
+#: includes/intropage.php:41
+#, fuzzy
+#| msgid "Severity"
+msgid "Severity breakdown"
+msgstr "Severidad"
+
+#: includes/intropage.php:42
+msgid "Source breakdown (top 10)"
+msgstr ""
+
+#: includes/intropage.php:42
+msgid "The ten alarm sources with the most events in the last 24 hours."
+msgstr ""
+
+#: includes/intropage.php:43
+#, fuzzy
+#| msgid "Delivery Workers"
+msgid "Delivery jobs created"
+msgstr "Trabajadores de entrega"
+
+#: includes/intropage.php:43
+msgid "Delivery jobs created in the last 24 hours, by status."
+msgstr ""
+
+#: includes/intropage.php:44
+msgid "Attempts started"
+msgstr ""
+
+#: includes/intropage.php:44
+msgid "Delivery attempts started in the last 24 hours, by outcome."
+msgstr ""
+
+#: includes/intropage.php:45
+#, fuzzy
+#| msgid "Routing decisions"
+msgid "Routing and suppression"
+msgstr "Decisiones de enrutamiento"
+
+#: includes/intropage.php:45
+msgid "Routing and suppression decisions made in the last 24 hours, by reason."
+msgstr ""
+
+#: includes/intropage.php:46
+msgid "Endpoint performance (top 10)"
+msgstr ""
+
+#: includes/intropage.php:46
+msgid "Successful attempts and average duration of the ten busiest endpoints in the last 24 hours."
+msgstr ""
+
+#: includes/intropage.php:47
+#, fuzzy
+#| msgid "Current job"
+msgid "Current queues"
+msgstr "Trabajo actual"
+
+#: includes/intropage.php:47
+msgid "Processing and delivery jobs that are pending, in progress or failed."
+msgstr ""
+
+#: includes/intropage.php:48
+msgid "Alarm Manager worker processes on the main poller and their heartbeats."
+msgstr ""
+
+#: includes/intropage.php:48
+#, fuzzy
+#| msgid "Local worker health"
+msgid "Current worker health"
+msgstr "Estado de los trabajadores locales"
+
+#: includes/intropage.php:234
+msgid "Too much data to show here; open the Alarm Manager dashboard."
+msgstr ""
+
+#: includes/intropage.php:271
+msgid "You do not have permission to view Alarm Manager statistics."
+msgstr ""
+
+#: includes/intropage.php:273
+msgid "Worker health is shown to Alarm Manager administrators only."
+msgstr ""
+
+#: includes/intropage.php:281
+msgid "Statistics unavailable."
+msgstr ""
+
+#: includes/polling.php:159
 msgid "Start the Alarm Manager service on this collector before enabling daemon workers."
 msgstr "Inicie el servicio de Alarm Manager en este recolector antes de habilitar los trabajadores del demonio."
 
-#: includes/polling.php:163
+#: includes/polling.php:172
 msgid "Daemon settings could not be saved. Check the Cacti cache directory permissions."
 msgstr "No se pudo guardar la configuración del demonio. Compruebe los permisos del directorio de caché de Cacti."
 
@@ -858,10 +1005,6 @@ msgstr "Error de procesamiento"
 msgid "Pending processing"
 msgstr "Pendiente de procesamiento"
 
-#: includes/reports.php:543 includes/web_view.php:264
-msgid "Processing"
-msgstr "Procesando"
-
 #: includes/reports.php:544
 msgid "No matching integration"
 msgstr "Ninguna integración coincidente"
@@ -930,8 +1073,8 @@ msgstr "Informe no disponible o permiso denegado."
 msgid "Statistics could not be rendered."
 msgstr "No se pudieron renderizar las estadísticas."
 
-#: includes/web_view.php:129 setup.php:131 setup.php:273 setup.php:289
-#: setup.php:290
+#: includes/web_view.php:129 setup.php:136 setup.php:278 setup.php:294
+#: setup.php:295
 msgid "Alarm Manager"
 msgstr "Gestor de alarmas"
 
@@ -1051,10 +1194,6 @@ msgstr "Decisiones de enrutamiento"
 msgid "conditions"
 msgstr "condiciones"
 
-#: includes/web_view.php:270
-msgid "No matching records."
-msgstr "No hay registros coincidentes."
-
 #: includes/web_view.php:290
 msgid "Integration status"
 msgstr "Estado de integración"
@@ -1112,119 +1251,119 @@ msgstr "Mostrar metadatos"
 msgid "Confirm replay may repeat an external effect"
 msgstr "Confirme que la repetición puede duplicar un efecto externo"
 
-#: setup.php:102
+#: setup.php:105
 msgid "Alarm Manager View"
 msgstr "Vista de Alarm Manager"
 
-#: setup.php:103
+#: setup.php:106
 msgid "Alarm Manager Administration"
 msgstr "Administración de Alarm Manager"
 
-#: setup.php:133
+#: setup.php:138
 msgid "0 Worker Processes"
 msgstr "0 procesos de trabajo"
 
-#: setup.php:133
+#: setup.php:138
 msgid "1 Worker Process"
 msgstr "1 proceso de trabajo"
 
-#: setup.php:136
+#: setup.php:141
 #, php-format
 msgid "%d Worker Processes"
 msgstr "%d procesos trabajadores"
 
-#: setup.php:144
+#: setup.php:149
 msgid "Device Alarm Summaries"
 msgstr "Resúmenes de alarmas de dispositivos"
 
-#: setup.php:148
+#: setup.php:153
 msgid "Offline Summary"
 msgstr "Resumen sin conexión"
 
-#: setup.php:149
+#: setup.php:154
 msgid "Summary for new Cacti device down alarms. Existing history retains its original summary."
 msgstr "Resumen para nuevas alarmas de caída de dispositivo en Cacti. El historial existente conserva su resumen original."
 
-#: setup.php:156
+#: setup.php:161
 msgid "Recovering Summary"
 msgstr "Resumen de recuperación"
 
-#: setup.php:157
+#: setup.php:162
 msgid "Summary for device recovering updates within the same outage."
 msgstr "Resumen para actualizaciones de dispositivo en recuperación dentro de la misma interrupción."
 
-#: setup.php:164
+#: setup.php:169
 msgid "Online Summary"
 msgstr "Resumen en línea"
 
-#: setup.php:165
+#: setup.php:170
 msgid "Summary for device recovery alarms once Cacti confirms the device is up."
 msgstr "Resumen para alarmas de recuperación de dispositivo una vez que Cacti confirma que el dispositivo está activo."
 
-#: setup.php:172
+#: setup.php:177
 msgid "Alert History Retention"
 msgstr "Retención del historial de alertas"
 
-#: setup.php:177
+#: setup.php:182
 msgid "Keep Alert History For"
 msgstr "Conservar historial de alertas durante"
 
-#: setup.php:178
+#: setup.php:183
 msgid "Enter how many days, weeks or months to keep alert history, or choose Indefinitely to keep everything (the number is then ignored). Maximum 3650 days, 520 weeks or 120 months. A purge job runs with the Cacti poller and removes aged events with their decisions, deliveries and attempts. Active conditions and queued or failed work are never purged. Each collector purges its own history."
 msgstr "Introduzca cuántos días, semanas o meses conservar el historial de alertas, o elija Indefinidamente para conservarlo todo (en ese caso el número se ignora). Máximo 3650 días, 520 semanas o 120 meses. Una tarea de purga se ejecuta con el poller de Cacti y elimina los eventos antiguos junto con sus decisiones, entregas e intentos. Las condiciones activas y los trabajos en cola o fallidos nunca se purgan. Cada recolector purga su propio historial."
 
-#: setup.php:187
+#: setup.php:192
 msgid "Retention Unit"
 msgstr "Unidad de retención"
 
-#: setup.php:188
+#: setup.php:193
 msgid "The unit for the retention period."
 msgstr "La unidad para el periodo de retención."
 
-#: setup.php:191
+#: setup.php:196
 msgid "Indefinitely"
 msgstr "Indefinidamente"
 
-#: setup.php:191
+#: setup.php:196
 msgid "Months"
 msgstr "Meses"
 
-#: setup.php:191
+#: setup.php:196
 msgid "Weeks"
 msgstr "Semanas"
 
-#: setup.php:194
+#: setup.php:199
 msgid "Daemon"
 msgstr "Demonio"
 
-#: setup.php:198
+#: setup.php:203
 msgid "Enable Daemon"
 msgstr "Habilitar demonio"
 
-#: setup.php:199
+#: setup.php:204
 msgid "Run processing and delivery workers in the resident Alarm Manager service instead of the Cacti poller. The service must be installed and running; disabling it lets current jobs finish and returns processing to the poller. Changes apply within a few seconds and synchronize to collectors."
 msgstr "Ejecutar los trabajadores de procesamiento y entrega en el servicio residente de Alarm Manager en lugar del poller de Cacti. El servicio debe estar instalado y en ejecución; deshabilitarlo permite terminar los trabajos actuales y devuelve el procesamiento al poller. Los cambios se aplican en unos segundos y se sincronizan con los recolectores."
 
-#: setup.php:204
+#: setup.php:209
 msgid "Processing Workers"
 msgstr "Trabajadores de procesamiento"
 
-#: setup.php:205
+#: setup.php:210
 msgid "Number of daemon workers that evaluate rules."
 msgstr "Número de trabajadores del demonio que evalúan reglas."
 
-#: setup.php:211
+#: setup.php:216
 msgid "Delivery Workers"
 msgstr "Trabajadores de entrega"
 
-#: setup.php:212
+#: setup.php:217
 msgid "Number of daemon workers that deliver notifications."
 msgstr "Número de trabajadores del demonio que entregan notificaciones."
 
-#: setup.php:257
+#: setup.php:262
 msgid "Import/Export"
 msgstr "Importar/Exportar"
 
-#: setup.php:259 setup.php:265 setup.php:271
+#: setup.php:264 setup.php:270 setup.php:276
 msgid "Alarm Manager Settings"
 msgstr "Configuración de Alarm Manager"
