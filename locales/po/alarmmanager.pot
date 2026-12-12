@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 1.0.1\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-12 11:54-0500\n"
+"POT-Creation-Date: 2026-12-12 14:32-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Alarm Manager Developers <https://github.com/bmfmancini/plugin_alarmmanager>\n"
 "Language-Team: Alarm Manager Developers <https://github.com/bmfmancini/plugin_alarmmanager>\n"
@@ -1242,7 +1242,7 @@ msgstr ""
 msgid "Alarm Manager View"
 msgstr ""
 
-#: setup.php:106
+#: setup.php:106 setup.php:276
 msgid "Alarm Manager Administration"
 msgstr ""
 
@@ -1349,8 +1349,4 @@ msgstr ""
 
 #: setup.php:262
 msgid "Import/Export"
-msgstr ""
-
-#: setup.php:276
-msgid "Alarm Manager Settings"
 msgstr ""

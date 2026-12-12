@@ -273,7 +273,7 @@ function alarmmanager_config_arrays(): void {
 function alarmmanager_draw_navigation_text($navigation): array {
 	global $config;
 
-	$navigation['alarmmanager_admin.php:'] = ['title' => __('Alarm Manager Settings', 'alarmmanager'), 'mapping' => 'index.php:', 'url' => 'alarmmanager_admin.php', 'level' => '1'];
+	$navigation['alarmmanager_admin.php:'] = ['title' => __('Alarm Manager Administration', 'alarmmanager'), 'mapping' => 'index.php:', 'url' => 'alarmmanager_admin.php', 'level' => '1'];
 	$navigation['alarmmanager.php:']       = [
 		'title'   => __('Alarm Manager', 'alarmmanager'),
 		'mapping' => '',

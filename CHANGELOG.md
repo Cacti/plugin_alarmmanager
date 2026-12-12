@@ -2,7 +2,7 @@
 
 --- develop ---
 
-* feature: Rename the "Alarm Manager Settings" console menu to "Alarm Manager"
+* feature#46: Rename the "Alarm Manager Settings" console menu to "Alarm Manager" and title its administration pages "Alarm Manager Administration"
 
 --- 1.0.1 ---
 
