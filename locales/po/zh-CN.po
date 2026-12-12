@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-10 21:16-0500\n"
+"POT-Creation-Date: 2026-12-11 20:56-0500\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.cacti.net/projects/cacti/core/zh_Hans/>\n"
@@ -260,7 +260,7 @@ msgstr "Syslog 设置"
 msgid "TLS verifies the receiver certificate and hostname. Use port 6514 for TLS. UDP and TCP are unencrypted, and a UDP message is confirmed only as sent."
 msgstr "TLS 会验证接收端证书和主机名。TLS 请使用 6514 端口。UDP 和 TCP 不加密，且 UDP 消息仅确认已发送。"
 
-#: includes/admin_view.php:278 setup.php:191
+#: includes/admin_view.php:278 setup.php:196
 msgid "Days"
 msgstr "天"
 
@@ -764,11 +764,158 @@ msgstr "认证类型"
 msgid "Saved credentials are encrypted and never displayed. New values replace the saved credential record."
 msgstr "已保存的凭据均已加密，永不显示。输入的新值将替换已保存的凭据记录。"
 
-#: includes/polling.php:150
+#: includes/dashboard_cards.php:156
+#, php-format
+msgid "+%d more"
+msgstr ""
+
+#: includes/dashboard_cards.php:188
+#, fuzzy
+#| msgid "Processing Workers"
+msgid "No recent workers."
+msgstr "处理工作进程"
+
+#: includes/dashboard_cards.php:192
+#, php-format
+msgid "%s, poller %d, PID %d, heartbeat %ds ago"
+msgstr ""
+
+#: includes/dashboard_cards.php:203 includes/web_view.php:270
+msgid "No matching records."
+msgstr "无匹配记录。"
+
+#: includes/dashboard_cards.php:207
+msgid "No attempts in this window."
+msgstr ""
+
+#: includes/dashboard_cards.php:211
+#, php-format
+msgid "%d/%d ok, %d ms"
+msgstr ""
+
+#: includes/dashboard_cards.php:214
+#, fuzzy
+#| msgid "Delivered"
+msgid "Delivery"
+msgstr "已投递"
+
+#: includes/dashboard_cards.php:214 includes/reports.php:543
+#: includes/web_view.php:264
+msgid "Processing"
+msgstr "正在处理"
+
+#: includes/dashboard_cards.php:215
+msgid "Queues are empty."
+msgstr ""
+
+#: includes/dashboard_cards.php:219
+#, php-format
+msgid "%d, oldest %ds"
+msgstr ""
+
+#: includes/intropage.php:40
+msgid "Alarm transitions received in the last 24 hours, by kind."
+msgstr ""
+
+#: includes/intropage.php:40
+msgid "Transitions received"
+msgstr ""
+
+#: includes/intropage.php:41
+msgid "Alarm events received in the last 24 hours, by severity."
+msgstr ""
+
+#: includes/intropage.php:41
+#, fuzzy
+#| msgid "Severity"
+msgid "Severity breakdown"
+msgstr "严重"
+
+#: includes/intropage.php:42
+msgid "Source breakdown (top 10)"
+msgstr ""
+
+#: includes/intropage.php:42
+msgid "The ten alarm sources with the most events in the last 24 hours."
+msgstr ""
+
+#: includes/intropage.php:43
+#, fuzzy
+#| msgid "Delivery Workers"
+msgid "Delivery jobs created"
+msgstr "投递工作进程"
+
+#: includes/intropage.php:43
+msgid "Delivery jobs created in the last 24 hours, by status."
+msgstr ""
+
+#: includes/intropage.php:44
+msgid "Attempts started"
+msgstr ""
+
+#: includes/intropage.php:44
+msgid "Delivery attempts started in the last 24 hours, by outcome."
+msgstr ""
+
+#: includes/intropage.php:45
+#, fuzzy
+#| msgid "Routing decisions"
+msgid "Routing and suppression"
+msgstr "路由决策"
+
+#: includes/intropage.php:45
+msgid "Routing and suppression decisions made in the last 24 hours, by reason."
+msgstr ""
+
+#: includes/intropage.php:46
+msgid "Endpoint performance (top 10)"
+msgstr ""
+
+#: includes/intropage.php:46
+msgid "Successful attempts and average duration of the ten busiest endpoints in the last 24 hours."
+msgstr ""
+
+#: includes/intropage.php:47
+#, fuzzy
+#| msgid "Current job"
+msgid "Current queues"
+msgstr "当前作业"
+
+#: includes/intropage.php:47
+msgid "Processing and delivery jobs that are pending, in progress or failed."
+msgstr ""
+
+#: includes/intropage.php:48
+msgid "Alarm Manager worker processes on the main poller and their heartbeats."
+msgstr ""
+
+#: includes/intropage.php:48
+#, fuzzy
+#| msgid "Local worker health"
+msgid "Current worker health"
+msgstr "本地工作进程健康状态"
+
+#: includes/intropage.php:234
+msgid "Too much data to show here; open the Alarm Manager dashboard."
+msgstr ""
+
+#: includes/intropage.php:271
+msgid "You do not have permission to view Alarm Manager statistics."
+msgstr ""
+
+#: includes/intropage.php:273
+msgid "Worker health is shown to Alarm Manager administrators only."
+msgstr ""
+
+#: includes/intropage.php:281
+msgid "Statistics unavailable."
+msgstr ""
+
+#: includes/polling.php:159
 msgid "Start the Alarm Manager service on this collector before enabling daemon workers."
 msgstr "启用守护进程工作进程前，请先在此采集器上启动告警管理器服务。"
 
-#: includes/polling.php:163
+#: includes/polling.php:172
 msgid "Daemon settings could not be saved. Check the Cacti cache directory permissions."
 msgstr "无法保存守护进程设置。请检查 Cacti 缓存目录的权限。"
 
@@ -858,10 +1005,6 @@ msgstr "处理失败"
 msgid "Pending processing"
 msgstr "等待处理"
 
-#: includes/reports.php:543 includes/web_view.php:264
-msgid "Processing"
-msgstr "正在处理"
-
 #: includes/reports.php:544
 msgid "No matching integration"
 msgstr "无匹配的集成"
@@ -930,8 +1073,8 @@ msgstr "报告不可用或权限被拒绝。"
 msgid "Statistics could not be rendered."
 msgstr "无法呈现统计信息。"
 
-#: includes/web_view.php:129 setup.php:131 setup.php:273 setup.php:289
-#: setup.php:290
+#: includes/web_view.php:129 setup.php:136 setup.php:278 setup.php:294
+#: setup.php:295
 msgid "Alarm Manager"
 msgstr "告警管理器"
 
@@ -1051,10 +1194,6 @@ msgstr "路由决策"
 msgid "conditions"
 msgstr "个条件"
 
-#: includes/web_view.php:270
-msgid "No matching records."
-msgstr "无匹配记录。"
-
 #: includes/web_view.php:290
 msgid "Integration status"
 msgstr "集成状态"
@@ -1112,119 +1251,119 @@ msgstr "显示元数据"
 msgid "Confirm replay may repeat an external effect"
 msgstr "确认重放可能会重复产生外部影响"
 
-#: setup.php:102
+#: setup.php:105
 msgid "Alarm Manager View"
 msgstr "告警管理器视图"
 
-#: setup.php:103
+#: setup.php:106
 msgid "Alarm Manager Administration"
 msgstr "告警管理器管理"
 
-#: setup.php:133
+#: setup.php:138
 msgid "0 Worker Processes"
 msgstr "0 个工作进程"
 
-#: setup.php:133
+#: setup.php:138
 msgid "1 Worker Process"
 msgstr "1 个工作进程"
 
-#: setup.php:136
+#: setup.php:141
 #, php-format
 msgid "%d Worker Processes"
 msgstr "%d 个工作进程"
 
-#: setup.php:144
+#: setup.php:149
 msgid "Device Alarm Summaries"
 msgstr "设备告警摘要"
 
-#: setup.php:148
+#: setup.php:153
 msgid "Offline Summary"
 msgstr "离线摘要"
 
-#: setup.php:149
+#: setup.php:154
 msgid "Summary for new Cacti device down alarms. Existing history retains its original summary."
 msgstr "新建 Cacti 设备宕机告警的摘要。已有历史记录将保留原始摘要。"
 
-#: setup.php:156
+#: setup.php:161
 msgid "Recovering Summary"
 msgstr "恢复中摘要"
 
-#: setup.php:157
+#: setup.php:162
 msgid "Summary for device recovering updates within the same outage."
 msgstr "同一中断期间设备恢复中更新的摘要。"
 
-#: setup.php:164
+#: setup.php:169
 msgid "Online Summary"
 msgstr "在线摘要"
 
-#: setup.php:165
+#: setup.php:170
 msgid "Summary for device recovery alarms once Cacti confirms the device is up."
 msgstr "Cacti 确认设备恢复正常后的设备恢复告警摘要。"
 
-#: setup.php:172
+#: setup.php:177
 msgid "Alert History Retention"
 msgstr "告警历史保留期"
 
-#: setup.php:177
+#: setup.php:182
 msgid "Keep Alert History For"
 msgstr "告警历史保留时长"
 
-#: setup.php:178
+#: setup.php:183
 msgid "Enter how many days, weeks or months to keep alert history, or choose Indefinitely to keep everything (the number is then ignored). Maximum 3650 days, 520 weeks or 120 months. A purge job runs with the Cacti poller and removes aged events with their decisions, deliveries and attempts. Active conditions and queued or failed work are never purged. Each collector purges its own history."
 msgstr "输入告警历史的保留天数、周数或月数，或选择“永久”以保留全部记录（此时将忽略数值）。上限为 3650 天、520 周或 120 个月。清理作业会随 Cacti 轮询器运行，移除过期的事件及其决策、投递与尝试记录。活动状态的条件以及排队中或失败的任务永远不会被清理。每个采集器各自清理其历史记录。"
 
-#: setup.php:187
+#: setup.php:192
 msgid "Retention Unit"
 msgstr "保留单位"
 
-#: setup.php:188
+#: setup.php:193
 msgid "The unit for the retention period."
 msgstr "保留期的单位。"
 
-#: setup.php:191
+#: setup.php:196
 msgid "Indefinitely"
 msgstr "无限期地"
 
-#: setup.php:191
+#: setup.php:196
 msgid "Months"
 msgstr "月"
 
-#: setup.php:191
+#: setup.php:196
 msgid "Weeks"
 msgstr "周"
 
-#: setup.php:194
+#: setup.php:199
 msgid "Daemon"
 msgstr "守护进程"
 
-#: setup.php:198
+#: setup.php:203
 msgid "Enable Daemon"
 msgstr "启用守护进程"
 
-#: setup.php:199
+#: setup.php:204
 msgid "Run processing and delivery workers in the resident Alarm Manager service instead of the Cacti poller. The service must be installed and running; disabling it lets current jobs finish and returns processing to the poller. Changes apply within a few seconds and synchronize to collectors."
 msgstr "在常驻告警管理器服务中运行处理和投递工作进程，而不使用 Cacti 轮询器。该服务必须已安装并运行；禁用后将等待当前作业完成，并将处理交回轮询器。更改会在几秒内生效并同步到各采集器。"
 
-#: setup.php:204
+#: setup.php:209
 msgid "Processing Workers"
 msgstr "处理工作进程"
 
-#: setup.php:205
+#: setup.php:210
 msgid "Number of daemon workers that evaluate rules."
 msgstr "用于评估规则的守护进程工作进程数量。"
 
-#: setup.php:211
+#: setup.php:216
 msgid "Delivery Workers"
 msgstr "投递工作进程"
 
-#: setup.php:212
+#: setup.php:217
 msgid "Number of daemon workers that deliver notifications."
 msgstr "用于投递通知的守护进程工作进程数量。"
 
-#: setup.php:257
+#: setup.php:262
 msgid "Import/Export"
 msgstr "导入/导出"
 
-#: setup.php:259 setup.php:265 setup.php:271
+#: setup.php:264 setup.php:270 setup.php:276
 msgid "Alarm Manager Settings"
 msgstr "告警管理器设置"
