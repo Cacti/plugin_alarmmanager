@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-10 21:16-0500\n"
+"POT-Creation-Date: 2026-12-11 20:56-0500\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Amharic <developers@cacti.net>\n"
@@ -260,7 +260,7 @@ msgstr "የSyslog ቅንብሮች"
 msgid "TLS verifies the receiver certificate and hostname. Use port 6514 for TLS. UDP and TCP are unencrypted, and a UDP message is confirmed only as sent."
 msgstr "TLS የተቀባዩን ሰርተፊኬት እና የአስተናጋጅ ስም ያረጋግጣል። ለTLS ወደብ 6514 ይጠቀሙ። UDP እና TCP ያልተመሰጠሩ ናቸው፣ እና የUDP መልእክት እንደተላከ ብቻ ይረጋገጣል።"
 
-#: includes/admin_view.php:278 setup.php:191
+#: includes/admin_view.php:278 setup.php:196
 msgid "Days"
 msgstr "ቀናት"
 
@@ -764,11 +764,158 @@ msgstr "የማረጋገጫ አይነት"
 msgid "Saved credentials are encrypted and never displayed. New values replace the saved credential record."
 msgstr "የተቀመጡ ምስክርነቶች ተመስጥረዋል እና በጭራሽ አይታዩም። አዲስ እሴቶች የተቀመጠውን የምስክርነት መዝገብ ይተካሉ።"
 
-#: includes/polling.php:150
+#: includes/dashboard_cards.php:156
+#, php-format
+msgid "+%d more"
+msgstr ""
+
+#: includes/dashboard_cards.php:188
+#, fuzzy
+#| msgid "Processing Workers"
+msgid "No recent workers."
+msgstr "የማስኬድ ሰራተኞች"
+
+#: includes/dashboard_cards.php:192
+#, php-format
+msgid "%s, poller %d, PID %d, heartbeat %ds ago"
+msgstr ""
+
+#: includes/dashboard_cards.php:203 includes/web_view.php:270
+msgid "No matching records."
+msgstr "ምንም ተዛማጅ መዝገቦች የሉም።"
+
+#: includes/dashboard_cards.php:207
+msgid "No attempts in this window."
+msgstr ""
+
+#: includes/dashboard_cards.php:211
+#, php-format
+msgid "%d/%d ok, %d ms"
+msgstr ""
+
+#: includes/dashboard_cards.php:214
+#, fuzzy
+#| msgid "Delivered"
+msgid "Delivery"
+msgstr "ደርሷል"
+
+#: includes/dashboard_cards.php:214 includes/reports.php:543
+#: includes/web_view.php:264
+msgid "Processing"
+msgstr "በማካሄድ ላይ"
+
+#: includes/dashboard_cards.php:215
+msgid "Queues are empty."
+msgstr ""
+
+#: includes/dashboard_cards.php:219
+#, php-format
+msgid "%d, oldest %ds"
+msgstr ""
+
+#: includes/intropage.php:40
+msgid "Alarm transitions received in the last 24 hours, by kind."
+msgstr ""
+
+#: includes/intropage.php:40
+msgid "Transitions received"
+msgstr ""
+
+#: includes/intropage.php:41
+msgid "Alarm events received in the last 24 hours, by severity."
+msgstr ""
+
+#: includes/intropage.php:41
+#, fuzzy
+#| msgid "Severity"
+msgid "Severity breakdown"
+msgstr "አሳሳቢነት"
+
+#: includes/intropage.php:42
+msgid "Source breakdown (top 10)"
+msgstr ""
+
+#: includes/intropage.php:42
+msgid "The ten alarm sources with the most events in the last 24 hours."
+msgstr ""
+
+#: includes/intropage.php:43
+#, fuzzy
+#| msgid "Delivery Workers"
+msgid "Delivery jobs created"
+msgstr "የማድረስ ሰራተኞች"
+
+#: includes/intropage.php:43
+msgid "Delivery jobs created in the last 24 hours, by status."
+msgstr ""
+
+#: includes/intropage.php:44
+msgid "Attempts started"
+msgstr ""
+
+#: includes/intropage.php:44
+msgid "Delivery attempts started in the last 24 hours, by outcome."
+msgstr ""
+
+#: includes/intropage.php:45
+#, fuzzy
+#| msgid "Routing decisions"
+msgid "Routing and suppression"
+msgstr "የማዞሪያ ውሳኔዎች"
+
+#: includes/intropage.php:45
+msgid "Routing and suppression decisions made in the last 24 hours, by reason."
+msgstr ""
+
+#: includes/intropage.php:46
+msgid "Endpoint performance (top 10)"
+msgstr ""
+
+#: includes/intropage.php:46
+msgid "Successful attempts and average duration of the ten busiest endpoints in the last 24 hours."
+msgstr ""
+
+#: includes/intropage.php:47
+#, fuzzy
+#| msgid "Current job"
+msgid "Current queues"
+msgstr "የአሁኑ ስራ"
+
+#: includes/intropage.php:47
+msgid "Processing and delivery jobs that are pending, in progress or failed."
+msgstr ""
+
+#: includes/intropage.php:48
+msgid "Alarm Manager worker processes on the main poller and their heartbeats."
+msgstr ""
+
+#: includes/intropage.php:48
+#, fuzzy
+#| msgid "Local worker health"
+msgid "Current worker health"
+msgstr "የአካባቢያዊ ሰራተኛ ጤና"
+
+#: includes/intropage.php:234
+msgid "Too much data to show here; open the Alarm Manager dashboard."
+msgstr ""
+
+#: includes/intropage.php:271
+msgid "You do not have permission to view Alarm Manager statistics."
+msgstr ""
+
+#: includes/intropage.php:273
+msgid "Worker health is shown to Alarm Manager administrators only."
+msgstr ""
+
+#: includes/intropage.php:281
+msgid "Statistics unavailable."
+msgstr ""
+
+#: includes/polling.php:159
 msgid "Start the Alarm Manager service on this collector before enabling daemon workers."
 msgstr "የዴሞን ሰራተኞችን ከማንቃትዎ በፊት በዚህ ሰብሳቢ ላይ የማንቂያ አስተዳዳሪ አገልግሎቱን ያስጀምሩ።"
 
-#: includes/polling.php:163
+#: includes/polling.php:172
 msgid "Daemon settings could not be saved. Check the Cacti cache directory permissions."
 msgstr "የዴሞን ቅንብሮች ሊቀመጡ አልቻሉም። የCacti መሸጎጫ ማውጫ ፈቃዶችን ያረጋግጡ።"
 
@@ -858,10 +1005,6 @@ msgstr "ማስኬድ አልተሳካም"
 msgid "Pending processing"
 msgstr "ማስኬድ በመጠባበቅ ላይ"
 
-#: includes/reports.php:543 includes/web_view.php:264
-msgid "Processing"
-msgstr "በማካሄድ ላይ"
-
 #: includes/reports.php:544
 msgid "No matching integration"
 msgstr "ምንም ተዛማጅ ውህደት የለም"
@@ -930,8 +1073,8 @@ msgstr "ሪፖርት አይገኝም ወይም ፈቃድ ተከልክሏል።"
 msgid "Statistics could not be rendered."
 msgstr "ስታቲስቲክስ መታየት አልቻለም።"
 
-#: includes/web_view.php:129 setup.php:131 setup.php:273 setup.php:289
-#: setup.php:290
+#: includes/web_view.php:129 setup.php:136 setup.php:278 setup.php:294
+#: setup.php:295
 msgid "Alarm Manager"
 msgstr "የማንቂያ አስተዳዳሪ"
 
@@ -1051,10 +1194,6 @@ msgstr "የማዞሪያ ውሳኔዎች"
 msgid "conditions"
 msgstr "ሁኔታዎች"
 
-#: includes/web_view.php:270
-msgid "No matching records."
-msgstr "ምንም ተዛማጅ መዝገቦች የሉም።"
-
 #: includes/web_view.php:290
 msgid "Integration status"
 msgstr "የውህደት ሁኔታ"
@@ -1112,119 +1251,119 @@ msgstr "ሜታዳታ አሳይ"
 msgid "Confirm replay may repeat an external effect"
 msgstr "እንደገና ማስኬድ ውጫዊ ተጽእኖን ሊደግም እንደሚችል ያረጋግጡ"
 
-#: setup.php:102
+#: setup.php:105
 msgid "Alarm Manager View"
 msgstr "የማንቂያ አስተዳዳሪ እይታ"
 
-#: setup.php:103
+#: setup.php:106
 msgid "Alarm Manager Administration"
 msgstr "የማንቂያ አስተዳዳሪ አስተዳደር"
 
-#: setup.php:133
+#: setup.php:138
 msgid "0 Worker Processes"
 msgstr "0 የሰራተኛ ሂደቶች"
 
-#: setup.php:133
+#: setup.php:138
 msgid "1 Worker Process"
 msgstr "1 የሰራተኛ ሂደት"
 
-#: setup.php:136
+#: setup.php:141
 #, php-format
 msgid "%d Worker Processes"
 msgstr "%d የሥራ ሂደቶች"
 
-#: setup.php:144
+#: setup.php:149
 msgid "Device Alarm Summaries"
 msgstr "የመሳሪያ ማንቂያ ማጠቃለያዎች"
 
-#: setup.php:148
+#: setup.php:153
 msgid "Offline Summary"
 msgstr "ከመስመር ውጭ ማጠቃለያ"
 
-#: setup.php:149
+#: setup.php:154
 msgid "Summary for new Cacti device down alarms. Existing history retains its original summary."
 msgstr "ለአዲስ የCacti መሳሪያ መውደቅ ማንቂያዎች ማጠቃለያ። ነባር ታሪክ የመጀመሪያ ማጠቃለያውን ይይዛል።"
 
-#: setup.php:156
+#: setup.php:161
 msgid "Recovering Summary"
 msgstr "በማገገም ላይ ማጠቃለያ"
 
-#: setup.php:157
+#: setup.php:162
 msgid "Summary for device recovering updates within the same outage."
 msgstr "በተመሳሳይ መቋረጥ ውስጥ ለመሳሪያ ማገገም ዝማኔዎች ማጠቃለያ።"
 
-#: setup.php:164
+#: setup.php:169
 msgid "Online Summary"
 msgstr "በመስመር ላይ ማጠቃለያ"
 
-#: setup.php:165
+#: setup.php:170
 msgid "Summary for device recovery alarms once Cacti confirms the device is up."
 msgstr "Cacti መሳሪያው መስራቱን ካረጋገጠ በኋላ ለመሳሪያ ማገገም ማንቂያዎች ማጠቃለያ።"
 
-#: setup.php:172
+#: setup.php:177
 msgid "Alert History Retention"
 msgstr "የማስጠንቀቂያ ታሪክ ማቆያ ጊዜ"
 
-#: setup.php:177
+#: setup.php:182
 msgid "Keep Alert History For"
 msgstr "የማስጠንቀቂያ ታሪክ ማቆያ ጊዜ"
 
-#: setup.php:178
+#: setup.php:183
 msgid "Enter how many days, weeks or months to keep alert history, or choose Indefinitely to keep everything (the number is then ignored). Maximum 3650 days, 520 weeks or 120 months. A purge job runs with the Cacti poller and removes aged events with their decisions, deliveries and attempts. Active conditions and queued or failed work are never purged. Each collector purges its own history."
 msgstr "የማስጠንቀቂያ ታሪክ ለስንት ቀናት፣ ሳምንታት ወይም ወራት እንደሚቀመጥ ያስገቡ፣ ወይም ሁሉንም ለማቆየት ላልተወሰነ ጊዜ የሚለውን ይምረጡ (ቁጥሩ ችላ ይባላል)። ከፍተኛው 3650 ቀናት፣ 520 ሳምንታት ወይም 120 ወራት ነው። የማጽዳት ስራ ከCacti ፖለር ጋር ይሰራል እና ያረጁ ክስተቶችን ከውሳኔዎቻቸው፣ ማድረሶቻቸው እና ሙከራዎቻቸው ጋር ያስወግዳል። ንቁ ሁኔታዎች እና በወረፋ ላይ ያሉ ወይም ያልተሳኩ ስራዎች በጭራሽ አይጸዱም። እያንዳንዱ ሰብሳቢ የራሱን ታሪክ ያጸዳል።"
 
-#: setup.php:187
+#: setup.php:192
 msgid "Retention Unit"
 msgstr "የማቆያ አሃድ"
 
-#: setup.php:188
+#: setup.php:193
 msgid "The unit for the retention period."
 msgstr "ለማቆያ ጊዜው አሃድ።"
 
-#: setup.php:191
+#: setup.php:196
 msgid "Indefinitely"
 msgstr "ላልተወሰነ ጊዜ"
 
-#: setup.php:191
+#: setup.php:196
 msgid "Months"
 msgstr "ወራት"
 
-#: setup.php:191
+#: setup.php:196
 msgid "Weeks"
 msgstr "ሳምንታት"
 
-#: setup.php:194
+#: setup.php:199
 msgid "Daemon"
 msgstr "ዴሞን"
 
-#: setup.php:198
+#: setup.php:203
 msgid "Enable Daemon"
 msgstr "ዴሞንን አንቃ"
 
-#: setup.php:199
+#: setup.php:204
 msgid "Run processing and delivery workers in the resident Alarm Manager service instead of the Cacti poller. The service must be installed and running; disabling it lets current jobs finish and returns processing to the poller. Changes apply within a few seconds and synchronize to collectors."
 msgstr "የማስኬድ እና የማድረስ ሰራተኞችን ከCacti ፖለር ይልቅ በነዋሪው የማንቂያ አስተዳዳሪ አገልግሎት ውስጥ ያስኪዱ። አገልግሎቱ ተጭኖ በመሄድ ላይ መሆን አለበት፤ ማሰናከሉ የአሁኑ ስራዎች እንዲጠናቀቁ ያደርጋል እና ማስኬዱን ወደ ፖለሩ ይመልሳል። ለውጦች በጥቂት ሰከንዶች ውስጥ ተፈጻሚ ይሆናሉ እና ከሰብሳቢዎች ጋር ይመሳሰላሉ።"
 
-#: setup.php:204
+#: setup.php:209
 msgid "Processing Workers"
 msgstr "የማስኬድ ሰራተኞች"
 
-#: setup.php:205
+#: setup.php:210
 msgid "Number of daemon workers that evaluate rules."
 msgstr "ደንቦችን የሚገመግሙ የዴሞን ሰራተኞች ብዛት።"
 
-#: setup.php:211
+#: setup.php:216
 msgid "Delivery Workers"
 msgstr "የማድረስ ሰራተኞች"
 
-#: setup.php:212
+#: setup.php:217
 msgid "Number of daemon workers that deliver notifications."
 msgstr "ማሳወቂያዎችን የሚያደርሱ የዴሞን ሰራተኞች ብዛት።"
 
-#: setup.php:257
+#: setup.php:262
 msgid "Import/Export"
 msgstr "ማስገባት/ማውጣት"
 
-#: setup.php:259 setup.php:265 setup.php:271
+#: setup.php:264 setup.php:270 setup.php:276
 msgid "Alarm Manager Settings"
 msgstr "የማንቂያ አስተዳዳሪ ቅንብሮች"
