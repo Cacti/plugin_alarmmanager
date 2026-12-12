@@ -1,5 +1,9 @@
 ## ChangeLog
 
+--- develop ---
+
+* feature#46: Rename the "Alarm Manager Settings" console menu to "Alarm Manager" and title its administration pages "Alarm Manager Administration"
+
 --- 1.0.1 ---
 
 * feature#43: Share the Alarm Manager dashboard cards with Intropage: register the nine statistics cards as Intropage panels (per user, checked against the Alarm Manager View realm and scoped to the user's device policy, with the worker health card limited to administrators), rendered on the server with the shared Card API widgets, registered on install, re-synchronized by the main poller, withdrawn on uninstall, and moving existing shared panels to per-user panels that keep their dashboard placements
