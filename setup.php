@@ -267,7 +267,7 @@ function alarmmanager_config_arrays(): void {
 	}
 
 	$menu                                              = $extended;
-	$menu_glyphs[__('Alarm Manager', 'alarmmanager')] = 'fa fa-bell';
+	$menu_glyphs[__('Alarm Manager', 'alarmmanager')]  = 'fa fa-bell';
 }
 
 function alarmmanager_draw_navigation_text($navigation): array {
