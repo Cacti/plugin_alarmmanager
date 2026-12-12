@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-10 21:16-0500\n"
+"POT-Creation-Date: 2026-12-11 20:56-0500\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Yoruba <developers@cacti.net>\n"
@@ -260,7 +260,7 @@ msgstr "Àwọn ètò Syslog"
 msgid "TLS verifies the receiver certificate and hostname. Use port 6514 for TLS. UDP and TCP are unencrypted, and a UDP message is confirmed only as sent."
 msgstr "TLS ń fìdí ìwé-ẹ̀rí olùgbà àti orúkọ olùgbàlejò múlẹ̀. Lo èbúté 6514 fún TLS. UDP àti TCP kò sí ní ìkọ̀kọ̀, a sì ń fìdí ìfiránṣẹ́ UDP múlẹ̀ gẹ́gẹ́ bí èyí tí a fi ránṣẹ́ nìkan."
 
-#: includes/admin_view.php:278 setup.php:191
+#: includes/admin_view.php:278 setup.php:196
 msgid "Days"
 msgstr "Àwọn Ọjọ́"
 
@@ -764,11 +764,158 @@ msgstr "Irú ìfìdímúlẹ̀"
 msgid "Saved credentials are encrypted and never displayed. New values replace the saved credential record."
 msgstr "Àwọn ìwé-ẹ̀rí ìwọlé tí a fi pamọ́ wà ní ìkọ̀kọ̀ a kì í sì í fi wọ́n hàn rí. Àwọn iye tuntun rọ́pò àkọsílẹ̀ ìwé-ẹ̀rí ìwọlé tí a fi pamọ́."
 
-#: includes/polling.php:150
+#: includes/dashboard_cards.php:156
+#, php-format
+msgid "+%d more"
+msgstr ""
+
+#: includes/dashboard_cards.php:188
+#, fuzzy
+#| msgid "Processing Workers"
+msgid "No recent workers."
+msgstr "Àwọn Òṣìṣẹ́ Ìṣiṣẹ́"
+
+#: includes/dashboard_cards.php:192
+#, php-format
+msgid "%s, poller %d, PID %d, heartbeat %ds ago"
+msgstr ""
+
+#: includes/dashboard_cards.php:203 includes/web_view.php:270
+msgid "No matching records."
+msgstr "Kò sí àkọsílẹ̀ tí ó báramu."
+
+#: includes/dashboard_cards.php:207
+msgid "No attempts in this window."
+msgstr ""
+
+#: includes/dashboard_cards.php:211
+#, php-format
+msgid "%d/%d ok, %d ms"
+msgstr ""
+
+#: includes/dashboard_cards.php:214
+#, fuzzy
+#| msgid "Delivered"
+msgid "Delivery"
+msgstr "Ti fijiṣẹ́"
+
+#: includes/dashboard_cards.php:214 includes/reports.php:543
+#: includes/web_view.php:264
+msgid "Processing"
+msgstr "Ń ṣiṣẹ́ lọ́wọ́"
+
+#: includes/dashboard_cards.php:215
+msgid "Queues are empty."
+msgstr ""
+
+#: includes/dashboard_cards.php:219
+#, php-format
+msgid "%d, oldest %ds"
+msgstr ""
+
+#: includes/intropage.php:40
+msgid "Alarm transitions received in the last 24 hours, by kind."
+msgstr ""
+
+#: includes/intropage.php:40
+msgid "Transitions received"
+msgstr ""
+
+#: includes/intropage.php:41
+msgid "Alarm events received in the last 24 hours, by severity."
+msgstr ""
+
+#: includes/intropage.php:41
+#, fuzzy
+#| msgid "Severity"
+msgid "Severity breakdown"
+msgstr "Ìwọ̀n Ìṣòro"
+
+#: includes/intropage.php:42
+msgid "Source breakdown (top 10)"
+msgstr ""
+
+#: includes/intropage.php:42
+msgid "The ten alarm sources with the most events in the last 24 hours."
+msgstr ""
+
+#: includes/intropage.php:43
+#, fuzzy
+#| msgid "Delivery Workers"
+msgid "Delivery jobs created"
+msgstr "Àwọn Òṣìṣẹ́ Ìfijiṣẹ́"
+
+#: includes/intropage.php:43
+msgid "Delivery jobs created in the last 24 hours, by status."
+msgstr ""
+
+#: includes/intropage.php:44
+msgid "Attempts started"
+msgstr ""
+
+#: includes/intropage.php:44
+msgid "Delivery attempts started in the last 24 hours, by outcome."
+msgstr ""
+
+#: includes/intropage.php:45
+#, fuzzy
+#| msgid "Routing decisions"
+msgid "Routing and suppression"
+msgstr "Àwọn ìpinnu ìdarí"
+
+#: includes/intropage.php:45
+msgid "Routing and suppression decisions made in the last 24 hours, by reason."
+msgstr ""
+
+#: includes/intropage.php:46
+msgid "Endpoint performance (top 10)"
+msgstr ""
+
+#: includes/intropage.php:46
+msgid "Successful attempts and average duration of the ten busiest endpoints in the last 24 hours."
+msgstr ""
+
+#: includes/intropage.php:47
+#, fuzzy
+#| msgid "Current job"
+msgid "Current queues"
+msgstr "Iṣẹ́ lọ́wọ́lọ́wọ́"
+
+#: includes/intropage.php:47
+msgid "Processing and delivery jobs that are pending, in progress or failed."
+msgstr ""
+
+#: includes/intropage.php:48
+msgid "Alarm Manager worker processes on the main poller and their heartbeats."
+msgstr ""
+
+#: includes/intropage.php:48
+#, fuzzy
+#| msgid "Local worker health"
+msgid "Current worker health"
+msgstr "Ìlera òṣìṣẹ́ abẹ́lé"
+
+#: includes/intropage.php:234
+msgid "Too much data to show here; open the Alarm Manager dashboard."
+msgstr ""
+
+#: includes/intropage.php:271
+msgid "You do not have permission to view Alarm Manager statistics."
+msgstr ""
+
+#: includes/intropage.php:273
+msgid "Worker health is shown to Alarm Manager administrators only."
+msgstr ""
+
+#: includes/intropage.php:281
+msgid "Statistics unavailable."
+msgstr ""
+
+#: includes/polling.php:159
 msgid "Start the Alarm Manager service on this collector before enabling daemon workers."
 msgstr "Bẹ̀rẹ̀ iṣẹ́ Olùṣàkóso Ìtanijí lórí olùkójọ yìí kí o tó tan àwọn òṣìṣẹ́ daemon."
 
-#: includes/polling.php:163
+#: includes/polling.php:172
 msgid "Daemon settings could not be saved. Check the Cacti cache directory permissions."
 msgstr "A kò lè fi àwọn ètò daemon pamọ́. Ṣàyẹ̀wò ìyọ̀ǹda àpò ìfipamọ́ ìgbà-díẹ̀ (cache) ti Cacti."
 
@@ -858,10 +1005,6 @@ msgstr "Ìṣiṣẹ́ kùnà"
 msgid "Pending processing"
 msgstr "Ń dúró de ìṣiṣẹ́"
 
-#: includes/reports.php:543 includes/web_view.php:264
-msgid "Processing"
-msgstr "Ń ṣiṣẹ́ lọ́wọ́"
-
 #: includes/reports.php:544
 msgid "No matching integration"
 msgstr "Kò sí ìsopọ̀mọ́ra tí ó báramu"
@@ -930,8 +1073,8 @@ msgstr "Ìròyìn kò sí tàbí a kọ̀ ìyọ̀ǹda."
 msgid "Statistics could not be rendered."
 msgstr "A kò lè ṣàfihàn àwọn ìṣirò."
 
-#: includes/web_view.php:129 setup.php:131 setup.php:273 setup.php:289
-#: setup.php:290
+#: includes/web_view.php:129 setup.php:136 setup.php:278 setup.php:294
+#: setup.php:295
 msgid "Alarm Manager"
 msgstr "Olùṣàkóso Ìtanijì"
 
@@ -1051,10 +1194,6 @@ msgstr "Àwọn ìpinnu ìdarí"
 msgid "conditions"
 msgstr "àwọn ipò"
 
-#: includes/web_view.php:270
-msgid "No matching records."
-msgstr "Kò sí àkọsílẹ̀ tí ó báramu."
-
 #: includes/web_view.php:290
 msgid "Integration status"
 msgstr "Ipò ìsopọ̀mọ́ra"
@@ -1112,119 +1251,119 @@ msgstr "Fi metadata hàn"
 msgid "Confirm replay may repeat an external effect"
 msgstr "Fìdímúlẹ̀ pé àtúnṣiṣẹ́ lè tún ipa ìta ṣe"
 
-#: setup.php:102
+#: setup.php:105
 msgid "Alarm Manager View"
 msgstr "Ìwòye Olùṣàkóso Ìtanijí"
 
-#: setup.php:103
+#: setup.php:106
 msgid "Alarm Manager Administration"
 msgstr "Ìṣàkóso Olùṣàkóso Ìtanijí"
 
-#: setup.php:133
+#: setup.php:138
 msgid "0 Worker Processes"
 msgstr "Àwọn Ìlànà Òṣìṣẹ́ 0"
 
-#: setup.php:133
+#: setup.php:138
 msgid "1 Worker Process"
 msgstr "Ìlànà Òṣìṣẹ́ 1"
 
-#: setup.php:136
+#: setup.php:141
 #, php-format
 msgid "%d Worker Processes"
 msgstr "Àwọn Ìlànà Ìṣiṣẹ́ Olùṣe %d"
 
-#: setup.php:144
+#: setup.php:149
 msgid "Device Alarm Summaries"
 msgstr "Àwọn Àkópọ̀ Ìtanijí Ẹ̀rọ"
 
-#: setup.php:148
+#: setup.php:153
 msgid "Offline Summary"
 msgstr "Àkópọ̀ Àìsí-lórí-ìkànnì"
 
-#: setup.php:149
+#: setup.php:154
 msgid "Summary for new Cacti device down alarms. Existing history retains its original summary."
 msgstr "Àkópọ̀ fún àwọn ìtanijí tuntun ti ìdádúró ẹ̀rọ Cacti. Ìtàn tí ó wà tẹ́lẹ̀ yóò pa àkópọ̀ àkọ́kọ́ rẹ̀ mọ́."
 
-#: setup.php:156
+#: setup.php:161
 msgid "Recovering Summary"
 msgstr "Àkópọ̀ Ìpadàbọ̀sípò"
 
-#: setup.php:157
+#: setup.php:162
 msgid "Summary for device recovering updates within the same outage."
 msgstr "Àkópọ̀ fún àwọn ìmúdọ̀tun ìpadàbọ̀sípò ẹ̀rọ láàárín ìdádúró kan náà."
 
-#: setup.php:164
+#: setup.php:169
 msgid "Online Summary"
 msgstr "Àkópọ̀ Lórí-ìkànnì"
 
-#: setup.php:165
+#: setup.php:170
 msgid "Summary for device recovery alarms once Cacti confirms the device is up."
 msgstr "Àkópọ̀ fún àwọn ìtanijí ìpadàbọ̀sípò ẹ̀rọ nígbà tí Cacti bá fìdí rẹ̀ múlẹ̀ pé ẹ̀rọ náà ti ń ṣiṣẹ́."
 
-#: setup.php:172
+#: setup.php:177
 msgid "Alert History Retention"
 msgstr "Ìtọ́jú Ìtàn Ìkìlọ̀"
 
-#: setup.php:177
+#: setup.php:182
 msgid "Keep Alert History For"
 msgstr "Pa Ìtàn Ìkìlọ̀ Mọ́ Fún"
 
-#: setup.php:178
+#: setup.php:183
 msgid "Enter how many days, weeks or months to keep alert history, or choose Indefinitely to keep everything (the number is then ignored). Maximum 3650 days, 520 weeks or 120 months. A purge job runs with the Cacti poller and removes aged events with their decisions, deliveries and attempts. Active conditions and queued or failed work are never purged. Each collector purges its own history."
 msgstr "Tẹ iye ọjọ́, ọ̀sẹ̀ tàbí oṣù láti pa ìtàn ìkìlọ̀ mọ́, tàbí yan Títí láé láti pa ohun gbogbo mọ́ (a ó kọbiara sí nọ́ńbà náà). Pọ̀ jùlọ jẹ́ ọjọ́ 3650, ọ̀sẹ̀ 520 tàbí oṣù 120. Iṣẹ́ ìfọmọ́ ń ṣiṣẹ́ pẹ̀lú olùkójọpọ̀ Cacti ó sì ń yọ àwọn ìṣẹ̀lẹ̀ àtijọ́ pẹ̀lú ìpinnu, ìfijiṣẹ́ àti ìgbìyànjú wọn kúrò. A kì í fọ àwọn ipò tí ń ṣiṣẹ́ àti iṣẹ́ tí ó wà lórí ìlà tàbí tí ó kùnà kúrò. Olùkójọ kọ̀ọ̀kan ń fọ ìtàn tirẹ̀ kúrò."
 
-#: setup.php:187
+#: setup.php:192
 msgid "Retention Unit"
 msgstr "Ẹ̀ka Ìtọ́jú"
 
-#: setup.php:188
+#: setup.php:193
 msgid "The unit for the retention period."
 msgstr "Ẹ̀ka fún àkókò ìtọ́jú náà."
 
-#: setup.php:191
+#: setup.php:196
 msgid "Indefinitely"
 msgstr "Láìlópin"
 
-#: setup.php:191
+#: setup.php:196
 msgid "Months"
 msgstr "Àwọn Oṣù"
 
-#: setup.php:191
+#: setup.php:196
 msgid "Weeks"
 msgstr "Àwọn Ọ̀sẹ̀"
 
-#: setup.php:194
+#: setup.php:199
 msgid "Daemon"
 msgstr "Iṣẹ́ Abẹ́lẹ̀ (Daemon)"
 
-#: setup.php:198
+#: setup.php:203
 msgid "Enable Daemon"
 msgstr "Tan Daemon"
 
-#: setup.php:199
+#: setup.php:204
 msgid "Run processing and delivery workers in the resident Alarm Manager service instead of the Cacti poller. The service must be installed and running; disabling it lets current jobs finish and returns processing to the poller. Changes apply within a few seconds and synchronize to collectors."
 msgstr "Ṣiṣẹ́ àwọn òṣìṣẹ́ ìṣiṣẹ́ àti ìfijiṣẹ́ nínú iṣẹ́ Olùṣàkóso Ìtanijí abẹ́lẹ̀ dípò olùkójọpọ̀ Cacti. A gbọ́dọ̀ ti fi iṣẹ́ náà sílẹ̀ kí ó sì máa ṣiṣẹ́; pípa rẹ̀ jẹ́ kí àwọn iṣẹ́ lọ́wọ́lọ́wọ́ parí ó sì dá ìṣiṣẹ́ padà sí olùkójọpọ̀. Àwọn àyípadà ń ṣiṣẹ́ láàárín ìṣẹ́jú-àáyá díẹ̀ wọ́n sì ń bá àwọn olùkójọ mu."
 
-#: setup.php:204
+#: setup.php:209
 msgid "Processing Workers"
 msgstr "Àwọn Òṣìṣẹ́ Ìṣiṣẹ́"
 
-#: setup.php:205
+#: setup.php:210
 msgid "Number of daemon workers that evaluate rules."
 msgstr "Iye àwọn òṣìṣẹ́ daemon tí ó ń ṣàyẹ̀wò àwọn òfin."
 
-#: setup.php:211
+#: setup.php:216
 msgid "Delivery Workers"
 msgstr "Àwọn Òṣìṣẹ́ Ìfijiṣẹ́"
 
-#: setup.php:212
+#: setup.php:217
 msgid "Number of daemon workers that deliver notifications."
 msgstr "Iye àwọn òṣìṣẹ́ daemon tí ó ń fi ìfitónilétí ránṣẹ́."
 
-#: setup.php:257
+#: setup.php:262
 msgid "Import/Export"
 msgstr "Ìgbàwọlé/Ìfìjáde"
 
-#: setup.php:259 setup.php:265 setup.php:271
+#: setup.php:264 setup.php:270 setup.php:276
 msgid "Alarm Manager Settings"
 msgstr "Àwọn Ètò Olùṣàkóso Ìtanijí"
