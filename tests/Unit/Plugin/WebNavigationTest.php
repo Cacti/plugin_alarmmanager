@@ -36,6 +36,30 @@ final class WebNavigationTest extends AlarmManagerTestCase {
 		alarmmanager_admin_transport_fields('script', [], ['endpoint_fields' => 'yes', 'script_arguments' => 'not JSON']);
 	}
 
+	public function testThemeStylesheetFollowsTheSanitisedCactiTheme(): void {
+		self::alarmmanager_test_load('includes/web_view.php');
+		$assets = static function (string $theme): string {
+			$GLOBALS['alarmmanager_test_theme'] = $theme;
+			ob_start();
+			alarmmanager_web_assets();
+
+			return (string) ob_get_clean();
+		};
+
+		try {
+			foreach (['cacti', 'carrot', 'classic', 'dark', 'deepness', 'emerald', 'hollyberry', 'midwinter', 'modern', 'linklight', 'paper-plane', 'paw', 'raspberry', 'sunrise'] as $theme) {
+				$this->assertStringContainsString('plugins/alarmmanager/css/' . $theme . '.css?v=', $assets($theme), "The $theme theme links its palette.");
+			}
+
+			$dark = $assets('dark');
+			$this->assertLessThan(strpos($dark, 'css/dark.css'), strpos($dark, 'css/dashboard.css'), 'The theme palette loads after dashboard.css so its tokens win.');
+			$this->assertStringNotContainsString('css/nosuchtheme.css', $assets('nosuchtheme'), 'A theme without a file keeps the neutral palette.');
+			$this->assertStringNotContainsString('..', $assets('../../etc/passwd'), 'The theme name cannot leave the css folder.');
+		} finally {
+			unset($GLOBALS['alarmmanager_test_theme']);
+		}
+	}
+
 	public function testRetiredDecisionsTabMapsToEvents(): void {
 		self::alarmmanager_test_load('includes/web_view.php');
 		$before = $_REQUEST;

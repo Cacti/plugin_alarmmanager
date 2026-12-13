@@ -30,6 +30,14 @@ function alarmmanager_web_assets(): void {
 	global $config;
 
 	print '<link rel="stylesheet" href="' . html_escape($config['url_path'] . 'plugins/alarmmanager/css/dashboard.css' . '?v=' . filemtime(__DIR__ . '/../css/dashboard.css')) . '">';
+
+	// The theme name is a user setting, so it is sanitised before it reaches the filesystem; a theme without a file keeps dashboard.css's neutral palette.
+	$theme = preg_replace('/[^a-z0-9_-]/i', '', (string) get_selected_theme());
+
+	if ($theme !== '' && is_file(__DIR__ . '/../css/' . $theme . '.css')) {
+		print '<link rel="stylesheet" href="' . html_escape($config['url_path'] . 'plugins/alarmmanager/css/' . $theme . '.css' . '?v=' . filemtime(__DIR__ . '/../css/' . $theme . '.css')) . '">';
+	}
+
 	print '<script src="' . html_escape($config['url_path'] . 'plugins/alarmmanager/js/dashboard.js' . '?v=' . filemtime(__DIR__ . '/../js/dashboard.js')) . '" defer></script>';
 }
 /**

@@ -48,7 +48,7 @@ if (in_array($path, ['/plugins/alarmmanager/alarmmanager.php', '/plugins/alarmma
 	return true;
 }
 
-if (in_array($path, ['/plugins/alarmmanager/css/dashboard.css', '/plugins/alarmmanager/css/cards.css', '/plugins/alarmmanager/css/card-widgets.css', '/plugins/alarmmanager/js/dashboard.js'], true)) {
+if ($path === '/plugins/alarmmanager/js/dashboard.js' || (is_string($path) && preg_match('~\A/plugins/alarmmanager/css/[a-z0-9_-]+\.css\z~D', $path))) {
 	return false;
 }
 

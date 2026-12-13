@@ -352,7 +352,7 @@ if (!function_exists('api_user_realm_auth')) {
 
 if (!function_exists('get_selected_theme')) {
 	function get_selected_theme() {
-		return 'modern';
+		return $GLOBALS['alarmmanager_test_theme'] ?? 'modern';
 	}
 }
 
