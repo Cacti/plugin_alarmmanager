@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-11 20:56-0500\n"
+"POT-Creation-Date: 2026-12-12 17:58-0500\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Swedish <https://translate.cacti.net/projects/cacti/core/sv/>\n"
@@ -454,7 +454,7 @@ msgstr "Meddelande"
 msgid "Next try"
 msgstr "Nästa försök"
 
-#: includes/admin_view.php:441 includes/reports.php:458
+#: includes/admin_view.php:441 includes/reports.php:485
 msgid "Queued"
 msgstr "I kö"
 
@@ -769,46 +769,50 @@ msgstr "Sparade inloggningsuppgifter krypteras och visas aldrig. Nya värden ers
 msgid "+%d more"
 msgstr ""
 
-#: includes/dashboard_cards.php:188
+#: includes/dashboard_cards.php:231
+msgid "List these events"
+msgstr ""
+
+#: includes/dashboard_cards.php:238
 #, fuzzy
 #| msgid "Processing Workers"
 msgid "No recent workers."
 msgstr "Bearbetningsarbetare"
 
-#: includes/dashboard_cards.php:192
+#: includes/dashboard_cards.php:242
 #, php-format
 msgid "%s, poller %d, PID %d, heartbeat %ds ago"
 msgstr ""
 
-#: includes/dashboard_cards.php:203 includes/web_view.php:270
+#: includes/dashboard_cards.php:253 includes/web_view.php:270
 msgid "No matching records."
 msgstr "Inga matchande poster."
 
-#: includes/dashboard_cards.php:207
+#: includes/dashboard_cards.php:257
 msgid "No attempts in this window."
 msgstr ""
 
-#: includes/dashboard_cards.php:211
+#: includes/dashboard_cards.php:261
 #, php-format
 msgid "%d/%d ok, %d ms"
 msgstr ""
 
-#: includes/dashboard_cards.php:214
+#: includes/dashboard_cards.php:264
 #, fuzzy
 #| msgid "Delivered"
 msgid "Delivery"
 msgstr "Levererad"
 
-#: includes/dashboard_cards.php:214 includes/reports.php:543
+#: includes/dashboard_cards.php:264 includes/reports.php:570
 #: includes/web_view.php:264
 msgid "Processing"
 msgstr "Bearbetning"
 
-#: includes/dashboard_cards.php:215
+#: includes/dashboard_cards.php:265
 msgid "Queues are empty."
 msgstr ""
 
-#: includes/dashboard_cards.php:219
+#: includes/dashboard_cards.php:269
 #, php-format
 msgid "%d, oldest %ds"
 msgstr ""
@@ -907,7 +911,7 @@ msgstr ""
 msgid "Worker health is shown to Alarm Manager administrators only."
 msgstr ""
 
-#: includes/intropage.php:281
+#: includes/intropage.php:282
 msgid "Statistics unavailable."
 msgstr ""
 
@@ -919,97 +923,97 @@ msgstr "Starta larmhanterartjänsten på denna insamlare innan du aktiverar demo
 msgid "Daemon settings could not be saved. Check the Cacti cache directory permissions."
 msgstr "Demoninställningarna kunde inte sparas. Kontrollera behörigheterna för Cactis cachekatalog."
 
-#: includes/reports.php:430
+#: includes/reports.php:457
 msgid "Remote history"
 msgstr "Fjärrhistorik"
 
-#: includes/reports.php:459
+#: includes/reports.php:486
 msgid "Test send"
 msgstr "Testskicka"
 
-#: includes/reports.php:460
+#: includes/reports.php:487
 msgid "No matching rule"
 msgstr "Ingen matchande regel"
 
-#: includes/reports.php:461
+#: includes/reports.php:488
 msgid "Destination disabled"
 msgstr "Destination inaktiverad"
 
-#: includes/reports.php:462
+#: includes/reports.php:489
 msgid "Suppressed by source"
 msgstr "Undertryckt av källa"
 
-#: includes/reports.php:463
+#: includes/reports.php:490
 msgid "Maintenance window"
 msgstr "Underhållsfönster"
 
-#: includes/reports.php:464
+#: includes/reports.php:491
 msgid "Acknowledged"
 msgstr "Bekräftad"
 
-#: includes/reports.php:465
+#: includes/reports.php:492
 msgid "Cooldown"
 msgstr "Avkylningstid"
 
-#: includes/reports.php:466
+#: includes/reports.php:493
 msgid "Duplicate"
 msgstr "Duplicera"
 
-#: includes/reports.php:467
+#: includes/reports.php:494
 msgid "Already routed"
 msgstr "Redan dirigerad"
 
-#: includes/reports.php:468
+#: includes/reports.php:495
 msgid "Out of order"
 msgstr "Ur ordning"
 
-#: includes/reports.php:469
+#: includes/reports.php:496
 msgid "Ignored episode"
 msgstr "Ignorerad episod"
 
-#: includes/reports.php:470
+#: includes/reports.php:497
 msgid "History only"
 msgstr "Endast historik"
 
-#: includes/reports.php:518
+#: includes/reports.php:545
 #, php-format
 msgid "Deleted destination #%d"
 msgstr "Tog bort destination #%d"
 
-#: includes/reports.php:519
+#: includes/reports.php:546
 #, php-format
 msgid "%d destinations"
 msgstr "%d destinationer"
 
-#: includes/reports.php:531
+#: includes/reports.php:558
 msgid "Delivered"
 msgstr "Levererad"
 
-#: includes/reports.php:531
+#: includes/reports.php:558
 msgid "Failed"
 msgstr "MISSLYCKADES"
 
-#: includes/reports.php:531
+#: includes/reports.php:558
 msgid "Pending"
 msgstr "Väntande"
 
-#: includes/reports.php:531
+#: includes/reports.php:558
 msgid "Sending"
 msgstr "Skickar"
 
-#: includes/reports.php:541
+#: includes/reports.php:568
 msgid "Processing failed"
 msgstr "Bearbetning misslyckades"
 
-#: includes/reports.php:542
+#: includes/reports.php:569
 msgid "Pending processing"
 msgstr "Väntar på bearbetning"
 
-#: includes/reports.php:544
+#: includes/reports.php:571
 msgid "No matching integration"
 msgstr "Ingen matchande integration"
 
-#: includes/reports.php:544
+#: includes/reports.php:571
 msgid "Suppressed"
 msgstr "Undertryckt"
 
@@ -1073,8 +1077,8 @@ msgstr "Rapporten är otillgänglig eller behörighet saknas."
 msgid "Statistics could not be rendered."
 msgstr "Statistiken kunde inte återges."
 
-#: includes/web_view.php:129 setup.php:136 setup.php:278 setup.php:294
-#: setup.php:295
+#: includes/web_view.php:129 setup.php:136 setup.php:264 setup.php:270
+#: setup.php:278 setup.php:294 setup.php:295
 msgid "Alarm Manager"
 msgstr "Larmhanteraren"
 
@@ -1255,7 +1259,7 @@ msgstr "Bekräfta att återuppspelning kan upprepa en extern effekt"
 msgid "Alarm Manager View"
 msgstr "Vy för larmhanterare"
 
-#: setup.php:106
+#: setup.php:106 setup.php:276
 msgid "Alarm Manager Administration"
 msgstr "Administration av larmhanterare"
 
@@ -1364,6 +1368,5 @@ msgstr "Antal demonarbetare som levererar aviseringar."
 msgid "Import/Export"
 msgstr "Import/export"
 
-#: setup.php:264 setup.php:270 setup.php:276
-msgid "Alarm Manager Settings"
-msgstr "Inställningar för larmhanterare"
+#~ msgid "Alarm Manager Settings"
+#~ msgstr "Inställningar för larmhanterare"
