@@ -48,6 +48,22 @@ final class CollectorReportTest extends AlarmManagerTestCase {
 			$this->assertSame('Renamed collector', alarmmanager_report_list('events', $scope, $filters)['rows'][0]['collector_name']);
 			$db->exec('DELETE FROM poller WHERE id = 3');
 			$this->assertSame('Poller #3', alarmmanager_report_list('events', $scope, $filters)['rows'][0]['collector_name'], 'Deleted pollers must not hide alarm history.');
+
+			// The dashboard's transition tiles count exactly the events their Events report link lists, mirrored history included.
+			self::alarmmanager_test_load('includes/dashboard_cards.php');
+			$mirror = ['payload' => json_encode(['transition' => 'raised', 'severity' => 'major', 'device' => ['id' => 42]], JSON_THROW_ON_ERROR)];
+			$insert = $db->prepare('INSERT INTO plugin_alarmmanager_remote_history (poller_id, instance_uuid, entity, entity_id, revision, definition, device_id, source, sequence, received_at) VALUES (?, ?, ?, ?, 1, ?, ?, ?, 1, UTC_TIMESTAMP(6))');
+
+			foreach ([[5, 42], [6, 42], [7, 43]] as [$id, $device]) {
+				$insert->execute([7, str_repeat('c', 32), 'event', $id, json_encode($mirror, JSON_THROW_ON_ERROR), $device, 'remote_fixture']);
+			}
+			$totals = alarmmanager_dashboard_transition_totals(alarmmanager_dashboard_card_data('transitions', $scope, $filters));
+
+			foreach ($totals as $transition => $count) {
+				$this->assertCount($count, alarmmanager_report_list('events', $scope, array_replace($filters, ['transition' => $transition]))['rows'], $transition);
+			}
+			$this->assertSame(2 + (int) ($event['transition'] === 'raised'), $totals['raised'], 'Mirrored events of the viewer\'s devices are counted.');
+			$this->assertSame(2, alarmmanager_dashboard_transition_totals(alarmmanager_dashboard_card_data('transitions', $scope, array_replace($filters, ['collector_id' => 7])))['raised'], 'A remote collector filter counts only its mirrored events.');
 		} finally {
 			$db->exec("DROP DATABASE `$name`");
 		}

@@ -242,6 +242,45 @@ function alarmmanager_report_remote_routing(array $filters): array {
 
 	return [$sql, $params];
 }
+/**
+ * Whether reports over events include mirrored collector history: for every collector, or a filtered remote one.
+ * @param array<string, mixed> $filters
+ */
+function alarmmanager_report_includes_remote(array $filters): bool {
+	$collector = (int) ($filters['collector_id'] ?? 0);
+
+	return $collector === 0 || ($collector > 1 && $collector !== alarmmanager_local_poller());
+}
+/**
+ * Mirrored collector events as a derived table named e, so the viewer's device policy and every shared filter
+ * apply to them exactly as they do to local events. Mirrored rows get a NULL id so no Record ID is ever rendered.
+ * @param  array<string, mixed>       $filters
+ * @param  bool                       $routing Apply the routing filters (reason, status, destination).
+ * @return array{string, list<mixed>} The derived table and its parameters.
+ */
+function alarmmanager_report_remote_events(array $filters, bool $routing = true): array {
+	$collector = (int) ($filters['collector_id'] ?? 0);
+	$payload   = "JSON_UNQUOTE(JSON_EXTRACT(h.definition, '$.payload'))";
+	$columns   = 'NULL AS id, h.received_at, h.source, '
+		. "JSON_UNQUOTE(JSON_EXTRACT($payload, '\$.source_instance')) AS source_instance, "
+		. "COALESCE(JSON_UNQUOTE(JSON_EXTRACT($payload, '\$.transition')), 'event') AS `transition`, "
+		. "COALESCE(JSON_UNQUOTE(JSON_EXTRACT($payload, '\$.severity')), 'info') AS severity, "
+		. 'h.device_id, '
+		. "COALESCE(NULLIF(JSON_UNQUOTE(JSON_EXTRACT($payload, '\$.device.description')), ''), JSON_UNQUOTE(JSON_EXTRACT($payload, '\$.device.hostname'))) AS device_name, "
+		. "JSON_UNQUOTE(JSON_EXTRACT(h.definition, '\$.event_id')) AS event_id, "
+		. "JSON_UNQUOTE(JSON_EXTRACT($payload, '\$.alarm_key')) AS alarm_key, "
+		. "JSON_UNQUOTE(JSON_EXTRACT($payload, '\$.episode_id')) AS episode_id, "
+		. "JSON_UNQUOTE(JSON_EXTRACT($payload, '\$.summary')) AS `summary`, "
+		. "$payload AS payload, "
+		. "h.poller_id AS collector_id, COALESCE(NULLIF(remote_poller.name, ''), CONCAT('Poller #', h.poller_id)) AS collector_name, "
+		. 'h.entity_id AS remote_entity_id, h.instance_uuid AS remote_instance_uuid';
+	$params                         = $collector > 1 ? [$collector] : [];
+	[$routing_sql, $routing_params] = $routing ? alarmmanager_report_remote_routing($filters) : ['', []];
+
+	array_push($params, $filters['from'], $filters['to'], ...$routing_params);
+
+	return ["(SELECT $columns FROM plugin_alarmmanager_remote_history AS h LEFT JOIN poller AS remote_poller ON remote_poller.id = h.poller_id WHERE h.entity = 'event'" . ($collector > 1 ? ' AND h.poller_id = ?' : '') . " AND h.received_at >= ? AND h.received_at < ?$routing_sql) AS e", $params];
+}
 /** Every report joins the event and applies the same visibility predicate before LIMIT. */
 function alarmmanager_report_list(string $kind, array $scope, array $filters): array {
 	$collector = (int) ($filters['collector_id'] ?? 0);
@@ -297,8 +336,7 @@ function alarmmanager_report_list(string $kind, array $scope, array $filters): a
 	[$where, $params] = alarmmanager_report_where($scope, $filters, $time, $severity, $kind);
 
 	// Both event and condition reports include mirrored collector history.
-	$remote = ($collector === 0 || ($collector > 1 && $collector !== alarmmanager_local_poller()))
-		&& in_array($kind, ['events', 'conditions'], true);
+	$remote = alarmmanager_report_includes_remote($filters) && in_array($kind, ['events', 'conditions'], true);
 
 	if ($kind === 'events') {
 		$job      = $filters['job'] ?? 'delivery';
@@ -363,26 +401,14 @@ function alarmmanager_report_list(string $kind, array $scope, array $filters): a
 
 		if ($kind === 'events') {
 			// Mirrored rows are filtered by the viewer's device policy and the shared filters in a derived table named e.
-			$remote_columns = 'NULL AS id, h.received_at, h.source, '
-				. "JSON_UNQUOTE(JSON_EXTRACT($payload, '\$.source_instance')) AS source_instance, "
-				. "COALESCE(JSON_UNQUOTE(JSON_EXTRACT($payload, '\$.transition')), 'event') AS `transition`, "
-				. "COALESCE(JSON_UNQUOTE(JSON_EXTRACT($payload, '\$.severity')), 'info') AS severity, "
-				. 'h.device_id, '
-				. "COALESCE(NULLIF(JSON_UNQUOTE(JSON_EXTRACT($payload, '\$.device.description')), ''), JSON_UNQUOTE(JSON_EXTRACT($payload, '\$.device.hostname'))) AS device_name, "
-				. "JSON_UNQUOTE(JSON_EXTRACT(h.definition, '\$.event_id')) AS event_id, "
-				. "JSON_UNQUOTE(JSON_EXTRACT($payload, '\$.alarm_key')) AS alarm_key, "
-				. "JSON_UNQUOTE(JSON_EXTRACT($payload, '\$.episode_id')) AS episode_id, "
-				. "JSON_UNQUOTE(JSON_EXTRACT($payload, '\$.summary')) AS `summary`, "
-				. "$payload AS payload, "
-				. "h.poller_id AS collector_id, COALESCE(NULLIF(remote_poller.name, ''), CONCAT('Poller #', h.poller_id)) AS collector_name, "
-				. 'h.entity_id AS remote_entity_id, h.instance_uuid AS remote_instance_uuid';
-			[$routing_sql, $routing_params]       = alarmmanager_report_remote_routing($filters);
-			[$remote_where, $remote_where_params] = alarmmanager_report_where($scope, $filters, null, 'e.severity', 'events', alarmmanager_report_remote_fields('events'));
-			$sql                                  = "SELECT * FROM ((SELECT $columns, NULL AS remote_entity_id, NULL AS remote_instance_uuid FROM $base WHERE $where)"
+			[$remote_events, $remote_events_params] = alarmmanager_report_remote_events($filters);
+			[$remote_where, $remote_where_params]   = alarmmanager_report_where($scope, $filters, null, 'e.severity', 'events', alarmmanager_report_remote_fields('events'));
+			$sql                                    = "SELECT * FROM ((SELECT $columns, NULL AS remote_entity_id, NULL AS remote_instance_uuid FROM $base WHERE $where)"
 				. ' UNION ALL (SELECT e.id, e.received_at, e.source, e.transition, e.severity, e.device_id, e.device_name, e.event_id, e.summary, e.payload, e.collector_id, e.collector_name, e.remote_entity_id, e.remote_instance_uuid'
-				. " FROM (SELECT $remote_columns FROM plugin_alarmmanager_remote_history AS h LEFT JOIN poller AS remote_poller ON remote_poller.id = h.poller_id WHERE h.entity = 'event'$remote_gate AND h.received_at >= ? AND h.received_at < ?$routing_sql) AS e"
+				. " FROM $remote_events"
 				. " WHERE $remote_where)) AS report"
 				. ' ORDER BY report.received_at DESC, report.collector_id DESC, report.id DESC LIMIT 51 OFFSET ' . $offset;
+			array_push($params, ...$remote_events_params);
 		} elseif ($kind === 'conditions') {
 			$stream_expr   = "COALESCE(JSON_UNQUOTE(JSON_EXTRACT($payload, '\$.alarm_key')), 'unknown')";
 			$transition    = "JSON_UNQUOTE(JSON_EXTRACT($payload, '\$.transition'))";
@@ -400,16 +426,17 @@ function alarmmanager_report_list(string $kind, array $scope, array $filters): a
 			$sql                                  = "SELECT * FROM ((SELECT $cond_local FROM $base WHERE $where)"
 				. " UNION ALL (SELECT $cond_remote FROM (SELECT CONVERT(SHA2(CONCAT('remote:', h.poller_id, ':', {$stream_expr}), 256) USING ascii) COLLATE ascii_general_ci AS stream_key, NULL AS id, h.received_at, h.source, JSON_UNQUOTE(JSON_EXTRACT($payload, '\$.source_instance')) AS source_instance, h.device_id, h.poller_id AS collector_id, COALESCE(JSON_UNQUOTE(JSON_EXTRACT($payload, '\$.severity')), 'info') AS severity, COALESCE(JSON_UNQUOTE(JSON_EXTRACT($payload, '\$.summary')), 'Remote alert') AS `summary`, {$transition} AS transition, {$payload} AS payload, JSON_UNQUOTE(JSON_EXTRACT(h.definition, '\$.event_id')) AS event_id, {$stream_expr} AS alarm_key, JSON_UNQUOTE(JSON_EXTRACT($payload, '\$.episode_id')) AS episode_id, ROW_NUMBER() OVER (PARTITION BY h.poller_id, {$stream_expr} ORDER BY h.received_at DESC) AS seq, COALESCE(NULLIF(remote_poller.name, ''), CONCAT('Poller #', h.poller_id)) AS collector_name FROM plugin_alarmmanager_remote_history AS h LEFT JOIN poller AS remote_poller ON remote_poller.id = h.poller_id WHERE h.entity = 'event'$remote_gate AND h.received_at >= ? AND h.received_at < ?) AS e WHERE e.seq = 1 AND e.transition NOT IN ('recovered', 'clear') AND e.transition <> '' AND e.transition IS NOT NULL AND $remote_where)) AS report"
 				. ' ORDER BY report.updated_at DESC LIMIT 51 OFFSET ' . $offset;
+
+			if ($collector > 1) {
+				$params[] = $collector;
+			}
+			$params[] = $filters['from'];
+			$params[] = $filters['to'];
 		} else {
 			$sql = "SELECT $columns FROM $base WHERE $where";
 		}
 
-		if ($collector > 1) {
-			$params[] = $collector;
-		}
-		$params[] = $filters['from'];
-		$params[] = $filters['to'];
-		array_push($params, ...($routing_params ?? []), ...($remote_where_params ?? []));
+		array_push($params, ...($remote_where_params ?? []));
 	} else {
 		$sql = "SELECT $columns FROM $base WHERE $where";
 		$sql .= " ORDER BY $order DESC LIMIT 51 OFFSET $offset";
@@ -619,10 +646,19 @@ function alarmmanager_dashboard_card_data(string $card, array $scope, array $fil
 	if ($card === 'transitions') {
 		[$where, $params] = alarmmanager_report_where($scope, $filters);
 		$bucket           = alarmmanager_dashboard_bucket($filters['range']);
+		$events           = "SELECT e.received_at, e.transition FROM plugin_alarmmanager_events AS e WHERE $where";
+
+		// Count mirrored collector events as well, as the Events report lists them.
+		if (alarmmanager_report_includes_remote($filters)) {
+			[$remote, $remote_params]             = alarmmanager_report_remote_events($filters, false);
+			[$remote_where, $remote_where_params] = alarmmanager_report_where($scope, $filters, null, 'e.severity', 'dashboard', alarmmanager_report_remote_fields('dashboard'));
+			$events .= " UNION ALL SELECT e.received_at, e.transition FROM $remote WHERE $remote_where";
+			$params = array_merge($params, $remote_params, $remote_where_params);
+		}
 
 		return alarmmanager_report_rows("SELECT FLOOR(TIMESTAMPDIFF(SECOND, '1970-01-01 00:00:00', e.received_at) / $bucket) * $bucket AS bucket, e.transition AS label, COUNT(*) AS count
-			FROM plugin_alarmmanager_events AS e
-			WHERE $where
+			FROM ($events) AS e
+			WHERE e.transition IN ('raised', 'recovered', 'occurrence', 'updated', 'reminder')
 			GROUP BY bucket, e.transition
 			ORDER BY bucket
 			LIMIT 1205", $params);

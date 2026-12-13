@@ -368,6 +368,48 @@ final class IntropageTest extends AlarmManagerTestCase {
 		$this->assertStringEndsWith($more(4), $html);
 	}
 
+	/** Each transitions tile opens the Events report filtered to exactly the events it counts. */
+	public function testTransitionTilesLinkToTheirEvents(): void {
+		$filters = alarmmanager_report_filters(['range' => 3600, 'until' => 1700000000, 'source' => 'thold', 'device_id' => 42]);
+		$html    = alarmmanager_dashboard_card_body('transitions', [['bucket' => 0, 'label' => 'raised', 'count' => 3]], 0, $filters);
+
+		$this->assertSame(5, substr_count($html, '<a class="ccTile '));
+		$this->assertStringContainsString('<a class="ccTile ccTile--down alarmmanagerDashTileLink" href="/cacti/plugins/alarmmanager/alarmmanager.php?tab=events&amp;range=3600&amp;until=1700000000&amp;transition=raised&amp;severity=&amp;source=thold&amp;device_id=42&amp;collector_id=0&amp;query=&amp;job=delivery&amp;status=&amp;reason=&amp;endpoint_id=0&amp;event_id=0&amp;current=0&amp;acknowledged=&amp;page=1" title="List these events" style="color:inherit;text-decoration:none"><span class="ccTileValue">3</span><span class="ccTileLabel">raised</span></a>', $html);
+		$this->assertStringContainsString('transition=reminder', $html);
+		$this->assertStringNotContainsString('<a ', alarmmanager_dashboard_card_body('transitions', [], 0), 'Without filters the tiles stay plain.');
+		$this->assertStringNotContainsString('<a ', alarmmanager_dashboard_card_body('workers', [['role' => 'delivery', 'status' => 'running', 'pid' => 1, 'poller_id' => 1, 'age_seconds' => 1]], 0, $filters), 'Worker tiles have no list to open.');
+
+		self::installIntropage();
+		self::answer(['AS bucket' => [['bucket' => 0, 'label' => 'recovered', 'count' => 2]]]);
+		self::grant(1, true);
+		alarmmanager_intropage_update(['id' => 5, 'panel_id' => 'alarmmanager_fleet_transitions'], 1);
+		$this->assertStringContainsString('alarmmanager.php?tab=events&amp;range=86400&amp;until=', $GLOBALS['alarmmanager_test_intropage']['saved'][0][0]['data']);
+		$this->assertStringContainsString('&amp;transition=recovered&amp;', $GLOBALS['alarmmanager_test_intropage']['saved'][0][0]['data']);
+	}
+
+	/** The transitions card counts mirrored collector events too, as the Events report lists them. */
+	public function testTransitionCountsIncludeMirroredCollectorEvents(): void {
+		$admin = ['user_id' => 1, 'admin' => true, 'device_sql' => '1 = 1'];
+
+		self::answer(['AS bucket' => []]);
+		alarmmanager_dashboard_card_data('transitions', $admin, alarmmanager_report_filters(['range' => 3600, 'until' => 1700000000, 'source' => 'thold']));
+		[[$sql, $params]] = $GLOBALS['alarmmanager_test_queries'];
+		$this->assertStringContainsString('FROM plugin_alarmmanager_events AS e WHERE', $sql);
+		$this->assertStringContainsString('UNION ALL SELECT e.received_at, e.transition FROM (SELECT NULL AS id, h.received_at', $sql);
+		$this->assertStringNotContainsString('h.poller_id = ?', $sql);
+		$this->assertSame(['2023-11-14 21:13:20', '2023-11-14 22:13:20', 'thold', '2023-11-14 21:13:20', '2023-11-14 22:13:20', 'thold'], $params);
+
+		self::answer(['AS bucket' => []]);
+		alarmmanager_dashboard_card_data('transitions', $admin, alarmmanager_report_filters(['range' => 3600, 'until' => 1700000000, 'collector_id' => 3]));
+		[[$sql, $params]] = $GLOBALS['alarmmanager_test_queries'];
+		$this->assertStringContainsString("WHERE h.entity = 'event' AND h.poller_id = ? AND", $sql);
+		$this->assertSame(['2023-11-14 21:13:20', '2023-11-14 22:13:20', 3, 3, '2023-11-14 21:13:20', '2023-11-14 22:13:20', 3], $params);
+
+		self::answer(['AS bucket' => []]);
+		alarmmanager_dashboard_card_data('transitions', $admin, alarmmanager_report_filters(['range' => 3600, 'until' => 1700000000, 'collector_id' => 1]));
+		$this->assertStringNotContainsString('remote_history', $GLOBALS['alarmmanager_test_queries'][0][0], 'The local collector has no mirrored history.');
+	}
+
 	public function testUpdateRendersTheRowBudgetOfThePanelHeight(): void {
 		self::installIntropage();
 		self::answer(['e.source AS label' => array_map(static fn (int $i): array => ['label' => 'source' . $i, 'count' => 20 - $i], range(1, 10))]);
