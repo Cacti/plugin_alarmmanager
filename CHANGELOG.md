@@ -1,10 +1,10 @@
 ## ChangeLog
 
---- develop ---
+--- 1.0.2 ---
 
-* feature: Ship a palette stylesheet for each Cacti theme (cacti, carrot, classic, dark, deepness, emerald, hollyberry, linklight, midwinter, modern, paper-plane, paw, raspberry, sunrise) in `css/<theme>.css`, loaded after `dashboard.css` for the active theme; Deepness, Emerald, Linklight and Midwinter follow their own palette variables (and Midwinter and Linklight their light/dark color mode), and Sunrise and Emerald now get a dark palette instead of the light one
+* feature#48: Ship a palette stylesheet for each Cacti theme (cacti, carrot, classic, dark, deepness, emerald, hollyberry, linklight, midwinter, modern, paper-plane, paw, raspberry, sunrise) in `css/<theme>.css`, loaded after `dashboard.css` for the active theme; Deepness, Emerald, Linklight and Midwinter follow their own palette variables (and Midwinter and Linklight their light/dark color mode), and Sunrise and Emerald now get a dark palette instead of the light one
 * feature#46: Rename the "Alarm Manager Settings" console menu to "Alarm Manager" and title its administration pages "Alarm Manager Administration"
-* feature: Open the Events report from each tile of the "Transitions received" Intropage panel, filtered to the panel's window and that transition, and count mirrored remote-collector events in the transitions totals the way the Events report lists them
+* feature#47: Open the Events report from each tile of the "Transitions received" Intropage panel, filtered to the panel's window and that transition, and count mirrored remote-collector events in the transitions totals the way the Events report lists them
 
 --- 1.0.1 ---
 
