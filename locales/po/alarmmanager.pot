@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 1.0.1\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-12 17:58-0500\n"
+"POT-Creation-Date: 2026-12-13 04:10+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Alarm Manager Developers <https://github.com/bmfmancini/plugin_alarmmanager>\n"
 "Language-Team: Alarm Manager Developers <https://github.com/bmfmancini/plugin_alarmmanager>\n"
@@ -689,7 +689,7 @@ msgid "Retries"
 msgstr ""
 
 #: includes/admin_view.php:573 includes/admin_view.php:592
-#: includes/web_view.php:181
+#: includes/web_view.php:184
 msgid "Status"
 msgstr ""
 
@@ -783,7 +783,7 @@ msgstr ""
 msgid "%s, poller %d, PID %d, heartbeat %ds ago"
 msgstr ""
 
-#: includes/dashboard_cards.php:253 includes/web_view.php:270
+#: includes/dashboard_cards.php:253 includes/web_view.php:273
 msgid "No matching records."
 msgstr ""
 
@@ -801,7 +801,7 @@ msgid "Delivery"
 msgstr ""
 
 #: includes/dashboard_cards.php:264 includes/reports.php:570
-#: includes/web_view.php:264
+#: includes/web_view.php:267
 msgid "Processing"
 msgstr ""
 
@@ -1044,7 +1044,7 @@ msgstr ""
 msgid "Alarm summary"
 msgstr ""
 
-#: includes/routing.php:121 includes/web_view.php:161
+#: includes/routing.php:121 includes/web_view.php:164
 msgid "Severity"
 msgstr ""
 
@@ -1064,181 +1064,181 @@ msgstr ""
 msgid "Statistics could not be rendered."
 msgstr ""
 
-#: includes/web_view.php:129 setup.php:136 setup.php:264 setup.php:270
+#: includes/web_view.php:132 setup.php:136 setup.php:264 setup.php:270
 #: setup.php:278 setup.php:294 setup.php:295
 msgid "Alarm Manager"
 msgstr ""
 
-#: includes/web_view.php:136
+#: includes/web_view.php:139
 msgid "Alarm Manager pages"
 msgstr ""
 
-#: includes/web_view.php:149 includes/web_view.php:152
+#: includes/web_view.php:152 includes/web_view.php:155
 msgid "Alarm statistics"
 msgstr ""
 
-#: includes/web_view.php:149
+#: includes/web_view.php:152
 msgid "Filters"
 msgstr ""
 
-#: includes/web_view.php:152
+#: includes/web_view.php:155
 msgid "Time range"
 msgstr ""
 
-#: includes/web_view.php:158
+#: includes/web_view.php:161
 msgid "Off"
 msgstr ""
 
-#: includes/web_view.php:158
+#: includes/web_view.php:161
 msgid "Refresh"
 msgstr ""
 
-#: includes/web_view.php:160
+#: includes/web_view.php:163
 msgid "Advanced filter JSON"
 msgstr ""
 
-#: includes/web_view.php:160
+#: includes/web_view.php:163
 msgid "Filter document"
 msgstr ""
 
-#: includes/web_view.php:160
+#: includes/web_view.php:163
 msgid "Quick filters"
 msgstr ""
 
-#: includes/web_view.php:160
+#: includes/web_view.php:163
 msgid "Search conditions"
 msgstr ""
 
-#: includes/web_view.php:161 includes/web_view.php:181
+#: includes/web_view.php:164 includes/web_view.php:184
 msgid "All"
 msgstr ""
 
-#: includes/web_view.php:161
+#: includes/web_view.php:164
 msgid "Source"
 msgstr ""
 
-#: includes/web_view.php:168
+#: includes/web_view.php:171
 msgid "Device ID"
 msgstr ""
 
-#: includes/web_view.php:171
+#: includes/web_view.php:174
 msgid "Status type"
 msgstr ""
 
-#: includes/web_view.php:190
+#: includes/web_view.php:193
 msgid "event_id"
 msgstr ""
 
-#: includes/web_view.php:195
+#: includes/web_view.php:198
 msgid "Collector ID"
 msgstr ""
 
-#: includes/web_view.php:195
+#: includes/web_view.php:198
 msgid "Local and mirrored collectors"
 msgstr ""
 
-#: includes/web_view.php:198
+#: includes/web_view.php:201
 msgid "mirrored"
 msgstr ""
 
-#: includes/web_view.php:203
+#: includes/web_view.php:206
 msgid "Mirrored events carry no Record ID and no detail view."
 msgstr ""
 
-#: includes/web_view.php:205
+#: includes/web_view.php:208
 msgid "Mirrored collector events are always included here unless you narrow by a specific remote Collector ID."
 msgstr ""
 
-#: includes/web_view.php:211
+#: includes/web_view.php:214
 msgid "Apply"
 msgstr ""
 
-#: includes/web_view.php:211
+#: includes/web_view.php:214
 msgid "Reset"
 msgstr ""
 
-#: includes/web_view.php:213
+#: includes/web_view.php:216
 msgid "Historical window uses UTC. Current conditions and queues ignore the time window."
 msgstr ""
 
-#: includes/web_view.php:235
+#: includes/web_view.php:238
 msgid "Loading statistics…"
 msgstr ""
 
-#: includes/web_view.php:248
+#: includes/web_view.php:251
 msgid "Collapse"
 msgstr ""
 
-#: includes/web_view.php:261
+#: includes/web_view.php:264
 msgid "Integration results"
 msgstr ""
 
-#: includes/web_view.php:262
+#: includes/web_view.php:265
 msgid "Delivery attempts"
 msgstr ""
 
-#: includes/web_view.php:263
+#: includes/web_view.php:266
 msgid "Routing decisions"
 msgstr ""
 
-#: includes/web_view.php:265
+#: includes/web_view.php:268
 msgid "conditions"
 msgstr ""
 
-#: includes/web_view.php:290
+#: includes/web_view.php:293
 msgid "Integration status"
 msgstr ""
 
-#: includes/web_view.php:291
+#: includes/web_view.php:294
 msgid "Collector Name"
 msgstr ""
 
-#: includes/web_view.php:292
+#: includes/web_view.php:295
 msgid "Attempts in current retry cycle"
 msgstr ""
 
-#: includes/web_view.php:298
+#: includes/web_view.php:301
 msgid "Action"
 msgstr ""
 
-#: includes/web_view.php:314
+#: includes/web_view.php:317
 msgid "Display"
 msgstr ""
 
-#: includes/web_view.php:349
+#: includes/web_view.php:352
 msgid "Latest 100 records for this event."
 msgstr ""
 
-#: includes/web_view.php:354
+#: includes/web_view.php:357
 msgid "Showing at most 50 records per page."
 msgstr ""
 
-#: includes/web_view.php:355
+#: includes/web_view.php:358
 msgid "Pages"
 msgstr ""
 
-#: includes/web_view.php:358
+#: includes/web_view.php:361
 msgid "Previous"
 msgstr ""
 
-#: includes/web_view.php:361
+#: includes/web_view.php:364
 #, php-format
 msgid "Page %d"
 msgstr ""
 
-#: includes/web_view.php:364
+#: includes/web_view.php:367
 msgid "Next"
 msgstr ""
 
-#: includes/web_view.php:371
+#: includes/web_view.php:374
 msgid "Selected event details"
 msgstr ""
 
-#: includes/web_view.php:378
+#: includes/web_view.php:381
 msgid "Show metadata"
 msgstr ""
 
-#: includes/web_view.php:400
+#: includes/web_view.php:403
 msgid "Confirm replay may repeat an external effect"
 msgstr ""
 
