@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-11 20:56-0500\n"
+"POT-Creation-Date: 2026-12-12 17:58-0500\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Serbian <developers@cacti.net>\n"
@@ -454,7 +454,7 @@ msgstr "Порука"
 msgid "Next try"
 msgstr "Следећи покушај"
 
-#: includes/admin_view.php:441 includes/reports.php:458
+#: includes/admin_view.php:441 includes/reports.php:485
 msgid "Queued"
 msgstr "У реду чекања"
 
@@ -769,46 +769,50 @@ msgstr "Сачувани акредитиви су шифровани и ник�
 msgid "+%d more"
 msgstr ""
 
-#: includes/dashboard_cards.php:188
+#: includes/dashboard_cards.php:231
+msgid "List these events"
+msgstr ""
+
+#: includes/dashboard_cards.php:238
 #, fuzzy
 #| msgid "Processing Workers"
 msgid "No recent workers."
 msgstr "Радни процеси обраде"
 
-#: includes/dashboard_cards.php:192
+#: includes/dashboard_cards.php:242
 #, php-format
 msgid "%s, poller %d, PID %d, heartbeat %ds ago"
 msgstr ""
 
-#: includes/dashboard_cards.php:203 includes/web_view.php:270
+#: includes/dashboard_cards.php:253 includes/web_view.php:270
 msgid "No matching records."
 msgstr "Нема одговарајућих записа."
 
-#: includes/dashboard_cards.php:207
+#: includes/dashboard_cards.php:257
 msgid "No attempts in this window."
 msgstr ""
 
-#: includes/dashboard_cards.php:211
+#: includes/dashboard_cards.php:261
 #, php-format
 msgid "%d/%d ok, %d ms"
 msgstr ""
 
-#: includes/dashboard_cards.php:214
+#: includes/dashboard_cards.php:264
 #, fuzzy
 #| msgid "Delivered"
 msgid "Delivery"
 msgstr "Испоручено"
 
-#: includes/dashboard_cards.php:214 includes/reports.php:543
+#: includes/dashboard_cards.php:264 includes/reports.php:570
 #: includes/web_view.php:264
 msgid "Processing"
 msgstr "Обрада"
 
-#: includes/dashboard_cards.php:215
+#: includes/dashboard_cards.php:265
 msgid "Queues are empty."
 msgstr ""
 
-#: includes/dashboard_cards.php:219
+#: includes/dashboard_cards.php:269
 #, php-format
 msgid "%d, oldest %ds"
 msgstr ""
@@ -907,7 +911,7 @@ msgstr ""
 msgid "Worker health is shown to Alarm Manager administrators only."
 msgstr ""
 
-#: includes/intropage.php:281
+#: includes/intropage.php:282
 msgid "Statistics unavailable."
 msgstr ""
 
@@ -919,97 +923,97 @@ msgstr "Покрените сервис Менаџера аларма на ов�
 msgid "Daemon settings could not be saved. Check the Cacti cache directory permissions."
 msgstr "Подешавања демона нису могла бити сачувана. Проверите дозволе Cacti кеш директоријума."
 
-#: includes/reports.php:430
+#: includes/reports.php:457
 msgid "Remote history"
 msgstr "Удаљена историја"
 
-#: includes/reports.php:459
+#: includes/reports.php:486
 msgid "Test send"
 msgstr "Пробно слање"
 
-#: includes/reports.php:460
+#: includes/reports.php:487
 msgid "No matching rule"
 msgstr "Нема одговарајућег правила"
 
-#: includes/reports.php:461
+#: includes/reports.php:488
 msgid "Destination disabled"
 msgstr "Одредиште онемогућено"
 
-#: includes/reports.php:462
+#: includes/reports.php:489
 msgid "Suppressed by source"
 msgstr "Потиснуто од стране извора"
 
-#: includes/reports.php:463
+#: includes/reports.php:490
 msgid "Maintenance window"
 msgstr "Прозор одржавања"
 
-#: includes/reports.php:464
+#: includes/reports.php:491
 msgid "Acknowledged"
 msgstr "Потврђено"
 
-#: includes/reports.php:465
+#: includes/reports.php:492
 msgid "Cooldown"
 msgstr "Време хлађења"
 
-#: includes/reports.php:466
+#: includes/reports.php:493
 msgid "Duplicate"
 msgstr "Дуплирај"
 
-#: includes/reports.php:467
+#: includes/reports.php:494
 msgid "Already routed"
 msgstr "Већ усмерено"
 
-#: includes/reports.php:468
+#: includes/reports.php:495
 msgid "Out of order"
 msgstr "Ван редоследа"
 
-#: includes/reports.php:469
+#: includes/reports.php:496
 msgid "Ignored episode"
 msgstr "Занемарена епизода"
 
-#: includes/reports.php:470
+#: includes/reports.php:497
 msgid "History only"
 msgstr "Само историја"
 
-#: includes/reports.php:518
+#: includes/reports.php:545
 #, php-format
 msgid "Deleted destination #%d"
 msgstr "Обрисано одредиште #%d"
 
-#: includes/reports.php:519
+#: includes/reports.php:546
 #, php-format
 msgid "%d destinations"
 msgstr "%d одредишта"
 
-#: includes/reports.php:531
+#: includes/reports.php:558
 msgid "Delivered"
 msgstr "Испоручено"
 
-#: includes/reports.php:531
+#: includes/reports.php:558
 msgid "Failed"
 msgstr "Неуспешно"
 
-#: includes/reports.php:531
+#: includes/reports.php:558
 msgid "Pending"
 msgstr "На чекању"
 
-#: includes/reports.php:531
+#: includes/reports.php:558
 msgid "Sending"
 msgstr "Слање"
 
-#: includes/reports.php:541
+#: includes/reports.php:568
 msgid "Processing failed"
 msgstr "Обрада није успела"
 
-#: includes/reports.php:542
+#: includes/reports.php:569
 msgid "Pending processing"
 msgstr "Обрада на чекању"
 
-#: includes/reports.php:544
+#: includes/reports.php:571
 msgid "No matching integration"
 msgstr "Нема одговарајуће интеграције"
 
-#: includes/reports.php:544
+#: includes/reports.php:571
 msgid "Suppressed"
 msgstr "Потиснуто"
 
@@ -1073,8 +1077,8 @@ msgstr "Извештај није доступан или је приступ о
 msgid "Statistics could not be rendered."
 msgstr "Статистика није могла бити приказана."
 
-#: includes/web_view.php:129 setup.php:136 setup.php:278 setup.php:294
-#: setup.php:295
+#: includes/web_view.php:129 setup.php:136 setup.php:264 setup.php:270
+#: setup.php:278 setup.php:294 setup.php:295
 msgid "Alarm Manager"
 msgstr "Менаџер аларма"
 
@@ -1255,7 +1259,7 @@ msgstr "Потврдите да поновно извршавање може п�
 msgid "Alarm Manager View"
 msgstr "Преглед менаџера аларма"
 
-#: setup.php:106
+#: setup.php:106 setup.php:276
 msgid "Alarm Manager Administration"
 msgstr "Администрација менаџера аларма"
 
@@ -1364,6 +1368,5 @@ msgstr "Број радних процеса демона који испору�
 msgid "Import/Export"
 msgstr "Увоз/Извоз"
 
-#: setup.php:264 setup.php:270 setup.php:276
-msgid "Alarm Manager Settings"
-msgstr "Подешавања менаџера аларма"
+#~ msgid "Alarm Manager Settings"
+#~ msgstr "Подешавања менаџера аларма"
