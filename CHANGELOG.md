@@ -3,6 +3,7 @@
 --- develop ---
 
 * issue: Load the dashboard statistics on the first visit from another Cacti page; Cacti runs the page's scripts before it updates the address, so the relative data request went to `/cacti/alarmmanager.php` and failed until the tab was clicked again or the page refreshed
+* feature: Ship a palette stylesheet for each Cacti theme (cacti, carrot, classic, dark, deepness, emerald, hollyberry, linklight, midwinter, modern, paper-plane, paw, raspberry, sunrise) in `css/<theme>.css`, loaded after `dashboard.css` for the active theme; Deepness, Emerald, Linklight and Midwinter follow their own palette variables (and Midwinter and Linklight their light/dark color mode), and Sunrise and Emerald now get a dark palette instead of the light one
 * feature#46: Rename the "Alarm Manager Settings" console menu to "Alarm Manager" and title its administration pages "Alarm Manager Administration"
 * feature: Open the Events report from each tile of the "Transitions received" Intropage panel, filtered to the panel's window and that transition, and count mirrored remote-collector events in the transitions totals the way the Events report lists them
 

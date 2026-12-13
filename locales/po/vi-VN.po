@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-11 20:56-0500\n"
+"POT-Creation-Date: 2026-12-12 17:58-0500\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Vietnamese <https://translate.cacti.net/projects/cacti/core/vi/>\n"
@@ -454,7 +454,7 @@ msgstr "Tin nhắn"
 msgid "Next try"
 msgstr "Lần thử tiếp theo"
 
-#: includes/admin_view.php:441 includes/reports.php:458
+#: includes/admin_view.php:441 includes/reports.php:485
 msgid "Queued"
 msgstr "Đang xếp hàng"
 
@@ -769,46 +769,50 @@ msgstr "Thông tin xác thực đã lưu được mã hóa và không bao giờ 
 msgid "+%d more"
 msgstr ""
 
-#: includes/dashboard_cards.php:188
+#: includes/dashboard_cards.php:231
+msgid "List these events"
+msgstr ""
+
+#: includes/dashboard_cards.php:238
 #, fuzzy
 #| msgid "Processing Workers"
 msgid "No recent workers."
 msgstr "Worker xử lý"
 
-#: includes/dashboard_cards.php:192
+#: includes/dashboard_cards.php:242
 #, php-format
 msgid "%s, poller %d, PID %d, heartbeat %ds ago"
 msgstr ""
 
-#: includes/dashboard_cards.php:203 includes/web_view.php:270
+#: includes/dashboard_cards.php:253 includes/web_view.php:270
 msgid "No matching records."
 msgstr "Không có bản ghi nào phù hợp."
 
-#: includes/dashboard_cards.php:207
+#: includes/dashboard_cards.php:257
 msgid "No attempts in this window."
 msgstr ""
 
-#: includes/dashboard_cards.php:211
+#: includes/dashboard_cards.php:261
 #, php-format
 msgid "%d/%d ok, %d ms"
 msgstr ""
 
-#: includes/dashboard_cards.php:214
+#: includes/dashboard_cards.php:264
 #, fuzzy
 #| msgid "Delivered"
 msgid "Delivery"
 msgstr "Đã gửi"
 
-#: includes/dashboard_cards.php:214 includes/reports.php:543
+#: includes/dashboard_cards.php:264 includes/reports.php:570
 #: includes/web_view.php:264
 msgid "Processing"
 msgstr "Đang xử lý"
 
-#: includes/dashboard_cards.php:215
+#: includes/dashboard_cards.php:265
 msgid "Queues are empty."
 msgstr ""
 
-#: includes/dashboard_cards.php:219
+#: includes/dashboard_cards.php:269
 #, php-format
 msgid "%d, oldest %ds"
 msgstr ""
@@ -907,7 +911,7 @@ msgstr ""
 msgid "Worker health is shown to Alarm Manager administrators only."
 msgstr ""
 
-#: includes/intropage.php:281
+#: includes/intropage.php:282
 msgid "Statistics unavailable."
 msgstr ""
 
@@ -919,97 +923,97 @@ msgstr "Hãy khởi động dịch vụ Trình quản lý cảnh báo trên bộ
 msgid "Daemon settings could not be saved. Check the Cacti cache directory permissions."
 msgstr "Không thể lưu cài đặt daemon. Hãy kiểm tra quyền truy cập thư mục bộ đệm của Cacti."
 
-#: includes/reports.php:430
+#: includes/reports.php:457
 msgid "Remote history"
 msgstr "Lịch sử từ xa"
 
-#: includes/reports.php:459
+#: includes/reports.php:486
 msgid "Test send"
 msgstr "Gửi thử nghiệm"
 
-#: includes/reports.php:460
+#: includes/reports.php:487
 msgid "No matching rule"
 msgstr "Không có quy tắc nào phù hợp"
 
-#: includes/reports.php:461
+#: includes/reports.php:488
 msgid "Destination disabled"
 msgstr "Đích gửi đã tắt"
 
-#: includes/reports.php:462
+#: includes/reports.php:489
 msgid "Suppressed by source"
 msgstr "Bị chặn bởi nguồn"
 
-#: includes/reports.php:463
+#: includes/reports.php:490
 msgid "Maintenance window"
 msgstr "Khung thời gian bảo trì"
 
-#: includes/reports.php:464
+#: includes/reports.php:491
 msgid "Acknowledged"
 msgstr "Đã xác nhận"
 
-#: includes/reports.php:465
+#: includes/reports.php:492
 msgid "Cooldown"
 msgstr "Thời gian chờ"
 
-#: includes/reports.php:466
+#: includes/reports.php:493
 msgid "Duplicate"
 msgstr "Bản sao"
 
-#: includes/reports.php:467
+#: includes/reports.php:494
 msgid "Already routed"
 msgstr "Đã định tuyến"
 
-#: includes/reports.php:468
+#: includes/reports.php:495
 msgid "Out of order"
 msgstr "Sai thứ tự"
 
-#: includes/reports.php:469
+#: includes/reports.php:496
 msgid "Ignored episode"
 msgstr "Đợt sự kiện bị bỏ qua"
 
-#: includes/reports.php:470
+#: includes/reports.php:497
 msgid "History only"
 msgstr "Chỉ lưu lịch sử"
 
-#: includes/reports.php:518
+#: includes/reports.php:545
 #, php-format
 msgid "Deleted destination #%d"
 msgstr "Đã xóa đích gửi #%d"
 
-#: includes/reports.php:519
+#: includes/reports.php:546
 #, php-format
 msgid "%d destinations"
 msgstr "%d đích gửi"
 
-#: includes/reports.php:531
+#: includes/reports.php:558
 msgid "Delivered"
 msgstr "Đã gửi"
 
-#: includes/reports.php:531
+#: includes/reports.php:558
 msgid "Failed"
 msgstr "Thất bại"
 
-#: includes/reports.php:531
+#: includes/reports.php:558
 msgid "Pending"
 msgstr "Đang chờ xử lý"
 
-#: includes/reports.php:531
+#: includes/reports.php:558
 msgid "Sending"
 msgstr "Đang gửi"
 
-#: includes/reports.php:541
+#: includes/reports.php:568
 msgid "Processing failed"
 msgstr "Xử lý thất bại"
 
-#: includes/reports.php:542
+#: includes/reports.php:569
 msgid "Pending processing"
 msgstr "Đang chờ xử lý"
 
-#: includes/reports.php:544
+#: includes/reports.php:571
 msgid "No matching integration"
 msgstr "Không có tích hợp nào phù hợp"
 
-#: includes/reports.php:544
+#: includes/reports.php:571
 msgid "Suppressed"
 msgstr "Đã chặn"
 
@@ -1073,8 +1077,8 @@ msgstr "Báo cáo không khả dụng hoặc bị từ chối quyền."
 msgid "Statistics could not be rendered."
 msgstr "Không thể hiển thị thống kê."
 
-#: includes/web_view.php:129 setup.php:136 setup.php:278 setup.php:294
-#: setup.php:295
+#: includes/web_view.php:129 setup.php:136 setup.php:264 setup.php:270
+#: setup.php:278 setup.php:294 setup.php:295
 msgid "Alarm Manager"
 msgstr "Trình quản lý báo động"
 
@@ -1255,7 +1259,7 @@ msgstr "Xác nhận việc chạy lại có thể lặp lại tác động bên 
 msgid "Alarm Manager View"
 msgstr "Xem Trình quản lý cảnh báo"
 
-#: setup.php:106
+#: setup.php:106 setup.php:276
 msgid "Alarm Manager Administration"
 msgstr "Quản trị Trình quản lý cảnh báo"
 
@@ -1364,6 +1368,5 @@ msgstr "Số lượng worker daemon thực hiện gửi thông báo."
 msgid "Import/Export"
 msgstr "Nhập vào/Xuất ra"
 
-#: setup.php:264 setup.php:270 setup.php:276
-msgid "Alarm Manager Settings"
-msgstr "Cài đặt Trình quản lý cảnh báo"
+#~ msgid "Alarm Manager Settings"
+#~ msgstr "Cài đặt Trình quản lý cảnh báo"
