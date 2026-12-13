@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-11 20:56-0500\n"
+"POT-Creation-Date: 2026-12-12 17:58-0500\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Polish <https://translate.cacti.net/projects/cacti/core/pl/>\n"
@@ -454,7 +454,7 @@ msgstr "Wiadomość"
 msgid "Next try"
 msgstr "Następna próba"
 
-#: includes/admin_view.php:441 includes/reports.php:458
+#: includes/admin_view.php:441 includes/reports.php:485
 msgid "Queued"
 msgstr "W kolejce"
 
@@ -769,46 +769,50 @@ msgstr "Zapisane poświadczenia są zaszyfrowane i nigdy nie są wyświetlane. N
 msgid "+%d more"
 msgstr ""
 
-#: includes/dashboard_cards.php:188
+#: includes/dashboard_cards.php:231
+msgid "List these events"
+msgstr ""
+
+#: includes/dashboard_cards.php:238
 #, fuzzy
 #| msgid "Processing Workers"
 msgid "No recent workers."
 msgstr "Procesy robocze przetwarzania"
 
-#: includes/dashboard_cards.php:192
+#: includes/dashboard_cards.php:242
 #, php-format
 msgid "%s, poller %d, PID %d, heartbeat %ds ago"
 msgstr ""
 
-#: includes/dashboard_cards.php:203 includes/web_view.php:270
+#: includes/dashboard_cards.php:253 includes/web_view.php:270
 msgid "No matching records."
 msgstr "Brak pasujących rekordów."
 
-#: includes/dashboard_cards.php:207
+#: includes/dashboard_cards.php:257
 msgid "No attempts in this window."
 msgstr ""
 
-#: includes/dashboard_cards.php:211
+#: includes/dashboard_cards.php:261
 #, php-format
 msgid "%d/%d ok, %d ms"
 msgstr ""
 
-#: includes/dashboard_cards.php:214
+#: includes/dashboard_cards.php:264
 #, fuzzy
 #| msgid "Delivered"
 msgid "Delivery"
 msgstr "Dostarczono"
 
-#: includes/dashboard_cards.php:214 includes/reports.php:543
+#: includes/dashboard_cards.php:264 includes/reports.php:570
 #: includes/web_view.php:264
 msgid "Processing"
 msgstr "Przetwarzanie"
 
-#: includes/dashboard_cards.php:215
+#: includes/dashboard_cards.php:265
 msgid "Queues are empty."
 msgstr ""
 
-#: includes/dashboard_cards.php:219
+#: includes/dashboard_cards.php:269
 #, php-format
 msgid "%d, oldest %ds"
 msgstr ""
@@ -907,7 +911,7 @@ msgstr ""
 msgid "Worker health is shown to Alarm Manager administrators only."
 msgstr ""
 
-#: includes/intropage.php:281
+#: includes/intropage.php:282
 msgid "Statistics unavailable."
 msgstr ""
 
@@ -919,97 +923,97 @@ msgstr "Uruchom usługę Menedżera alarmów na tym kolektorze przed włączenie
 msgid "Daemon settings could not be saved. Check the Cacti cache directory permissions."
 msgstr "Nie można zapisać ustawień demona. Sprawdź uprawnienia katalogu pamięci podręcznej Cacti."
 
-#: includes/reports.php:430
+#: includes/reports.php:457
 msgid "Remote history"
 msgstr "Zdalna historia"
 
-#: includes/reports.php:459
+#: includes/reports.php:486
 msgid "Test send"
 msgstr "Test wysyłki"
 
-#: includes/reports.php:460
+#: includes/reports.php:487
 msgid "No matching rule"
 msgstr "Brak pasującej reguły"
 
-#: includes/reports.php:461
+#: includes/reports.php:488
 msgid "Destination disabled"
 msgstr "Miejsce docelowe wyłączone"
 
-#: includes/reports.php:462
+#: includes/reports.php:489
 msgid "Suppressed by source"
 msgstr "Wyciszony przez źródło"
 
-#: includes/reports.php:463
+#: includes/reports.php:490
 msgid "Maintenance window"
 msgstr "Okno serwisowe"
 
-#: includes/reports.php:464
+#: includes/reports.php:491
 msgid "Acknowledged"
 msgstr "Potwierdzony"
 
-#: includes/reports.php:465
+#: includes/reports.php:492
 msgid "Cooldown"
 msgstr "Okres wyciszenia"
 
-#: includes/reports.php:466
+#: includes/reports.php:493
 msgid "Duplicate"
 msgstr "Duplikuj"
 
-#: includes/reports.php:467
+#: includes/reports.php:494
 msgid "Already routed"
 msgstr "Już przekierowany"
 
-#: includes/reports.php:468
+#: includes/reports.php:495
 msgid "Out of order"
 msgstr "Poza kolejnością"
 
-#: includes/reports.php:469
+#: includes/reports.php:496
 msgid "Ignored episode"
 msgstr "Zignorowany epizod"
 
-#: includes/reports.php:470
+#: includes/reports.php:497
 msgid "History only"
 msgstr "Tylko historia"
 
-#: includes/reports.php:518
+#: includes/reports.php:545
 #, php-format
 msgid "Deleted destination #%d"
 msgstr "Usunięto miejsce docelowe #%d"
 
-#: includes/reports.php:519
+#: includes/reports.php:546
 #, php-format
 msgid "%d destinations"
 msgstr "%d miejsc docelowych"
 
-#: includes/reports.php:531
+#: includes/reports.php:558
 msgid "Delivered"
 msgstr "Dostarczono"
 
-#: includes/reports.php:531
+#: includes/reports.php:558
 msgid "Failed"
 msgstr "Błąd"
 
-#: includes/reports.php:531
+#: includes/reports.php:558
 msgid "Pending"
 msgstr "Oczekujące"
 
-#: includes/reports.php:531
+#: includes/reports.php:558
 msgid "Sending"
 msgstr "Wysyłanie"
 
-#: includes/reports.php:541
+#: includes/reports.php:568
 msgid "Processing failed"
 msgstr "Przetwarzanie nie powiodło się"
 
-#: includes/reports.php:542
+#: includes/reports.php:569
 msgid "Pending processing"
 msgstr "Oczekujące przetwarzanie"
 
-#: includes/reports.php:544
+#: includes/reports.php:571
 msgid "No matching integration"
 msgstr "Brak pasującej integracji"
 
-#: includes/reports.php:544
+#: includes/reports.php:571
 msgid "Suppressed"
 msgstr "Wyciszony"
 
@@ -1073,8 +1077,8 @@ msgstr "Raport jest niedostępny lub odmówiono uprawnień."
 msgid "Statistics could not be rendered."
 msgstr "Nie można wyrenderować statystyk."
 
-#: includes/web_view.php:129 setup.php:136 setup.php:278 setup.php:294
-#: setup.php:295
+#: includes/web_view.php:129 setup.php:136 setup.php:264 setup.php:270
+#: setup.php:278 setup.php:294 setup.php:295
 msgid "Alarm Manager"
 msgstr "Menedżer alarmów"
 
@@ -1255,7 +1259,7 @@ msgstr "Potwierdź, że ponowne wykonanie może powtórzyć efekt zewnętrzny"
 msgid "Alarm Manager View"
 msgstr "Widok Menedżera alarmów"
 
-#: setup.php:106
+#: setup.php:106 setup.php:276
 msgid "Alarm Manager Administration"
 msgstr "Administracja Menedżera alarmów"
 
@@ -1364,6 +1368,5 @@ msgstr "Liczba procesów roboczych demona dostarczających powiadomienia."
 msgid "Import/Export"
 msgstr "Import / Eksport"
 
-#: setup.php:264 setup.php:270 setup.php:276
-msgid "Alarm Manager Settings"
-msgstr "Ustawienia Menedżera alarmów"
+#~ msgid "Alarm Manager Settings"
+#~ msgstr "Ustawienia Menedżera alarmów"
