@@ -123,7 +123,10 @@ function alarmmanager_dashboard_response(array $scope): void {
 	}
 }
 function alarmmanager_web_open(array $scope, string $tab, bool $show_title = true): void {
-	print '<main id="alarmmanager_app" data-theme="' . html_escape((string) get_selected_theme()) . '">';
+	global $config;
+
+	// Cacti's AJAX page loader runs this page's scripts before pushState, so dashboard.js needs an absolute data URL.
+	print '<main id="alarmmanager_app" data-theme="' . html_escape((string) get_selected_theme()) . '" data-url="' . html_escape($config['url_path'] . 'plugins/alarmmanager/alarmmanager.php') . '">';
 
 	if ($show_title) {
 		print '<h1>' . __esc('Alarm Manager', 'alarmmanager') . '</h1>';
