@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-12 17:58-0500\n"
+"POT-Creation-Date: 2026-12-13 18:05-0500\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Serbian <developers@cacti.net>\n"
@@ -688,7 +688,7 @@ msgid "Retries"
 msgstr "Поновни покушаји"
 
 #: includes/admin_view.php:573 includes/admin_view.php:592
-#: includes/web_view.php:181
+#: includes/web_view.php:189
 msgid "Status"
 msgstr "Статус"
 
@@ -784,7 +784,7 @@ msgstr "Радни процеси обраде"
 msgid "%s, poller %d, PID %d, heartbeat %ds ago"
 msgstr ""
 
-#: includes/dashboard_cards.php:253 includes/web_view.php:270
+#: includes/dashboard_cards.php:253 includes/web_view.php:278
 msgid "No matching records."
 msgstr "Нема одговарајућих записа."
 
@@ -804,7 +804,7 @@ msgid "Delivery"
 msgstr "Испоручено"
 
 #: includes/dashboard_cards.php:264 includes/reports.php:570
-#: includes/web_view.php:264
+#: includes/web_view.php:272
 msgid "Processing"
 msgstr "Обрада"
 
@@ -1057,7 +1057,7 @@ msgstr "Извор аларма"
 msgid "Alarm summary"
 msgstr "Резиме аларма"
 
-#: includes/routing.php:121 includes/web_view.php:161
+#: includes/routing.php:121 includes/web_view.php:169
 msgid "Severity"
 msgstr "Озбиљност"
 
@@ -1069,189 +1069,189 @@ msgstr "Уређај"
 msgid "Device tag"
 msgstr "Ознака уређаја"
 
-#: includes/web_view.php:93
+#: includes/web_view.php:101
 msgid "Report unavailable or permission denied."
 msgstr "Извештај није доступан или је приступ одбијен."
 
-#: includes/web_view.php:119
+#: includes/web_view.php:127
 msgid "Statistics could not be rendered."
 msgstr "Статистика није могла бити приказана."
 
-#: includes/web_view.php:129 setup.php:136 setup.php:264 setup.php:270
+#: includes/web_view.php:137 setup.php:136 setup.php:264 setup.php:270
 #: setup.php:278 setup.php:294 setup.php:295
 msgid "Alarm Manager"
 msgstr "Менаџер аларма"
 
-#: includes/web_view.php:136
+#: includes/web_view.php:144
 msgid "Alarm Manager pages"
 msgstr "Странице менаџера аларма"
 
-#: includes/web_view.php:149 includes/web_view.php:152
+#: includes/web_view.php:157 includes/web_view.php:160
 msgid "Alarm statistics"
 msgstr "Статистика аларма"
 
-#: includes/web_view.php:149
+#: includes/web_view.php:157
 msgid "Filters"
 msgstr "Филтери"
 
-#: includes/web_view.php:152
+#: includes/web_view.php:160
 msgid "Time range"
 msgstr "Временски опсег"
 
-#: includes/web_view.php:158
+#: includes/web_view.php:166
 msgid "Off"
 msgstr "Искључено"
 
-#: includes/web_view.php:158
+#: includes/web_view.php:166
 msgid "Refresh"
 msgstr "Освежи"
 
-#: includes/web_view.php:160
+#: includes/web_view.php:168
 msgid "Advanced filter JSON"
 msgstr "Напредни JSON филтер"
 
-#: includes/web_view.php:160
+#: includes/web_view.php:168
 msgid "Filter document"
 msgstr "Документ филтера"
 
-#: includes/web_view.php:160
+#: includes/web_view.php:168
 msgid "Quick filters"
 msgstr "Брзи филтери"
 
-#: includes/web_view.php:160
+#: includes/web_view.php:168
 msgid "Search conditions"
 msgstr "Услови претраге"
 
-#: includes/web_view.php:161 includes/web_view.php:181
+#: includes/web_view.php:169 includes/web_view.php:189
 msgid "All"
 msgstr "Све"
 
-#: includes/web_view.php:161
+#: includes/web_view.php:169
 msgid "Source"
 msgstr "Извор"
 
-#: includes/web_view.php:168
+#: includes/web_view.php:176
 msgid "Device ID"
 msgstr "ID уређаја"
 
-#: includes/web_view.php:171
+#: includes/web_view.php:179
 msgid "Status type"
 msgstr "Тип статуса"
 
-#: includes/web_view.php:190
+#: includes/web_view.php:198
 msgid "event_id"
 msgstr "event_id"
 
-#: includes/web_view.php:195
+#: includes/web_view.php:203
 msgid "Collector ID"
 msgstr "ID колектора"
 
-#: includes/web_view.php:195
+#: includes/web_view.php:203
 msgid "Local and mirrored collectors"
 msgstr "Локални и огледални колектори"
 
-#: includes/web_view.php:198
+#: includes/web_view.php:206
 msgid "mirrored"
 msgstr "огледално"
 
-#: includes/web_view.php:203
+#: includes/web_view.php:211
 msgid "Mirrored events carry no Record ID and no detail view."
 msgstr "Огледални догађаји немају ID записа нити детаљни приказ."
 
-#: includes/web_view.php:205
+#: includes/web_view.php:213
 msgid "Mirrored collector events are always included here unless you narrow by a specific remote Collector ID."
 msgstr "Догађаји огледалних колектора су овде увек укључени осим ако не сузите приказ на одређени удаљени ID колектора."
 
-#: includes/web_view.php:211
+#: includes/web_view.php:219
 msgid "Apply"
 msgstr "Примени"
 
-#: includes/web_view.php:211
+#: includes/web_view.php:219
 msgid "Reset"
 msgstr "Ресетуј"
 
-#: includes/web_view.php:213
+#: includes/web_view.php:221
 msgid "Historical window uses UTC. Current conditions and queues ignore the time window."
 msgstr "Историјски временски оквир користи UTC. Тренутни услови и редови чекања занемарују временски оквир."
 
-#: includes/web_view.php:235
+#: includes/web_view.php:243
 msgid "Loading statistics…"
 msgstr "Учитавање статистике…"
 
-#: includes/web_view.php:248
+#: includes/web_view.php:256
 msgid "Collapse"
 msgstr "Скупи"
 
-#: includes/web_view.php:261
+#: includes/web_view.php:269
 msgid "Integration results"
 msgstr "Резултати интеграције"
 
-#: includes/web_view.php:262
+#: includes/web_view.php:270
 msgid "Delivery attempts"
 msgstr "Покушаји испоруке"
 
-#: includes/web_view.php:263
+#: includes/web_view.php:271
 msgid "Routing decisions"
 msgstr "Одлуке усмеравања"
 
-#: includes/web_view.php:265
+#: includes/web_view.php:273
 msgid "conditions"
 msgstr "услови"
 
-#: includes/web_view.php:290
+#: includes/web_view.php:298
 msgid "Integration status"
 msgstr "Статус интеграције"
 
-#: includes/web_view.php:291
+#: includes/web_view.php:299
 msgid "Collector Name"
 msgstr "Назив сакупљача"
 
-#: includes/web_view.php:292
+#: includes/web_view.php:300
 msgid "Attempts in current retry cycle"
 msgstr "Покушаји у тренутном циклусу понављања"
 
-#: includes/web_view.php:298
+#: includes/web_view.php:306
 msgid "Action"
 msgstr "Радња"
 
-#: includes/web_view.php:314
+#: includes/web_view.php:322
 msgid "Display"
 msgstr "Приказ"
 
-#: includes/web_view.php:349
+#: includes/web_view.php:357
 msgid "Latest 100 records for this event."
 msgstr "Последњих 100 записа за овај догађај."
 
-#: includes/web_view.php:354
+#: includes/web_view.php:362
 msgid "Showing at most 50 records per page."
 msgstr "Приказује се највише 50 записа по страници."
 
-#: includes/web_view.php:355
+#: includes/web_view.php:363
 msgid "Pages"
 msgstr "Странице"
 
-#: includes/web_view.php:358
+#: includes/web_view.php:366
 msgid "Previous"
 msgstr "Претходно"
 
-#: includes/web_view.php:361
+#: includes/web_view.php:369
 #, php-format
 msgid "Page %d"
 msgstr "Страница %d"
 
-#: includes/web_view.php:364
+#: includes/web_view.php:372
 msgid "Next"
 msgstr "Следеће"
 
-#: includes/web_view.php:371
+#: includes/web_view.php:379
 msgid "Selected event details"
 msgstr "Детаљи изабраног догађаја"
 
-#: includes/web_view.php:378
+#: includes/web_view.php:386
 msgid "Show metadata"
 msgstr "Прикажи метаподатке"
 
-#: includes/web_view.php:400
+#: includes/web_view.php:408
 msgid "Confirm replay may repeat an external effect"
 msgstr "Потврдите да поновно извршавање може поновити спољни ефекат"
 
