@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-12 17:58-0500\n"
+"POT-Creation-Date: 2026-12-13 18:05-0500\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: French (Senegal) <developers@cacti.net>\n"
@@ -688,7 +688,7 @@ msgid "Retries"
 msgstr "Tentatives"
 
 #: includes/admin_view.php:573 includes/admin_view.php:592
-#: includes/web_view.php:181
+#: includes/web_view.php:189
 msgid "Status"
 msgstr "État"
 
@@ -784,7 +784,7 @@ msgstr "Processus de traitement"
 msgid "%s, poller %d, PID %d, heartbeat %ds ago"
 msgstr ""
 
-#: includes/dashboard_cards.php:253 includes/web_view.php:270
+#: includes/dashboard_cards.php:253 includes/web_view.php:278
 msgid "No matching records."
 msgstr "Aucun enregistrement correspondant."
 
@@ -804,7 +804,7 @@ msgid "Delivery"
 msgstr "Livré"
 
 #: includes/dashboard_cards.php:264 includes/reports.php:570
-#: includes/web_view.php:264
+#: includes/web_view.php:272
 msgid "Processing"
 msgstr "Traitement en cours"
 
@@ -1057,7 +1057,7 @@ msgstr "Source d'alarme"
 msgid "Alarm summary"
 msgstr "Résumé de l'alarme"
 
-#: includes/routing.php:121 includes/web_view.php:161
+#: includes/routing.php:121 includes/web_view.php:169
 msgid "Severity"
 msgstr "Sévérité"
 
@@ -1069,189 +1069,189 @@ msgstr "Équipement"
 msgid "Device tag"
 msgstr "Étiquette du périphérique"
 
-#: includes/web_view.php:93
+#: includes/web_view.php:101
 msgid "Report unavailable or permission denied."
 msgstr "Rapport indisponible ou autorisation refusée."
 
-#: includes/web_view.php:119
+#: includes/web_view.php:127
 msgid "Statistics could not be rendered."
 msgstr "Impossible d'afficher les statistiques."
 
-#: includes/web_view.php:129 setup.php:136 setup.php:264 setup.php:270
+#: includes/web_view.php:137 setup.php:136 setup.php:264 setup.php:270
 #: setup.php:278 setup.php:294 setup.php:295
 msgid "Alarm Manager"
 msgstr "Gestionnaire d'alarmes"
 
-#: includes/web_view.php:136
+#: includes/web_view.php:144
 msgid "Alarm Manager pages"
 msgstr "Pages du gestionnaire d'alarmes"
 
-#: includes/web_view.php:149 includes/web_view.php:152
+#: includes/web_view.php:157 includes/web_view.php:160
 msgid "Alarm statistics"
 msgstr "Statistiques des alarmes"
 
-#: includes/web_view.php:149
+#: includes/web_view.php:157
 msgid "Filters"
 msgstr "Filtres"
 
-#: includes/web_view.php:152
+#: includes/web_view.php:160
 msgid "Time range"
 msgstr "Plage horaire"
 
-#: includes/web_view.php:158
+#: includes/web_view.php:166
 msgid "Off"
 msgstr "Désactivé"
 
-#: includes/web_view.php:158
+#: includes/web_view.php:166
 msgid "Refresh"
 msgstr "Actualiser"
 
-#: includes/web_view.php:160
+#: includes/web_view.php:168
 msgid "Advanced filter JSON"
 msgstr "Filtre JSON avancé"
 
-#: includes/web_view.php:160
+#: includes/web_view.php:168
 msgid "Filter document"
 msgstr "Document de filtre"
 
-#: includes/web_view.php:160
+#: includes/web_view.php:168
 msgid "Quick filters"
 msgstr "Filtres rapides"
 
-#: includes/web_view.php:160
+#: includes/web_view.php:168
 msgid "Search conditions"
 msgstr "Conditions de recherche"
 
-#: includes/web_view.php:161 includes/web_view.php:181
+#: includes/web_view.php:169 includes/web_view.php:189
 msgid "All"
 msgstr "Tout"
 
-#: includes/web_view.php:161
+#: includes/web_view.php:169
 msgid "Source"
 msgstr "Source"
 
-#: includes/web_view.php:168
+#: includes/web_view.php:176
 msgid "Device ID"
 msgstr "ID du périphérique"
 
-#: includes/web_view.php:171
+#: includes/web_view.php:179
 msgid "Status type"
 msgstr "Type d'état"
 
-#: includes/web_view.php:190
+#: includes/web_view.php:198
 msgid "event_id"
 msgstr "ID d'événement"
 
-#: includes/web_view.php:195
+#: includes/web_view.php:203
 msgid "Collector ID"
 msgstr "ID de collecteur"
 
-#: includes/web_view.php:195
+#: includes/web_view.php:203
 msgid "Local and mirrored collectors"
 msgstr "Collecteurs locaux et en miroir"
 
-#: includes/web_view.php:198
+#: includes/web_view.php:206
 msgid "mirrored"
 msgstr "en miroir"
 
-#: includes/web_view.php:203
+#: includes/web_view.php:211
 msgid "Mirrored events carry no Record ID and no detail view."
 msgstr "Les événements en miroir ne comportent ni ID d'enregistrement ni vue détaillée."
 
-#: includes/web_view.php:205
+#: includes/web_view.php:213
 msgid "Mirrored collector events are always included here unless you narrow by a specific remote Collector ID."
 msgstr "Les événements des collecteurs en miroir sont toujours inclus ici, sauf si vous filtrez sur un ID de collecteur distant spécifique."
 
-#: includes/web_view.php:211
+#: includes/web_view.php:219
 msgid "Apply"
 msgstr "Appliquer"
 
-#: includes/web_view.php:211
+#: includes/web_view.php:219
 msgid "Reset"
 msgstr "Réinitialiser"
 
-#: includes/web_view.php:213
+#: includes/web_view.php:221
 msgid "Historical window uses UTC. Current conditions and queues ignore the time window."
 msgstr "La fenêtre historique utilise UTC. Les conditions actuelles et les files d'attente ignorent la fenêtre temporelle."
 
-#: includes/web_view.php:235
+#: includes/web_view.php:243
 msgid "Loading statistics…"
 msgstr "Chargement des statistiques…"
 
-#: includes/web_view.php:248
+#: includes/web_view.php:256
 msgid "Collapse"
 msgstr "Réduire"
 
-#: includes/web_view.php:261
+#: includes/web_view.php:269
 msgid "Integration results"
 msgstr "Résultats de l'intégration"
 
-#: includes/web_view.php:262
+#: includes/web_view.php:270
 msgid "Delivery attempts"
 msgstr "Tentatives de livraison"
 
-#: includes/web_view.php:263
+#: includes/web_view.php:271
 msgid "Routing decisions"
 msgstr "Décisions d'acheminement"
 
-#: includes/web_view.php:265
+#: includes/web_view.php:273
 msgid "conditions"
 msgstr "conditions"
 
-#: includes/web_view.php:290
+#: includes/web_view.php:298
 msgid "Integration status"
 msgstr "État de l'intégration"
 
-#: includes/web_view.php:291
+#: includes/web_view.php:299
 msgid "Collector Name"
 msgstr "Nom du collecteur"
 
-#: includes/web_view.php:292
+#: includes/web_view.php:300
 msgid "Attempts in current retry cycle"
 msgstr "Tentatives dans le cycle de réessai actuel"
 
-#: includes/web_view.php:298
+#: includes/web_view.php:306
 msgid "Action"
 msgstr "Action"
 
-#: includes/web_view.php:314
+#: includes/web_view.php:322
 msgid "Display"
 msgstr "Afficher"
 
-#: includes/web_view.php:349
+#: includes/web_view.php:357
 msgid "Latest 100 records for this event."
 msgstr "100 derniers enregistrements pour cet événement."
 
-#: includes/web_view.php:354
+#: includes/web_view.php:362
 msgid "Showing at most 50 records per page."
 msgstr "Affichage d'au plus 50 enregistrements par page."
 
-#: includes/web_view.php:355
+#: includes/web_view.php:363
 msgid "Pages"
 msgstr "Pages"
 
-#: includes/web_view.php:358
+#: includes/web_view.php:366
 msgid "Previous"
 msgstr "Précédent"
 
-#: includes/web_view.php:361
+#: includes/web_view.php:369
 #, php-format
 msgid "Page %d"
 msgstr "Page %d"
 
-#: includes/web_view.php:364
+#: includes/web_view.php:372
 msgid "Next"
 msgstr "Suivant"
 
-#: includes/web_view.php:371
+#: includes/web_view.php:379
 msgid "Selected event details"
 msgstr "Détails de l'événement sélectionné"
 
-#: includes/web_view.php:378
+#: includes/web_view.php:386
 msgid "Show metadata"
 msgstr "Afficher les métadonnées"
 
-#: includes/web_view.php:400
+#: includes/web_view.php:408
 msgid "Confirm replay may repeat an external effect"
 msgstr "Confirmer que le rejeu peut répéter un effet externe"
 
