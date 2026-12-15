@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-13 18:05-0500\n"
+"POT-Creation-Date: 2026-12-13 14:15+0000\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Korean <https://translate.cacti.net/projects/cacti/core/ko/>\n"
@@ -688,7 +688,7 @@ msgid "Retries"
 msgstr "재시도"
 
 #: includes/admin_view.php:573 includes/admin_view.php:592
-#: includes/web_view.php:189
+#: includes/web_view.php:192
 msgid "Status"
 msgstr "상태"
 
@@ -784,7 +784,7 @@ msgstr "처리 워커"
 msgid "%s, poller %d, PID %d, heartbeat %ds ago"
 msgstr ""
 
-#: includes/dashboard_cards.php:253 includes/web_view.php:278
+#: includes/dashboard_cards.php:253 includes/web_view.php:281
 msgid "No matching records."
 msgstr "일치하는 레코드가 없습니다."
 
@@ -804,7 +804,7 @@ msgid "Delivery"
 msgstr "전송됨"
 
 #: includes/dashboard_cards.php:264 includes/reports.php:570
-#: includes/web_view.php:272
+#: includes/web_view.php:275
 msgid "Processing"
 msgstr "처리 중"
 
@@ -1057,7 +1057,7 @@ msgstr "알람 소스"
 msgid "Alarm summary"
 msgstr "알람 요약"
 
-#: includes/routing.php:121 includes/web_view.php:169
+#: includes/routing.php:121 includes/web_view.php:172
 msgid "Severity"
 msgstr "중요도"
 
@@ -1077,181 +1077,181 @@ msgstr "보고서를 사용할 수 없거나 권한이 거부되었습니다."
 msgid "Statistics could not be rendered."
 msgstr "통계를 렌더링할 수 없습니다."
 
-#: includes/web_view.php:137 setup.php:136 setup.php:264 setup.php:270
+#: includes/web_view.php:140 setup.php:136 setup.php:264 setup.php:270
 #: setup.php:278 setup.php:294 setup.php:295
 msgid "Alarm Manager"
 msgstr "알람 관리자"
 
-#: includes/web_view.php:144
+#: includes/web_view.php:147
 msgid "Alarm Manager pages"
 msgstr "알람 관리자 페이지"
 
-#: includes/web_view.php:157 includes/web_view.php:160
+#: includes/web_view.php:160 includes/web_view.php:163
 msgid "Alarm statistics"
 msgstr "알람 통계"
 
-#: includes/web_view.php:157
+#: includes/web_view.php:160
 msgid "Filters"
 msgstr "필터"
 
-#: includes/web_view.php:160
+#: includes/web_view.php:163
 msgid "Time range"
 msgstr "시간 범위"
 
-#: includes/web_view.php:166
+#: includes/web_view.php:169
 msgid "Off"
 msgstr "꺼짐"
 
-#: includes/web_view.php:166
+#: includes/web_view.php:169
 msgid "Refresh"
 msgstr "새로고침"
 
-#: includes/web_view.php:168
+#: includes/web_view.php:171
 msgid "Advanced filter JSON"
 msgstr "고급 필터 JSON"
 
-#: includes/web_view.php:168
+#: includes/web_view.php:171
 msgid "Filter document"
 msgstr "필터 문서"
 
-#: includes/web_view.php:168
+#: includes/web_view.php:171
 msgid "Quick filters"
 msgstr "빠른 필터"
 
-#: includes/web_view.php:168
+#: includes/web_view.php:171
 msgid "Search conditions"
 msgstr "검색 조건"
 
-#: includes/web_view.php:169 includes/web_view.php:189
+#: includes/web_view.php:172 includes/web_view.php:192
 msgid "All"
 msgstr "모두"
 
-#: includes/web_view.php:169
+#: includes/web_view.php:172
 msgid "Source"
 msgstr "출처"
 
-#: includes/web_view.php:176
+#: includes/web_view.php:179
 msgid "Device ID"
 msgstr "디바이스 ID"
 
-#: includes/web_view.php:179
+#: includes/web_view.php:182
 msgid "Status type"
 msgstr "상태 유형"
 
-#: includes/web_view.php:198
+#: includes/web_view.php:201
 msgid "event_id"
 msgstr "이벤트 ID"
 
-#: includes/web_view.php:203
+#: includes/web_view.php:206
 msgid "Collector ID"
 msgstr "수집기 ID"
 
-#: includes/web_view.php:203
+#: includes/web_view.php:206
 msgid "Local and mirrored collectors"
 msgstr "로컬 및 미러링된 수집기"
 
-#: includes/web_view.php:206
+#: includes/web_view.php:209
 msgid "mirrored"
 msgstr "미러링됨"
 
-#: includes/web_view.php:211
+#: includes/web_view.php:214
 msgid "Mirrored events carry no Record ID and no detail view."
 msgstr "미러링된 이벤트에는 레코드 ID와 상세 보기가 없습니다."
 
-#: includes/web_view.php:213
+#: includes/web_view.php:216
 msgid "Mirrored collector events are always included here unless you narrow by a specific remote Collector ID."
 msgstr "특정 원격 수집기 ID로 범위를 좁히지 않는 한 미러링된 수집기 이벤트는 항상 여기에 포함됩니다."
 
-#: includes/web_view.php:219
+#: includes/web_view.php:222
 msgid "Apply"
 msgstr "적용"
 
-#: includes/web_view.php:219
+#: includes/web_view.php:222
 msgid "Reset"
 msgstr "초기화"
 
-#: includes/web_view.php:221
+#: includes/web_view.php:224
 msgid "Historical window uses UTC. Current conditions and queues ignore the time window."
 msgstr "기록 기간은 UTC를 사용합니다. 현재 상태와 대기열은 시간 범위를 무시합니다."
 
-#: includes/web_view.php:243
+#: includes/web_view.php:246
 msgid "Loading statistics…"
 msgstr "통계 불러오는 중…"
 
-#: includes/web_view.php:256
+#: includes/web_view.php:259
 msgid "Collapse"
 msgstr "접기"
 
-#: includes/web_view.php:269
+#: includes/web_view.php:272
 msgid "Integration results"
 msgstr "연동 결과"
 
-#: includes/web_view.php:270
+#: includes/web_view.php:273
 msgid "Delivery attempts"
 msgstr "전송 시도"
 
-#: includes/web_view.php:271
+#: includes/web_view.php:274
 msgid "Routing decisions"
 msgstr "라우팅 결정"
 
-#: includes/web_view.php:273
+#: includes/web_view.php:276
 msgid "conditions"
 msgstr "조건"
 
-#: includes/web_view.php:298
+#: includes/web_view.php:301
 msgid "Integration status"
 msgstr "연동 상태"
 
-#: includes/web_view.php:299
+#: includes/web_view.php:302
 msgid "Collector Name"
 msgstr "수집기 이름"
 
-#: includes/web_view.php:300
+#: includes/web_view.php:303
 msgid "Attempts in current retry cycle"
 msgstr "현재 재시도 주기의 시도 횟수"
 
-#: includes/web_view.php:306
+#: includes/web_view.php:309
 msgid "Action"
 msgstr "실행"
 
-#: includes/web_view.php:322
+#: includes/web_view.php:325
 msgid "Display"
 msgstr "표시"
 
-#: includes/web_view.php:357
+#: includes/web_view.php:360
 msgid "Latest 100 records for this event."
 msgstr "이 이벤트의 최근 100개 레코드입니다."
 
-#: includes/web_view.php:362
+#: includes/web_view.php:365
 msgid "Showing at most 50 records per page."
 msgstr "페이지당 최대 50개의 레코드를 표시합니다."
 
-#: includes/web_view.php:363
+#: includes/web_view.php:366
 msgid "Pages"
 msgstr "페이지"
 
-#: includes/web_view.php:366
+#: includes/web_view.php:369
 msgid "Previous"
 msgstr "이전"
 
-#: includes/web_view.php:369
+#: includes/web_view.php:372
 #, php-format
 msgid "Page %d"
 msgstr "%d 페이지"
 
-#: includes/web_view.php:372
+#: includes/web_view.php:375
 msgid "Next"
 msgstr "다음"
 
-#: includes/web_view.php:379
+#: includes/web_view.php:382
 msgid "Selected event details"
 msgstr "선택한 이벤트 세부 정보"
 
-#: includes/web_view.php:386
+#: includes/web_view.php:389
 msgid "Show metadata"
 msgstr "메타데이터 표시"
 
-#: includes/web_view.php:408
+#: includes/web_view.php:411
 msgid "Confirm replay may repeat an external effect"
 msgstr "재실행 시 외부 효과가 반복될 수 있음을 확인"
 
