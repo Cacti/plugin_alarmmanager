@@ -39,8 +39,9 @@ final class AutomaticDeviceTest extends AlarmManagerTestCase {
 			alarmmanager_apply_configuration($routes);
 			$fail  = time() - 10;
 			$host  = ['id' => 42, 'status' => 1, 'hostname' => 'fixture.example', 'description' => 'Fixture', 'status_fail_date' => $fail, 'status_rec_date' => 0];
-			$write = static fn (): bool => db_execute_prepared('UPDATE host SET status = ?, status_fail_date = FROM_UNIXTIME(?), status_rec_date = FROM_UNIXTIME(?) WHERE id = ?', [$host['status'], $host['status_fail_date'], $host['status_rec_date'], $host['id']]);
+			$write = static fn (): bool => db_execute_prepared('UPDATE host SET status = ?, status_fail_date = FROM_UNIXTIME(?), status_rec_date = FROM_UNIXTIME(NULLIF(?, 0)) WHERE id = ?', [$host['status'], $host['status_fail_date'], $host['status_rec_date'], $host['id']]);
 			$this->assertTrue(alarmmanager_device_core_commit($host, 3, $write), 'No enrollment is required to capture a confirmed down transition: ' . json_encode($GLOBALS['alarmmanager_test_log'] ?? []));
+			$this->assertSame(1, (int) db_fetch_cell_prepared('SELECT status_rec_date IS NULL FROM host WHERE id = 42'), 'No recovery time on the first down transition');
 			$captured = json_decode((string) db_fetch_cell_prepared('SELECT payload FROM plugin_alarmmanager_events ORDER BY id LIMIT 1'), true);
 			$this->assertSame('Rack 7', $captured['device']['cacti_location']);
 			$this->assertSame('SNMP room', $captured['device']['location']);
