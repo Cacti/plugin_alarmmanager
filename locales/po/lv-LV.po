@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-13 18:05-0500\n"
+"POT-Creation-Date: 2026-12-13 14:15+0000\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Latvian <https://translate.cacti.net/projects/cacti/core/lv/>\n"
@@ -688,7 +688,7 @@ msgid "Retries"
 msgstr "Atkārtoti mēģinājumi"
 
 #: includes/admin_view.php:573 includes/admin_view.php:592
-#: includes/web_view.php:189
+#: includes/web_view.php:192
 msgid "Status"
 msgstr "Statuss"
 
@@ -784,7 +784,7 @@ msgstr "Apstrādes darba procesi"
 msgid "%s, poller %d, PID %d, heartbeat %ds ago"
 msgstr ""
 
-#: includes/dashboard_cards.php:253 includes/web_view.php:278
+#: includes/dashboard_cards.php:253 includes/web_view.php:281
 msgid "No matching records."
 msgstr "Nav atbilstošu ierakstu."
 
@@ -804,7 +804,7 @@ msgid "Delivery"
 msgstr "Piegādāts"
 
 #: includes/dashboard_cards.php:264 includes/reports.php:570
-#: includes/web_view.php:272
+#: includes/web_view.php:275
 msgid "Processing"
 msgstr "Apstrāde"
 
@@ -1057,7 +1057,7 @@ msgstr "Trauksmes avots"
 msgid "Alarm summary"
 msgstr "Trauksmes kopsavilkums"
 
-#: includes/routing.php:121 includes/web_view.php:169
+#: includes/routing.php:121 includes/web_view.php:172
 msgid "Severity"
 msgstr "Smaguma pakāpe"
 
@@ -1077,181 +1077,181 @@ msgstr "Pārskats nav pieejams vai trūkst atļauju."
 msgid "Statistics could not be rendered."
 msgstr "Statistiku neizdevās attēlot."
 
-#: includes/web_view.php:137 setup.php:136 setup.php:264 setup.php:270
+#: includes/web_view.php:140 setup.php:136 setup.php:264 setup.php:270
 #: setup.php:278 setup.php:294 setup.php:295
 msgid "Alarm Manager"
 msgstr "Trauksmju pārvaldnieks"
 
-#: includes/web_view.php:144
+#: includes/web_view.php:147
 msgid "Alarm Manager pages"
 msgstr "Trauksmju pārvaldnieka lapas"
 
-#: includes/web_view.php:157 includes/web_view.php:160
+#: includes/web_view.php:160 includes/web_view.php:163
 msgid "Alarm statistics"
 msgstr "Trauksmju statistika"
 
-#: includes/web_view.php:157
+#: includes/web_view.php:160
 msgid "Filters"
 msgstr "Filtri"
 
-#: includes/web_view.php:160
+#: includes/web_view.php:163
 msgid "Time range"
 msgstr "Laika diapazons"
 
-#: includes/web_view.php:166
+#: includes/web_view.php:169
 msgid "Off"
 msgstr "Izslēgts"
 
-#: includes/web_view.php:166
+#: includes/web_view.php:169
 msgid "Refresh"
 msgstr "Atsvaidzināt"
 
-#: includes/web_view.php:168
+#: includes/web_view.php:171
 msgid "Advanced filter JSON"
 msgstr "Papildu filtra JSON"
 
-#: includes/web_view.php:168
+#: includes/web_view.php:171
 msgid "Filter document"
 msgstr "Filtra dokuments"
 
-#: includes/web_view.php:168
+#: includes/web_view.php:171
 msgid "Quick filters"
 msgstr "Ātrie filtri"
 
-#: includes/web_view.php:168
+#: includes/web_view.php:171
 msgid "Search conditions"
 msgstr "Meklēšanas nosacījumi"
 
-#: includes/web_view.php:169 includes/web_view.php:189
+#: includes/web_view.php:172 includes/web_view.php:192
 msgid "All"
 msgstr "Visi"
 
-#: includes/web_view.php:169
+#: includes/web_view.php:172
 msgid "Source"
 msgstr "Avots"
 
-#: includes/web_view.php:176
+#: includes/web_view.php:179
 msgid "Device ID"
 msgstr "Ierīces ID"
 
-#: includes/web_view.php:179
+#: includes/web_view.php:182
 msgid "Status type"
 msgstr "Statusa tips"
 
-#: includes/web_view.php:198
+#: includes/web_view.php:201
 msgid "event_id"
 msgstr "event_id"
 
-#: includes/web_view.php:203
+#: includes/web_view.php:206
 msgid "Collector ID"
 msgstr "Kolektora ID"
 
-#: includes/web_view.php:203
+#: includes/web_view.php:206
 msgid "Local and mirrored collectors"
 msgstr "Lokālie un spoguļotie kolektori"
 
-#: includes/web_view.php:206
+#: includes/web_view.php:209
 msgid "mirrored"
 msgstr "spoguļots"
 
-#: includes/web_view.php:211
+#: includes/web_view.php:214
 msgid "Mirrored events carry no Record ID and no detail view."
 msgstr "Spoguļotajiem notikumiem nav ieraksta ID un detalizēta skata."
 
-#: includes/web_view.php:213
+#: includes/web_view.php:216
 msgid "Mirrored collector events are always included here unless you narrow by a specific remote Collector ID."
 msgstr "Spoguļoto kolektoru notikumi šeit vienmēr tiek iekļauti, ja vien nefiltrējat pēc konkrēta attālā kolektora ID."
 
-#: includes/web_view.php:219
+#: includes/web_view.php:222
 msgid "Apply"
 msgstr "Lietot"
 
-#: includes/web_view.php:219
+#: includes/web_view.php:222
 msgid "Reset"
 msgstr "Atiestatīt"
 
-#: includes/web_view.php:221
+#: includes/web_view.php:224
 msgid "Historical window uses UTC. Current conditions and queues ignore the time window."
 msgstr "Vēsturiskais laika logs izmanto UTC. Pašreizējie stāvokļi un rindas ignorē laika logu."
 
-#: includes/web_view.php:243
+#: includes/web_view.php:246
 msgid "Loading statistics…"
 msgstr "Ielādē statistiku…"
 
-#: includes/web_view.php:256
+#: includes/web_view.php:259
 msgid "Collapse"
 msgstr "Sakļaut"
 
-#: includes/web_view.php:269
+#: includes/web_view.php:272
 msgid "Integration results"
 msgstr "Integrācijas rezultāti"
 
-#: includes/web_view.php:270
+#: includes/web_view.php:273
 msgid "Delivery attempts"
 msgstr "Piegādes mēģinājumi"
 
-#: includes/web_view.php:271
+#: includes/web_view.php:274
 msgid "Routing decisions"
 msgstr "Maršrutēšanas lēmumi"
 
-#: includes/web_view.php:273
+#: includes/web_view.php:276
 msgid "conditions"
 msgstr "nosacījumi"
 
-#: includes/web_view.php:298
+#: includes/web_view.php:301
 msgid "Integration status"
 msgstr "Integrācijas statuss"
 
-#: includes/web_view.php:299
+#: includes/web_view.php:302
 msgid "Collector Name"
 msgstr "Kolekcionāra vārds"
 
-#: includes/web_view.php:300
+#: includes/web_view.php:303
 msgid "Attempts in current retry cycle"
 msgstr "Mēģinājumi pašreizējā atkārtošanas ciklā"
 
-#: includes/web_view.php:306
+#: includes/web_view.php:309
 msgid "Action"
 msgstr "Darbība"
 
-#: includes/web_view.php:322
+#: includes/web_view.php:325
 msgid "Display"
 msgstr "Displejs"
 
-#: includes/web_view.php:357
+#: includes/web_view.php:360
 msgid "Latest 100 records for this event."
 msgstr "Pēdējie 100 ieraksti šim notikumam."
 
-#: includes/web_view.php:362
+#: includes/web_view.php:365
 msgid "Showing at most 50 records per page."
 msgstr "Lapā tiek rādīti ne vairāk kā 50 ieraksti."
 
-#: includes/web_view.php:363
+#: includes/web_view.php:366
 msgid "Pages"
 msgstr "Lapas"
 
-#: includes/web_view.php:366
+#: includes/web_view.php:369
 msgid "Previous"
 msgstr "Iepriekšējais"
 
-#: includes/web_view.php:369
+#: includes/web_view.php:372
 #, php-format
 msgid "Page %d"
 msgstr "Lapa %d"
 
-#: includes/web_view.php:372
+#: includes/web_view.php:375
 msgid "Next"
 msgstr "Nākamie"
 
-#: includes/web_view.php:379
+#: includes/web_view.php:382
 msgid "Selected event details"
 msgstr "Atlasītā notikuma informācija"
 
-#: includes/web_view.php:386
+#: includes/web_view.php:389
 msgid "Show metadata"
 msgstr "Rādīt metadatus"
 
-#: includes/web_view.php:408
+#: includes/web_view.php:411
 msgid "Confirm replay may repeat an external effect"
 msgstr "Apstipriniet, ka atkārtošana var atkārtot ārēju ietekmi"
 
