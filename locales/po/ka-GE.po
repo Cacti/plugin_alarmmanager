@@ -6,15 +6,16 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-13 18:05-0500\n"
-"PO-Revision-Date: 2026-11-28 02:15+0000\n"
-"Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
-"Language-Team: Georgian <https://translate.cacti.net/projects/cacti/core/ka/>\n"
+"POT-Creation-Date: 2026-12-13 14:15+0000\n"
+"PO-Revision-Date: 2026-12-15 05:18+0000\n"
+"Last-Translator: Ekaterine papava <papava.e@gtu.ge>\n"
+"Language-Team: Georgian <https://translate.cacti.net/projects/cacti/alarmmanager/ka/>\n"
 "Language: ka-GE\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 5.11.4\n"
 
 #: alarmmanager_admin.php:50
 msgid "The administration action succeeded."
@@ -294,7 +295,7 @@ msgstr "განგაშის დანიშნულება"
 
 #: includes/admin_view.php:341
 msgid "disabled"
-msgstr "გამორთულია"
+msgstr "გათიშულია"
 
 #: includes/admin_view.php:343
 msgid "Select one or more alarm destinations. Disabled destinations do not send alarms."
@@ -601,7 +602,7 @@ msgstr "REST API ან webhook ბოლო წერტილები ჯე�
 
 #: includes/admin_view.php:540
 msgid "Configured"
-msgstr "მორგებული"
+msgstr "მორგებულია"
 
 #: includes/admin_view.php:543
 msgid "Replace credential"
@@ -645,7 +646,7 @@ msgstr "სარეზერვო კოპირება და აღდგ
 
 #: includes/admin_view.php:561
 msgid "Export"
-msgstr "გატანa"
+msgstr "გატანა"
 
 #: includes/admin_view.php:562
 msgid "Endpoints, message templates, and rules as JSON. Credentials and settings are not included. Endpoint URLs can contain secrets, so keep the file private."
@@ -688,7 +689,7 @@ msgid "Retries"
 msgstr "თავიდან ცდები"
 
 #: includes/admin_view.php:573 includes/admin_view.php:592
-#: includes/web_view.php:189
+#: includes/web_view.php:192
 msgid "Status"
 msgstr "სტატუსი"
 
@@ -774,17 +775,15 @@ msgid "List these events"
 msgstr ""
 
 #: includes/dashboard_cards.php:238
-#, fuzzy
-#| msgid "Processing Workers"
 msgid "No recent workers."
-msgstr "დამუშავების სამუშაო პროცესები"
+msgstr "უახლესი დამხმარე პროცესების გარეშე."
 
 #: includes/dashboard_cards.php:242
 #, php-format
 msgid "%s, poller %d, PID %d, heartbeat %ds ago"
 msgstr ""
 
-#: includes/dashboard_cards.php:253 includes/web_view.php:278
+#: includes/dashboard_cards.php:253 includes/web_view.php:281
 msgid "No matching records."
 msgstr "შესაბამისი ჩანაწერები არ არის."
 
@@ -798,13 +797,11 @@ msgid "%d/%d ok, %d ms"
 msgstr ""
 
 #: includes/dashboard_cards.php:264
-#, fuzzy
-#| msgid "Delivered"
 msgid "Delivery"
-msgstr "მიწოდებულია"
+msgstr "მიწოდება"
 
 #: includes/dashboard_cards.php:264 includes/reports.php:570
-#: includes/web_view.php:272
+#: includes/web_view.php:275
 msgid "Processing"
 msgstr "დამუშავება"
 
@@ -830,10 +827,8 @@ msgid "Alarm events received in the last 24 hours, by severity."
 msgstr ""
 
 #: includes/intropage.php:41
-#, fuzzy
-#| msgid "Severity"
 msgid "Severity breakdown"
-msgstr "სიმძიმე"
+msgstr "სიმძიმის ჩაშლა"
 
 #: includes/intropage.php:42
 msgid "Source breakdown (top 10)"
@@ -844,10 +839,8 @@ msgid "The ten alarm sources with the most events in the last 24 hours."
 msgstr ""
 
 #: includes/intropage.php:43
-#, fuzzy
-#| msgid "Delivery Workers"
 msgid "Delivery jobs created"
-msgstr "მიწოდების სამუშაო პროცესები"
+msgstr "მიწოდების დავალებები შეიქმნა"
 
 #: includes/intropage.php:43
 msgid "Delivery jobs created in the last 24 hours, by status."
@@ -862,10 +855,8 @@ msgid "Delivery attempts started in the last 24 hours, by outcome."
 msgstr ""
 
 #: includes/intropage.php:45
-#, fuzzy
-#| msgid "Routing decisions"
 msgid "Routing and suppression"
-msgstr "მარშრუტიზაციის გადაწყვეტილებები"
+msgstr "მარშრუტიზაცია და ჩახშობა"
 
 #: includes/intropage.php:45
 msgid "Routing and suppression decisions made in the last 24 hours, by reason."
@@ -880,10 +871,8 @@ msgid "Successful attempts and average duration of the ten busiest endpoints in 
 msgstr ""
 
 #: includes/intropage.php:47
-#, fuzzy
-#| msgid "Current job"
 msgid "Current queues"
-msgstr "მიმდინარე დავალება"
+msgstr "მიმდინარე რიგები"
 
 #: includes/intropage.php:47
 msgid "Processing and delivery jobs that are pending, in progress or failed."
@@ -894,10 +883,8 @@ msgid "Alarm Manager worker processes on the main poller and their heartbeats."
 msgstr ""
 
 #: includes/intropage.php:48
-#, fuzzy
-#| msgid "Local worker health"
 msgid "Current worker health"
-msgstr "ლოკალური სამუშაო პროცესების მდგომარეობა"
+msgstr "მიმდინარე დამხმარე პროცესების ჯანმრთელობა"
 
 #: includes/intropage.php:234
 msgid "Too much data to show here; open the Alarm Manager dashboard."
@@ -949,7 +936,7 @@ msgstr "ტექნიკური მომსახურების ფა�
 
 #: includes/reports.php:491
 msgid "Acknowledged"
-msgstr "დადასტურებული"
+msgstr "დადასტურებულია"
 
 #: includes/reports.php:492
 msgid "Cooldown"
@@ -995,7 +982,7 @@ msgstr "ჩავარდა"
 
 #: includes/reports.php:558
 msgid "Pending"
-msgstr "რიგშია"
+msgstr "რიგში"
 
 #: includes/reports.php:558
 msgid "Sending"
@@ -1057,7 +1044,7 @@ msgstr "განგაშის წყარო"
 msgid "Alarm summary"
 msgstr "განგაშის შეჯამება"
 
-#: includes/routing.php:121 includes/web_view.php:169
+#: includes/routing.php:121 includes/web_view.php:172
 msgid "Severity"
 msgstr "სიმძიმე"
 
@@ -1077,181 +1064,181 @@ msgstr "ანგარიში მიუწვდომელია ან ნ
 msgid "Statistics could not be rendered."
 msgstr "სტატისტიკის ასახვა ვერ მოხერხდა."
 
-#: includes/web_view.php:137 setup.php:136 setup.php:264 setup.php:270
+#: includes/web_view.php:140 setup.php:136 setup.php:264 setup.php:270
 #: setup.php:278 setup.php:294 setup.php:295
 msgid "Alarm Manager"
 msgstr "განგაშის მმართველი"
 
-#: includes/web_view.php:144
+#: includes/web_view.php:147
 msgid "Alarm Manager pages"
 msgstr "განგაშის მენეჯერის გვერდები"
 
-#: includes/web_view.php:157 includes/web_view.php:160
+#: includes/web_view.php:160 includes/web_view.php:163
 msgid "Alarm statistics"
 msgstr "განგაშის სტატისტიკა"
 
-#: includes/web_view.php:157
+#: includes/web_view.php:160
 msgid "Filters"
 msgstr "ფილტრები"
 
-#: includes/web_view.php:160
+#: includes/web_view.php:163
 msgid "Time range"
 msgstr "დროის დიაპაზონი"
 
-#: includes/web_view.php:166
+#: includes/web_view.php:169
 msgid "Off"
 msgstr "გამორთულია"
 
-#: includes/web_view.php:166
+#: includes/web_view.php:169
 msgid "Refresh"
 msgstr "განახლება"
 
-#: includes/web_view.php:168
+#: includes/web_view.php:171
 msgid "Advanced filter JSON"
 msgstr "გაფართოებული JSON ფილტრი"
 
-#: includes/web_view.php:168
+#: includes/web_view.php:171
 msgid "Filter document"
 msgstr "ფილტრის დოკუმენტი"
 
-#: includes/web_view.php:168
+#: includes/web_view.php:171
 msgid "Quick filters"
 msgstr "სწრაფი ფილტრები"
 
-#: includes/web_view.php:168
+#: includes/web_view.php:171
 msgid "Search conditions"
 msgstr "ძიების პირობები"
 
-#: includes/web_view.php:169 includes/web_view.php:189
+#: includes/web_view.php:172 includes/web_view.php:192
 msgid "All"
 msgstr "ყველა"
 
-#: includes/web_view.php:169
+#: includes/web_view.php:172
 msgid "Source"
 msgstr "წყარო"
 
-#: includes/web_view.php:176
+#: includes/web_view.php:179
 msgid "Device ID"
 msgstr "მოწყობილობის ID"
 
-#: includes/web_view.php:179
+#: includes/web_view.php:182
 msgid "Status type"
 msgstr "სტატუსის ტიპი"
 
-#: includes/web_view.php:198
+#: includes/web_view.php:201
 msgid "event_id"
 msgstr "event_id"
 
-#: includes/web_view.php:203
+#: includes/web_view.php:206
 msgid "Collector ID"
 msgstr "კოლექტორის ID"
 
-#: includes/web_view.php:203
+#: includes/web_view.php:206
 msgid "Local and mirrored collectors"
 msgstr "ლოკალური და სარკული კოლექტორები"
 
-#: includes/web_view.php:206
+#: includes/web_view.php:209
 msgid "mirrored"
 msgstr "სარკული"
 
-#: includes/web_view.php:211
+#: includes/web_view.php:214
 msgid "Mirrored events carry no Record ID and no detail view."
 msgstr "სარკულ მოვლენებს არ აქვთ ჩანაწერის ID და დეტალური ხედი."
 
-#: includes/web_view.php:213
+#: includes/web_view.php:216
 msgid "Mirrored collector events are always included here unless you narrow by a specific remote Collector ID."
 msgstr "სარკული კოლექტორის მოვლენები აქ ყოველთვის შედის, თუ არ გაფილტრავთ კონკრეტული დაშორებული კოლექტორის ID-ით."
 
-#: includes/web_view.php:219
+#: includes/web_view.php:222
 msgid "Apply"
-msgstr "გამოყენება"
+msgstr "გადატარება"
 
-#: includes/web_view.php:219
+#: includes/web_view.php:222
 msgid "Reset"
 msgstr "ჩამოყრა"
 
-#: includes/web_view.php:221
+#: includes/web_view.php:224
 msgid "Historical window uses UTC. Current conditions and queues ignore the time window."
 msgstr "ისტორიული ფანჯარა იყენებს UTC-ს. მიმდინარე მდგომარეობები და რიგები დროის ფანჯარას უგულებელყოფს."
 
-#: includes/web_view.php:243
+#: includes/web_view.php:246
 msgid "Loading statistics…"
 msgstr "სტატისტიკა იტვირთება…"
 
-#: includes/web_view.php:256
+#: includes/web_view.php:259
 msgid "Collapse"
 msgstr "ჩაკეცვა"
 
-#: includes/web_view.php:269
+#: includes/web_view.php:272
 msgid "Integration results"
 msgstr "ინტეგრაციის შედეგები"
 
-#: includes/web_view.php:270
+#: includes/web_view.php:273
 msgid "Delivery attempts"
 msgstr "მიწოდების მცდელობები"
 
-#: includes/web_view.php:271
+#: includes/web_view.php:274
 msgid "Routing decisions"
 msgstr "მარშრუტიზაციის გადაწყვეტილებები"
 
-#: includes/web_view.php:273
+#: includes/web_view.php:276
 msgid "conditions"
 msgstr "პირობა"
 
-#: includes/web_view.php:298
+#: includes/web_view.php:301
 msgid "Integration status"
 msgstr "ინტეგრაციის სტატუსი"
 
-#: includes/web_view.php:299
+#: includes/web_view.php:302
 msgid "Collector Name"
 msgstr "შემგროვებლის სახელი"
 
-#: includes/web_view.php:300
+#: includes/web_view.php:303
 msgid "Attempts in current retry cycle"
 msgstr "მცდელობები მიმდინარე განმეორების ციკლში"
 
-#: includes/web_view.php:306
+#: includes/web_view.php:309
 msgid "Action"
 msgstr "ქმედება"
 
-#: includes/web_view.php:322
+#: includes/web_view.php:325
 msgid "Display"
 msgstr "ჩვენება"
 
-#: includes/web_view.php:357
+#: includes/web_view.php:360
 msgid "Latest 100 records for this event."
 msgstr "ბოლო 100 ჩანაწერი ამ მოვლენისთვის."
 
-#: includes/web_view.php:362
+#: includes/web_view.php:365
 msgid "Showing at most 50 records per page."
 msgstr "თითო გვერდზე ნაჩვენებია მაქსიმუმ 50 ჩანაწერი."
 
-#: includes/web_view.php:363
+#: includes/web_view.php:366
 msgid "Pages"
 msgstr "გვერდები"
 
-#: includes/web_view.php:366
+#: includes/web_view.php:369
 msgid "Previous"
 msgstr "წინა"
 
-#: includes/web_view.php:369
+#: includes/web_view.php:372
 #, php-format
 msgid "Page %d"
 msgstr "გვერდი %d"
 
-#: includes/web_view.php:372
+#: includes/web_view.php:375
 msgid "Next"
 msgstr "შემდეგი"
 
-#: includes/web_view.php:379
+#: includes/web_view.php:382
 msgid "Selected event details"
 msgstr "არჩეული მოვლენის დეტალები"
 
-#: includes/web_view.php:386
+#: includes/web_view.php:389
 msgid "Show metadata"
 msgstr "მეტამონაცემების ჩვენება"
 
-#: includes/web_view.php:408
+#: includes/web_view.php:411
 msgid "Confirm replay may repeat an external effect"
 msgstr "დაადასტურეთ, რომ განმეორებამ შეიძლება გაიმეოროს გარე ეფექტი"
 
