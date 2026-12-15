@@ -102,6 +102,7 @@ final class RemoteTest extends AlarmManagerTestCase {
 			$fail = time() - 30;
 			$down = $this->rhost('raised', $fail);
 			$this->assertTrue(alarmmanager_device_core_commit($down, 3, $this->rwrite($down)), 'confirmed down atomic commit');
+			$this->assertSame(1, (int) db_fetch_cell_prepared('SELECT status_rec_date IS NULL FROM host WHERE id = 42'), 'No recovery time on the first down transition');
 			$this->assertSame(1, (int)db_fetch_cell_prepared('SELECT status FROM host WHERE id=42'), 'host status persisted');
 			$this->assertSame(1, (int)db_fetch_cell_prepared('SELECT COUNT(*) FROM plugin_alarmmanager_events'), 'one device event');
 			$decision = alarmmanager_device_thold_decision($down, 'raised');
@@ -455,6 +456,6 @@ final class RemoteTest extends AlarmManagerTestCase {
 	 * Fixture native status write against the host table.
 	 */
 	private function rwrite(array $host): callable {
-		return static function () use ($host): bool { return db_execute_prepared('UPDATE host SET status=?, status_fail_date=FROM_UNIXTIME(?), status_rec_date=FROM_UNIXTIME(?), status_event_count=0 WHERE id=?', [$host['status'], $host['status_fail_date'], $host['status_rec_date'], $host['id']], false); };
+		return static function () use ($host): bool { return db_execute_prepared('UPDATE host SET status=?, status_fail_date=FROM_UNIXTIME(?), status_rec_date=FROM_UNIXTIME(NULLIF(?, 0)), status_event_count=0 WHERE id=?', [$host['status'], $host['status_fail_date'], $host['status_rec_date'], $host['id']], false); };
 	}
 }

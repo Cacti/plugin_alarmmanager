@@ -24,13 +24,15 @@ final class ActivationReplicationTest extends AlarmManagerTestCase {
 			}
 			// Exercise Cacti's real enable ordering against the plugin's real readiness callback.
 			$source = file_get_contents($config['base_path'] . '/lib/plugins.php');
-			preg_match('/function api_plugin_enable\(.*?^}\R/ms', $source, $matches);
+			// Newer cores move the enable sequence inside a plugin lock.
+			$enable = str_contains($source, 'function api_plugin_enable_locked(') ? 'api_plugin_enable_locked' : 'api_plugin_enable';
+			preg_match('/function ' . $enable . '\(.*?^}\R/ms', $source, $matches);
 			eval($matches[0]);
 			if (!plugin_alarmmanager_install()) { throw new RuntimeException('fixture install failed'); }
 			if ($scenario === 'invalid') { $GLOBALS['alarmmanager_test_store']['0:alarmmanager_key'] = 'invalid'; }
 			plugin_alarmmanager_check_config();
 			plugin_alarmmanager_check_config();
-			api_plugin_enable('alarmmanager');
+			$enable('alarmmanager');
 			if ($scenario === 'disabled') { $GLOBALS['alarmmanager_test_status'] = 4; }
 			register_shutdown_function(static function (): void {
 				echo json_encode(['snapshots' => $GLOBALS['activation_snapshots'], 'logs' => $GLOBALS['alarmmanager_test_log']]);
