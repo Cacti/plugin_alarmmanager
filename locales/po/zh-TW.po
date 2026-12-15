@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-12 17:58-0500\n"
+"POT-Creation-Date: 2026-12-13 18:05-0500\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Chinese (Traditional Han script) <https://translate.cacti.net/projects/cacti/core/zh_Hant/>\n"
@@ -688,7 +688,7 @@ msgid "Retries"
 msgstr "重試"
 
 #: includes/admin_view.php:573 includes/admin_view.php:592
-#: includes/web_view.php:181
+#: includes/web_view.php:189
 msgid "Status"
 msgstr "狀態"
 
@@ -784,7 +784,7 @@ msgstr "處理工作處理程序"
 msgid "%s, poller %d, PID %d, heartbeat %ds ago"
 msgstr ""
 
-#: includes/dashboard_cards.php:253 includes/web_view.php:270
+#: includes/dashboard_cards.php:253 includes/web_view.php:278
 msgid "No matching records."
 msgstr "無相符的記錄。"
 
@@ -804,7 +804,7 @@ msgid "Delivery"
 msgstr "已傳送"
 
 #: includes/dashboard_cards.php:264 includes/reports.php:570
-#: includes/web_view.php:264
+#: includes/web_view.php:272
 msgid "Processing"
 msgstr "處理中"
 
@@ -1057,7 +1057,7 @@ msgstr "警報來源"
 msgid "Alarm summary"
 msgstr "警報摘要"
 
-#: includes/routing.php:121 includes/web_view.php:161
+#: includes/routing.php:121 includes/web_view.php:169
 msgid "Severity"
 msgstr "重要性"
 
@@ -1069,189 +1069,189 @@ msgstr "裝置"
 msgid "Device tag"
 msgstr "裝置標籤"
 
-#: includes/web_view.php:93
+#: includes/web_view.php:101
 msgid "Report unavailable or permission denied."
 msgstr "報告無法使用或權限不足。"
 
-#: includes/web_view.php:119
+#: includes/web_view.php:127
 msgid "Statistics could not be rendered."
 msgstr "無法呈現統計資料。"
 
-#: includes/web_view.php:129 setup.php:136 setup.php:264 setup.php:270
+#: includes/web_view.php:137 setup.php:136 setup.php:264 setup.php:270
 #: setup.php:278 setup.php:294 setup.php:295
 msgid "Alarm Manager"
 msgstr "告警管理員"
 
-#: includes/web_view.php:136
+#: includes/web_view.php:144
 msgid "Alarm Manager pages"
 msgstr "警報管理員頁面"
 
-#: includes/web_view.php:149 includes/web_view.php:152
+#: includes/web_view.php:157 includes/web_view.php:160
 msgid "Alarm statistics"
 msgstr "警報統計資料"
 
-#: includes/web_view.php:149
+#: includes/web_view.php:157
 msgid "Filters"
 msgstr "篩選"
 
-#: includes/web_view.php:152
+#: includes/web_view.php:160
 msgid "Time range"
 msgstr "時間範圍"
 
-#: includes/web_view.php:158
+#: includes/web_view.php:166
 msgid "Off"
 msgstr "關閉"
 
-#: includes/web_view.php:158
+#: includes/web_view.php:166
 msgid "Refresh"
 msgstr "重新整理"
 
-#: includes/web_view.php:160
+#: includes/web_view.php:168
 msgid "Advanced filter JSON"
 msgstr "進階篩選 JSON"
 
-#: includes/web_view.php:160
+#: includes/web_view.php:168
 msgid "Filter document"
 msgstr "篩選文件"
 
-#: includes/web_view.php:160
+#: includes/web_view.php:168
 msgid "Quick filters"
 msgstr "快速篩選"
 
-#: includes/web_view.php:160
+#: includes/web_view.php:168
 msgid "Search conditions"
 msgstr "搜尋條件"
 
-#: includes/web_view.php:161 includes/web_view.php:181
+#: includes/web_view.php:169 includes/web_view.php:189
 msgid "All"
 msgstr "全部"
 
-#: includes/web_view.php:161
+#: includes/web_view.php:169
 msgid "Source"
 msgstr "資料來源"
 
-#: includes/web_view.php:168
+#: includes/web_view.php:176
 msgid "Device ID"
 msgstr "裝置 ID"
 
-#: includes/web_view.php:171
+#: includes/web_view.php:179
 msgid "Status type"
 msgstr "狀態類型"
 
-#: includes/web_view.php:190
+#: includes/web_view.php:198
 msgid "event_id"
 msgstr "事件 ID"
 
-#: includes/web_view.php:195
+#: includes/web_view.php:203
 msgid "Collector ID"
 msgstr "收集器 ID"
 
-#: includes/web_view.php:195
+#: includes/web_view.php:203
 msgid "Local and mirrored collectors"
 msgstr "本機與鏡像收集器"
 
-#: includes/web_view.php:198
+#: includes/web_view.php:206
 msgid "mirrored"
 msgstr "已鏡像"
 
-#: includes/web_view.php:203
+#: includes/web_view.php:211
 msgid "Mirrored events carry no Record ID and no detail view."
 msgstr "鏡像事件不包含記錄 ID，也沒有詳細資料檢視。"
 
-#: includes/web_view.php:205
+#: includes/web_view.php:213
 msgid "Mirrored collector events are always included here unless you narrow by a specific remote Collector ID."
 msgstr "除非您依特定的遠端收集器 ID 篩選，否則此處一律包含鏡像收集器的事件。"
 
-#: includes/web_view.php:211
+#: includes/web_view.php:219
 msgid "Apply"
 msgstr "套用"
 
-#: includes/web_view.php:211
+#: includes/web_view.php:219
 msgid "Reset"
 msgstr "重置"
 
-#: includes/web_view.php:213
+#: includes/web_view.php:221
 msgid "Historical window uses UTC. Current conditions and queues ignore the time window."
 msgstr "歷史時間視窗使用 UTC。目前條件與佇列會忽略時間視窗。"
 
-#: includes/web_view.php:235
+#: includes/web_view.php:243
 msgid "Loading statistics…"
 msgstr "正在載入統計資料…"
 
-#: includes/web_view.php:248
+#: includes/web_view.php:256
 msgid "Collapse"
 msgstr "摺疊"
 
-#: includes/web_view.php:261
+#: includes/web_view.php:269
 msgid "Integration results"
 msgstr "整合結果"
 
-#: includes/web_view.php:262
+#: includes/web_view.php:270
 msgid "Delivery attempts"
 msgstr "傳送嘗試次數"
 
-#: includes/web_view.php:263
+#: includes/web_view.php:271
 msgid "Routing decisions"
 msgstr "路由決策"
 
-#: includes/web_view.php:265
+#: includes/web_view.php:273
 msgid "conditions"
 msgstr "個條件"
 
-#: includes/web_view.php:290
+#: includes/web_view.php:298
 msgid "Integration status"
 msgstr "整合狀態"
 
-#: includes/web_view.php:291
+#: includes/web_view.php:299
 msgid "Collector Name"
 msgstr "收集器名稱"
 
-#: includes/web_view.php:292
+#: includes/web_view.php:300
 msgid "Attempts in current retry cycle"
 msgstr "目前重試週期的嘗試次數"
 
-#: includes/web_view.php:298
+#: includes/web_view.php:306
 msgid "Action"
 msgstr "動作"
 
-#: includes/web_view.php:314
+#: includes/web_view.php:322
 msgid "Display"
 msgstr "顯示"
 
-#: includes/web_view.php:349
+#: includes/web_view.php:357
 msgid "Latest 100 records for this event."
 msgstr "此事件的最新 100 筆記錄。"
 
-#: includes/web_view.php:354
+#: includes/web_view.php:362
 msgid "Showing at most 50 records per page."
 msgstr "每頁最多顯示 50 筆記錄。"
 
-#: includes/web_view.php:355
+#: includes/web_view.php:363
 msgid "Pages"
 msgstr "頁數"
 
-#: includes/web_view.php:358
+#: includes/web_view.php:366
 msgid "Previous"
 msgstr "上一個"
 
-#: includes/web_view.php:361
+#: includes/web_view.php:369
 #, php-format
 msgid "Page %d"
 msgstr "第 %d 頁"
 
-#: includes/web_view.php:364
+#: includes/web_view.php:372
 msgid "Next"
 msgstr "下一頁"
 
-#: includes/web_view.php:371
+#: includes/web_view.php:379
 msgid "Selected event details"
 msgstr "所選事件詳細資訊"
 
-#: includes/web_view.php:378
+#: includes/web_view.php:386
 msgid "Show metadata"
 msgstr "顯示中繼資料"
 
-#: includes/web_view.php:400
+#: includes/web_view.php:408
 msgid "Confirm replay may repeat an external effect"
 msgstr "確認重播可能會重複產生外部影響"
 

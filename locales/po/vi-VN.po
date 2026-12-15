@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-12 17:58-0500\n"
+"POT-Creation-Date: 2026-12-13 18:05-0500\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Vietnamese <https://translate.cacti.net/projects/cacti/core/vi/>\n"
@@ -688,7 +688,7 @@ msgid "Retries"
 msgstr "Thử lại"
 
 #: includes/admin_view.php:573 includes/admin_view.php:592
-#: includes/web_view.php:181
+#: includes/web_view.php:189
 msgid "Status"
 msgstr "Trạng thái"
 
@@ -784,7 +784,7 @@ msgstr "Worker xử lý"
 msgid "%s, poller %d, PID %d, heartbeat %ds ago"
 msgstr ""
 
-#: includes/dashboard_cards.php:253 includes/web_view.php:270
+#: includes/dashboard_cards.php:253 includes/web_view.php:278
 msgid "No matching records."
 msgstr "Không có bản ghi nào phù hợp."
 
@@ -804,7 +804,7 @@ msgid "Delivery"
 msgstr "Đã gửi"
 
 #: includes/dashboard_cards.php:264 includes/reports.php:570
-#: includes/web_view.php:264
+#: includes/web_view.php:272
 msgid "Processing"
 msgstr "Đang xử lý"
 
@@ -1057,7 +1057,7 @@ msgstr "Nguồn cảnh báo"
 msgid "Alarm summary"
 msgstr "Tóm tắt cảnh báo"
 
-#: includes/routing.php:121 includes/web_view.php:161
+#: includes/routing.php:121 includes/web_view.php:169
 msgid "Severity"
 msgstr "Mức độ nghiêm trọng"
 
@@ -1069,189 +1069,189 @@ msgstr "Thiết bị"
 msgid "Device tag"
 msgstr "Thẻ thiết bị"
 
-#: includes/web_view.php:93
+#: includes/web_view.php:101
 msgid "Report unavailable or permission denied."
 msgstr "Báo cáo không khả dụng hoặc bị từ chối quyền."
 
-#: includes/web_view.php:119
+#: includes/web_view.php:127
 msgid "Statistics could not be rendered."
 msgstr "Không thể hiển thị thống kê."
 
-#: includes/web_view.php:129 setup.php:136 setup.php:264 setup.php:270
+#: includes/web_view.php:137 setup.php:136 setup.php:264 setup.php:270
 #: setup.php:278 setup.php:294 setup.php:295
 msgid "Alarm Manager"
 msgstr "Trình quản lý báo động"
 
-#: includes/web_view.php:136
+#: includes/web_view.php:144
 msgid "Alarm Manager pages"
 msgstr "Các trang Trình quản lý cảnh báo"
 
-#: includes/web_view.php:149 includes/web_view.php:152
+#: includes/web_view.php:157 includes/web_view.php:160
 msgid "Alarm statistics"
 msgstr "Thống kê cảnh báo"
 
-#: includes/web_view.php:149
+#: includes/web_view.php:157
 msgid "Filters"
 msgstr "Bộ lọc"
 
-#: includes/web_view.php:152
+#: includes/web_view.php:160
 msgid "Time range"
 msgstr "Khoảng thời gian"
 
-#: includes/web_view.php:158
+#: includes/web_view.php:166
 msgid "Off"
 msgstr "Tắt"
 
-#: includes/web_view.php:158
+#: includes/web_view.php:166
 msgid "Refresh"
 msgstr "Làm mới"
 
-#: includes/web_view.php:160
+#: includes/web_view.php:168
 msgid "Advanced filter JSON"
 msgstr "JSON bộ lọc nâng cao"
 
-#: includes/web_view.php:160
+#: includes/web_view.php:168
 msgid "Filter document"
 msgstr "Tài liệu bộ lọc"
 
-#: includes/web_view.php:160
+#: includes/web_view.php:168
 msgid "Quick filters"
 msgstr "Bộ lọc nhanh"
 
-#: includes/web_view.php:160
+#: includes/web_view.php:168
 msgid "Search conditions"
 msgstr "Điều kiện tìm kiếm"
 
-#: includes/web_view.php:161 includes/web_view.php:181
+#: includes/web_view.php:169 includes/web_view.php:189
 msgid "All"
 msgstr "Tất cả"
 
-#: includes/web_view.php:161
+#: includes/web_view.php:169
 msgid "Source"
 msgstr "Nguồn"
 
-#: includes/web_view.php:168
+#: includes/web_view.php:176
 msgid "Device ID"
 msgstr "ID thiết bị"
 
-#: includes/web_view.php:171
+#: includes/web_view.php:179
 msgid "Status type"
 msgstr "Loại trạng thái"
 
-#: includes/web_view.php:190
+#: includes/web_view.php:198
 msgid "event_id"
 msgstr "ID sự kiện"
 
-#: includes/web_view.php:195
+#: includes/web_view.php:203
 msgid "Collector ID"
 msgstr "ID bộ thu thập"
 
-#: includes/web_view.php:195
+#: includes/web_view.php:203
 msgid "Local and mirrored collectors"
 msgstr "Bộ thu thập cục bộ và được phản chiếu"
 
-#: includes/web_view.php:198
+#: includes/web_view.php:206
 msgid "mirrored"
 msgstr "được phản chiếu"
 
-#: includes/web_view.php:203
+#: includes/web_view.php:211
 msgid "Mirrored events carry no Record ID and no detail view."
 msgstr "Các sự kiện được phản chiếu không có ID bản ghi và không có chế độ xem chi tiết."
 
-#: includes/web_view.php:205
+#: includes/web_view.php:213
 msgid "Mirrored collector events are always included here unless you narrow by a specific remote Collector ID."
 msgstr "Các sự kiện từ bộ thu thập được phản chiếu luôn được bao gồm ở đây trừ khi bạn lọc theo một ID bộ thu thập từ xa cụ thể."
 
-#: includes/web_view.php:211
+#: includes/web_view.php:219
 msgid "Apply"
 msgstr "Áp dụng"
 
-#: includes/web_view.php:211
+#: includes/web_view.php:219
 msgid "Reset"
 msgstr "Đặt lại"
 
-#: includes/web_view.php:213
+#: includes/web_view.php:221
 msgid "Historical window uses UTC. Current conditions and queues ignore the time window."
 msgstr "Khung lịch sử sử dụng UTC. Các trạng thái hiện tại và hàng đợi bỏ qua khung thời gian."
 
-#: includes/web_view.php:235
+#: includes/web_view.php:243
 msgid "Loading statistics…"
 msgstr "Đang tải thống kê…"
 
-#: includes/web_view.php:248
+#: includes/web_view.php:256
 msgid "Collapse"
 msgstr "Thu gọn"
 
-#: includes/web_view.php:261
+#: includes/web_view.php:269
 msgid "Integration results"
 msgstr "Kết quả tích hợp"
 
-#: includes/web_view.php:262
+#: includes/web_view.php:270
 msgid "Delivery attempts"
 msgstr "Số lần thử gửi"
 
-#: includes/web_view.php:263
+#: includes/web_view.php:271
 msgid "Routing decisions"
 msgstr "Quyết định định tuyến"
 
-#: includes/web_view.php:265
+#: includes/web_view.php:273
 msgid "conditions"
 msgstr "điều kiện"
 
-#: includes/web_view.php:290
+#: includes/web_view.php:298
 msgid "Integration status"
 msgstr "Trạng thái tích hợp"
 
-#: includes/web_view.php:291
+#: includes/web_view.php:299
 msgid "Collector Name"
 msgstr "Tên người sưu tầm"
 
-#: includes/web_view.php:292
+#: includes/web_view.php:300
 msgid "Attempts in current retry cycle"
 msgstr "Số lần thử trong chu kỳ thử lại hiện tại"
 
-#: includes/web_view.php:298
+#: includes/web_view.php:306
 msgid "Action"
 msgstr "Hành động"
 
-#: includes/web_view.php:314
+#: includes/web_view.php:322
 msgid "Display"
 msgstr "Hiển thị"
 
-#: includes/web_view.php:349
+#: includes/web_view.php:357
 msgid "Latest 100 records for this event."
 msgstr "100 bản ghi mới nhất cho sự kiện này."
 
-#: includes/web_view.php:354
+#: includes/web_view.php:362
 msgid "Showing at most 50 records per page."
 msgstr "Hiển thị tối đa 50 bản ghi mỗi trang."
 
-#: includes/web_view.php:355
+#: includes/web_view.php:363
 msgid "Pages"
 msgstr "Trang"
 
-#: includes/web_view.php:358
+#: includes/web_view.php:366
 msgid "Previous"
 msgstr "Trước"
 
-#: includes/web_view.php:361
+#: includes/web_view.php:369
 #, php-format
 msgid "Page %d"
 msgstr "Trang %d"
 
-#: includes/web_view.php:364
+#: includes/web_view.php:372
 msgid "Next"
 msgstr "Tiếp"
 
-#: includes/web_view.php:371
+#: includes/web_view.php:379
 msgid "Selected event details"
 msgstr "Chi tiết sự kiện đã chọn"
 
-#: includes/web_view.php:378
+#: includes/web_view.php:386
 msgid "Show metadata"
 msgstr "Hiển thị siêu dữ liệu"
 
-#: includes/web_view.php:400
+#: includes/web_view.php:408
 msgid "Confirm replay may repeat an external effect"
 msgstr "Xác nhận việc chạy lại có thể lặp lại tác động bên ngoài"
 
