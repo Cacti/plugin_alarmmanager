@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-13 18:05-0500\n"
+"POT-Creation-Date: 2026-12-13 14:15+0000\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Somali <developers@cacti.net>\n"
@@ -688,7 +688,7 @@ msgid "Retries"
 msgstr "Ku-celisyada"
 
 #: includes/admin_view.php:573 includes/admin_view.php:592
-#: includes/web_view.php:189
+#: includes/web_view.php:192
 msgid "Status"
 msgstr "Xaaladda"
 
@@ -784,7 +784,7 @@ msgstr "Hawl-wadeennada Farsamaynta"
 msgid "%s, poller %d, PID %d, heartbeat %ds ago"
 msgstr ""
 
-#: includes/dashboard_cards.php:253 includes/web_view.php:278
+#: includes/dashboard_cards.php:253 includes/web_view.php:281
 msgid "No matching records."
 msgstr "Ma jiraan diiwaanno u dhigma."
 
@@ -804,7 +804,7 @@ msgid "Delivery"
 msgstr "La gaarsiiyay"
 
 #: includes/dashboard_cards.php:264 includes/reports.php:570
-#: includes/web_view.php:272
+#: includes/web_view.php:275
 msgid "Processing"
 msgstr "Habaynaya"
 
@@ -1057,7 +1057,7 @@ msgstr "Isha qaylo-dhaanta"
 msgid "Alarm summary"
 msgstr "Soo-koobidda qaylo-dhaanta"
 
-#: includes/routing.php:121 includes/web_view.php:169
+#: includes/routing.php:121 includes/web_view.php:172
 msgid "Severity"
 msgstr "Darnaanta"
 
@@ -1077,181 +1077,181 @@ msgstr "Warbixinta lama heli karo ama ogolaanshaha waa la diiday."
 msgid "Statistics could not be rendered."
 msgstr "Tirokoobka lama soo bandhigi karin."
 
-#: includes/web_view.php:137 setup.php:136 setup.php:264 setup.php:270
+#: includes/web_view.php:140 setup.php:136 setup.php:264 setup.php:270
 #: setup.php:278 setup.php:294 setup.php:295
 msgid "Alarm Manager"
 msgstr "Maareeyaha Qaylo-dhaanta"
 
-#: includes/web_view.php:144
+#: includes/web_view.php:147
 msgid "Alarm Manager pages"
 msgstr "Boggaga Alarm Manager"
 
-#: includes/web_view.php:157 includes/web_view.php:160
+#: includes/web_view.php:160 includes/web_view.php:163
 msgid "Alarm statistics"
 msgstr "Tirokoobka qaylo-dhaanta"
 
-#: includes/web_view.php:157
+#: includes/web_view.php:160
 msgid "Filters"
 msgstr "Shaandheeyeyaasha"
 
-#: includes/web_view.php:160
+#: includes/web_view.php:163
 msgid "Time range"
 msgstr "Kala duwanaanshaha waqtiga"
 
-#: includes/web_view.php:166
+#: includes/web_view.php:169
 msgid "Off"
 msgstr "Damsan"
 
-#: includes/web_view.php:166
+#: includes/web_view.php:169
 msgid "Refresh"
 msgstr "Cusboonaysii"
 
-#: includes/web_view.php:168
+#: includes/web_view.php:171
 msgid "Advanced filter JSON"
 msgstr "JSON shaandhada horumarsan"
 
-#: includes/web_view.php:168
+#: includes/web_view.php:171
 msgid "Filter document"
 msgstr "Dukumeentiga shaandhada"
 
-#: includes/web_view.php:168
+#: includes/web_view.php:171
 msgid "Quick filters"
 msgstr "Shaandhooyinka degdegga ah"
 
-#: includes/web_view.php:168
+#: includes/web_view.php:171
 msgid "Search conditions"
 msgstr "Raadi shuruudaha"
 
-#: includes/web_view.php:169 includes/web_view.php:189
+#: includes/web_view.php:172 includes/web_view.php:192
 msgid "All"
 msgstr "Dhammaan"
 
-#: includes/web_view.php:169
+#: includes/web_view.php:172
 msgid "Source"
 msgstr "Isha"
 
-#: includes/web_view.php:176
+#: includes/web_view.php:179
 msgid "Device ID"
 msgstr "Aqoonsiga Qalabka"
 
-#: includes/web_view.php:179
+#: includes/web_view.php:182
 msgid "Status type"
 msgstr "Nooca xaaladda"
 
-#: includes/web_view.php:198
+#: includes/web_view.php:201
 msgid "event_id"
 msgstr "event_id"
 
-#: includes/web_view.php:203
+#: includes/web_view.php:206
 msgid "Collector ID"
 msgstr "Aqoonsiga Ururiyaha"
 
-#: includes/web_view.php:203
+#: includes/web_view.php:206
 msgid "Local and mirrored collectors"
 msgstr "Ururiyeyaasha maxalliga ah iyo kuwa nuqul-wadaagga ah"
 
-#: includes/web_view.php:206
+#: includes/web_view.php:209
 msgid "mirrored"
 msgstr "nuqul-wadaag"
 
-#: includes/web_view.php:211
+#: includes/web_view.php:214
 msgid "Mirrored events carry no Record ID and no detail view."
 msgstr "Dhacdooyinka nuqul-wadaagga ah ma laha Aqoonsi Diiwaan mana laha muuqaal faahfaahsan."
 
-#: includes/web_view.php:213
+#: includes/web_view.php:216
 msgid "Mirrored collector events are always included here unless you narrow by a specific remote Collector ID."
 msgstr "Dhacdooyinka ururiyaha nuqul-wadaagga ah had iyo jeer halkan way ku jiraan haddii aadan ku xaddidin Aqoonsi Ururiye fog oo gaar ah."
 
-#: includes/web_view.php:219
+#: includes/web_view.php:222
 msgid "Apply"
 msgstr "Dhaqan geli"
 
-#: includes/web_view.php:219
+#: includes/web_view.php:222
 msgid "Reset"
 msgstr "Dib u deji"
 
-#: includes/web_view.php:221
+#: includes/web_view.php:224
 msgid "Historical window uses UTC. Current conditions and queues ignore the time window."
 msgstr "Daaqadda taariikheed waxay isticmaashaa UTC. Xaaladaha hadda iyo safafku waxay iska indha tiraan daaqadda waqtiga."
 
-#: includes/web_view.php:243
+#: includes/web_view.php:246
 msgid "Loading statistics…"
 msgstr "Soo raraya tirokoobka…"
 
-#: includes/web_view.php:256
+#: includes/web_view.php:259
 msgid "Collapse"
 msgstr "Laab"
 
-#: includes/web_view.php:269
+#: includes/web_view.php:272
 msgid "Integration results"
 msgstr "Natiijooyinka isdhexgalka"
 
-#: includes/web_view.php:270
+#: includes/web_view.php:273
 msgid "Delivery attempts"
 msgstr "Isku-dayada gaarsiinta"
 
-#: includes/web_view.php:271
+#: includes/web_view.php:274
 msgid "Routing decisions"
 msgstr "Go'aannada jiheynta"
 
-#: includes/web_view.php:273
+#: includes/web_view.php:276
 msgid "conditions"
 msgstr "shuruudo"
 
-#: includes/web_view.php:298
+#: includes/web_view.php:301
 msgid "Integration status"
 msgstr "Xaaladda isdhexgalka"
 
-#: includes/web_view.php:299
+#: includes/web_view.php:302
 msgid "Collector Name"
 msgstr "Magaca Ururiyaha"
 
-#: includes/web_view.php:300
+#: includes/web_view.php:303
 msgid "Attempts in current retry cycle"
 msgstr "Isku-dayada wareegga isku-celinta hadda"
 
-#: includes/web_view.php:306
+#: includes/web_view.php:309
 msgid "Action"
 msgstr "Ficil"
 
-#: includes/web_view.php:322
+#: includes/web_view.php:325
 msgid "Display"
 msgstr "Muuqaal"
 
-#: includes/web_view.php:357
+#: includes/web_view.php:360
 msgid "Latest 100 records for this event."
 msgstr "100-kii diiwaan ee ugu dambeeyay ee dhacdadani."
 
-#: includes/web_view.php:362
+#: includes/web_view.php:365
 msgid "Showing at most 50 records per page."
 msgstr "Waxaa la muujinayaa ugu badnaan 50 diiwaan bog kasta."
 
-#: includes/web_view.php:363
+#: includes/web_view.php:366
 msgid "Pages"
 msgstr "Boggaga"
 
-#: includes/web_view.php:366
+#: includes/web_view.php:369
 msgid "Previous"
 msgstr "Kii hore"
 
-#: includes/web_view.php:369
+#: includes/web_view.php:372
 #, php-format
 msgid "Page %d"
 msgstr "Bogga %d"
 
-#: includes/web_view.php:372
+#: includes/web_view.php:375
 msgid "Next"
 msgstr "Xiga"
 
-#: includes/web_view.php:379
+#: includes/web_view.php:382
 msgid "Selected event details"
 msgstr "Faahfaahinta dhacdada la doortay"
 
-#: includes/web_view.php:386
+#: includes/web_view.php:389
 msgid "Show metadata"
 msgstr "Muuji metadata"
 
-#: includes/web_view.php:408
+#: includes/web_view.php:411
 msgid "Confirm replay may repeat an external effect"
 msgstr "Xaqiiji in ku-celintu soo celin karto saamayn dibadeed"
 
