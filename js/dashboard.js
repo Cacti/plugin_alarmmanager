@@ -2369,7 +2369,7 @@
 			const params = new URLSearchParams(new FormData(form));
 			params.set('action', 'dashboard_data');
 			try {
-				const response = await fetch('alarmmanager.php?' + params, {
+				const response = await fetch(app.dataset.url + '?' + params, {
 					credentials: 'same-origin',
 					cache: 'no-store'
 				});

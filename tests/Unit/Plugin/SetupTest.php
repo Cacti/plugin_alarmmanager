@@ -202,6 +202,8 @@ final class SetupTest extends AlarmManagerTestCase {
 			$html = ob_get_clean();
 			$this->assertStringNotContainsString('href="alarmmanager_admin.php"', $html);
 			$this->assertSame(3, substr_count($html, 'href="alarmmanager.php?tab='), 'Routing decisions are part of Events');
+			// Cacti injects the page before pushState, so dashboard.js must not resolve its data URL against the previous page.
+			$this->assertStringContainsString('data-url="/cacti/plugins/alarmmanager/alarmmanager.php"', $html);
 		}
 		ob_start();
 		alarmmanager_web_open(['admin' => true], 'admin');
