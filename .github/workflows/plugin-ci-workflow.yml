@@ -108,8 +108,12 @@ jobs:
     - name: Check PHP version
       run: php -v
 
+    # The runner image's packages.microsoft.com source intermittently returns
+    # 403, which fails apt-get update. Nothing here installs from it.
     - name: Run apt-get update
-      run: sudo apt-get update
+      run: |
+        sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
+        sudo apt-get update
 
     # fping is required by Cacti's pre-install path check (cli/install_cacti.php
     # refuses to continue without it), so the Cacti install step needs it present.
