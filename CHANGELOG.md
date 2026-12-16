@@ -1,8 +1,8 @@
 ## ChangeLog
 
---- develop ---
+--- 1.0.3 ---
 
-* issue: Load the dashboard statistics on the first visit from another Cacti page; Cacti runs the page's scripts before it updates the address, so the relative data request went to `/cacti/alarmmanager.php` and failed until the tab was clicked again or the page refreshed
+* issue#49: Load the dashboard statistics on the first visit from another Cacti page; Cacti runs the page's scripts before it updates the address, so the relative data request went to `/cacti/alarmmanager.php` and failed until the tab was clicked again or the page refreshed
 
 --- 1.0.2 ---
 

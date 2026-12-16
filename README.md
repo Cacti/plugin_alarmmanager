@@ -8,10 +8,10 @@ This README describes the `main` source branch.
 
 | Code | Plugin version | Minimum Cacti declared in `INFO` |
 | --- | --- | --- |
-| [1.0.2 release](https://github.com/Cacti/plugin_alarmmanager/releases/tag/v1.0.2) | 1.0.2 | 1.2.29 |
-| [Source branch](https://github.com/Cacti/plugin_alarmmanager/blob/main/INFO) | 1.0.2 | 1.2.29 |
+| [1.0.3 release](https://github.com/Cacti/plugin_alarmmanager/releases/tag/v1.0.3) | 1.0.3 | 1.2.29 |
+| [Source branch](https://github.com/Cacti/plugin_alarmmanager/blob/main/INFO) | 1.0.3 | 1.2.29 |
 
-1.0.2 is the current release; 1.0 was the first published release. Follow the
+1.0.3 is the current release; 1.0 was the first published release. Follow the
 requirements in this README before deployment.
 
 Install this plugin in **`<cacti-root>/plugins/alarmmanager`**, using the directory
