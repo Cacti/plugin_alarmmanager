@@ -107,3 +107,21 @@ function alarmmanager_request_configuration_replication(): void {
 		alarmmanager_db_write("UPDATE poller SET requires_sync = 'on' WHERE id > 1 AND disabled = ''");
 	}
 }
+
+/** SQL predicate for events the collector has not applied to its condition state. */
+function alarmmanager_mirrored_condition_unapplied(string $event): string {
+	$identity = "outcome.poller_id = $event.poller_id AND outcome.instance_uuid = $event.instance_uuid
+		AND CAST(JSON_UNQUOTE(JSON_EXTRACT(outcome.definition, '$.event_row_id')) AS UNSIGNED) = $event.entity_id";
+	$rejected = "'stale', 'ignored_episode', 'closed_episode'";
+
+	return "(NOT EXISTS (
+		SELECT 1 FROM plugin_alarmmanager_remote_history AS outcome
+		WHERE $identity AND outcome.entity = 'processing'
+			AND JSON_UNQUOTE(JSON_EXTRACT(outcome.definition, '$.status')) = 'completed'
+			AND COALESCE(JSON_UNQUOTE(JSON_EXTRACT(outcome.definition, '$.last_error')), '') NOT IN ($rejected)
+	) OR EXISTS (
+		SELECT 1 FROM plugin_alarmmanager_remote_history AS outcome
+		WHERE $identity AND outcome.entity = 'decision'
+			AND JSON_UNQUOTE(JSON_EXTRACT(outcome.definition, '$.reason')) IN ($rejected)
+	))";
+}

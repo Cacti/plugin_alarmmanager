@@ -258,6 +258,7 @@ final class EventLogTest extends AlarmManagerTestCase {
 		// Archived/historical events return immediately after this call, so this also
 		// confirms logging happens independently of rule matching and routing disposition.
 		alarmmanager_route_event(['id' => 1, 'mode' => 'historical_only'], $this->sampleEvent(), [], 'applied');
+		alarmmanager_route_event(['id' => 2, 'mode' => 'observe'], $this->sampleEvent(), [], 'ignored_episode');
 		$this->assertContains('ALARMMANAGER-EVENT', $GLOBALS['alarmmanager_test_log_modules']);
 	}
 
