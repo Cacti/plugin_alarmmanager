@@ -112,6 +112,14 @@ final class SchemaIdentityTest extends AlarmManagerTestCase {
 			$this->assertSame(0, (int) $row['allow_http']);
 			$db->exec("INSERT INTO plugin_alarmmanager_sync_peers (poller_id, instance_uuid, key_file) VALUES (3, 'another-pair-row', 'other.key')");
 			$this->assertTrue(alarmmanager_schema_install(), 'Repeat upgrade is idempotent');
+			$db->exec('CREATE TABLE plugin_alarmmanager_profiles (id INT PRIMARY KEY, endpoints_json TEXT)');
+			$db->exec("INSERT INTO plugin_alarmmanager_profiles VALUES (1, '[42]')");
+			$db->exec('UPDATE plugin_alarmmanager_schema SET version = 11');
+			$this->assertFalse(alarmmanager_schema_install(), 'Profile-era routing requires explicit migration.');
+			$this->assertSame(11, (int) $db->query('SELECT version FROM plugin_alarmmanager_schema')->fetchColumn());
+			$this->assertSame('[42]', $db->query('SELECT endpoints_json FROM plugin_alarmmanager_profiles WHERE id = 1')->fetchColumn());
+			$db->exec('DELETE FROM plugin_alarmmanager_profiles');
+			$this->assertTrue(alarmmanager_schema_install(), 'An unused legacy profile table can be retired.');
 			$this->assertTrue(alarmmanager_schema_ready());
 		} finally {
 			$db->exec("DROP DATABASE `$name`");
