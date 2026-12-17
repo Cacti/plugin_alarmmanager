@@ -598,7 +598,14 @@ function alarmmanager_event_detail(array $scope, array $filters): ?array {
 
 	return $event;
 }
-/** Project the event fields needed for an aggregate over the same collector scope as Events. */
+/**
+ * Project the event fields needed for an aggregate over the same collector scope as Events.
+ *
+ * @param array<string, mixed> $scope
+ * @param array<string, mixed> $filters
+ *
+ * @return array{string, list<mixed>}
+ */
 function alarmmanager_dashboard_events(array $scope, array $filters, string $columns): array {
 	[$where, $params] = alarmmanager_report_where($scope, $filters);
 	$sql              = "SELECT $columns FROM plugin_alarmmanager_events AS e WHERE $where";
