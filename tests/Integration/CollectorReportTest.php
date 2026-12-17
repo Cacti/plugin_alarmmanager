@@ -83,6 +83,13 @@ final class CollectorReportTest extends AlarmManagerTestCase {
 			$mirror_condition(16, 'device', 'shared', 'raised', 1, 3, 'source-2');
 			$mirror_condition(17, 'device', 'shared', 'raised', 1, 3, 'source-1', 'observe');
 			$mirror_condition(18, 'device', 'shared', 'raised', 1, 3, 'source-1', 'centralized', 'b');
+			$outcome = $db->prepare('INSERT INTO plugin_alarmmanager_remote_history
+				(poller_id, instance_uuid, entity, entity_id, revision, definition, received_at)
+				VALUES (7, ?, ?, ?, 1, ?, UTC_TIMESTAMP(6) - INTERVAL 10 DAY)');
+
+			foreach ([11, 13, 14, 16, 17, 18] as $entity) {
+				$outcome->execute([str_repeat($entity === 18 ? 'b' : 'a', 32), 'processing', $entity, json_encode(['event_row_id' => $entity, 'status' => 'completed'])]);
+			}
 			$current = alarmmanager_report_filters(['collector_id' => 7, 'range' => 3600]);
 			$this->assertCount(4, alarmmanager_report_list('conditions', $scope, $current)['rows']);
 			$this->assertCount(0, alarmmanager_report_list('conditions', $scope, array_replace($current, ['acknowledged' => '1']))['rows']);
@@ -90,6 +97,16 @@ final class CollectorReportTest extends AlarmManagerTestCase {
 			$this->assertSame(4, $dashboard['current']['conditions']['active']);
 			alarmmanager_purge_remote_history('UTC_TIMESTAMP(6) - INTERVAL 5 DAY', 100);
 			$this->assertCount(4, alarmmanager_report_list('conditions', $scope, $current)['rows'], 'Retain ongoing alarms and recoveries whose earlier raises are still in history.');
+			$mirror_condition(19, 'device', 'shared', 'recovered', 3, 10);
+			$mirror_condition(20, 'device', 'orphan', 'updated', 1, 10);
+			$mirror_condition(21, 'device', 'pending', 'raised', 1, 1);
+			$outcome->execute([str_repeat('a', 32), 'processing', 19, json_encode(['event_row_id' => 19, 'status' => 'completed', 'last_error' => 'ignored_episode'])]);
+			$outcome->execute([str_repeat('a', 32), 'processing', 20, json_encode(['event_row_id' => 20, 'status' => 'completed'])]);
+			$outcome->execute([str_repeat('a', 32), 'decision', 2, json_encode(['event_row_id' => 20, 'reason' => 'ignored_episode'])]);
+			$outcome->execute([str_repeat('a', 32), 'processing', 1, json_encode(['event_row_id' => 21, 'status' => 'pending'])]);
+			$this->assertCount(4, alarmmanager_report_list('conditions', $scope, $current)['rows']);
+			alarmmanager_purge_remote_history('UTC_TIMESTAMP(6) - INTERVAL 5 DAY', 100);
+			$this->assertCount(4, alarmmanager_report_list('conditions', $scope, $current)['rows'], 'Rejected recoveries do not supersede retained raises.');
 			$db->exec("INSERT INTO plugin_alarmmanager_sync_peers (poller_id, instance_uuid, key_file) VALUES (7, '" . str_repeat('a', 32) . "', '')");
 			$this->assertCount(3, alarmmanager_report_list('conditions', $scope, $current)['rows']);
 			$db->exec("UPDATE poller SET disabled = 'on' WHERE id = 7");

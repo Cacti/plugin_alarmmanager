@@ -118,22 +118,30 @@ function alarmmanager_purge_remote_history(string $cutoff, int $limit): void {
 		AND BINARY n.source <=> BINARY h.source AND BINARY " . $instance('n') . ' = BINARY ' . $instance('h') . '
 		AND BINARY ' . $mode('n') . ' = BINARY ' . $mode('h') . '
 		AND BINARY ' . $payload('n', 'alarm_key') . ' = BINARY ' . $payload('h', 'alarm_key');
-	$newer = "EXISTS (SELECT 1 FROM plugin_alarmmanager_remote_history AS n WHERE $same_stream
+	$unapplied = alarmmanager_mirrored_condition_unapplied('n');
+	$newer     = "EXISTS (SELECT 1 FROM plugin_alarmmanager_remote_history AS n WHERE $same_stream
 		AND (n.sequence > h.sequence OR (n.sequence <=> h.sequence AND n.entity_id > h.entity_id) OR (n.sequence IS NOT NULL AND h.sequence IS NULL))
-		AND " . $payload('n', 'transition') . " IN ('raised', 'updated', 'reminder', 'recovered', 'clear'))";
-	$transition = $payload('h', 'transition');
-	$active     = "COALESCE($transition IN ('raised', 'updated', 'reminder'), 0)";
+		AND " . $payload('n', 'transition') . " IN ('raised', 'updated', 'reminder', 'recovered', 'clear') AND NOT $unapplied)";
+	$transition      = $payload('h', 'transition');
+	$unapplied_local = alarmmanager_mirrored_condition_unapplied('h');
+	$active          = "COALESCE(NOT $unapplied_local AND $transition IN ('raised', 'updated', 'reminder'), 0)";
 	// Retire a closing marker only after older active markers have aged out.
-	$closing = "COALESCE($transition IN ('recovered', 'clear') AND EXISTS (
+	$closing = "COALESCE(NOT $unapplied_local AND $transition IN ('recovered', 'clear') AND EXISTS (
 		SELECT 1 FROM plugin_alarmmanager_remote_history AS n WHERE $same_stream
 		AND (n.sequence < h.sequence OR (n.sequence <=> h.sequence AND n.entity_id < h.entity_id) OR (n.sequence IS NULL AND h.sequence IS NOT NULL))
 		AND " . $payload('n', 'transition') . " IN ('raised', 'updated', 'reminder')), 0)";
 	$handoff = "COALESCE(h.source = 'cacti_device' AND h.device_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM plugin_alarmmanager_remote_history AS d
 		WHERE d.entity = 'event' AND d.poller_id = h.poller_id AND d.device_id = h.device_id AND d.source = 'cacti_device' AND d.sequence > h.sequence), 0)";
+	// Keep processing and rejection evidence while the corresponding event can still be reported.
+	$evidence = "h.entity IN ('processing', 'decision') AND EXISTS (
+		SELECT 1 FROM plugin_alarmmanager_remote_history AS event
+		WHERE event.poller_id = h.poller_id AND event.instance_uuid = h.instance_uuid AND event.entity = 'event'
+			AND event.entity_id = CAST(JSON_UNQUOTE(JSON_EXTRACT(h.definition, '$.event_row_id')) AS UNSIGNED)
+	)";
 	$stale   = alarmmanager_db_rows("SELECT h.poller_id, h.instance_uuid, h.entity, h.entity_id FROM plugin_alarmmanager_remote_history AS h
 		LEFT JOIN poller AS p ON p.id = h.poller_id AND p.disabled = ''
 		LEFT JOIN plugin_alarmmanager_sync_peers AS peer ON peer.poller_id = h.poller_id
-		WHERE h.received_at < $cutoff AND NOT (h.entity = 'event' AND (
+		WHERE h.received_at < $cutoff AND NOT ($evidence) AND NOT (h.entity = 'event' AND (
 			(p.id IS NOT NULL AND (peer.poller_id IS NULL OR (peer.enabled = 1 AND peer.instance_uuid = h.instance_uuid))
 			AND ((NOT $newer AND $active) OR $closing)) OR $handoff))
 		ORDER BY h.received_at LIMIT $limit");
