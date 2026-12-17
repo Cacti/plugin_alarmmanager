@@ -73,6 +73,12 @@ final class CollectorReportTest extends AlarmManagerTestCase {
 			$collector = alarmmanager_dashboard_data($scope + ['admin' => false], array_replace($filters, ['collector_id' => 7]));
 			$this->assertSame(2, (int) $collector['historical']['events']['events']);
 			$this->assertSame(2, (int) array_column($collector['panels']['severity'], 'count', 'label')['major']);
+			$db->exec("INSERT INTO plugin_alarmmanager_decisions (event_row_id, rule_id, endpoint_id, reason, created_at) VALUES (1, 0, 0, 'no_route', UTC_TIMESTAMP(6))");
+			$filtered  = array_replace($filters, ['reason' => 'no_route']);
+			$dashboard = alarmmanager_dashboard_data($scope + ['admin' => false], $filtered);
+			$events    = alarmmanager_report_list('events', $scope, $filtered);
+			$this->assertSame(1, (int) $dashboard['historical']['events']['events']);
+			$this->assertCount(1, $events['rows']);
 		} finally {
 			$db->exec("DROP DATABASE `$name`");
 		}
