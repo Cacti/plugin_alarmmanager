@@ -902,11 +902,11 @@ msgstr ""
 msgid "Statistics unavailable."
 msgstr ""
 
-#: includes/polling.php:159
+#: includes/polling.php:165
 msgid "Start the Alarm Manager service on this collector before enabling daemon workers."
 msgstr ""
 
-#: includes/polling.php:172
+#: includes/polling.php:178
 msgid "Daemon settings could not be saved. Check the Cacti cache directory permissions."
 msgstr ""
 

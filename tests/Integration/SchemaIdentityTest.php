@@ -117,4 +117,36 @@ final class SchemaIdentityTest extends AlarmManagerTestCase {
 			$db->exec("DROP DATABASE `$name`");
 		}
 	}
+	public function testPruneOutboxPreservesUnacknowledgedRowsAndRevisionAnchors(): void {
+		self::requireAlarmManagerTestDb();
+
+		if (getenv('ALARMMANAGER_TEST_ALLOW_CREATE') !== '1') {
+			$this->markTestSkipped('Disposable database creation must be enabled.');
+		}
+		self::alarmmanager_test_load('includes/schema.php');
+		self::alarmmanager_test_load('includes/queue.php');
+		$db   = $GLOBALS['alarmmanager_test_db'] = alarmmanager_test_connect();
+		$name = 'alarmmanager_test_' . bin2hex(random_bytes(6));
+		$db->exec("CREATE DATABASE `$name`");
+		$db->exec("USE `$name`");
+		$before = $GLOBALS['config'];
+
+		try {
+			$this->assertTrue(alarmmanager_schema_install());
+			$db->exec("INSERT INTO plugin_alarmmanager_decisions (id,event_row_id,rule_id,endpoint_id,reason,created_at)
+				VALUES (1,1,0,0,'fixture',UTC_TIMESTAMP(6)), (2,2,0,0,'fixture',UTC_TIMESTAMP(6))");
+			$db->exec("INSERT INTO plugin_alarmmanager_sync_outbox (entity,entity_id,created_at)
+				VALUES ('decision',1,UTC_TIMESTAMP(6)), ('decision',3,UTC_TIMESTAMP(6))");
+			$db->exec('UPDATE plugin_alarmmanager_sync_sender SET acked = 3, pending_end = 4 WHERE id = 1');
+			$GLOBALS['config']['poller_id'] = 3;
+			alarmmanager_prune_sync_outbox();
+			$this->assertSame([2, 3, 4], array_map(intval(...), $db->query('SELECT id FROM plugin_alarmmanager_sync_outbox ORDER BY id')->fetchAll(PDO::FETCH_COLUMN)));
+			$db->exec('UPDATE plugin_alarmmanager_sync_sender SET acked = 4, pending_end = 0 WHERE id = 1');
+			alarmmanager_prune_sync_outbox();
+			$this->assertSame([2, 3], array_map(intval(...), $db->query('SELECT id FROM plugin_alarmmanager_sync_outbox ORDER BY id')->fetchAll(PDO::FETCH_COLUMN)));
+		} finally {
+			$GLOBALS['config'] = $before;
+			$db->exec("DROP DATABASE `$name`");
+		}
+	}
 }
