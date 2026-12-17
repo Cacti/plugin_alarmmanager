@@ -107,3 +107,22 @@ function alarmmanager_request_configuration_replication(): void {
 		alarmmanager_db_write("UPDATE poller SET requires_sync = 'on' WHERE id > 1 AND disabled = ''");
 	}
 }
+
+/** Aggregate processing evidence once per mirrored event and collector instance. */
+function alarmmanager_mirrored_condition_outcomes(int $collector = 0): string {
+	$gate     = $collector > 1 ? " AND poller_id = $collector" : '';
+	$ref      = "CAST(JSON_UNQUOTE(JSON_EXTRACT(definition, '$.event_row_id')) AS UNSIGNED)";
+	$status   = "JSON_UNQUOTE(JSON_EXTRACT(definition, '$.status'))";
+	$reason   = "JSON_UNQUOTE(JSON_EXTRACT(definition, '$.reason'))";
+	$error    = "COALESCE(JSON_UNQUOTE(JSON_EXTRACT(definition, '$.last_error')), '')";
+	$rejected = "'stale', 'ignored_episode', 'closed_episode'";
+
+	return "SELECT poller_id, instance_uuid, $ref AS event_row_id,
+		MAX(entity = 'processing') AS has_processing,
+		MAX(CASE WHEN entity = 'processing' AND $status = 'completed' AND $error NOT IN ($rejected) THEN 1 ELSE 0 END) AS applied,
+		MAX(CASE WHEN entity = 'processing' AND $status IN ('pending', 'leased', 'failed') THEN 1 ELSE 0 END) AS unfinished,
+		MAX(CASE WHEN entity = 'decision' AND $reason IN ($rejected) THEN 1 ELSE 0 END) AS rejected
+		FROM plugin_alarmmanager_remote_history
+		WHERE entity IN ('processing', 'decision')$gate
+		GROUP BY poller_id, instance_uuid, event_row_id";
+}
