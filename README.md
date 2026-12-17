@@ -74,6 +74,8 @@ By default, Alarm Manager processes bounded batches at the end of each Cacti pol
 
 For distributed installations, deploy the plugin files on the main poller and collectors, and enable the plugin through the main poller's Plugin Management page. Manage destinations, rules, credentials, worker settings, and delivery pause/resume on poller 1. Cacti synchronizes the configuration to remote collectors. Install the systemd service on each machine that will run resident workers, and ensure configured script executables and custom CA files exist at the same paths on the relevant collectors.
 
+After upgrading, older mirrored alarms whose processing records were pruned need processing evidence before they appear in **Active conditions**. On the source collector, use `php cli/remote.php --seed=processing` with the documented `--after` cursor to queue retained processing records, then let collector sync deliver them. The main poller keeps unconfirmed lifecycle events available for that sync.
+
 ### Locks and high availability
 
 Alarm Manager keeps the work that must not run twice at once (publishing the next

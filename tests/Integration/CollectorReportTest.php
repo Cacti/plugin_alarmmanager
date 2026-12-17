@@ -127,21 +127,29 @@ final class CollectorReportTest extends AlarmManagerTestCase {
 			$mirror_condition(23, 'device', 'recent-without-processing', 'raised', 1, 1);
 			$mirror_condition(24, 'device', 'old-pending', 'raised', 1, 10);
 			$mirror_condition(25, 'device', 'old-rejected', 'raised', 1, 10);
-			$outcome->execute([str_repeat('a', 32), 'processing', 24, json_encode(['event_row_id' => 24, 'status' => 'pending'])]);
+			$mirror_condition(26, 'device', 'legacy-open', 'recovered', 2, 9);
+			$mirror_condition(27, 'device', 'old-leased', 'raised', 1, 10);
+			$mirror_condition(28, 'device', 'old-failed', 'raised', 1, 10);
 			$outcome->execute([str_repeat('a', 32), 'decision', 25, json_encode(['event_row_id' => 25, 'reason' => 'ignored_episode'])]);
-			$this->assertCount(3, alarmmanager_report_list('conditions', $scope, $current)['rows'], 'Indefinite retention requires explicit processing evidence.');
+
+			foreach ([24 => 'pending', 27 => 'leased', 28 => 'failed'] as $id => $status) {
+				$outcome->execute([str_repeat('a', 32), 'processing', $id, json_encode(['event_row_id' => $id, 'status' => $status])]);
+			}
 			$db->exec("INSERT INTO settings VALUES ('alarmmanager_retention_unit', 'days'), ('alarmmanager_retention_value', '5')");
-
-			// A retained raise can outlive its processing record on older installations.
-			$conditions = alarmmanager_report_list('conditions', $scope, $current)['rows'];
-			$this->assertCount(4, $conditions);
-			$this->assertContains('device legacy-open', array_column($conditions, 'summary'));
-			$this->assertSame(4, alarmmanager_dashboard_data($scope + ['admin' => false], $current)['current']['conditions']['active']);
-
+			$this->assertCount(3, alarmmanager_report_list('conditions', $scope, $current)['rows'], 'Retention never substitutes for processing evidence.');
 			alarmmanager_history_purge();
-			$conditions = alarmmanager_report_list('conditions', $scope, $current)['rows'];
-			$this->assertCount(4, $conditions);
-			$this->assertContains('device legacy-open', array_column($conditions, 'summary'));
+			$kept = $db->query("SELECT entity_id FROM plugin_alarmmanager_remote_history WHERE entity = 'event' AND entity_id BETWEEN 22 AND 28 ORDER BY entity_id")->fetchAll(PDO::FETCH_COLUMN);
+			$this->assertSame([22, 23, 24, 26, 27, 28], array_map(intval(...), $kept));
+
+			// A new processing batch (or historical reseed) can complete a retained raise.
+			$outcome->execute([str_repeat('a', 32), 'processing', 22, json_encode(['event_row_id' => 22, 'status' => 'completed'])]);
+			$this->assertContains('device legacy-open', array_column(alarmmanager_report_list('conditions', $scope, $current)['rows'], 'summary'));
+			$this->assertSame(4, alarmmanager_dashboard_data($scope + ['admin' => false], $current)['current']['conditions']['active']);
+			alarmmanager_history_purge();
+			$this->assertContains('device legacy-open', array_column(alarmmanager_report_list('conditions', $scope, $current)['rows'], 'summary'), 'An unconfirmed recovery must not supersede its raise.');
+
+			$outcome->execute([str_repeat('a', 32), 'processing', 26, json_encode(['event_row_id' => 26, 'status' => 'completed'])]);
+			$this->assertCount(3, alarmmanager_report_list('conditions', $scope, $current)['rows'], 'The retained recovery closes the condition when it completes.');
 			$db->exec("UPDATE poller SET disabled = 'on' WHERE id = 7");
 			$this->assertSame([], alarmmanager_report_list('conditions', $scope, $current)['rows']);
 		} finally {

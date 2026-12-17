@@ -300,7 +300,7 @@ function alarmmanager_report_remote_conditions(array $filters): array {
 	$sequence  = 'h.sequence DESC, h.entity_id DESC';
 	$hash      = "CONVERT(SHA2(CONCAT_WS('|', 'remote', h.poller_id, h.instance_uuid, h.source, $instance, $key, $mode), 256) USING ascii) COLLATE ascii_general_ci";
 
-	$unapplied = alarmmanager_mirrored_condition_unapplied('h', alarmmanager_retention_cutoff());
+	$outcomes  = alarmmanager_mirrored_condition_outcomes($collector);
 	$ranked    = "SELECT $hash AS stream_key, NULL AS id, h.received_at, h.source, $instance AS source_instance,
 		h.device_id, h.poller_id AS collector_id, {$field('severity')} AS severity, {$field('summary')} AS summary,
 		{$field('transition')} AS transition, $payload AS payload, JSON_UNQUOTE(JSON_EXTRACT(h.definition, '$.event_id')) AS event_id,
@@ -310,10 +310,11 @@ function alarmmanager_report_remote_conditions(array $filters): array {
 		FROM plugin_alarmmanager_remote_history AS h
 		INNER JOIN poller AS p ON p.id = h.poller_id AND p.disabled = ''
 		LEFT JOIN plugin_alarmmanager_sync_peers AS peer ON peer.poller_id = h.poller_id
+		INNER JOIN ($outcomes) AS outcome ON outcome.poller_id = h.poller_id AND outcome.instance_uuid = h.instance_uuid
+			AND outcome.event_row_id = h.entity_id AND outcome.applied = 1 AND outcome.rejected = 0
 		WHERE (peer.poller_id IS NULL OR (peer.enabled = 1 AND peer.instance_uuid = h.instance_uuid))
 			AND h.entity = 'event'$gate AND $key <> ''
-			AND {$field('transition')} IN ('raised', 'updated', 'reminder', 'recovered', 'clear')
-			AND NOT $unapplied";
+			AND {$field('transition')} IN ('raised', 'updated', 'reminder', 'recovered', 'clear')";
 
 	return ["(SELECT * FROM ($ranked) AS ranked WHERE stream_rank = 1 AND transition IN ('raised', 'updated', 'reminder')) AS e", $collector > 1 ? [$collector] : []];
 }

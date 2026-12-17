@@ -49,11 +49,16 @@ function alarmmanager_queue_waiting_count(): int {
  * @return int Number of events removed; 0 when retention is indefinite or nothing has aged out.
  */
 function alarmmanager_history_purge(int $limit = 1000): int {
-	$cutoff = alarmmanager_retention_cutoff();
+	$retention = alarmmanager_retention();
 
-	if ($cutoff === null) {
+	if ($retention['unit'] === 'forever') {
 		return 0;
 	}
+	$interval = (int) $retention['value'] . ' ' . match ($retention['unit']) {
+		'days' => 'DAY', 'weeks' => 'WEEK', 'months' => 'MONTH', default => throw new UnexpectedValueException('invalid_retention')
+	};
+
+	$cutoff = "DATE_SUB(UTC_TIMESTAMP(6), INTERVAL $interval)";
 	$limit  = max(1, min(10000, $limit));
 
 	return alarmmanager_transaction(function () use ($cutoff, $limit): int {
@@ -114,15 +119,18 @@ function alarmmanager_purge_remote_history(string $cutoff, int $limit): void {
 		AND BINARY n.source <=> BINARY h.source AND BINARY " . $instance('n') . ' = BINARY ' . $instance('h') . '
 		AND BINARY ' . $mode('n') . ' = BINARY ' . $mode('h') . '
 		AND BINARY ' . $payload('n', 'alarm_key') . ' = BINARY ' . $payload('h', 'alarm_key');
-	$unapplied = alarmmanager_mirrored_condition_unapplied('n', $cutoff);
-	$newer     = "EXISTS (SELECT 1 FROM plugin_alarmmanager_remote_history AS n WHERE $same_stream
+	$outcomes = alarmmanager_mirrored_condition_outcomes();
+	$newer    = "EXISTS (SELECT 1 FROM plugin_alarmmanager_remote_history AS n
+		INNER JOIN condition_outcomes AS newer_outcome ON newer_outcome.poller_id = n.poller_id AND newer_outcome.instance_uuid = n.instance_uuid
+			AND newer_outcome.event_row_id = n.entity_id AND newer_outcome.applied = 1 AND newer_outcome.rejected = 0
+		WHERE $same_stream
 		AND (n.sequence > h.sequence OR (n.sequence <=> h.sequence AND n.entity_id > h.entity_id) OR (n.sequence IS NOT NULL AND h.sequence IS NULL))
-		AND " . $payload('n', 'transition') . " IN ('raised', 'updated', 'reminder', 'recovered', 'clear') AND NOT $unapplied)";
+		AND " . $payload('n', 'transition') . " IN ('raised', 'updated', 'reminder', 'recovered', 'clear'))";
 	$transition      = $payload('h', 'transition');
-	$unapplied_local = alarmmanager_mirrored_condition_unapplied('h', $cutoff);
-	$active          = "COALESCE(NOT $unapplied_local AND $transition IN ('raised', 'updated', 'reminder'), 0)";
+	$applied         = 'COALESCE(outcome.applied = 1 AND outcome.rejected = 0, 0)';
+	$active          = "COALESCE($applied AND $transition IN ('raised', 'updated', 'reminder'), 0)";
 	// Retire a closing marker only after older active markers have aged out.
-	$closing = "COALESCE(NOT $unapplied_local AND $transition IN ('recovered', 'clear') AND EXISTS (
+	$closing = "COALESCE($applied AND $transition IN ('recovered', 'clear') AND EXISTS (
 		SELECT 1 FROM plugin_alarmmanager_remote_history AS n WHERE $same_stream
 		AND (n.sequence < h.sequence OR (n.sequence <=> h.sequence AND n.entity_id < h.entity_id) OR (n.sequence IS NULL AND h.sequence IS NOT NULL))
 		AND " . $payload('n', 'transition') . " IN ('raised', 'updated', 'reminder')), 0)";
@@ -134,12 +142,21 @@ function alarmmanager_purge_remote_history(string $cutoff, int $limit): void {
 		WHERE event.poller_id = h.poller_id AND event.instance_uuid = h.instance_uuid AND event.entity = 'event'
 			AND event.entity_id = CAST(JSON_UNQUOTE(JSON_EXTRACT(h.definition, '$.event_row_id')) AS UNSIGNED)
 	)";
-	$stale   = alarmmanager_db_rows("SELECT h.poller_id, h.instance_uuid, h.entity, h.entity_id FROM plugin_alarmmanager_remote_history AS h
+	// The sender can publish an event before its processing row. Keep it without
+	// treating it as a condition, so a later completion can still be applied.
+	$waiting = "(COALESCE(outcome.unfinished, 0) = 1 OR (
+		COALESCE(outcome.has_processing, 0) = 0 AND COALESCE(outcome.rejected, 0) = 0
+		AND COALESCE($transition IN ('raised', 'updated', 'reminder', 'recovered', 'clear'), 0)
+	))";
+	$stale = alarmmanager_db_rows("WITH condition_outcomes AS ($outcomes)
+		SELECT h.poller_id, h.instance_uuid, h.entity, h.entity_id FROM plugin_alarmmanager_remote_history AS h
 		LEFT JOIN poller AS p ON p.id = h.poller_id AND p.disabled = ''
 		LEFT JOIN plugin_alarmmanager_sync_peers AS peer ON peer.poller_id = h.poller_id
+		LEFT JOIN condition_outcomes AS outcome ON outcome.poller_id = h.poller_id AND outcome.instance_uuid = h.instance_uuid
+			AND outcome.event_row_id = h.entity_id AND h.entity = 'event'
 		WHERE h.received_at < $cutoff AND NOT ($evidence) AND NOT (h.entity = 'event' AND (
 			(p.id IS NOT NULL AND (peer.poller_id IS NULL OR (peer.enabled = 1 AND peer.instance_uuid = h.instance_uuid))
-			AND ((NOT $newer AND $active) OR $closing)) OR $handoff))
+			AND ($waiting OR (NOT $newer AND $active) OR $closing)) OR $handoff))
 		ORDER BY h.received_at LIMIT $limit");
 
 	if (!$stale) {
