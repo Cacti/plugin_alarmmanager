@@ -111,4 +111,17 @@ final class PollingTest extends AlarmManagerTestCase {
 			unset($GLOBALS['database_last_error'], $GLOBALS['alarmmanager_test_query_handler']);
 		}
 	}
+
+	public function testOutboxMaintenanceFailureDoesNotStopDrain(): void {
+		self::alarmmanager_test_load('includes/polling.php');
+		$GLOBALS['alarmmanager_test_query_handler'] = static fn (string $sql) => str_contains($sql, 'SELECT o.id FROM plugin_alarmmanager_sync_outbox') ? false : [];
+
+		try {
+			alarmmanager_poller_bottom();
+			$this->assertContains('sync outbox maintenance failed; history retained', $GLOBALS['alarmmanager_test_log']);
+			$this->assertCount(2, $GLOBALS['alarmmanager_test_workers']);
+		} finally {
+			unset($GLOBALS['alarmmanager_test_query_handler']);
+		}
+	}
 }

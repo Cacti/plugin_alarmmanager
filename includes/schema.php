@@ -37,6 +37,16 @@ function alarmmanager_schema_install(): bool {
 	if (!preg_match('/\A(\d+\.\d+\.\d+)/', $database_version, $match) || version_compare($match[1], '10.11.0', '<')) {
 		return alarmmanager_schema_failed('v1', 'requires_mariadb_10_11');
 	}
+	// Profile-era routing cannot be inferred from direct rules. Fail before running DDL.
+	$profiles = db_fetch_cell_prepared("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'plugin_alarmmanager_profiles'", [], '', false);
+
+	if ($profiles === false) {
+		return alarmmanager_schema_failed('v12');
+	}
+
+	if ((int) $profiles > 0 && alarmmanager_db_row('SELECT id FROM plugin_alarmmanager_profiles LIMIT 1')) {
+		return alarmmanager_schema_failed('v12', 'legacy_profiles_require_route_migration');
+	}
 	$statements = [
 		'CREATE TABLE IF NOT EXISTS plugin_alarmmanager_schema (id TINYINT UNSIGNED NOT NULL PRIMARY KEY, version INT UNSIGNED NOT NULL) ENGINE=InnoDB',
 		'CREATE TABLE IF NOT EXISTS plugin_alarmmanager_events (
