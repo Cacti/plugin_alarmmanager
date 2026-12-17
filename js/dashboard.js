@@ -2037,6 +2037,7 @@
 						'status',
 						'reason',
 						'device_id',
+						'collector_id',
 						'endpoint_id',
 						'event_id',
 						'acknowledged',

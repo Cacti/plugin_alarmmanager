@@ -598,12 +598,27 @@ function alarmmanager_event_detail(array $scope, array $filters): ?array {
 
 	return $event;
 }
+/** Project the event fields needed for an aggregate over the same collector scope as Events. */
+function alarmmanager_dashboard_events(array $scope, array $filters, string $columns): array {
+	[$where, $params] = alarmmanager_report_where($scope, $filters);
+	$sql              = "SELECT $columns FROM plugin_alarmmanager_events AS e WHERE $where";
+
+	if (alarmmanager_report_includes_remote($filters)) {
+		[$remote, $remote_params] = alarmmanager_report_remote_events($filters, false);
+		[$where, $where_params]   = alarmmanager_report_where($scope, $filters, null, 'e.severity', 'dashboard', alarmmanager_report_remote_fields('dashboard'));
+		$sql .= " UNION ALL SELECT $columns FROM $remote WHERE $where";
+		array_push($params, ...$remote_params, ...$where_params);
+	}
+
+	return [$sql, $params];
+}
+
 function alarmmanager_dashboard_data(array $scope, array $filters): array {
 	require_once(__DIR__ . '/queue.php');
-	[$where, $params]                = alarmmanager_report_where($scope, $filters);
+	[$events, $params]               = alarmmanager_dashboard_events($scope, $filters, 'e.transition');
 	[$current, $current_params]      = alarmmanager_report_where($scope, $filters, null, 's.severity');
 	$result                          = ['can_admin' => $scope['admin'], 'filters' => $filters, 'historical' => [], 'current' => [], 'panels' => [], 'workers' => []];
-	$result['historical']['events']  = alarmmanager_report_row("SELECT COUNT(*) AS events, COALESCE(SUM(e.transition = 'raised'), 0) AS raised, COALESCE(SUM(e.transition = 'recovered'), 0) AS recovered, COALESCE(SUM(e.transition = 'occurrence'), 0) AS occurrences FROM plugin_alarmmanager_events AS e WHERE $where", $params);
+	$result['historical']['events']  = alarmmanager_report_row("SELECT COUNT(*) AS events, COALESCE(SUM(e.transition = 'raised'), 0) AS raised, COALESCE(SUM(e.transition = 'recovered'), 0) AS recovered, COALESCE(SUM(e.transition = 'occurrence'), 0) AS occurrences FROM ($events) AS e", $params);
 	$result['current']['conditions'] = alarmmanager_report_row("SELECT COUNT(*) AS active, COALESCE(SUM(s.acknowledged = 1), 0) AS acknowledged FROM plugin_alarmmanager_states AS s INNER JOIN plugin_alarmmanager_events AS e ON e.id = s.last_event_id WHERE s.active = 1 AND $current", $current_params);
 	$result['bucket_seconds']        = alarmmanager_dashboard_bucket($filters['range']);
 
@@ -644,17 +659,8 @@ function alarmmanager_dashboard_card_data(string $card, array $scope, array $fil
 	];
 
 	if ($card === 'transitions') {
-		[$where, $params] = alarmmanager_report_where($scope, $filters);
-		$bucket           = alarmmanager_dashboard_bucket($filters['range']);
-		$events           = "SELECT e.received_at, e.transition FROM plugin_alarmmanager_events AS e WHERE $where";
-
-		// Count mirrored collector events as well, as the Events report lists them.
-		if (alarmmanager_report_includes_remote($filters)) {
-			[$remote, $remote_params]             = alarmmanager_report_remote_events($filters, false);
-			[$remote_where, $remote_where_params] = alarmmanager_report_where($scope, $filters, null, 'e.severity', 'dashboard', alarmmanager_report_remote_fields('dashboard'));
-			$events .= " UNION ALL SELECT e.received_at, e.transition FROM $remote WHERE $remote_where";
-			$params = array_merge($params, $remote_params, $remote_where_params);
-		}
+		[$events, $params] = alarmmanager_dashboard_events($scope, $filters, 'e.received_at, e.transition');
+		$bucket            = alarmmanager_dashboard_bucket($filters['range']);
 
 		return alarmmanager_report_rows("SELECT FLOOR(TIMESTAMPDIFF(SECOND, '1970-01-01 00:00:00', e.received_at) / $bucket) * $bucket AS bucket, e.transition AS label, COUNT(*) AS count
 			FROM ($events) AS e
@@ -665,12 +671,11 @@ function alarmmanager_dashboard_card_data(string $card, array $scope, array $fil
 	}
 
 	if ($card === 'severity' || $card === 'source') {
-		[$where, $params] = alarmmanager_report_where($scope, $filters);
-		$column           = 'e.' . $card;
+		$column            = 'e.' . $card;
+		[$events, $params] = alarmmanager_dashboard_events($scope, $filters, $column);
 
 		return alarmmanager_report_rows("SELECT $column AS label, COUNT(*) AS count
-			FROM plugin_alarmmanager_events AS e
-			WHERE $where
+			FROM ($events) AS e
 			GROUP BY $column
 			ORDER BY count DESC, label
 			LIMIT 10", $params);
