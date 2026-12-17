@@ -152,15 +152,32 @@ function alarmmanager_sync_export(int $limit = 100): ?string {
 		return alarmmanager_transaction(function () use ($limit): ?string {
 			$sender = alarmmanager_db_row('SELECT * FROM plugin_alarmmanager_sync_sender WHERE id = 1 FOR UPDATE');
 
-			if ($sender['pending_body'] !== null) {
+			$connection = $GLOBALS['remote_db_cnn_id'] ?? null;
+
+			if (!$connection instanceof PDO && $sender['pending_body'] !== null) {
 				return $sender['pending_body'];
 			}
-			$connection = $GLOBALS['remote_db_cnn_id'] ?? null;
 
 			if (!$connection instanceof PDO) {
 				throw new RuntimeException('sync_main_connection_unavailable');
 			}
 			$receiver = alarmmanager_node_uuid($connection);
+
+			if ($sender['pending_body'] !== null) {
+				$packet = json_decode($sender['pending_body'], true, 32, JSON_THROW_ON_ERROR);
+
+				if (($packet['receiver_uuid'] ?? null) === $receiver) {
+					return $sender['pending_body'];
+				}
+
+				// Rebind the unacknowledged batch to the current Cacti main connection.
+				// Keep the same records and cursor; an old receiver's ACK can no longer match.
+				$packet['receiver_uuid'] = $receiver;
+				$body                    = json_encode($packet, JSON_THROW_ON_ERROR);
+				alarmmanager_db_write('UPDATE plugin_alarmmanager_sync_sender SET pending_hash = ?, pending_body = ? WHERE id = 1', [hash('sha256', $body), $body]);
+
+				return $body;
+			}
 			$rows     = alarmmanager_db_rows('SELECT id, entity, entity_id FROM plugin_alarmmanager_sync_outbox WHERE id > ? ORDER BY id LIMIT ' . $limit . ' FOR UPDATE WAIT 2', [(int) $sender['acked']]);
 
 			if (!$rows) {
