@@ -281,6 +281,20 @@ function alarmmanager_retention(): array {
 	return $value === false ? ['unit' => 'forever', 'value' => 0] : ['unit' => $unit, 'value' => min($value, ALARMMANAGER_RETENTION_LIMITS[$unit])];
 }
 
+/** SQL cutoff shared by retention and compatibility with historically pruned processing rows. */
+function alarmmanager_retention_cutoff(): ?string {
+	$retention = alarmmanager_retention();
+
+	if ($retention['unit'] === 'forever') {
+		return null;
+	}
+	$interval = (int) $retention['value'] . ' ' . match ($retention['unit']) {
+		'days' => 'DAY', 'weeks' => 'WEEK', 'months' => 'MONTH', default => throw new UnexpectedValueException('invalid_retention')
+	};
+
+	return "DATE_SUB(UTC_TIMESTAMP(6), INTERVAL $interval)";
+}
+
 function alarmmanager_configuration(array $configuration): array {
 	alarmmanager_event_keys($configuration, ['version', 'endpoints', 'rules', 'event_log']);
 

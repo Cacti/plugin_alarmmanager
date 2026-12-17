@@ -123,6 +123,25 @@ final class CollectorReportTest extends AlarmManagerTestCase {
 			$this->assertCount(4, alarmmanager_report_list('conditions', $scope, $current)['rows'], 'Rejected recoveries do not supersede retained raises.');
 			$db->exec("INSERT INTO plugin_alarmmanager_sync_peers (poller_id, instance_uuid, key_file) VALUES (7, '" . str_repeat('a', 32) . "', '')");
 			$this->assertCount(3, alarmmanager_report_list('conditions', $scope, $current)['rows']);
+			$mirror_condition(22, 'device', 'legacy-open', 'raised', 1, 10);
+			$mirror_condition(23, 'device', 'recent-without-processing', 'raised', 1, 1);
+			$mirror_condition(24, 'device', 'old-pending', 'raised', 1, 10);
+			$mirror_condition(25, 'device', 'old-rejected', 'raised', 1, 10);
+			$outcome->execute([str_repeat('a', 32), 'processing', 24, json_encode(['event_row_id' => 24, 'status' => 'pending'])]);
+			$outcome->execute([str_repeat('a', 32), 'decision', 25, json_encode(['event_row_id' => 25, 'reason' => 'ignored_episode'])]);
+			$this->assertCount(3, alarmmanager_report_list('conditions', $scope, $current)['rows'], 'Indefinite retention requires explicit processing evidence.');
+			$db->exec("INSERT INTO settings VALUES ('alarmmanager_retention_unit', 'days'), ('alarmmanager_retention_value', '5')");
+
+			// A retained raise can outlive its processing record on older installations.
+			$conditions = alarmmanager_report_list('conditions', $scope, $current)['rows'];
+			$this->assertCount(4, $conditions);
+			$this->assertContains('device legacy-open', array_column($conditions, 'summary'));
+			$this->assertSame(4, alarmmanager_dashboard_data($scope + ['admin' => false], $current)['current']['conditions']['active']);
+
+			alarmmanager_history_purge();
+			$conditions = alarmmanager_report_list('conditions', $scope, $current)['rows'];
+			$this->assertCount(4, $conditions);
+			$this->assertContains('device legacy-open', array_column($conditions, 'summary'));
 			$db->exec("UPDATE poller SET disabled = 'on' WHERE id = 7");
 			$this->assertSame([], alarmmanager_report_list('conditions', $scope, $current)['rows']);
 		} finally {

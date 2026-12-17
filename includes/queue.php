@@ -49,15 +49,11 @@ function alarmmanager_queue_waiting_count(): int {
  * @return int Number of events removed; 0 when retention is indefinite or nothing has aged out.
  */
 function alarmmanager_history_purge(int $limit = 1000): int {
-	$retention = alarmmanager_retention();
+	$cutoff = alarmmanager_retention_cutoff();
 
-	if ($retention['unit'] === 'forever') {
+	if ($cutoff === null) {
 		return 0;
 	}
-	$interval = (int) $retention['value'] . ' ' . match ($retention['unit']) {
-		'days' => 'DAY', 'weeks' => 'WEEK', 'months' => 'MONTH', default => throw new UnexpectedValueException('invalid_retention')
-	};
-	$cutoff = "DATE_SUB(UTC_TIMESTAMP(6), INTERVAL $interval)";
 	$limit  = max(1, min(10000, $limit));
 
 	return alarmmanager_transaction(function () use ($cutoff, $limit): int {
@@ -118,12 +114,12 @@ function alarmmanager_purge_remote_history(string $cutoff, int $limit): void {
 		AND BINARY n.source <=> BINARY h.source AND BINARY " . $instance('n') . ' = BINARY ' . $instance('h') . '
 		AND BINARY ' . $mode('n') . ' = BINARY ' . $mode('h') . '
 		AND BINARY ' . $payload('n', 'alarm_key') . ' = BINARY ' . $payload('h', 'alarm_key');
-	$unapplied = alarmmanager_mirrored_condition_unapplied('n');
+	$unapplied = alarmmanager_mirrored_condition_unapplied('n', $cutoff);
 	$newer     = "EXISTS (SELECT 1 FROM plugin_alarmmanager_remote_history AS n WHERE $same_stream
 		AND (n.sequence > h.sequence OR (n.sequence <=> h.sequence AND n.entity_id > h.entity_id) OR (n.sequence IS NOT NULL AND h.sequence IS NULL))
 		AND " . $payload('n', 'transition') . " IN ('raised', 'updated', 'reminder', 'recovered', 'clear') AND NOT $unapplied)";
 	$transition      = $payload('h', 'transition');
-	$unapplied_local = alarmmanager_mirrored_condition_unapplied('h');
+	$unapplied_local = alarmmanager_mirrored_condition_unapplied('h', $cutoff);
 	$active          = "COALESCE(NOT $unapplied_local AND $transition IN ('raised', 'updated', 'reminder'), 0)";
 	// Retire a closing marker only after older active markers have aged out.
 	$closing = "COALESCE(NOT $unapplied_local AND $transition IN ('recovered', 'clear') AND EXISTS (

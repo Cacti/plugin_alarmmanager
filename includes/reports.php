@@ -300,7 +300,7 @@ function alarmmanager_report_remote_conditions(array $filters): array {
 	$sequence  = 'h.sequence DESC, h.entity_id DESC';
 	$hash      = "CONVERT(SHA2(CONCAT_WS('|', 'remote', h.poller_id, h.instance_uuid, h.source, $instance, $key, $mode), 256) USING ascii) COLLATE ascii_general_ci";
 
-	$unapplied = alarmmanager_mirrored_condition_unapplied('h');
+	$unapplied = alarmmanager_mirrored_condition_unapplied('h', alarmmanager_retention_cutoff());
 	$ranked    = "SELECT $hash AS stream_key, NULL AS id, h.received_at, h.source, $instance AS source_instance,
 		h.device_id, h.poller_id AS collector_id, {$field('severity')} AS severity, {$field('summary')} AS summary,
 		{$field('transition')} AS transition, $payload AS payload, JSON_UNQUOTE(JSON_EXTRACT(h.definition, '$.event_id')) AS event_id,
