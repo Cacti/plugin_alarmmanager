@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-13 14:15+0000\n"
+"POT-Creation-Date: 2026-12-16 22:29-0500\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Serbian <developers@cacti.net>\n"
@@ -454,7 +454,7 @@ msgstr "Порука"
 msgid "Next try"
 msgstr "Следећи покушај"
 
-#: includes/admin_view.php:441 includes/reports.php:485
+#: includes/admin_view.php:441 includes/reports.php:500
 msgid "Queued"
 msgstr "У реду чекања"
 
@@ -784,7 +784,7 @@ msgstr "Радни процеси обраде"
 msgid "%s, poller %d, PID %d, heartbeat %ds ago"
 msgstr ""
 
-#: includes/dashboard_cards.php:253 includes/web_view.php:281
+#: includes/dashboard_cards.php:253 includes/web_view.php:287
 msgid "No matching records."
 msgstr "Нема одговарајућих записа."
 
@@ -803,8 +803,8 @@ msgstr ""
 msgid "Delivery"
 msgstr "Испоручено"
 
-#: includes/dashboard_cards.php:264 includes/reports.php:570
-#: includes/web_view.php:275
+#: includes/dashboard_cards.php:264 includes/reports.php:585
+#: includes/web_view.php:281
 msgid "Processing"
 msgstr "Обрада"
 
@@ -915,105 +915,105 @@ msgstr ""
 msgid "Statistics unavailable."
 msgstr ""
 
-#: includes/polling.php:159
+#: includes/polling.php:165
 msgid "Start the Alarm Manager service on this collector before enabling daemon workers."
 msgstr "Покрените сервис Менаџера аларма на овом колектору пре омогућавања радних процеса демона."
 
-#: includes/polling.php:172
+#: includes/polling.php:178
 msgid "Daemon settings could not be saved. Check the Cacti cache directory permissions."
 msgstr "Подешавања демона нису могла бити сачувана. Проверите дозволе Cacti кеш директоријума."
 
-#: includes/reports.php:457
+#: includes/reports.php:472
 msgid "Remote history"
 msgstr "Удаљена историја"
 
-#: includes/reports.php:486
+#: includes/reports.php:501
 msgid "Test send"
 msgstr "Пробно слање"
 
-#: includes/reports.php:487
+#: includes/reports.php:502
 msgid "No matching rule"
 msgstr "Нема одговарајућег правила"
 
-#: includes/reports.php:488
+#: includes/reports.php:503
 msgid "Destination disabled"
 msgstr "Одредиште онемогућено"
 
-#: includes/reports.php:489
+#: includes/reports.php:504
 msgid "Suppressed by source"
 msgstr "Потиснуто од стране извора"
 
-#: includes/reports.php:490
+#: includes/reports.php:505
 msgid "Maintenance window"
 msgstr "Прозор одржавања"
 
-#: includes/reports.php:491
+#: includes/reports.php:506
 msgid "Acknowledged"
 msgstr "Потврђено"
 
-#: includes/reports.php:492
+#: includes/reports.php:507
 msgid "Cooldown"
 msgstr "Време хлађења"
 
-#: includes/reports.php:493
+#: includes/reports.php:508
 msgid "Duplicate"
 msgstr "Дуплирај"
 
-#: includes/reports.php:494
+#: includes/reports.php:509
 msgid "Already routed"
 msgstr "Већ усмерено"
 
-#: includes/reports.php:495
+#: includes/reports.php:510
 msgid "Out of order"
 msgstr "Ван редоследа"
 
-#: includes/reports.php:496
+#: includes/reports.php:511
 msgid "Ignored episode"
 msgstr "Занемарена епизода"
 
-#: includes/reports.php:497
+#: includes/reports.php:512
 msgid "History only"
 msgstr "Само историја"
 
-#: includes/reports.php:545
+#: includes/reports.php:560
 #, php-format
 msgid "Deleted destination #%d"
 msgstr "Обрисано одредиште #%d"
 
-#: includes/reports.php:546
+#: includes/reports.php:561
 #, php-format
 msgid "%d destinations"
 msgstr "%d одредишта"
 
-#: includes/reports.php:558
+#: includes/reports.php:573
 msgid "Delivered"
 msgstr "Испоручено"
 
-#: includes/reports.php:558
+#: includes/reports.php:573
 msgid "Failed"
 msgstr "Неуспешно"
 
-#: includes/reports.php:558
+#: includes/reports.php:573
 msgid "Pending"
 msgstr "На чекању"
 
-#: includes/reports.php:558
+#: includes/reports.php:573
 msgid "Sending"
 msgstr "Слање"
 
-#: includes/reports.php:568
+#: includes/reports.php:583
 msgid "Processing failed"
 msgstr "Обрада није успела"
 
-#: includes/reports.php:569
+#: includes/reports.php:584
 msgid "Pending processing"
 msgstr "Обрада на чекању"
 
-#: includes/reports.php:571
+#: includes/reports.php:586
 msgid "No matching integration"
 msgstr "Нема одговарајуће интеграције"
 
-#: includes/reports.php:571
+#: includes/reports.php:586
 msgid "Suppressed"
 msgstr "Потиснуто"
 
@@ -1162,96 +1162,96 @@ msgstr "Огледални догађаји немају ID записа нит�
 msgid "Mirrored collector events are always included here unless you narrow by a specific remote Collector ID."
 msgstr "Догађаји огледалних колектора су овде увек укључени осим ако не сузите приказ на одређени удаљени ID колектора."
 
-#: includes/web_view.php:222
+#: includes/web_view.php:228
 msgid "Apply"
 msgstr "Примени"
 
-#: includes/web_view.php:222
+#: includes/web_view.php:228
 msgid "Reset"
 msgstr "Ресетуј"
 
-#: includes/web_view.php:224
+#: includes/web_view.php:230
 msgid "Historical window uses UTC. Current conditions and queues ignore the time window."
 msgstr "Историјски временски оквир користи UTC. Тренутни услови и редови чекања занемарују временски оквир."
 
-#: includes/web_view.php:246
+#: includes/web_view.php:252
 msgid "Loading statistics…"
 msgstr "Учитавање статистике…"
 
-#: includes/web_view.php:259
+#: includes/web_view.php:265
 msgid "Collapse"
 msgstr "Скупи"
 
-#: includes/web_view.php:272
+#: includes/web_view.php:278
 msgid "Integration results"
 msgstr "Резултати интеграције"
 
-#: includes/web_view.php:273
+#: includes/web_view.php:279
 msgid "Delivery attempts"
 msgstr "Покушаји испоруке"
 
-#: includes/web_view.php:274
+#: includes/web_view.php:280
 msgid "Routing decisions"
 msgstr "Одлуке усмеравања"
 
-#: includes/web_view.php:276
+#: includes/web_view.php:282
 msgid "conditions"
 msgstr "услови"
 
-#: includes/web_view.php:301
+#: includes/web_view.php:307
 msgid "Integration status"
 msgstr "Статус интеграције"
 
-#: includes/web_view.php:302
+#: includes/web_view.php:308
 msgid "Collector Name"
 msgstr "Назив сакупљача"
 
-#: includes/web_view.php:303
+#: includes/web_view.php:309
 msgid "Attempts in current retry cycle"
 msgstr "Покушаји у тренутном циклусу понављања"
 
-#: includes/web_view.php:309
+#: includes/web_view.php:315
 msgid "Action"
 msgstr "Радња"
 
-#: includes/web_view.php:325
+#: includes/web_view.php:331
 msgid "Display"
 msgstr "Приказ"
 
-#: includes/web_view.php:360
+#: includes/web_view.php:366
 msgid "Latest 100 records for this event."
 msgstr "Последњих 100 записа за овај догађај."
 
-#: includes/web_view.php:365
+#: includes/web_view.php:371
 msgid "Showing at most 50 records per page."
 msgstr "Приказује се највише 50 записа по страници."
 
-#: includes/web_view.php:366
+#: includes/web_view.php:372
 msgid "Pages"
 msgstr "Странице"
 
-#: includes/web_view.php:369
+#: includes/web_view.php:375
 msgid "Previous"
 msgstr "Претходно"
 
-#: includes/web_view.php:372
+#: includes/web_view.php:378
 #, php-format
 msgid "Page %d"
 msgstr "Страница %d"
 
-#: includes/web_view.php:375
+#: includes/web_view.php:381
 msgid "Next"
 msgstr "Следеће"
 
-#: includes/web_view.php:382
+#: includes/web_view.php:388
 msgid "Selected event details"
 msgstr "Детаљи изабраног догађаја"
 
-#: includes/web_view.php:389
+#: includes/web_view.php:395
 msgid "Show metadata"
 msgstr "Прикажи метаподатке"
 
-#: includes/web_view.php:411
+#: includes/web_view.php:417
 msgid "Confirm replay may repeat an external effect"
 msgstr "Потврдите да поновно извршавање може поновити спољни ефекат"
 
