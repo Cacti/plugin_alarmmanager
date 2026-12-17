@@ -23,6 +23,7 @@ final class CollectorReportTest extends AlarmManagerTestCase {
 		try {
 			$this->assertTrue(alarmmanager_schema_install());
 			$db->exec('CREATE TABLE poller (id INT PRIMARY KEY, name VARCHAR(128))');
+			$db->exec('CREATE TABLE settings (name VARCHAR(255) PRIMARY KEY, value TEXT)');
 			$db->exec("INSERT INTO poller VALUES (1, 'Main collector'), (3, 'Remote collector')");
 			$event                 = json_decode(file_get_contents(dirname(__DIR__, 2) . '/examples/event.json'), true, 32, JSON_THROW_ON_ERROR);
 			$event['collector_id'] = 3;
@@ -52,7 +53,7 @@ final class CollectorReportTest extends AlarmManagerTestCase {
 			// The dashboard's transition tiles count exactly the events their Events report link lists, mirrored history included.
 			self::alarmmanager_test_load('includes/dashboard_cards.php');
 			$mirror = ['payload' => json_encode(['transition' => 'raised', 'severity' => 'major', 'device' => ['id' => 42]], JSON_THROW_ON_ERROR)];
-			$insert = $db->prepare('INSERT INTO plugin_alarmmanager_remote_history (poller_id, instance_uuid, entity, entity_id, revision, definition, device_id, source, sequence, received_at) VALUES (?, ?, ?, ?, 1, ?, ?, ?, 1, UTC_TIMESTAMP(6))');
+			$insert = $db->prepare('INSERT INTO plugin_alarmmanager_remote_history (poller_id, instance_uuid, entity, entity_id, revision, definition, device_id, source, sequence, received_at) VALUES (?, ?, ?, ?, 1, ?, ?, ?, 1, UTC_TIMESTAMP(6) - INTERVAL 1 MINUTE)');
 
 			foreach ([[5, 42], [6, 42], [7, 43]] as [$id, $device]) {
 				$insert->execute([7, str_repeat('c', 32), 'event', $id, json_encode($mirror, JSON_THROW_ON_ERROR), $device, 'remote_fixture']);
@@ -64,6 +65,31 @@ final class CollectorReportTest extends AlarmManagerTestCase {
 			}
 			$this->assertSame(2 + (int) ($event['transition'] === 'raised'), $totals['raised'], 'Mirrored events of the viewer\'s devices are counted.');
 			$this->assertSame(2, alarmmanager_dashboard_transition_totals(alarmmanager_dashboard_card_data('transitions', $scope, array_replace($filters, ['collector_id' => 7])))['raised'], 'A remote collector filter counts only its mirrored events.');
+
+			self::alarmmanager_test_load('includes/queue.php');
+			$insert = $db->prepare("INSERT INTO plugin_alarmmanager_remote_history
+				(poller_id, instance_uuid, entity, entity_id, revision, definition, device_id, source, sequence, received_at)
+				VALUES (7, ?, 'event', ?, 1, ?, 42, ?, ?, UTC_TIMESTAMP(6) - INTERVAL ? DAY)");
+			$mirror_condition = static function (int $id, string $source, string $key, string $transition, int $sequence, int $age, string $instance = 'source-1', string $mode = 'centralized', string $node = 'a') use ($insert): void {
+				$payload    = json_encode(['alarm_key' => $key, 'transition' => $transition, 'severity' => 'major', 'summary' => "$source $key"], JSON_THROW_ON_ERROR);
+				$definition = json_encode(['payload' => $payload, 'source_instance' => $instance, 'mode' => $mode], JSON_THROW_ON_ERROR);
+				$insert->execute([str_repeat($node, 32), $id, $definition, $source, $sequence, $age]);
+			};
+			$mirror_condition(11, 'device', 'shared', 'raised', 1, 10);
+			$mirror_condition(12, 'device', 'shared', 'occurrence', 2, 1);
+			$mirror_condition(13, 'service', 'shared', 'recovered', 2, 8);
+			$mirror_condition(14, 'service', 'shared', 'raised', 1, 2);
+			$mirror_condition(15, 'device', 'standalone', 'occurrence', 1, 1);
+			$mirror_condition(16, 'device', 'shared', 'raised', 1, 3, 'source-2');
+			$mirror_condition(17, 'device', 'shared', 'raised', 1, 3, 'source-1', 'observe');
+			$mirror_condition(18, 'device', 'shared', 'raised', 1, 3, 'source-1', 'centralized', 'b');
+			$current = alarmmanager_report_filters(['collector_id' => 7, 'range' => 3600]);
+			$this->assertCount(4, alarmmanager_report_list('conditions', $scope, $current)['rows']);
+			$this->assertCount(0, alarmmanager_report_list('conditions', $scope, array_replace($current, ['acknowledged' => '1']))['rows']);
+			$dashboard = alarmmanager_dashboard_data($scope + ['admin' => false], $current);
+			$this->assertSame(4, $dashboard['current']['conditions']['active']);
+			alarmmanager_purge_remote_history('UTC_TIMESTAMP(6) - INTERVAL 5 DAY', 100);
+			$this->assertCount(4, alarmmanager_report_list('conditions', $scope, $current)['rows'], 'Retain ongoing alarms and recoveries whose earlier raises are still in history.');
 		} finally {
 			$db->exec("DROP DATABASE `$name`");
 		}

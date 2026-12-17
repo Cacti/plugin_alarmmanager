@@ -123,9 +123,10 @@ final class RetentionTest extends AlarmManagerTestCase {
 		$sql  = implode("\n", $writes);
 		$read = implode("\n", $reads);
 		$this->assertStringContainsString('DELETE FROM plugin_alarmmanager_remote_history WHERE (poller_id = ? AND instance_uuid = ? AND entity = ? AND entity_id = ?)', $sql, 'Aged mirrored history is deleted by primary key.');
-		$this->assertStringContainsString("NOT IN ('', 'recovered', 'clear', 'occurrence')", $read, 'The latest event of an active stream survives; occurrences open no condition and age out.');
-		$this->assertStringContainsString("n.source <=> h.source AND JSON_UNQUOTE(JSON_EXTRACT(n.definition, '$.source_instance'))", $read, 'Only a newer event of the same full stream supersedes one.');
-		$this->assertStringContainsString("JSON_UNQUOTE(JSON_EXTRACT(n.definition, '$.mode')) <=> JSON_UNQUOTE(JSON_EXTRACT(h.definition, '$.mode'))", $read);
+		$this->assertStringContainsString("IN ('raised', 'updated', 'reminder', 'recovered', 'clear')", $read, 'Occurrences never supersede a condition marker.');
+		$this->assertStringContainsString('n.instance_uuid = h.instance_uuid', $read);
+		$this->assertStringContainsString('BINARY n.source <=> BINARY h.source', $read, 'Only a newer event of the same full stream supersedes one.');
+		$this->assertStringContainsString('n.sequence > h.sequence', $read);
 		$this->assertStringContainsString("n.source = 'cacti_device' AND n.collector_id = 1 AND n.device_id = e.device_id AND n.sequence > e.sequence", $read, 'The newest main-poller device event survives for ownership handoff.');
 		$this->assertStringContainsString("ep.status = 'active' WHERE rd.event_row_id = e.id AND rd.external_reference IS NOT NULL", $read, 'An incident reference an active episode still needs survives.');
 		$this->assertStringContainsString("d.source = 'cacti_device' AND d.sequence > h.sequence", $read, 'The newest device event must survive for ownership handoff.');

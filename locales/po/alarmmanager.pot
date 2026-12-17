@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 1.0.3\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-16 14:55-0500\n"
+"POT-Creation-Date: 2026-12-16 21:40-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Alarm Manager Developers <https://github.com/bmfmancini/plugin_alarmmanager>\n"
 "Language-Team: Alarm Manager Developers <https://github.com/bmfmancini/plugin_alarmmanager>\n"
@@ -455,7 +455,7 @@ msgstr ""
 msgid "Next try"
 msgstr ""
 
-#: includes/admin_view.php:441 includes/reports.php:485
+#: includes/admin_view.php:441 includes/reports.php:497
 msgid "Queued"
 msgstr ""
 
@@ -800,7 +800,7 @@ msgstr ""
 msgid "Delivery"
 msgstr ""
 
-#: includes/dashboard_cards.php:264 includes/reports.php:570
+#: includes/dashboard_cards.php:264 includes/reports.php:582
 #: includes/web_view.php:275
 msgid "Processing"
 msgstr ""
@@ -910,97 +910,97 @@ msgstr ""
 msgid "Daemon settings could not be saved. Check the Cacti cache directory permissions."
 msgstr ""
 
-#: includes/reports.php:457
+#: includes/reports.php:469
 msgid "Remote history"
 msgstr ""
 
-#: includes/reports.php:486
+#: includes/reports.php:498
 msgid "Test send"
 msgstr ""
 
-#: includes/reports.php:487
+#: includes/reports.php:499
 msgid "No matching rule"
 msgstr ""
 
-#: includes/reports.php:488
+#: includes/reports.php:500
 msgid "Destination disabled"
 msgstr ""
 
-#: includes/reports.php:489
+#: includes/reports.php:501
 msgid "Suppressed by source"
 msgstr ""
 
-#: includes/reports.php:490
+#: includes/reports.php:502
 msgid "Maintenance window"
 msgstr ""
 
-#: includes/reports.php:491
+#: includes/reports.php:503
 msgid "Acknowledged"
 msgstr ""
 
-#: includes/reports.php:492
+#: includes/reports.php:504
 msgid "Cooldown"
 msgstr ""
 
-#: includes/reports.php:493
+#: includes/reports.php:505
 msgid "Duplicate"
 msgstr ""
 
-#: includes/reports.php:494
+#: includes/reports.php:506
 msgid "Already routed"
 msgstr ""
 
-#: includes/reports.php:495
+#: includes/reports.php:507
 msgid "Out of order"
 msgstr ""
 
-#: includes/reports.php:496
+#: includes/reports.php:508
 msgid "Ignored episode"
 msgstr ""
 
-#: includes/reports.php:497
+#: includes/reports.php:509
 msgid "History only"
 msgstr ""
 
-#: includes/reports.php:545
+#: includes/reports.php:557
 #, php-format
 msgid "Deleted destination #%d"
 msgstr ""
 
-#: includes/reports.php:546
+#: includes/reports.php:558
 #, php-format
 msgid "%d destinations"
 msgstr ""
 
-#: includes/reports.php:558
+#: includes/reports.php:570
 msgid "Delivered"
 msgstr ""
 
-#: includes/reports.php:558
+#: includes/reports.php:570
 msgid "Failed"
 msgstr ""
 
-#: includes/reports.php:558
+#: includes/reports.php:570
 msgid "Pending"
 msgstr ""
 
-#: includes/reports.php:558
+#: includes/reports.php:570
 msgid "Sending"
 msgstr ""
 
-#: includes/reports.php:568
+#: includes/reports.php:580
 msgid "Processing failed"
 msgstr ""
 
-#: includes/reports.php:569
+#: includes/reports.php:581
 msgid "Pending processing"
 msgstr ""
 
-#: includes/reports.php:571
+#: includes/reports.php:583
 msgid "No matching integration"
 msgstr ""
 
-#: includes/reports.php:571
+#: includes/reports.php:583
 msgid "Suppressed"
 msgstr ""
 

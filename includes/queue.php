@@ -111,17 +111,27 @@ function alarmmanager_history_purge(int $limit = 1000): int {
 function alarmmanager_purge_remote_history(string $cutoff, int $limit): void {
 	$payload = static fn (string $alias, string $field): string => "JSON_UNQUOTE(JSON_EXTRACT(JSON_UNQUOTE(JSON_EXTRACT($alias.definition, '\$.payload')), '\$.$field'))";
 	$member  = static fn (string $alias, string $field): string => "JSON_UNQUOTE(JSON_EXTRACT($alias.definition, '\$.$field'))";
-	// A stream is source, source instance, alarm key and mode, as alarmmanager_stream_key() defines it.
-	$newer = "EXISTS (SELECT 1 FROM plugin_alarmmanager_remote_history AS n WHERE n.entity = 'event' AND n.poller_id = h.poller_id
-		AND (n.received_at > h.received_at OR (n.received_at = h.received_at AND n.entity_id > h.entity_id))
-		AND n.source <=> h.source AND " . $member('n', 'source_instance') . ' <=> ' . $member('h', 'source_instance') . ' AND ' . $member('n', 'mode') . ' <=> ' . $member('h', 'mode') . '
-		AND ' . $payload('n', 'alarm_key') . ' <=> ' . $payload('h', 'alarm_key') . ')';
-	// Occurrences notify without opening a condition, so they age out like any other history.
-	$active  = 'COALESCE(' . $payload('h', 'transition') . " NOT IN ('', 'recovered', 'clear', 'occurrence'), 0)";
+	// Match the condition report's lifecycle ordering and ignore standalone notifications.
+	$instance    = static fn (string $alias): string => 'COALESCE(' . $member($alias, 'source_instance') . ', ' . $payload($alias, 'source_instance') . ", '')";
+	$mode        = static fn (string $alias): string => 'COALESCE(' . $member($alias, 'mode') . ", '')";
+	$same_stream = "n.entity = 'event' AND n.poller_id = h.poller_id AND n.instance_uuid = h.instance_uuid
+		AND BINARY n.source <=> BINARY h.source AND BINARY " . $instance('n') . ' = BINARY ' . $instance('h') . '
+		AND BINARY ' . $mode('n') . ' = BINARY ' . $mode('h') . '
+		AND BINARY ' . $payload('n', 'alarm_key') . ' = BINARY ' . $payload('h', 'alarm_key');
+	$newer = "EXISTS (SELECT 1 FROM plugin_alarmmanager_remote_history AS n WHERE $same_stream
+		AND (n.sequence > h.sequence OR (n.sequence <=> h.sequence AND n.entity_id > h.entity_id) OR (n.sequence IS NOT NULL AND h.sequence IS NULL))
+		AND " . $payload('n', 'transition') . " IN ('raised', 'updated', 'reminder', 'recovered', 'clear'))";
+	$transition = $payload('h', 'transition');
+	$active     = "COALESCE($transition IN ('raised', 'updated', 'reminder'), 0)";
+	// Retire a closing marker only after older active markers have aged out.
+	$closing = "COALESCE($transition IN ('recovered', 'clear') AND EXISTS (
+		SELECT 1 FROM plugin_alarmmanager_remote_history AS n WHERE $same_stream
+		AND (n.sequence < h.sequence OR (n.sequence <=> h.sequence AND n.entity_id < h.entity_id) OR (n.sequence IS NULL AND h.sequence IS NOT NULL))
+		AND " . $payload('n', 'transition') . " IN ('raised', 'updated', 'reminder')), 0)";
 	$handoff = "COALESCE(h.source = 'cacti_device' AND h.device_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM plugin_alarmmanager_remote_history AS d
 		WHERE d.entity = 'event' AND d.poller_id = h.poller_id AND d.device_id = h.device_id AND d.source = 'cacti_device' AND d.sequence > h.sequence), 0)";
 	$stale   = alarmmanager_db_rows("SELECT h.poller_id, h.instance_uuid, h.entity, h.entity_id FROM plugin_alarmmanager_remote_history AS h
-		WHERE h.received_at < $cutoff AND NOT (h.entity = 'event' AND ((NOT $newer AND $active) OR $handoff))
+		WHERE h.received_at < $cutoff AND NOT (h.entity = 'event' AND ((NOT $newer AND $active) OR $closing OR $handoff))
 		ORDER BY h.received_at LIMIT $limit");
 
 	if (!$stale) {
