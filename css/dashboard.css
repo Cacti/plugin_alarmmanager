@@ -192,6 +192,8 @@
 .alarmmanagerQueryRow { display:grid; grid-template-columns:65px minmax(140px,1fr) minmax(130px,1fr) minmax(160px,2fr) auto; gap:8px; align-items:center; margin:8px 0; }
 .alarmmanagerQueryRow > *, .alarmmanagerQueryRow input { box-sizing:border-box; min-width:0; width:100%; }
 .alarmmanagerQueryRow .select2 { max-width:100%; }
+/* Cacti's hover tooltip can cover the first options in a body-appended Select2 menu. */
+body:has(#alarmmanager_app :is(.select2-container--open, .ui-selectmenu-button-open)) > .ui-tooltip { visibility:hidden; }
 .alarmmanagerQueryGroupRow { grid-template-columns:65px minmax(0,1fr) auto; }
 .alarmmanagerQueryGroup { border-left:3px solid var(--search-border); padding-left:12px; min-width:0; }
 .alarmmanagerQueryActions { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
