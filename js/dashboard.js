@@ -2034,6 +2034,7 @@
 						'source',
 						'severity',
 						'transition',
+						'job',
 						'status',
 						'reason',
 						'device_id',
