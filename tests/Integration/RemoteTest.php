@@ -366,6 +366,11 @@ final class RemoteTest extends AlarmManagerTestCase {
 			$this->ruse(2);
 			$this->assertSame(0, (int) db_fetch_cell_prepared('SELECT COUNT(*) FROM plugin_alarmmanager_sync_peers'), 'No collector pairing required.');
 			$this->assertTrue(alarmmanager_sync_send(), 'Heartbeat uses Cacti connection without provisioning.');
+			$this->assertSame('on', $this->connections[1]->query('SELECT requires_sync FROM poller WHERE id = 2')->fetchColumn(), 'First heartbeat requests full configuration.');
+			$this->connections[1]->exec("UPDATE poller SET requires_sync = '' WHERE id = 2");
+			$this->connections[2]->exec("INSERT INTO settings_user VALUES (1, 'alarmmanager_replicated_configuration', '{}')");
+			$this->assertTrue(alarmmanager_sync_send());
+			$this->assertSame('', $this->connections[1]->query('SELECT requires_sync FROM poller WHERE id = 2')->fetchColumn(), 'Configured collectors do not requeue every cycle.');
 			$this->assertSame($nodes[2], $this->connections[1]->query('SELECT instance_uuid FROM plugin_alarmmanager_sync_peers WHERE poller_id = 2')->fetchColumn());
 			$this->assertNotFalse($this->connections[1]->query('SELECT last_seen FROM plugin_alarmmanager_sync_peers WHERE poller_id = 2')->fetchColumn());
 

@@ -335,6 +335,15 @@ function alarmmanager_sync_send(int $limit = 100): bool {
 	if (alarmmanager_node_uuid($connection) === alarmmanager_node_uuid()) {
 		throw new RuntimeException('sync_receiver_invalid');
 	}
+
+	// A newly initialized collector may have missed the main poller's first full sync.
+	try {
+		if (!alarmmanager_db_row("SELECT value FROM settings_user WHERE user_id = 1 AND name = 'alarmmanager_replicated_configuration'")) {
+			alarmmanager_db_write("UPDATE poller SET requires_sync = 'on' WHERE id = ? AND disabled = '' AND requires_sync <> 'on'", [alarmmanager_local_poller()], $connection);
+		}
+	} catch (\AlarmManager\StorageException) {
+		alarmmanager_log('collector configuration sync could not be requested');
+	}
 	$body      = alarmmanager_sync_export($limit);
 	$heartbeat = $body === null;
 
