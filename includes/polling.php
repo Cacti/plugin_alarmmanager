@@ -78,6 +78,12 @@ function alarmmanager_poller_bottom(array $args = []): void {
 		}
 
 		try {
+			alarmmanager_prune_sync_outbox();
+		} catch (Throwable) {
+			alarmmanager_log('sync outbox maintenance failed; history retained');
+		}
+
+		try {
 			if (alarmmanager_local_poller() === 1) {
 				alarmmanager_intropage_sync();
 			}

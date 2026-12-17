@@ -281,7 +281,6 @@ function alarmmanager_report_remote_events(array $filters, bool $routing = true)
 
 	return ["(SELECT $columns FROM plugin_alarmmanager_remote_history AS h LEFT JOIN poller AS remote_poller ON remote_poller.id = h.poller_id WHERE h.entity = 'event'" . ($collector > 1 ? ' AND h.poller_id = ?' : '') . " AND h.received_at >= ? AND h.received_at < ?$routing_sql) AS e", $params];
 }
-/** Every report joins the event and applies the same visibility predicate before LIMIT. */
 /**
  * Latest mirrored lifecycle event for each collector stream, regardless of the history window.
  *
@@ -315,7 +314,46 @@ function alarmmanager_report_remote_conditions(array $filters): array {
 
 	return ["(SELECT * FROM ($ranked) AS ranked WHERE stream_rank = 1 AND transition IN ('raised', 'updated', 'reminder')) AS e", $collector > 1 ? [$collector] : []];
 }
+/**
+ * Apply the workflow filters shared by event summaries and the Events list.
+ *
+ * @param list<mixed>          $params
+ * @param array<string, mixed> $filters
+ *
+ * @return array{string, list<mixed>}
+ */
+function alarmmanager_report_local_event_filters(string $where, array $params, array $filters): array {
+	$job      = $filters['job'] ?? 'delivery';
+	$relation = match ($job) {
+		'processing' => 'plugin_alarmmanager_jobs AS job WHERE job.event_row_id = e.id',
+		'attempt'    => 'plugin_alarmmanager_attempts AS job INNER JOIN plugin_alarmmanager_deliveries AS delivery ON delivery.id = job.delivery_id WHERE delivery.event_row_id = e.id',
+		default      => 'plugin_alarmmanager_deliveries AS job WHERE job.event_row_id = e.id'
+	};
+	$checks = [];
 
+	if ($filters['status'] !== '') {
+		$checks[] = ($job === 'attempt' ? 'job.outcome' : 'job.status') . ' = ?';
+		$params[] = $filters['status'];
+	}
+
+	if ($filters['endpoint_id'] && $job !== 'processing') {
+		$checks[] = ($job === 'attempt' ? 'delivery.endpoint_id' : 'job.endpoint_id') . ' = ?';
+		$params[] = $filters['endpoint_id'];
+	}
+
+	if ($checks) {
+		$where .= ' AND EXISTS (SELECT 1 FROM ' . $relation . ' AND ' . implode(' AND ', $checks) . ')';
+	}
+
+	if ($filters['reason'] !== '') {
+		$where .= ' AND EXISTS (SELECT 1 FROM plugin_alarmmanager_decisions AS r WHERE r.event_row_id = e.id AND r.reason = ?)';
+		$params[] = $filters['reason'];
+	}
+
+	return [$where, $params];
+}
+
+/** Every report joins the event and applies the same visibility predicate before LIMIT. */
 function alarmmanager_report_list(string $kind, array $scope, array $filters): array {
 	$collector = (int) ($filters['collector_id'] ?? 0);
 	$base      = 'plugin_alarmmanager_events AS e';
@@ -373,27 +411,7 @@ function alarmmanager_report_list(string $kind, array $scope, array $filters): a
 	$remote = alarmmanager_report_includes_remote($filters) && in_array($kind, ['events', 'conditions'], true);
 
 	if ($kind === 'events') {
-		$job      = $filters['job'] ?? 'delivery';
-		$relation = match ($job) {
-			'processing' => 'plugin_alarmmanager_jobs AS job WHERE job.event_row_id = e.id',
-			'attempt'    => 'plugin_alarmmanager_attempts AS job INNER JOIN plugin_alarmmanager_deliveries AS delivery ON delivery.id = job.delivery_id WHERE delivery.event_row_id = e.id',
-			default      => 'plugin_alarmmanager_deliveries AS job WHERE job.event_row_id = e.id'
-		};
-		$checks = [];
-
-		if ($filters['status'] !== '') {
-			$checks[] = ($job === 'attempt' ? 'job.outcome' : 'job.status') . ' = ?';
-			$params[] = $filters['status'];
-		}
-
-		if ($filters['endpoint_id'] && $job !== 'processing') {
-			$checks[] = ($job === 'attempt' ? 'delivery.endpoint_id' : 'job.endpoint_id') . ' = ?';
-			$params[] = $filters['endpoint_id'];
-		}
-
-		if ($checks) {
-			$where .= ' AND EXISTS (SELECT 1 FROM ' . $relation . ' AND ' . implode(' AND ', $checks) . ')';
-		}
+		[$where, $params] = alarmmanager_report_local_event_filters($where, $params, $filters);
 	}
 
 	if ($kind === 'conditions') {
@@ -420,10 +438,6 @@ function alarmmanager_report_list(string $kind, array $scope, array $filters): a
 		$params[] = $filters['reason'];
 	}
 
-	if ($filters['reason'] !== '' && $kind === 'events') {
-		$where .= ' AND EXISTS (SELECT 1 FROM plugin_alarmmanager_decisions AS r WHERE r.event_row_id = e.id AND r.reason = ?)';
-		$params[] = $filters['reason'];
-	}
 	$base .= ' LEFT JOIN poller AS collector ON collector.id = e.collector_id';
 	$columns .= ", e.collector_id, COALESCE(NULLIF(collector.name, ''), CONCAT('Poller #', e.collector_id)) AS collector_name";
 	$offset = ($filters['page'] - 1) * 50;
@@ -618,12 +632,35 @@ function alarmmanager_event_detail(array $scope, array $filters): ?array {
 
 	return $event;
 }
+/**
+ * Project the event fields needed for an aggregate over the same collector scope as Events.
+ *
+ * @param array<string, mixed> $scope
+ * @param array<string, mixed> $filters
+ *
+ * @return array{string, list<mixed>}
+ */
+function alarmmanager_dashboard_events(array $scope, array $filters, string $columns): array {
+	[$where, $params] = alarmmanager_report_where($scope, $filters);
+	[$where, $params] = alarmmanager_report_local_event_filters($where, $params, $filters);
+	$sql              = "SELECT $columns FROM plugin_alarmmanager_events AS e WHERE $where";
+
+	if (alarmmanager_report_includes_remote($filters)) {
+		[$remote, $remote_params] = alarmmanager_report_remote_events($filters);
+		[$where, $where_params]   = alarmmanager_report_where($scope, $filters, null, 'e.severity', 'dashboard', alarmmanager_report_remote_fields('dashboard'));
+		$sql .= " UNION ALL SELECT $columns FROM $remote WHERE $where";
+		array_push($params, ...$remote_params, ...$where_params);
+	}
+
+	return [$sql, $params];
+}
+
 function alarmmanager_dashboard_data(array $scope, array $filters): array {
 	require_once(__DIR__ . '/queue.php');
-	[$where, $params]                = alarmmanager_report_where($scope, $filters);
+	[$events, $params]               = alarmmanager_dashboard_events($scope, $filters, 'e.transition');
 	[$current, $current_params]      = alarmmanager_report_where($scope, $filters, null, 's.severity');
 	$result                          = ['can_admin' => $scope['admin'], 'filters' => $filters, 'historical' => [], 'current' => [], 'panels' => [], 'workers' => []];
-	$result['historical']['events']  = alarmmanager_report_row("SELECT COUNT(*) AS events, COALESCE(SUM(e.transition = 'raised'), 0) AS raised, COALESCE(SUM(e.transition = 'recovered'), 0) AS recovered, COALESCE(SUM(e.transition = 'occurrence'), 0) AS occurrences FROM plugin_alarmmanager_events AS e WHERE $where", $params);
+	$result['historical']['events']  = alarmmanager_report_row("SELECT COUNT(*) AS events, COALESCE(SUM(e.transition = 'raised'), 0) AS raised, COALESCE(SUM(e.transition = 'recovered'), 0) AS recovered, COALESCE(SUM(e.transition = 'occurrence'), 0) AS occurrences FROM ($events) AS e", $params);
 	$result['current']['conditions'] = alarmmanager_report_row("SELECT COUNT(*) AS active, COALESCE(SUM(s.acknowledged = 1), 0) AS acknowledged FROM plugin_alarmmanager_states AS s INNER JOIN plugin_alarmmanager_events AS e ON e.id = s.last_event_id WHERE s.active = 1 AND $current", $current_params);
 
 	if (alarmmanager_report_includes_remote($filters)) {
@@ -671,17 +708,8 @@ function alarmmanager_dashboard_card_data(string $card, array $scope, array $fil
 	];
 
 	if ($card === 'transitions') {
-		[$where, $params] = alarmmanager_report_where($scope, $filters);
-		$bucket           = alarmmanager_dashboard_bucket($filters['range']);
-		$events           = "SELECT e.received_at, e.transition FROM plugin_alarmmanager_events AS e WHERE $where";
-
-		// Count mirrored collector events as well, as the Events report lists them.
-		if (alarmmanager_report_includes_remote($filters)) {
-			[$remote, $remote_params]             = alarmmanager_report_remote_events($filters, false);
-			[$remote_where, $remote_where_params] = alarmmanager_report_where($scope, $filters, null, 'e.severity', 'dashboard', alarmmanager_report_remote_fields('dashboard'));
-			$events .= " UNION ALL SELECT e.received_at, e.transition FROM $remote WHERE $remote_where";
-			$params = array_merge($params, $remote_params, $remote_where_params);
-		}
+		[$events, $params] = alarmmanager_dashboard_events($scope, $filters, 'e.received_at, e.transition');
+		$bucket            = alarmmanager_dashboard_bucket($filters['range']);
 
 		return alarmmanager_report_rows("SELECT FLOOR(TIMESTAMPDIFF(SECOND, '1970-01-01 00:00:00', e.received_at) / $bucket) * $bucket AS bucket, e.transition AS label, COUNT(*) AS count
 			FROM ($events) AS e
@@ -692,12 +720,11 @@ function alarmmanager_dashboard_card_data(string $card, array $scope, array $fil
 	}
 
 	if ($card === 'severity' || $card === 'source') {
-		[$where, $params] = alarmmanager_report_where($scope, $filters);
-		$column           = 'e.' . $card;
+		$column            = 'e.' . $card;
+		[$events, $params] = alarmmanager_dashboard_events($scope, $filters, $column);
 
 		return alarmmanager_report_rows("SELECT $column AS label, COUNT(*) AS count
-			FROM plugin_alarmmanager_events AS e
-			WHERE $where
+			FROM ($events) AS e
 			GROUP BY $column
 			ORDER BY count DESC, label
 			LIMIT 10", $params);

@@ -103,4 +103,33 @@ final class ReportScopeTest extends AlarmManagerTestCase {
 		$this->assertStringContainsString('0 = ?', explode(' UNION ALL ', $sql, 2)[1], 'Mirrored conditions are never acknowledged, so the field must not reference the local states table.');
 		$this->assertSame(substr_count($sql, '?'), count($params));
 	}
+	public function testDashboardSubmitsInheritedWorkflowFilters(): void {
+		self::alarmmanager_test_load('includes/web_view.php');
+		$filters = alarmmanager_report_filters(['reason' => 'cooldown', 'collector_id' => 7, 'job' => 'attempt']);
+
+		ob_start();
+
+		try {
+			alarmmanager_web_filters($filters, 'dashboard', true);
+			$markup = (string) ob_get_contents();
+		} finally {
+			ob_end_clean();
+		}
+
+		$this->assertStringContainsString('name="reason" value="cooldown"', $markup);
+		$this->assertStringContainsString('name="collector_id" value="7"', $markup);
+		$this->assertStringContainsString('name="job" value="attempt"', $markup);
+	}
+
+	public function testWorkflowFiltersUseTheSameStatusAndEndpointForBothViews(): void {
+		self::alarmmanager_test_load('includes/reports.php');
+
+		foreach (['processing' => 'completed', 'attempt' => 'success'] as $job => $status) {
+			$filters            = alarmmanager_report_filters(['job' => $job, 'status' => $status, 'endpoint_id' => 3, 'collector_id' => 1]);
+			[$sql, $parameters] = alarmmanager_dashboard_events(['admin' => true, 'device_sql' => '1=1'], $filters, 'e.transition');
+			$this->assertStringContainsString($job === 'attempt' ? 'delivery.endpoint_id = ?' : 'job.status = ?', $sql);
+			$this->assertContains($status, $parameters);
+			$this->assertCount($job === 'attempt' ? 5 : 4, $parameters);
+		}
+	}
 }

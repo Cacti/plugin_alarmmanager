@@ -66,6 +66,20 @@ final class CollectorReportTest extends AlarmManagerTestCase {
 			$this->assertSame(2 + (int) ($event['transition'] === 'raised'), $totals['raised'], 'Mirrored events of the viewer\'s devices are counted.');
 			$this->assertSame(2, alarmmanager_dashboard_transition_totals(alarmmanager_dashboard_card_data('transitions', $scope, array_replace($filters, ['collector_id' => 7])))['raised'], 'A remote collector filter counts only its mirrored events.');
 
+			$dashboard = alarmmanager_dashboard_data($scope + ['admin' => false], $filters);
+			$this->assertSame(3, (int) $dashboard['historical']['events']['events']);
+			$this->assertSame($totals['raised'], (int) $dashboard['historical']['events']['raised']);
+			$this->assertSame(2, (int) array_column($dashboard['panels']['source'], 'count', 'label')['remote_fixture']);
+			$collector = alarmmanager_dashboard_data($scope + ['admin' => false], array_replace($filters, ['collector_id' => 7]));
+			$this->assertSame(2, (int) $collector['historical']['events']['events']);
+			$this->assertSame(2, (int) array_column($collector['panels']['severity'], 'count', 'label')['major']);
+			$db->exec("INSERT INTO plugin_alarmmanager_decisions (event_row_id, rule_id, endpoint_id, reason, created_at) VALUES (1, 0, 0, 'no_route', UTC_TIMESTAMP(6))");
+			$filtered  = array_replace($filters, ['reason' => 'no_route']);
+			$dashboard = alarmmanager_dashboard_data($scope + ['admin' => false], $filtered);
+			$events    = alarmmanager_report_list('events', $scope, $filtered);
+			$this->assertSame(1, (int) $dashboard['historical']['events']['events']);
+			$this->assertCount(1, $events['rows']);
+
 			self::alarmmanager_test_load('includes/queue.php');
 			$insert = $db->prepare("INSERT INTO plugin_alarmmanager_remote_history
 				(poller_id, instance_uuid, entity, entity_id, revision, definition, device_id, source, sequence, received_at)

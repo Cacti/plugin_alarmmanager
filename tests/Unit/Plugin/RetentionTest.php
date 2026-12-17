@@ -23,6 +23,34 @@
 */
 
 final class RetentionTest extends AlarmManagerTestCase {
+	public function testOutboxMaintenanceOnlyDeletesSelectedAcknowledgedRows(): void {
+		self::alarmmanager_test_load('includes/queue.php');
+		$before                                     = $GLOBALS['config'];
+		$GLOBALS['config']['poller_id']             = 3;
+		$writes                                     = [];
+		$GLOBALS['alarmmanager_test_query_handler'] = function (string $sql, array $params): array {
+			if (str_contains($sql, 'SELECT acked')) {
+				return [['acked' => '12']];
+			}
+			$this->assertSame([12, 0], $params);
+
+			return [['id' => '3'], ['id' => '9']];
+		};
+		$GLOBALS['alarmmanager_test_execute_handler'] = static function (string $sql) use (&$writes): bool {
+			$writes[] = $sql;
+
+			return true;
+		};
+
+		try {
+			alarmmanager_prune_sync_outbox();
+			$this->assertSame(['DELETE FROM plugin_alarmmanager_sync_outbox WHERE id IN (3,9)'], $writes);
+		} finally {
+			$GLOBALS['config'] = $before;
+			unset($GLOBALS['alarmmanager_test_query_handler'], $GLOBALS['alarmmanager_test_execute_handler']);
+		}
+	}
+
 	/** @param array<string, string> $options */
 	private function withOptions(array $options, callable $test): void {
 		$before = $GLOBALS['alarmmanager_test_config_options'];

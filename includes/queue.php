@@ -152,6 +152,27 @@ function alarmmanager_purge_remote_history(string $cutoff, int $limit): void {
 	}
 	alarmmanager_db_write('DELETE FROM plugin_alarmmanager_remote_history WHERE ' . implode(' OR ', array_fill(0, count($stale), '(poller_id = ? AND instance_uuid = ? AND entity = ? AND entity_id = ?)')), $params);
 }
+/** Keep pending rows and a revision anchor for each remaining collector record. */
+function alarmmanager_prune_sync_outbox(): void {
+	$main = alarmmanager_local_poller() === 1;
+	$ack  = $main ? PHP_INT_MAX : (int) (alarmmanager_db_row('SELECT acked FROM plugin_alarmmanager_sync_sender WHERE id = 1')['acked'] ?? 0);
+	$ids  = array_map(intval(...), array_column(alarmmanager_db_rows("SELECT o.id FROM plugin_alarmmanager_sync_outbox AS o
+		WHERE o.id <= ? AND (? = 1 OR EXISTS (
+			SELECT 1 FROM plugin_alarmmanager_sync_outbox AS newer
+			WHERE newer.entity = o.entity AND newer.entity_id = o.entity_id AND newer.id > o.id
+		) AND o.seed IS NULL OR NOT (
+			(o.entity = 'event' AND EXISTS (SELECT 1 FROM plugin_alarmmanager_events WHERE id = o.entity_id))
+			OR (o.entity = 'processing' AND EXISTS (SELECT 1 FROM plugin_alarmmanager_jobs WHERE id = o.entity_id))
+			OR (o.entity = 'decision' AND EXISTS (SELECT 1 FROM plugin_alarmmanager_decisions WHERE id = o.entity_id))
+			OR (o.entity = 'delivery' AND EXISTS (SELECT 1 FROM plugin_alarmmanager_deliveries WHERE id = o.entity_id))
+			OR (o.entity = 'attempt' AND EXISTS (SELECT 1 FROM plugin_alarmmanager_attempts WHERE id = o.entity_id))
+		)) ORDER BY o.id LIMIT 1000", [$ack, (int) $main]), 'id'));
+
+	if ($ids) {
+		alarmmanager_db_write('DELETE FROM plugin_alarmmanager_sync_outbox WHERE id IN (' . implode(',', $ids) . ')');
+	}
+}
+
 function alarmmanager_queue_table(string $queue): string {
 	return match ($queue) {
 		'processing' => 'plugin_alarmmanager_jobs', 'delivery' => 'plugin_alarmmanager_deliveries', default => throw new InvalidArgumentException('invalid_queue')
