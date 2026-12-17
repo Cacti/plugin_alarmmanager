@@ -301,8 +301,18 @@ final class TransportTest extends AlarmManagerTestCase {
 			$this->tdefinition(3, 'script', $script);
 			$result = alarmmanager_script_transport($event, $ep3, str_repeat('9', 64));
 			$child  = (int) file_get_contents($tmp . '/child.pid');
-			$state  = @file_get_contents('/proc/' . $child . '/stat');
-			$this->assertTrue($result['code'] === 'script_timeout' && ($state === false || preg_match('/\) Z /', $state)), 'Timeout killed ordinary script descendants');
+			// SIGKILL to the group is asynchronous; give the orphaned child a moment to exit.
+			$until = hrtime(true) + 2000000000;
+
+			do {
+				$state = @file_get_contents('/proc/' . $child . '/stat');
+
+				if ($state === false || preg_match('/\) [ZX] /', $state)) {
+					break;
+				}
+				usleep(10000);
+			} while (hrtime(true) < $until);
+			$this->assertTrue($result['code'] === 'script_timeout' && ($state === false || preg_match('/\) [ZX] /', $state)), 'Timeout killed ordinary script descendants');
 			$this->treject(fn () => alarmmanager_transport_configuration('script', ['executable' => 'php']), 'Relative script rejected');
 			// Cacti boundary preserves supported formatting/recipient/attachment signatures.
 			$message = ['to' => [['email' => 'one@example.test', 'name' => 'One'], ['email' => 'two@example.test', 'name' => 'Two']], 'from' => 'Alarm <alarm@example.test>', 'subject' => 'Alarm subject', 'body' => '<b>body</b>', 'attachments' => [['attachment' => 'fixture content', 'filename' => 'test.txt', 'mime_type' => 'text/plain', 'inline' => 'attachment']], 'html' => true, 'idempotency' => str_repeat('4', 64)];
