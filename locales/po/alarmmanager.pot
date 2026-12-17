@@ -455,7 +455,7 @@ msgstr ""
 msgid "Next try"
 msgstr ""
 
-#: includes/admin_view.php:441 includes/reports.php:519
+#: includes/admin_view.php:441 includes/reports.php:522
 msgid "Queued"
 msgstr ""
 
@@ -800,7 +800,7 @@ msgstr ""
 msgid "Delivery"
 msgstr ""
 
-#: includes/dashboard_cards.php:264 includes/reports.php:604
+#: includes/dashboard_cards.php:264 includes/reports.php:607
 #: includes/web_view.php:281
 msgid "Processing"
 msgstr ""
@@ -910,97 +910,97 @@ msgstr ""
 msgid "Daemon settings could not be saved. Check the Cacti cache directory permissions."
 msgstr ""
 
-#: includes/reports.php:491
+#: includes/reports.php:494
 msgid "Remote history"
 msgstr ""
 
-#: includes/reports.php:520
+#: includes/reports.php:523
 msgid "Test send"
 msgstr ""
 
-#: includes/reports.php:521
+#: includes/reports.php:524
 msgid "No matching rule"
 msgstr ""
 
-#: includes/reports.php:522
+#: includes/reports.php:525
 msgid "Destination disabled"
 msgstr ""
 
-#: includes/reports.php:523
+#: includes/reports.php:526
 msgid "Suppressed by source"
 msgstr ""
 
-#: includes/reports.php:524
+#: includes/reports.php:527
 msgid "Maintenance window"
 msgstr ""
 
-#: includes/reports.php:525
+#: includes/reports.php:528
 msgid "Acknowledged"
 msgstr ""
 
-#: includes/reports.php:526
+#: includes/reports.php:529
 msgid "Cooldown"
 msgstr ""
 
-#: includes/reports.php:527
+#: includes/reports.php:530
 msgid "Duplicate"
 msgstr ""
 
-#: includes/reports.php:528
+#: includes/reports.php:531
 msgid "Already routed"
 msgstr ""
 
-#: includes/reports.php:529
+#: includes/reports.php:532
 msgid "Out of order"
 msgstr ""
 
-#: includes/reports.php:530
+#: includes/reports.php:533
 msgid "Ignored episode"
 msgstr ""
 
-#: includes/reports.php:531
+#: includes/reports.php:534
 msgid "History only"
 msgstr ""
 
-#: includes/reports.php:579
+#: includes/reports.php:582
 #, php-format
 msgid "Deleted destination #%d"
 msgstr ""
 
-#: includes/reports.php:580
+#: includes/reports.php:583
 #, php-format
 msgid "%d destinations"
 msgstr ""
 
-#: includes/reports.php:592
+#: includes/reports.php:595
 msgid "Delivered"
 msgstr ""
 
-#: includes/reports.php:592
+#: includes/reports.php:595
 msgid "Failed"
 msgstr ""
 
-#: includes/reports.php:592
+#: includes/reports.php:595
 msgid "Pending"
 msgstr ""
 
-#: includes/reports.php:592
+#: includes/reports.php:595
 msgid "Sending"
 msgstr ""
 
-#: includes/reports.php:602
+#: includes/reports.php:605
 msgid "Processing failed"
 msgstr ""
 
-#: includes/reports.php:603
+#: includes/reports.php:606
 msgid "Pending processing"
 msgstr ""
 
-#: includes/reports.php:605
+#: includes/reports.php:608
 msgid "No matching integration"
 msgstr ""
 
-#: includes/reports.php:605
+#: includes/reports.php:608
 msgid "Suppressed"
 msgstr ""
 

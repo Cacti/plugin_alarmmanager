@@ -139,7 +139,11 @@ function alarmmanager_purge_remote_history(string $cutoff, int $limit): void {
 			AND event.entity_id = CAST(JSON_UNQUOTE(JSON_EXTRACT(h.definition, '$.event_row_id')) AS UNSIGNED)
 	)";
 	$stale   = alarmmanager_db_rows("SELECT h.poller_id, h.instance_uuid, h.entity, h.entity_id FROM plugin_alarmmanager_remote_history AS h
-		WHERE h.received_at < $cutoff AND NOT ($evidence) AND NOT (h.entity = 'event' AND ((NOT $newer AND $active) OR $closing OR $handoff))
+		LEFT JOIN poller AS p ON p.id = h.poller_id AND p.disabled = ''
+		LEFT JOIN plugin_alarmmanager_sync_peers AS peer ON peer.poller_id = h.poller_id
+		WHERE h.received_at < $cutoff AND NOT ($evidence) AND NOT (h.entity = 'event' AND (
+			(p.id IS NOT NULL AND (peer.poller_id IS NULL OR (peer.enabled = 1 AND peer.instance_uuid = h.instance_uuid))
+			AND ((NOT $newer AND $active) OR $closing)) OR $handoff))
 		ORDER BY h.received_at LIMIT $limit");
 
 	if (!$stale) {

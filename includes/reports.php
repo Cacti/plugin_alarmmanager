@@ -307,8 +307,11 @@ function alarmmanager_report_remote_conditions(array $filters): array {
 		$key AS alarm_key, {$field('episode_id')} AS episode_id,
 		ROW_NUMBER() OVER (PARTITION BY $identity ORDER BY $sequence) AS stream_rank,
 		COALESCE(NULLIF(p.name, ''), CONCAT('Poller #', h.poller_id)) AS collector_name
-		FROM plugin_alarmmanager_remote_history AS h LEFT JOIN poller AS p ON p.id = h.poller_id
-		WHERE h.entity = 'event'$gate AND $key <> ''
+		FROM plugin_alarmmanager_remote_history AS h
+		INNER JOIN poller AS p ON p.id = h.poller_id AND p.disabled = ''
+		LEFT JOIN plugin_alarmmanager_sync_peers AS peer ON peer.poller_id = h.poller_id
+		WHERE (peer.poller_id IS NULL OR (peer.enabled = 1 AND peer.instance_uuid = h.instance_uuid))
+			AND h.entity = 'event'$gate AND $key <> ''
 			AND {$field('transition')} IN ('raised', 'updated', 'reminder', 'recovered', 'clear')
 			AND NOT $unapplied";
 
