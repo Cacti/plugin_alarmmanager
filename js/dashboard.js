@@ -2009,6 +2009,10 @@
 			status = app.querySelector('#alarmmanager_dashboard_status'),
 			refresh = app.querySelector('#alarmmanager_refresh');
 		const charts = {};
+		const historicalInterval = 5 * 60 * 1000;
+		let appliedParams = null;
+		let lastHistoricalRefresh = 0;
+		let historicalFilters = null;
 		let pendingRequest = null,
 			timer = null;
 		/** Build a filtered report URL, mapping legacy job tabs to Events. */
@@ -2117,13 +2121,11 @@
 				padding: { right: 12 }
 			});
 		}
-		/** Refresh current-condition, queue, and historical-event summary links. */
-		function summaries(result) {
+		/** Refresh current-condition and queue summary links. */
+		function currentSummary(result) {
 			const f = result.filters,
-				current = app.querySelector('#alarmmanager_current'),
-				history = app.querySelector('#alarmmanager_historical');
+				current = app.querySelector('#alarmmanager_current');
 			current.replaceChildren(node('strong', 'Current conditions: '));
-			history.replaceChildren(node('strong', 'Historical events: '));
 			current.append(
 				link(`Active ${result.current.conditions.active}`, 'conditions', {}, f),
 				link(
@@ -2162,7 +2164,13 @@
 				control.href = 'alarmmanager_admin.php?section=queue';
 				current.append(control);
 			}
-			const events = result.historical.events;
+		}
+		/** Render the historical summary using the filters that produced it. */
+		function historicalSummary(result) {
+			const f = result.filters,
+				history = app.querySelector('#alarmmanager_historical'),
+				events = result.historical.events;
+			history.replaceChildren(node('strong', 'Historical events: '));
 			[
 				['All', events.events, ''],
 				['Raised', events.raised, 'raised'],
@@ -2181,10 +2189,10 @@
 					)
 			);
 		}
-		/** Render dashboard summaries, charts, queues, endpoints, and worker status. */
-		function render(result) {
+		/** Render historical summaries, charts and endpoint performance. */
+		function renderHistorical(result) {
 			const f = result.filters;
-			summaries(result);
+			historicalSummary(result);
 			[
 				['severity', 'events', 'severity'],
 				['source', 'events', 'source'],
@@ -2318,6 +2326,11 @@
 			);
 			if (!result.panels.endpoints.length)
 				endpoints.append(node('p', 'No attempts in this window.'));
+		}
+		/** Update current conditions, queues and workers without rebuilding charts. */
+		function renderLive(result) {
+			const f = result.filters;
+			currentSummary(result);
 			const queues = app.querySelector('#alarmmanager_legend_queues');
 			queues.replaceChildren();
 			Object.entries(result.current.queues).forEach(
@@ -2355,30 +2368,45 @@
 			);
 			if (!result.workers.length)
 				workers.append(node('p', 'No recent workers.'));
+		}
+		/** Show the window for the historical panels and the latest live update. */
+		function showRefreshStatus() {
+			const f = historicalFilters;
 			status.textContent =
-				`Updated ${new Date().toLocaleTimeString()} · historical UTC window ${f.from} to ${f.to} · ${f.mode} mode` +
+				`Updated ${new Date().toLocaleTimeString()} · historical UTC window ${f.from} to ${f.to}` +
 				(typeof window.bb === 'undefined'
 					? ' · chart library unavailable; linked counts remain available.'
 					: '');
 		}
 		/** Fetch dashboard statistics while preventing overlapping or detached-page requests. */
-		async function load(replace = false) {
-			if (!app.isConnected || (pendingRequest && !replace)) return;
+		async function load(automatic = false) {
+			if (!app.isConnected || (automatic && pendingRequest)) return;
 			pendingRequest?.abort();
 			const request = new AbortController();
 			pendingRequest = request;
-			status.textContent = 'Loading statistics…';
-			const params = new URLSearchParams(new FormData(form));
-			params.set('action', 'dashboard_data');
+			const liveOnly = automatic && appliedParams && Date.now() - lastHistoricalRefresh < historicalInterval;
+			if (!liveOnly) status.textContent = 'Loading statistics…';
+			const params = new URLSearchParams(automatic && appliedParams ? appliedParams : new FormData(form));
+			const requestParams = new URLSearchParams(params);
+			requestParams.set('action', 'dashboard_data');
+			if (liveOnly) requestParams.set('live_only', '1');
 			try {
-				const response = await fetch(app.dataset.url + '?' + params, {
+				const response = await fetch(app.dataset.url + '?' + requestParams, {
 					credentials: 'same-origin',
 					cache: 'no-store',
 					signal: request.signal
 				});
 				const result = await response.json();
 				if (!response.ok || result.error) throw Error();
-				if (app.isConnected && pendingRequest === request) render(result);
+				if (!app.isConnected || pendingRequest !== request) return;
+				if (!liveOnly) {
+					renderHistorical(result);
+					appliedParams = params;
+					historicalFilters = result.filters;
+					lastHistoricalRefresh = Date.now();
+				}
+				renderLive(result);
+				showRefreshStatus();
 			} catch {
 				if (!app.isConnected || pendingRequest !== request) return;
 				status.textContent =
@@ -2392,7 +2420,7 @@
 			/** Reload dashboard data without navigating on filter submission. */
 			(event) => {
 				event.preventDefault();
-				void load(true);
+				void load();
 			}
 		);
 		refresh.addEventListener(
@@ -2409,7 +2437,7 @@
 								clearInterval(timer);
 								return;
 							}
-							void load();
+							void load(true);
 						},
 						seconds * 1000
 					);
