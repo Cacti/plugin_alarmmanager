@@ -2013,7 +2013,7 @@
 			status = app.querySelector('#alarmmanager_dashboard_status'),
 			refresh = app.querySelector('#alarmmanager_refresh');
 		const charts = {};
-		let inFlight = false,
+		let pendingRequest = null,
 			timer = null;
 		/** Build a filtered report URL, mapping legacy job tabs to Events. */
 		function url(tab, extra = {}, filters = {}) {
@@ -2368,25 +2368,29 @@
 					: '');
 		}
 		/** Fetch dashboard statistics while preventing overlapping or detached-page requests. */
-		async function load() {
-			if (inFlight || !app.isConnected) return;
-			inFlight = true;
+		async function load(replace = false) {
+			if (!app.isConnected || (pendingRequest && !replace)) return;
+			pendingRequest?.abort();
+			const request = new AbortController();
+			pendingRequest = request;
 			status.textContent = 'Loading statistics…';
 			const params = new URLSearchParams(new FormData(form));
 			params.set('action', 'dashboard_data');
 			try {
 				const response = await fetch(app.dataset.url + '?' + params, {
 					credentials: 'same-origin',
-					cache: 'no-store'
+					cache: 'no-store',
+					signal: request.signal
 				});
 				const result = await response.json();
 				if (!response.ok || result.error) throw Error();
-				if (app.isConnected) render(result);
+				if (app.isConnected && pendingRequest === request) render(result);
 			} catch {
+				if (!app.isConnected || pendingRequest !== request) return;
 				status.textContent =
 					'Statistics unavailable. Check permissions and refresh.';
 			} finally {
-				inFlight = false;
+				if (pendingRequest === request) pendingRequest = null;
 			}
 		}
 		form.addEventListener(
@@ -2394,7 +2398,7 @@
 			/** Reload dashboard data without navigating on filter submission. */
 			(event) => {
 				event.preventDefault();
-				void load();
+				void load(true);
 			}
 		);
 		refresh.addEventListener(
