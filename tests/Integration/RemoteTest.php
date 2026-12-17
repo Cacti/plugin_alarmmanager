@@ -404,6 +404,16 @@ final class RemoteTest extends AlarmManagerTestCase {
 			$wrong                  = json_decode($body, true);
 			$wrong['receiver_uuid'] = $nodes[2];
 			$this->rreject(fn () => alarmmanager_sync_receive(json_encode($wrong), 2, $this->connections[1]), 'Wrong receiver refused.');
+			alarmmanager_db_write("INSERT INTO plugin_alarmmanager_decisions (event_row_id, rule_id, endpoint_id, reason, created_at) VALUES (2, 0, 0, 'receiver-replacement', UTC_TIMESTAMP(6))");
+			$previous     = alarmmanager_sync_export();
+			$previous_ack = alarmmanager_sync_receive($previous, 2, $this->connections[1]);
+			$this->connections[1]->exec("UPDATE plugin_alarmmanager_node SET instance_uuid = '1234567890abcdef1234567890abcdef'");
+			$replacement = alarmmanager_sync_export();
+			$this->assertSame(json_decode($previous, true)['records'], json_decode($replacement, true)['records']);
+			$this->assertSame(json_decode($previous, true)['through'], json_decode($replacement, true)['through']);
+			$this->rreject(fn () => alarmmanager_sync_acknowledge($previous_ack), 'The old receiver cannot acknowledge the rebound batch.');
+			$this->assertTrue(alarmmanager_sync_send(), 'A replacement receiver can acknowledge the rebound batch.');
+			$this->assertNull(alarmmanager_sync_export());
 		} finally {
 			unset($GLOBALS['remote_db_cnn_id']);
 
