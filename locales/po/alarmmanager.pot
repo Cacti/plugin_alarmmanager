@@ -455,7 +455,7 @@ msgstr ""
 msgid "Next try"
 msgstr ""
 
-#: includes/admin_view.php:441 includes/reports.php:508
+#: includes/admin_view.php:441 includes/reports.php:522
 msgid "Queued"
 msgstr ""
 
@@ -783,7 +783,7 @@ msgstr ""
 msgid "%s, poller %d, PID %d, heartbeat %ds ago"
 msgstr ""
 
-#: includes/dashboard_cards.php:253 includes/web_view.php:281
+#: includes/dashboard_cards.php:253 includes/web_view.php:287
 msgid "No matching records."
 msgstr ""
 
@@ -800,8 +800,8 @@ msgstr ""
 msgid "Delivery"
 msgstr ""
 
-#: includes/dashboard_cards.php:264 includes/reports.php:593
-#: includes/web_view.php:275
+#: includes/dashboard_cards.php:264 includes/reports.php:607
+#: includes/web_view.php:281
 msgid "Processing"
 msgstr ""
 
@@ -902,105 +902,105 @@ msgstr ""
 msgid "Statistics unavailable."
 msgstr ""
 
-#: includes/polling.php:159
+#: includes/polling.php:165
 msgid "Start the Alarm Manager service on this collector before enabling daemon workers."
 msgstr ""
 
-#: includes/polling.php:172
+#: includes/polling.php:178
 msgid "Daemon settings could not be saved. Check the Cacti cache directory permissions."
 msgstr ""
 
-#: includes/reports.php:480
+#: includes/reports.php:494
 msgid "Remote history"
 msgstr ""
 
-#: includes/reports.php:509
+#: includes/reports.php:523
 msgid "Test send"
 msgstr ""
 
-#: includes/reports.php:510
+#: includes/reports.php:524
 msgid "No matching rule"
 msgstr ""
 
-#: includes/reports.php:511
+#: includes/reports.php:525
 msgid "Destination disabled"
 msgstr ""
 
-#: includes/reports.php:512
+#: includes/reports.php:526
 msgid "Suppressed by source"
 msgstr ""
 
-#: includes/reports.php:513
+#: includes/reports.php:527
 msgid "Maintenance window"
 msgstr ""
 
-#: includes/reports.php:514
+#: includes/reports.php:528
 msgid "Acknowledged"
 msgstr ""
 
-#: includes/reports.php:515
+#: includes/reports.php:529
 msgid "Cooldown"
 msgstr ""
 
-#: includes/reports.php:516
+#: includes/reports.php:530
 msgid "Duplicate"
 msgstr ""
 
-#: includes/reports.php:517
+#: includes/reports.php:531
 msgid "Already routed"
 msgstr ""
 
-#: includes/reports.php:518
+#: includes/reports.php:532
 msgid "Out of order"
 msgstr ""
 
-#: includes/reports.php:519
+#: includes/reports.php:533
 msgid "Ignored episode"
 msgstr ""
 
-#: includes/reports.php:520
+#: includes/reports.php:534
 msgid "History only"
 msgstr ""
 
-#: includes/reports.php:568
+#: includes/reports.php:582
 #, php-format
 msgid "Deleted destination #%d"
 msgstr ""
 
-#: includes/reports.php:569
+#: includes/reports.php:583
 #, php-format
 msgid "%d destinations"
 msgstr ""
 
-#: includes/reports.php:581
+#: includes/reports.php:595
 msgid "Delivered"
 msgstr ""
 
-#: includes/reports.php:581
+#: includes/reports.php:595
 msgid "Failed"
 msgstr ""
 
-#: includes/reports.php:581
+#: includes/reports.php:595
 msgid "Pending"
 msgstr ""
 
-#: includes/reports.php:581
+#: includes/reports.php:595
 msgid "Sending"
 msgstr ""
 
-#: includes/reports.php:591
+#: includes/reports.php:605
 msgid "Processing failed"
 msgstr ""
 
-#: includes/reports.php:592
+#: includes/reports.php:606
 msgid "Pending processing"
 msgstr ""
 
-#: includes/reports.php:594
+#: includes/reports.php:608
 msgid "No matching integration"
 msgstr ""
 
-#: includes/reports.php:594
+#: includes/reports.php:608
 msgid "Suppressed"
 msgstr ""
 
@@ -1149,96 +1149,96 @@ msgstr ""
 msgid "Mirrored collector events are always included here unless you narrow by a specific remote Collector ID."
 msgstr ""
 
-#: includes/web_view.php:222
+#: includes/web_view.php:228
 msgid "Apply"
 msgstr ""
 
-#: includes/web_view.php:222
+#: includes/web_view.php:228
 msgid "Reset"
 msgstr ""
 
-#: includes/web_view.php:224
+#: includes/web_view.php:230
 msgid "Historical window uses UTC. Current conditions and queues ignore the time window."
 msgstr ""
 
-#: includes/web_view.php:246
+#: includes/web_view.php:252
 msgid "Loading statistics…"
 msgstr ""
 
-#: includes/web_view.php:259
+#: includes/web_view.php:265
 msgid "Collapse"
 msgstr ""
 
-#: includes/web_view.php:272
+#: includes/web_view.php:278
 msgid "Integration results"
 msgstr ""
 
-#: includes/web_view.php:273
+#: includes/web_view.php:279
 msgid "Delivery attempts"
 msgstr ""
 
-#: includes/web_view.php:274
+#: includes/web_view.php:280
 msgid "Routing decisions"
 msgstr ""
 
-#: includes/web_view.php:276
+#: includes/web_view.php:282
 msgid "conditions"
 msgstr ""
 
-#: includes/web_view.php:301
+#: includes/web_view.php:307
 msgid "Integration status"
 msgstr ""
 
-#: includes/web_view.php:302
+#: includes/web_view.php:308
 msgid "Collector Name"
 msgstr ""
 
-#: includes/web_view.php:303
+#: includes/web_view.php:309
 msgid "Attempts in current retry cycle"
 msgstr ""
 
-#: includes/web_view.php:309
+#: includes/web_view.php:315
 msgid "Action"
 msgstr ""
 
-#: includes/web_view.php:325
+#: includes/web_view.php:331
 msgid "Display"
 msgstr ""
 
-#: includes/web_view.php:360
+#: includes/web_view.php:366
 msgid "Latest 100 records for this event."
 msgstr ""
 
-#: includes/web_view.php:365
+#: includes/web_view.php:371
 msgid "Showing at most 50 records per page."
 msgstr ""
 
-#: includes/web_view.php:366
+#: includes/web_view.php:372
 msgid "Pages"
 msgstr ""
 
-#: includes/web_view.php:369
+#: includes/web_view.php:375
 msgid "Previous"
 msgstr ""
 
-#: includes/web_view.php:372
+#: includes/web_view.php:378
 #, php-format
 msgid "Page %d"
 msgstr ""
 
-#: includes/web_view.php:375
+#: includes/web_view.php:381
 msgid "Next"
 msgstr ""
 
-#: includes/web_view.php:382
+#: includes/web_view.php:388
 msgid "Selected event details"
 msgstr ""
 
-#: includes/web_view.php:389
+#: includes/web_view.php:395
 msgid "Show metadata"
 msgstr ""
 
-#: includes/web_view.php:411
+#: includes/web_view.php:417
 msgid "Confirm replay may repeat an external effect"
 msgstr ""
 

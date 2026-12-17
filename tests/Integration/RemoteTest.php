@@ -366,6 +366,11 @@ final class RemoteTest extends AlarmManagerTestCase {
 			$this->ruse(2);
 			$this->assertSame(0, (int) db_fetch_cell_prepared('SELECT COUNT(*) FROM plugin_alarmmanager_sync_peers'), 'No collector pairing required.');
 			$this->assertTrue(alarmmanager_sync_send(), 'Heartbeat uses Cacti connection without provisioning.');
+			$this->assertSame('on', $this->connections[1]->query('SELECT requires_sync FROM poller WHERE id = 2')->fetchColumn(), 'First heartbeat requests full configuration.');
+			$this->connections[1]->exec("UPDATE poller SET requires_sync = '' WHERE id = 2");
+			$this->connections[2]->exec("INSERT INTO settings_user VALUES (1, 'alarmmanager_replicated_configuration', '{}')");
+			$this->assertTrue(alarmmanager_sync_send());
+			$this->assertSame('', $this->connections[1]->query('SELECT requires_sync FROM poller WHERE id = 2')->fetchColumn(), 'Configured collectors do not requeue every cycle.');
 			$this->assertSame($nodes[2], $this->connections[1]->query('SELECT instance_uuid FROM plugin_alarmmanager_sync_peers WHERE poller_id = 2')->fetchColumn());
 			$this->assertNotFalse($this->connections[1]->query('SELECT last_seen FROM plugin_alarmmanager_sync_peers WHERE poller_id = 2')->fetchColumn());
 
@@ -404,6 +409,16 @@ final class RemoteTest extends AlarmManagerTestCase {
 			$wrong                  = json_decode($body, true);
 			$wrong['receiver_uuid'] = $nodes[2];
 			$this->rreject(fn () => alarmmanager_sync_receive(json_encode($wrong), 2, $this->connections[1]), 'Wrong receiver refused.');
+			alarmmanager_db_write("INSERT INTO plugin_alarmmanager_decisions (event_row_id, rule_id, endpoint_id, reason, created_at) VALUES (2, 0, 0, 'receiver-replacement', UTC_TIMESTAMP(6))");
+			$previous     = alarmmanager_sync_export();
+			$previous_ack = alarmmanager_sync_receive($previous, 2, $this->connections[1]);
+			$this->connections[1]->exec("UPDATE plugin_alarmmanager_node SET instance_uuid = '1234567890abcdef1234567890abcdef'");
+			$replacement = alarmmanager_sync_export();
+			$this->assertSame(json_decode($previous, true)['records'], json_decode($replacement, true)['records']);
+			$this->assertSame(json_decode($previous, true)['through'], json_decode($replacement, true)['through']);
+			$this->rreject(fn () => alarmmanager_sync_acknowledge($previous_ack), 'The old receiver cannot acknowledge the rebound batch.');
+			$this->assertTrue(alarmmanager_sync_send(), 'A replacement receiver can acknowledge the rebound batch.');
+			$this->assertNull(alarmmanager_sync_export());
 		} finally {
 			unset($GLOBALS['remote_db_cnn_id']);
 
