@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-13 14:15+0000\n"
+"POT-Creation-Date: 2026-12-16 22:29-0500\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Russian <https://translate.cacti.net/projects/cacti/core/ru/>\n"
@@ -454,7 +454,7 @@ msgstr "Сообщение"
 msgid "Next try"
 msgstr "Следующая попытка"
 
-#: includes/admin_view.php:441 includes/reports.php:485
+#: includes/admin_view.php:441 includes/reports.php:500
 msgid "Queued"
 msgstr "В очереди"
 
@@ -784,7 +784,7 @@ msgstr "Рабочие процессы обработки"
 msgid "%s, poller %d, PID %d, heartbeat %ds ago"
 msgstr ""
 
-#: includes/dashboard_cards.php:253 includes/web_view.php:281
+#: includes/dashboard_cards.php:253 includes/web_view.php:287
 msgid "No matching records."
 msgstr "Нет подходящих записей."
 
@@ -803,8 +803,8 @@ msgstr ""
 msgid "Delivery"
 msgstr "Доставлено"
 
-#: includes/dashboard_cards.php:264 includes/reports.php:570
-#: includes/web_view.php:275
+#: includes/dashboard_cards.php:264 includes/reports.php:585
+#: includes/web_view.php:281
 msgid "Processing"
 msgstr "Обработка"
 
@@ -915,105 +915,105 @@ msgstr ""
 msgid "Statistics unavailable."
 msgstr ""
 
-#: includes/polling.php:159
+#: includes/polling.php:165
 msgid "Start the Alarm Manager service on this collector before enabling daemon workers."
 msgstr "Запустите службу менеджера тревог на этом коллекторе перед включением рабочих процессов демона."
 
-#: includes/polling.php:172
+#: includes/polling.php:178
 msgid "Daemon settings could not be saved. Check the Cacti cache directory permissions."
 msgstr "Не удалось сохранить настройки демона. Проверьте права доступа к каталогу кэша Cacti."
 
-#: includes/reports.php:457
+#: includes/reports.php:472
 msgid "Remote history"
 msgstr "Удалённая история"
 
-#: includes/reports.php:486
+#: includes/reports.php:501
 msgid "Test send"
 msgstr "Тестовая отправка"
 
-#: includes/reports.php:487
+#: includes/reports.php:502
 msgid "No matching rule"
 msgstr "Нет подходящего правила"
 
-#: includes/reports.php:488
+#: includes/reports.php:503
 msgid "Destination disabled"
 msgstr "Назначение отключено"
 
-#: includes/reports.php:489
+#: includes/reports.php:504
 msgid "Suppressed by source"
 msgstr "Подавлено источником"
 
-#: includes/reports.php:490
+#: includes/reports.php:505
 msgid "Maintenance window"
 msgstr "Окно обслуживания"
 
-#: includes/reports.php:491
+#: includes/reports.php:506
 msgid "Acknowledged"
 msgstr "Подтверждено"
 
-#: includes/reports.php:492
+#: includes/reports.php:507
 msgid "Cooldown"
 msgstr "Период ожидания"
 
-#: includes/reports.php:493
+#: includes/reports.php:508
 msgid "Duplicate"
 msgstr "Дублировать"
 
-#: includes/reports.php:494
+#: includes/reports.php:509
 msgid "Already routed"
 msgstr "Уже маршрутизировано"
 
-#: includes/reports.php:495
+#: includes/reports.php:510
 msgid "Out of order"
 msgstr "Нарушение порядка"
 
-#: includes/reports.php:496
+#: includes/reports.php:511
 msgid "Ignored episode"
 msgstr "Игнорируемый эпизод"
 
-#: includes/reports.php:497
+#: includes/reports.php:512
 msgid "History only"
 msgstr "Только история"
 
-#: includes/reports.php:545
+#: includes/reports.php:560
 #, php-format
 msgid "Deleted destination #%d"
 msgstr "Удалено назначение #%d"
 
-#: includes/reports.php:546
+#: includes/reports.php:561
 #, php-format
 msgid "%d destinations"
 msgstr "Назначений: %d"
 
-#: includes/reports.php:558
+#: includes/reports.php:573
 msgid "Delivered"
 msgstr "Доставлено"
 
-#: includes/reports.php:558
+#: includes/reports.php:573
 msgid "Failed"
 msgstr "Ошибка"
 
-#: includes/reports.php:558
+#: includes/reports.php:573
 msgid "Pending"
 msgstr "В ожидании"
 
-#: includes/reports.php:558
+#: includes/reports.php:573
 msgid "Sending"
 msgstr "Отправка"
 
-#: includes/reports.php:568
+#: includes/reports.php:583
 msgid "Processing failed"
 msgstr "Ошибка обработки"
 
-#: includes/reports.php:569
+#: includes/reports.php:584
 msgid "Pending processing"
 msgstr "Ожидает обработки"
 
-#: includes/reports.php:571
+#: includes/reports.php:586
 msgid "No matching integration"
 msgstr "Нет подходящей интеграции"
 
-#: includes/reports.php:571
+#: includes/reports.php:586
 msgid "Suppressed"
 msgstr "Подавлено"
 
@@ -1162,96 +1162,96 @@ msgstr "Зеркалируемые события не имеют идентиф
 msgid "Mirrored collector events are always included here unless you narrow by a specific remote Collector ID."
 msgstr "События зеркалируемых коллекторов всегда включаются здесь, если не сузить выборку по конкретному удалённому ID коллектора."
 
-#: includes/web_view.php:222
+#: includes/web_view.php:228
 msgid "Apply"
 msgstr "Применить"
 
-#: includes/web_view.php:222
+#: includes/web_view.php:228
 msgid "Reset"
 msgstr "Сброс"
 
-#: includes/web_view.php:224
+#: includes/web_view.php:230
 msgid "Historical window uses UTC. Current conditions and queues ignore the time window."
 msgstr "Исторический период использует UTC. Текущие состояния и очереди игнорируют временной интервал."
 
-#: includes/web_view.php:246
+#: includes/web_view.php:252
 msgid "Loading statistics…"
 msgstr "Загрузка статистики…"
 
-#: includes/web_view.php:259
+#: includes/web_view.php:265
 msgid "Collapse"
 msgstr "Свернуть"
 
-#: includes/web_view.php:272
+#: includes/web_view.php:278
 msgid "Integration results"
 msgstr "Результаты интеграции"
 
-#: includes/web_view.php:273
+#: includes/web_view.php:279
 msgid "Delivery attempts"
 msgstr "Попытки доставки"
 
-#: includes/web_view.php:274
+#: includes/web_view.php:280
 msgid "Routing decisions"
 msgstr "Решения маршрутизации"
 
-#: includes/web_view.php:276
+#: includes/web_view.php:282
 msgid "conditions"
 msgstr "условия"
 
-#: includes/web_view.php:301
+#: includes/web_view.php:307
 msgid "Integration status"
 msgstr "Состояние интеграции"
 
-#: includes/web_view.php:302
+#: includes/web_view.php:308
 msgid "Collector Name"
 msgstr "Имя сборщика данных"
 
-#: includes/web_view.php:303
+#: includes/web_view.php:309
 msgid "Attempts in current retry cycle"
 msgstr "Попытки в текущем цикле повторов"
 
-#: includes/web_view.php:309
+#: includes/web_view.php:315
 msgid "Action"
 msgstr "Действие"
 
-#: includes/web_view.php:325
+#: includes/web_view.php:331
 msgid "Display"
 msgstr "Показать"
 
-#: includes/web_view.php:360
+#: includes/web_view.php:366
 msgid "Latest 100 records for this event."
 msgstr "Последние 100 записей для этого события."
 
-#: includes/web_view.php:365
+#: includes/web_view.php:371
 msgid "Showing at most 50 records per page."
 msgstr "Показывается не более 50 записей на странице."
 
-#: includes/web_view.php:366
+#: includes/web_view.php:372
 msgid "Pages"
 msgstr "Страницы"
 
-#: includes/web_view.php:369
+#: includes/web_view.php:375
 msgid "Previous"
 msgstr "Предыдущая"
 
-#: includes/web_view.php:372
+#: includes/web_view.php:378
 #, php-format
 msgid "Page %d"
 msgstr "Страница %d"
 
-#: includes/web_view.php:375
+#: includes/web_view.php:381
 msgid "Next"
 msgstr "Следующая"
 
-#: includes/web_view.php:382
+#: includes/web_view.php:388
 msgid "Selected event details"
 msgstr "Подробности выбранного события"
 
-#: includes/web_view.php:389
+#: includes/web_view.php:395
 msgid "Show metadata"
 msgstr "Показать метаданные"
 
-#: includes/web_view.php:411
+#: includes/web_view.php:417
 msgid "Confirm replay may repeat an external effect"
 msgstr "Подтвердите, что повторное воспроизведение может повторить внешнее действие"
 
