@@ -237,6 +237,14 @@ final class IntropageTest extends AlarmManagerTestCase {
 		$admin   = ['user_id' => 1, 'admin' => true, 'device_sql' => '1 = 1'];
 		$result  = alarmmanager_dashboard_data($admin, $filters);
 
+		$GLOBALS['alarmmanager_test_queries'] = [];
+		$live                                 = alarmmanager_dashboard_data($admin, $filters, true);
+		$this->assertSame($result['current'], $live['current']);
+		$this->assertSame($result['workers'], $live['workers']);
+		$this->assertSame([], $live['historical']);
+		$this->assertSame([], $live['panels']);
+		$this->assertStringNotContainsString('received_at >=', implode("\n", array_column($GLOBALS['alarmmanager_test_queries'], 0)));
+
 		$this->assertSame(['can_admin', 'filters', 'historical', 'current', 'panels', 'workers', 'bucket_seconds', 'notifications_paused'], array_keys($result), 'The JSON document keeps its shape.');
 		$this->assertSame(600, $result['bucket_seconds']);
 		$this->assertSame(['transitions', 'severity', 'source', 'deliveries', 'attempts', 'suppression', 'endpoints'], array_keys($result['panels']));
