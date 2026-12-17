@@ -282,7 +282,13 @@ function alarmmanager_report_remote_events(array $filters, bool $routing = true)
 	return ["(SELECT $columns FROM plugin_alarmmanager_remote_history AS h LEFT JOIN poller AS remote_poller ON remote_poller.id = h.poller_id WHERE h.entity = 'event'" . ($collector > 1 ? ' AND h.poller_id = ?' : '') . " AND h.received_at >= ? AND h.received_at < ?$routing_sql) AS e", $params];
 }
 /** Every report joins the event and applies the same visibility predicate before LIMIT. */
-/** Latest mirrored lifecycle event for each collector stream, regardless of the history window. */
+/**
+ * Latest mirrored lifecycle event for each collector stream, regardless of the history window.
+ *
+ * @param array<string, mixed> $filters
+ *
+ * @return array{string, list<int>}
+ */
 function alarmmanager_report_remote_conditions(array $filters): array {
 	$collector = (int) ($filters['collector_id'] ?? 0);
 	$gate      = $collector > 1 ? ' AND h.poller_id = ?' : '';
