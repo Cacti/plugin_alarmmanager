@@ -66,6 +66,35 @@
 		if (className) el.className = className;
 		return el;
 	}
+	/** Synchronize the widget Cacti attached to a select on either supported theme layout. */
+	function refreshSelect(select) {
+		if (select.tagName !== 'SELECT') return;
+		const control = jQuery(select);
+		// Select2 watches attributes on the select itself, even when a fieldset changed.
+		select.setAttribute('aria-disabled', String(select.matches(':disabled')));
+
+		if (control.data('select2')) {
+			control.trigger('change.select2');
+		} else if (jQuery.fn.selectmenu && control.selectmenu('instance')) {
+			control.selectmenu('refresh');
+		}
+	}
+	/** Keep controls in a toggled fieldset aligned with its native form state. */
+	function setFieldsetDisabled(fieldset, disabled) {
+		fieldset.disabled = disabled;
+		fieldset.querySelectorAll('select').forEach(refreshSelect);
+	}
+	/** Remove Cacti's body-appended menus before replacing their controls. */
+	function destroySelectWidgets(container) {
+		container.querySelectorAll('select').forEach((select) => {
+			const control = jQuery(select);
+			if (control.data('select2')) {
+				control.select2('destroy');
+			} else if (jQuery.fn.selectmenu && control.selectmenu('instance')) {
+				control.selectmenu('destroy');
+			}
+		});
+	}
 	const palette = [
 		'#2278ad',
 		'#e67e22',
@@ -424,6 +453,7 @@
 					};
 				/** Render the selected state's mapping fields and email-specific controls. */
 				function render() {
+					destroySelectWidgets(rows);
 					rows.replaceChildren();
 					const providerSelect = form.querySelector('[name=provider]');
 					const providerDefinition = providerSelect ? JSON.parse(providerSelect.dataset.providerDefinitions)[providerSelect.value] : null;
@@ -770,7 +800,7 @@
 									input.disabled = !destination.checked;
 								}
 							);
-						fields.disabled = !destination.checked || !toggle.checked;
+						setFieldsetDisabled(fields, !destination.checked || !toggle.checked);
 						fields.inert = fields.disabled;
 						state.dataset.templateState = toggle.checked ? 'custom' : 'default';
 						state.textContent = toggle.checked
@@ -1181,6 +1211,7 @@
 								/** Disable controls in inactive endpoint-type groups. */
 								(input) => {
 									input.disabled = !active;
+									refreshSelect(input);
 								}
 							);
 						}
@@ -1197,6 +1228,7 @@
 								/** Keep inactive SNMP version fields out of the submission. */
 								(input) => {
 									input.disabled = !active;
+									refreshSelect(input);
 								}
 							);
 						}
@@ -1274,7 +1306,10 @@
 				form.querySelectorAll('[data-providers]').forEach((group) => {
 					const active = group.dataset.providers.split(' ').includes(provider);
 					group.hidden = !active;
-					group.querySelectorAll('input,select').forEach((input) => { input.disabled = !active; });
+					group.querySelectorAll('input,select').forEach((input) => {
+						input.disabled = !active;
+						refreshSelect(input);
+					});
 				});
 				Array.from(auth.options).forEach((option) => {
 					option.disabled = !!definition && ![definition.auth, 'keep'].includes(option.value);
@@ -1294,12 +1329,14 @@
 						if (option.value === definition.auth) option.textContent = twilio ? 'Enter Twilio credentials' : (definition.token_label || (provider === 'slack' ? 'Slack bot token' : provider === 'teams' ? 'Workflow URL' : 'Username and password'));
 					});
 				}
+				refreshSelect(auth);
 				initAuthentication(form);
 			}
 			jQuery(form).on('change', '[name=provider]', () => {
 				if (select.value === previous) return;
 				if (!window.confirm('Changing integration provider replaces the message fields and connection settings. Saved credentials will not be reused. Continue?')) {
 					select.value = previous;
+					refreshSelect(select);
 					return;
 				}
 				const provider = select.value, preset = templates[provider || 'webhook'];
@@ -1633,6 +1670,13 @@
 							: '';
 					return !status.textContent;
 				}
+				const onSelectChange = new WeakMap();
+				// Cacti may replace direct select handlers while skinning the form.
+				jQuery(holder).on('change', 'select', (event) => {
+					const control = event.currentTarget;
+					onSelectChange.get(control)?.(control.value);
+					sync();
+				});
 				/** Create an accessible selector that saves changes to the query. */
 				function select(options, value, label, change) {
 					const control = node('select');
@@ -1646,28 +1690,12 @@
 						}
 					);
 					control.value = value;
-					jQuery(control).on(
-						'change',
-						/** Apply the selected value and synchronize the query document. */
-						() => {
-							change(control.value);
-							sync();
-						}
-					);
+					onSelectChange.set(control, change);
 					return control;
 				}
 				/** Render query conditions and nested groups with their action controls. */
 				function render(container, conditions, depth = 0) {
-					// Remove Cacti's body-appended dropdown menus before replacing their controls.
-					jQuery(container)
-						.find('select')
-						.each(
-							/** Destroy Select2 menus before their controls are replaced. */
-							function () {
-								if (jQuery(this).data('select2'))
-									jQuery(this).select2('destroy');
-							}
-						);
+					destroySelectWidgets(container);
 					container.replaceChildren();
 					conditions.forEach(
 						/** Render one condition or nested group with its connector and controls. */
@@ -1914,7 +1942,7 @@
 							/** Hide and disable a query builder when all values are selected. */
 							() => {
 								builder.hidden = toggle.checked;
-								builder.disabled = toggle.checked;
+								setFieldsetDisabled(builder, toggle.checked);
 							};
 						toggle.addEventListener('change', update);
 						update();
@@ -1957,7 +1985,7 @@
 					/** Show and enable optional rule fields when their checkbox is selected. */
 					() => {
 						fields.hidden = !toggle.checked;
-						fields.disabled = !toggle.checked;
+						setFieldsetDisabled(fields, !toggle.checked);
 					};
 				toggle.addEventListener('change', update);
 				update();
@@ -2010,8 +2038,7 @@
 		const dashboard = app.querySelector('#alarmmanager_dashboard');
 		if (!dashboard) return;
 		const form = app.querySelector('#alarmmanager_filters'),
-			status = app.querySelector('#alarmmanager_dashboard_status'),
-			refresh = app.querySelector('#alarmmanager_refresh');
+			status = app.querySelector('#alarmmanager_dashboard_status');
 		const charts = {};
 		let pendingRequest = null,
 			timer = null;
@@ -2401,12 +2428,13 @@
 				void load(true);
 			}
 		);
-		refresh.addEventListener(
+		jQuery(app).on(
 			'change',
+			'#alarmmanager_refresh',
 			/** Replace the refresh timer when its selected interval changes. */
-			() => {
+			(event) => {
 				if (timer) clearInterval(timer);
-				const seconds = Number(refresh.value);
+				const seconds = Number(event.currentTarget.value);
 				if (seconds)
 					timer = setInterval(
 						/** Refresh connected dashboards and stop the timer after page removal. */

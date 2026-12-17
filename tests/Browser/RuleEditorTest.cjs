@@ -25,7 +25,7 @@ const {execFileSync}=require('node:child_process');
 const path=require('node:path'),assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),shots=fs.mkdtempSync(path.join(os.tmpdir(),'alarmmanager-'));
 const root=path.resolve(__dirname,'../..'),fixture=path.join(root,'tests/fixtures/rule_editor.php');
-const env={...process.env,CACTI_TEST_BOOTSTRAP:'1'},cacti=process.env.CACTI_PATH;
+const env={...process.env,CACTI_TEST_BOOTSTRAP:'1'},cacti=process.env.CACTI_PATH,widget=process.env.ALARMMANAGER_FORM_WIDGET||'select2';
 if(!cacti)throw Error('CACTI_PATH required for the Cacti jQuery and Select2 assets');
 const render=()=>execFileSync('php',[fixture],{env,encoding:'utf8'});
 (async()=>{
@@ -33,16 +33,37 @@ const render=()=>execFileSync('php',[fixture],{env,encoding:'utf8'});
  const page=await browser.newPage({viewport:{width:1280,height:1000}}),errors=[];
  page.on('pageerror',error=>errors.push(error.message));let checks=0;
  const check=(ok,label)=>{assert(ok,label);checks++;};
+ const pickWidget=async(select,value)=>{
+  if(widget==='selectmenu'){
+   const button=await select.evaluate(el=>jQuery(el).selectmenu('widget').attr('id'));
+   await page.locator('[id="'+button+'"]').click();
+   await page.locator('.ui-selectmenu-open').waitFor();
+   await select.evaluate(el=>jQuery(el).selectmenu('close'));
+  }else{
+   await select.locator('xpath=following-sibling::span[1]').locator('.select2-selection').click();
+   await page.locator('.select2-container--open .select2-dropdown').waitFor();
+   await select.evaluate(el=>jQuery(el).select2('close'));
+  }
+  await select.selectOption(value,{force:true});
+ };
  try{
   await page.setContent(render());
   await page.addStyleTag({path:path.join(cacti,'include/themes/modern/main.css')});
   await page.addStyleTag({path:path.join(cacti,'include/themes/modern/select2.css')});
+  if(widget==='selectmenu') await page.addStyleTag({path:path.join(cacti,'include/themes/modern/jquery-ui.css')});
   await page.addStyleTag({content:'html,body{height:auto;overflow:visible}body{font:14px Arial,sans-serif;margin:0;padding:16px;box-sizing:border-box}'});
   await page.addStyleTag({path:path.join(root,'css/dashboard.css')});
   await page.addScriptTag({path:path.join(cacti,'include/js/jquery.js')});
-  await page.addScriptTag({path:path.join(cacti,'include/js/select2.js')});
+  await page.addScriptTag({path:path.join(cacti,'include/js',widget==='selectmenu'?'jquery-ui.js':'select2.js')});
   await page.addScriptTag({path:path.join(root,'js/dashboard.js')});
-  await page.evaluate(()=>jQuery('select').select2({width:'100%'}));
+  await page.evaluate(mode=>{
+   jQuery('select').off('change');
+   if(mode==='selectmenu'){
+    jQuery('select:not([multiple])').selectmenu({width:'auto',change:function(){jQuery(this).trigger('change');}});
+   }else{
+    jQuery('select').select2({width:'100%'});
+   }
+  },widget);
   const form=page.locator('#alarmmanager_new_rule form');
   check(await form.locator('[name=policy_json]').count()===0,'Creating a rule requires no policy JSON');
   check(await form.locator('[name=schedule_start]').isHidden(),'Schedules start collapsed');
@@ -61,7 +82,8 @@ const render=()=>execFileSync('php',[fixture],{env,encoding:'utf8'});
   check(await alarm.isHidden(),'All alarm types hides the builder');
   await form.getByLabel('Applies to all alarm sources',{exact:true}).uncheck();
   check(await alarm.isVisible(),'Alarm conditions appear when all alarm sources is unchecked');
-  await alarm.getByLabel('Search value').selectOption('syslog',{force:true});
+  await pickWidget(alarm.locator('select[aria-label="Search value"]'),'syslog');
+  check(await alarm.locator('select[aria-label="Search value"]').inputValue()==='syslog','The dropdown opens as soon as alarm matching is enabled');
   await alarm.getByRole('button',{name:'Add AND',exact:true}).click();
   await alarm.getByLabel('Search field').nth(1).selectOption('severity',{force:true});
   await alarm.getByLabel('Search value').nth(1).selectOption('critical',{force:true});
@@ -70,12 +92,12 @@ const render=()=>execFileSync('php',[fixture],{env,encoding:'utf8'});
   await alarm.getByLabel('Search value').nth(2).selectOption('42',{force:true});
   await form.getByLabel('Only notify during these hours',{exact:true}).check();
   await form.locator('[name="schedule_days[]"]').selectOption(['1','5'],{force:true});
-  await form.locator('[name=schedule_timezone]').selectOption('America/Toronto',{force:true});
+  await pickWidget(form.locator('[name=schedule_timezone]'),'America/Toronto');
   await form.locator('[name=schedule_start]').fill('22:00');
   await form.locator('[name=schedule_end]').fill('06:00');
   await form.getByLabel('Pause notifications during a maintenance window',{exact:true}).check();
   await form.locator('[name="maintenance_schedule_days[]"]').selectOption(['7'],{force:true});
-  await form.locator('[name=maintenance_schedule_timezone]').selectOption('UTC',{force:true});
+  await pickWidget(form.locator('[name=maintenance_schedule_timezone]'),'UTC');
   await form.locator('[name=cooldown_seconds]').fill('60');
   await form.locator('[name=duplicate_seconds]').fill('120');
   check(await form.evaluate(f=>f.checkValidity()),'A filtered rule with schedules is valid');
