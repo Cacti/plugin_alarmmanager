@@ -1485,9 +1485,13 @@
 				holder.title = 'Event Payload';
 				holder.append(table);
 				document.body.append(holder);
+				const width = Math.min(600, window.innerWidth - 24);
 				const dialog = window.jQuery(holder).dialog({
-					minWidth: 600,
-					maxHeight: Math.max(300, window.innerHeight - 80),
+					width,
+					minWidth: Math.min(150, width),
+					maxWidth: width,
+					maxHeight: Math.max(100, window.innerHeight - 24),
+					resizable: false,
 					position: { my: 'left', at: 'right', of: link, collision: 'fit' },
 					close: () => holder.remove()
 				});
