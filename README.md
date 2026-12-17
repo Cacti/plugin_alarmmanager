@@ -54,6 +54,12 @@ See [CHANGELOG.md](https://github.com/Cacti/plugin_alarmmanager/blob/main/CHANGE
 4. Grant **Alarm Manager View** to readers. Administrators also need **Alarm Manager Administration** and Cacti realm 1.
 5. Securely back up the `alarmmanager_key` record in Cacti's `settings_user` table (`user_id` 0; installs from before 1.0 move it there from user 1 automatically, so resetting the admin account's Cacti profile cannot delete it), or write a key backup with `cli/credentials.php --backup-dir=...`. Preserve the original key: encrypted credentials require it, and enablement or upgrades fail if it is missing or malformed.
 
+### Uninstall or reinstall
+
+Uninstall removes the Cacti registration and Intropage panels. Alarm Manager keeps its tables, encryption key, settings, and queued jobs for recovery. Reinstalling and enabling the plugin can resume pending work, including work from before uninstall.
+
+If you are retiring Alarm Manager, allow the queues to drain if their remaining notifications should be sent. Pause delivery on the main poller before uninstall and verify that collectors have received the pause. Stop and disable any separately installed Alarm Manager systemd services on each poller. On reinstall, review the processing and delivery queues before resuming delivery.
+
 ### Configure notifications
 
 1. Open **Alarm Manager → Alarm Destinations** and choose a provider preset or a generic integration. Presets start as disabled drafts.
