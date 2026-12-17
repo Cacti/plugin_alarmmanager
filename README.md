@@ -60,6 +60,10 @@ Uninstall removes the Cacti registration and Intropage panels. Alarm Manager kee
 
 If you are retiring Alarm Manager, allow the queues to drain if their remaining notifications should be sent. Pause delivery on the main poller before uninstall and verify that collectors have received the pause. Stop and disable any separately installed Alarm Manager systemd services on each poller. On reinstall, review the processing and delivery queues before resuming delivery.
 
+### Upgrade from profile-era installations
+
+If setup logs `legacy_profiles_require_route_migration`, keep the existing files and database together while you prepare the upgrade. Export or record each profile's destinations and the rules that reference it. Recreate those rules with direct destinations on a new installation before switching delivery. The upgrade stops before modifying a database that still has saved routing profiles.
+
 ### Configure notifications
 
 1. Open **Alarm Manager → Alarm Destinations** and choose a provider preset or a generic integration. Presets start as disabled drafts.
