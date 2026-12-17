@@ -116,8 +116,28 @@ function alarmmanager_schema_install(): bool {
 	return alarmmanager_schema_remote() && alarmmanager_schema_record_ids() && alarmmanager_schema_integrations() && alarmmanager_schema_device_status() && alarmmanager_schema_sync() && alarmmanager_schema_direct_routes() && alarmmanager_schema_recipients() && alarmmanager_schema_retired();
 }
 
-function alarmmanager_schema_ready(): bool {
-	return (int) db_fetch_cell_prepared('SELECT version FROM plugin_alarmmanager_schema WHERE id = 1', [], '', false) === 14;
+function alarmmanager_schema_ready(bool $verify_tables = false): bool {
+	if ((int) db_fetch_cell_prepared('SELECT version FROM plugin_alarmmanager_schema WHERE id = 1', [], '', false) !== 14) {
+		return false;
+	}
+
+	if (!$verify_tables) {
+		return true;
+	}
+	$present = db_fetch_cell_prepared("SELECT COUNT(*) FROM information_schema.TABLES
+		WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN (
+			'plugin_alarmmanager_attempts', 'plugin_alarmmanager_configuration_history', 'plugin_alarmmanager_credentials',
+			'plugin_alarmmanager_decisions', 'plugin_alarmmanager_deliveries', 'plugin_alarmmanager_device_owners',
+			'plugin_alarmmanager_device_receipts', 'plugin_alarmmanager_device_status', 'plugin_alarmmanager_endpoints',
+			'plugin_alarmmanager_episodes', 'plugin_alarmmanager_events', 'plugin_alarmmanager_failed_jobs',
+			'plugin_alarmmanager_jobs', 'plugin_alarmmanager_node', 'plugin_alarmmanager_notification_state',
+			'plugin_alarmmanager_producer_config', 'plugin_alarmmanager_producer_receipts', 'plugin_alarmmanager_producer_streams',
+			'plugin_alarmmanager_remote_history', 'plugin_alarmmanager_rules', 'plugin_alarmmanager_schema',
+			'plugin_alarmmanager_states', 'plugin_alarmmanager_sync_outbox', 'plugin_alarmmanager_sync_peers',
+			'plugin_alarmmanager_sync_sender', 'plugin_alarmmanager_transports', 'plugin_alarmmanager_workers'
+		) AND TABLE_TYPE = 'BASE TABLE'", [], '', false);
+
+	return (int) $present === 27;
 }
 
 /** Self-healing gate for runtime lanes. Full replication carries settings and
@@ -127,12 +147,12 @@ function alarmmanager_schema_ready(): bool {
  * idempotent CREATE TABLE IF NOT EXISTS statements.
  * @return bool True when this poller can process and deliver alarms.
  */
-function alarmmanager_schema_ensure(): bool {
+function alarmmanager_schema_ensure(bool $verify_tables = false): bool {
 	try {
-		if (alarmmanager_schema_ready()) {
+		if (alarmmanager_schema_ready($verify_tables)) {
 			return true;
 		}
-		alarmmanager_log('schema is behind; recreating plugin tables on this poller');
+		alarmmanager_log('checking and repairing plugin schema on this poller');
 	} catch (\AlarmManager\StorageException $error) {
 		alarmmanager_log('plugin tables are missing; recreating on this poller');
 	}

@@ -98,4 +98,17 @@ final class PollingTest extends AlarmManagerTestCase {
 		$this->assertSame('processing', $workers[alarmmanager_poller_worker_id('processing')]['role'], 'Processing heartbeat must carry its role.');
 		$this->assertSame('stopped', $workers[alarmmanager_poller_worker_id('processing')]['status'], 'Processing drain must finish with a stopped heartbeat.');
 	}
+	public function testMissingTableDuringDrainTriggersVerifiedRepair(): void {
+		self::alarmmanager_test_load('includes/polling.php');
+		$GLOBALS['database_last_error']             = 'DB Error 1146';
+		$GLOBALS['alarmmanager_test_query_handler'] = static fn (string $sql) => str_contains($sql, 'SELECT h.id FROM host') ? false : [];
+
+		try {
+			alarmmanager_poller_bottom();
+			$this->assertContains('missing plugin tables recreated; processing resumes next cycle', $GLOBALS['alarmmanager_test_log']);
+			$this->assertTrue(alarmmanager_schema_ready());
+		} finally {
+			unset($GLOBALS['database_last_error'], $GLOBALS['alarmmanager_test_query_handler']);
+		}
+	}
 }

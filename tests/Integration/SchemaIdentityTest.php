@@ -112,6 +112,11 @@ final class SchemaIdentityTest extends AlarmManagerTestCase {
 			$this->assertSame(0, (int) $row['allow_http']);
 			$db->exec("INSERT INTO plugin_alarmmanager_sync_peers (poller_id, instance_uuid, key_file) VALUES (3, 'another-pair-row', 'other.key')");
 			$this->assertTrue(alarmmanager_schema_install(), 'Repeat upgrade is idempotent');
+			$db->exec('CREATE TABLE settings_user (user_id INT, name VARCHAR(255), value TEXT, PRIMARY KEY (user_id, name))');
+			$db->exec('DROP TABLE plugin_alarmmanager_remote_history');
+			$this->assertFalse(alarmmanager_schema_ready(true));
+			$this->assertTrue(alarmmanager_schema_ensure(true));
+			$this->assertTrue(alarmmanager_schema_ready(true));
 			$this->assertTrue(alarmmanager_schema_ready());
 		} finally {
 			$db->exec("DROP DATABASE `$name`");
