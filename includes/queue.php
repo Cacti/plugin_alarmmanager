@@ -131,7 +131,11 @@ function alarmmanager_purge_remote_history(string $cutoff, int $limit): void {
 	$handoff = "COALESCE(h.source = 'cacti_device' AND h.device_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM plugin_alarmmanager_remote_history AS d
 		WHERE d.entity = 'event' AND d.poller_id = h.poller_id AND d.device_id = h.device_id AND d.source = 'cacti_device' AND d.sequence > h.sequence), 0)";
 	$stale   = alarmmanager_db_rows("SELECT h.poller_id, h.instance_uuid, h.entity, h.entity_id FROM plugin_alarmmanager_remote_history AS h
-		WHERE h.received_at < $cutoff AND NOT (h.entity = 'event' AND ((NOT $newer AND $active) OR $closing OR $handoff))
+		LEFT JOIN poller AS p ON p.id = h.poller_id AND p.disabled = ''
+		LEFT JOIN plugin_alarmmanager_sync_peers AS peer ON peer.poller_id = h.poller_id
+		WHERE h.received_at < $cutoff AND NOT (h.entity = 'event' AND (
+			(p.id IS NOT NULL AND (peer.poller_id IS NULL OR (peer.enabled = 1 AND peer.instance_uuid = h.instance_uuid))
+			AND ((NOT $newer AND $active) OR $closing)) OR $handoff))
 		ORDER BY h.received_at LIMIT $limit");
 
 	if (!$stale) {

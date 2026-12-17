@@ -22,9 +22,9 @@ final class CollectorReportTest extends AlarmManagerTestCase {
 
 		try {
 			$this->assertTrue(alarmmanager_schema_install());
-			$db->exec('CREATE TABLE poller (id INT PRIMARY KEY, name VARCHAR(128))');
+			$db->exec('CREATE TABLE poller (id INT PRIMARY KEY, name VARCHAR(128), disabled VARCHAR(3) DEFAULT \'\')');
 			$db->exec('CREATE TABLE settings (name VARCHAR(255) PRIMARY KEY, value TEXT)');
-			$db->exec("INSERT INTO poller VALUES (1, 'Main collector'), (3, 'Remote collector')");
+			$db->exec("INSERT INTO poller (id, name) VALUES (1, 'Main collector'), (3, 'Remote collector'), (7, 'Mirrored collector')");
 			$event                 = json_decode(file_get_contents(dirname(__DIR__, 2) . '/examples/event.json'), true, 32, JSON_THROW_ON_ERROR);
 			$event['collector_id'] = 3;
 			$event['device']['id'] = 42;
@@ -90,6 +90,10 @@ final class CollectorReportTest extends AlarmManagerTestCase {
 			$this->assertSame(4, $dashboard['current']['conditions']['active']);
 			alarmmanager_purge_remote_history('UTC_TIMESTAMP(6) - INTERVAL 5 DAY', 100);
 			$this->assertCount(4, alarmmanager_report_list('conditions', $scope, $current)['rows'], 'Retain ongoing alarms and recoveries whose earlier raises are still in history.');
+			$db->exec("INSERT INTO plugin_alarmmanager_sync_peers (poller_id, instance_uuid, key_file) VALUES (7, '" . str_repeat('a', 32) . "', '')");
+			$this->assertCount(3, alarmmanager_report_list('conditions', $scope, $current)['rows']);
+			$db->exec("UPDATE poller SET disabled = 'on' WHERE id = 7");
+			$this->assertSame([], alarmmanager_report_list('conditions', $scope, $current)['rows']);
 		} finally {
 			$db->exec("DROP DATABASE `$name`");
 		}
