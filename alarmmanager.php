@@ -35,6 +35,11 @@ try {
 	}
 
 	if (get_nfilter_request_var('action') === 'dashboard_data') {
+		if (get_nfilter_request_var('live_only') === '1') {
+			header('Content-Type: application/json');
+			print json_encode(alarmmanager_dashboard_data($scope, alarmmanager_view_filters(), true), JSON_THROW_ON_ERROR);
+			exit;
+		}
 		alarmmanager_dashboard_response($scope);
 	}
 

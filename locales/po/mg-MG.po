@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-13 14:15+0000\n"
+"POT-Creation-Date: 2026-12-16 22:29-0500\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Malagasy <developers@cacti.net>\n"
@@ -454,7 +454,7 @@ msgstr "Hafatra"
 msgid "Next try"
 msgstr "Andrana manaraka"
 
-#: includes/admin_view.php:441 includes/reports.php:485
+#: includes/admin_view.php:441 includes/reports.php:500
 msgid "Queued"
 msgstr "Ao an-daharana"
 
@@ -784,7 +784,7 @@ msgstr "Mpiasa Fanodinana"
 msgid "%s, poller %d, PID %d, heartbeat %ds ago"
 msgstr ""
 
-#: includes/dashboard_cards.php:253 includes/web_view.php:281
+#: includes/dashboard_cards.php:253 includes/web_view.php:287
 msgid "No matching records."
 msgstr "Tsy misy rakitra mifanaraka."
 
@@ -803,8 +803,8 @@ msgstr ""
 msgid "Delivery"
 msgstr "Tonga"
 
-#: includes/dashboard_cards.php:264 includes/reports.php:570
-#: includes/web_view.php:275
+#: includes/dashboard_cards.php:264 includes/reports.php:585
+#: includes/web_view.php:281
 msgid "Processing"
 msgstr "Fanodinana"
 
@@ -915,105 +915,105 @@ msgstr ""
 msgid "Statistics unavailable."
 msgstr ""
 
-#: includes/polling.php:159
+#: includes/polling.php:165
 msgid "Start the Alarm Manager service on this collector before enabling daemon workers."
 msgstr "Alefaso ny serivisy Alarm Manager ao amin'ity mpanangona ity alohan'ny handefasana ny mpiasa daemon."
 
-#: includes/polling.php:172
+#: includes/polling.php:178
 msgid "Daemon settings could not be saved. Check the Cacti cache directory permissions."
 msgstr "Tsy voatahiry ny fikirakirana daemon. Hamarino ny alalana amin'ny lahatahiry cache an'ny Cacti."
 
-#: includes/reports.php:457
+#: includes/reports.php:472
 msgid "Remote history"
 msgstr "Tantara lavitra"
 
-#: includes/reports.php:486
+#: includes/reports.php:501
 msgid "Test send"
 msgstr "Andrana fandefasana"
 
-#: includes/reports.php:487
+#: includes/reports.php:502
 msgid "No matching rule"
 msgstr "Tsy misy fitsipika mifanaraka"
 
-#: includes/reports.php:488
+#: includes/reports.php:503
 msgid "Destination disabled"
 msgstr "Tsy mavitrika ny fiafarana"
 
-#: includes/reports.php:489
+#: includes/reports.php:504
 msgid "Suppressed by source"
 msgstr "Voasakana avy amin'ny loharano"
 
-#: includes/reports.php:490
+#: includes/reports.php:505
 msgid "Maintenance window"
 msgstr "Fotoana fikojakojana"
 
-#: includes/reports.php:491
+#: includes/reports.php:506
 msgid "Acknowledged"
 msgstr "Voamarina"
 
-#: includes/reports.php:492
+#: includes/reports.php:507
 msgid "Cooldown"
 msgstr "Fotoana fiatoana"
 
-#: includes/reports.php:493
+#: includes/reports.php:508
 msgid "Duplicate"
 msgstr "Dika mitovy"
 
-#: includes/reports.php:494
+#: includes/reports.php:509
 msgid "Already routed"
 msgstr "Efa voatondro lalana"
 
-#: includes/reports.php:495
+#: includes/reports.php:510
 msgid "Out of order"
 msgstr "Tsy milahatra"
 
-#: includes/reports.php:496
+#: includes/reports.php:511
 msgid "Ignored episode"
 msgstr "Fizarana tsy noraharahiana"
 
-#: includes/reports.php:497
+#: includes/reports.php:512
 msgid "History only"
 msgstr "Tantara ihany"
 
-#: includes/reports.php:545
+#: includes/reports.php:560
 #, php-format
 msgid "Deleted destination #%d"
 msgstr "Voafafa ny fiafarana #%d"
 
-#: includes/reports.php:546
+#: includes/reports.php:561
 #, php-format
 msgid "%d destinations"
 msgstr "Fiafarana %d"
 
-#: includes/reports.php:558
+#: includes/reports.php:573
 msgid "Delivered"
 msgstr "Tonga"
 
-#: includes/reports.php:558
+#: includes/reports.php:573
 msgid "Failed"
 msgstr "Tsy nahomby"
 
-#: includes/reports.php:558
+#: includes/reports.php:573
 msgid "Pending"
 msgstr "Miandry"
 
-#: includes/reports.php:558
+#: includes/reports.php:573
 msgid "Sending"
 msgstr "Mandefa"
 
-#: includes/reports.php:568
+#: includes/reports.php:583
 msgid "Processing failed"
 msgstr "Tsy nahomby ny fanodinana"
 
-#: includes/reports.php:569
+#: includes/reports.php:584
 msgid "Pending processing"
 msgstr "Miandry fanodinana"
 
-#: includes/reports.php:571
+#: includes/reports.php:586
 msgid "No matching integration"
 msgstr "Tsy misy fampifandraisana mifanaraka"
 
-#: includes/reports.php:571
+#: includes/reports.php:586
 msgid "Suppressed"
 msgstr "Voasakana"
 
@@ -1162,96 +1162,96 @@ msgstr "Tsy mitondra ID Rakitra sy fijery antsipiriany ny zava-nitranga fitaratr
 msgid "Mirrored collector events are always included here unless you narrow by a specific remote Collector ID."
 msgstr "Tafiditra eto foana ny zava-nitranga avy amin'ny mpanangona fitaratra raha tsy hoe mifantina ID Mpanangona lavitra manokana ianao."
 
-#: includes/web_view.php:222
+#: includes/web_view.php:228
 msgid "Apply"
 msgstr "Ampiharo"
 
-#: includes/web_view.php:222
+#: includes/web_view.php:228
 msgid "Reset"
 msgstr "Averina amin'ny laoniny"
 
-#: includes/web_view.php:224
+#: includes/web_view.php:230
 msgid "Historical window uses UTC. Current conditions and queues ignore the time window."
 msgstr "Mampiasa UTC ny vanim-potoana tantara. Tsy miraharaha ny vanim-potoana ny toe-javatra ankehitriny sy ny laharana."
 
-#: includes/web_view.php:246
+#: includes/web_view.php:252
 msgid "Loading statistics…"
 msgstr "Mampiditra antontan'isa…"
 
-#: includes/web_view.php:259
+#: includes/web_view.php:265
 msgid "Collapse"
 msgstr "Ahena"
 
-#: includes/web_view.php:272
+#: includes/web_view.php:278
 msgid "Integration results"
 msgstr "Valin'ny fampifandraisana"
 
-#: includes/web_view.php:273
+#: includes/web_view.php:279
 msgid "Delivery attempts"
 msgstr "Andrana fanaterana"
 
-#: includes/web_view.php:274
+#: includes/web_view.php:280
 msgid "Routing decisions"
 msgstr "Fanapahan-kevitra fandefasana"
 
-#: includes/web_view.php:276
+#: includes/web_view.php:282
 msgid "conditions"
 msgstr "fepetra"
 
-#: includes/web_view.php:301
+#: includes/web_view.php:307
 msgid "Integration status"
 msgstr "Satan'ny fampifandraisana"
 
-#: includes/web_view.php:302
+#: includes/web_view.php:308
 msgid "Collector Name"
 msgstr "Anaran'ny Mpanangona"
 
-#: includes/web_view.php:303
+#: includes/web_view.php:309
 msgid "Attempts in current retry cycle"
 msgstr "Andrana ao amin'ny tsingerina famerenana ankehitriny"
 
-#: includes/web_view.php:309
+#: includes/web_view.php:315
 msgid "Action"
 msgstr "Hetsika"
 
-#: includes/web_view.php:325
+#: includes/web_view.php:331
 msgid "Display"
 msgstr "Fampisehoana"
 
-#: includes/web_view.php:360
+#: includes/web_view.php:366
 msgid "Latest 100 records for this event."
 msgstr "Rakitra 100 farany ho an'ity zava-nitranga ity."
 
-#: includes/web_view.php:365
+#: includes/web_view.php:371
 msgid "Showing at most 50 records per page."
 msgstr "Mampiseho rakitra 50 fara-fahabetsany isaky ny pejy."
 
-#: includes/web_view.php:366
+#: includes/web_view.php:372
 msgid "Pages"
 msgstr "Pejy"
 
-#: includes/web_view.php:369
+#: includes/web_view.php:375
 msgid "Previous"
 msgstr "Teo aloha"
 
-#: includes/web_view.php:372
+#: includes/web_view.php:378
 #, php-format
 msgid "Page %d"
 msgstr "Pejy %d"
 
-#: includes/web_view.php:375
+#: includes/web_view.php:381
 msgid "Next"
 msgstr "Manaraka"
 
-#: includes/web_view.php:382
+#: includes/web_view.php:388
 msgid "Selected event details"
 msgstr "Antsipirian'ny zava-nitranga voafantina"
 
-#: includes/web_view.php:389
+#: includes/web_view.php:395
 msgid "Show metadata"
 msgstr "Asehoy ny metadata"
 
-#: includes/web_view.php:411
+#: includes/web_view.php:417
 msgid "Confirm replay may repeat an external effect"
 msgstr "Hamarino fa mety hamerina fiantraikany ivelany ny famerenana fandefasana"
 

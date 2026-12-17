@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-13 14:15+0000\n"
+"POT-Creation-Date: 2026-12-16 22:29-0500\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Vietnamese <https://translate.cacti.net/projects/cacti/core/vi/>\n"
@@ -454,7 +454,7 @@ msgstr "Tin nhắn"
 msgid "Next try"
 msgstr "Lần thử tiếp theo"
 
-#: includes/admin_view.php:441 includes/reports.php:485
+#: includes/admin_view.php:441 includes/reports.php:500
 msgid "Queued"
 msgstr "Đang xếp hàng"
 
@@ -784,7 +784,7 @@ msgstr "Worker xử lý"
 msgid "%s, poller %d, PID %d, heartbeat %ds ago"
 msgstr ""
 
-#: includes/dashboard_cards.php:253 includes/web_view.php:281
+#: includes/dashboard_cards.php:253 includes/web_view.php:287
 msgid "No matching records."
 msgstr "Không có bản ghi nào phù hợp."
 
@@ -803,8 +803,8 @@ msgstr ""
 msgid "Delivery"
 msgstr "Đã gửi"
 
-#: includes/dashboard_cards.php:264 includes/reports.php:570
-#: includes/web_view.php:275
+#: includes/dashboard_cards.php:264 includes/reports.php:585
+#: includes/web_view.php:281
 msgid "Processing"
 msgstr "Đang xử lý"
 
@@ -915,105 +915,105 @@ msgstr ""
 msgid "Statistics unavailable."
 msgstr ""
 
-#: includes/polling.php:159
+#: includes/polling.php:165
 msgid "Start the Alarm Manager service on this collector before enabling daemon workers."
 msgstr "Hãy khởi động dịch vụ Trình quản lý cảnh báo trên bộ thu thập này trước khi bật worker daemon."
 
-#: includes/polling.php:172
+#: includes/polling.php:178
 msgid "Daemon settings could not be saved. Check the Cacti cache directory permissions."
 msgstr "Không thể lưu cài đặt daemon. Hãy kiểm tra quyền truy cập thư mục bộ đệm của Cacti."
 
-#: includes/reports.php:457
+#: includes/reports.php:472
 msgid "Remote history"
 msgstr "Lịch sử từ xa"
 
-#: includes/reports.php:486
+#: includes/reports.php:501
 msgid "Test send"
 msgstr "Gửi thử nghiệm"
 
-#: includes/reports.php:487
+#: includes/reports.php:502
 msgid "No matching rule"
 msgstr "Không có quy tắc nào phù hợp"
 
-#: includes/reports.php:488
+#: includes/reports.php:503
 msgid "Destination disabled"
 msgstr "Đích gửi đã tắt"
 
-#: includes/reports.php:489
+#: includes/reports.php:504
 msgid "Suppressed by source"
 msgstr "Bị chặn bởi nguồn"
 
-#: includes/reports.php:490
+#: includes/reports.php:505
 msgid "Maintenance window"
 msgstr "Khung thời gian bảo trì"
 
-#: includes/reports.php:491
+#: includes/reports.php:506
 msgid "Acknowledged"
 msgstr "Đã xác nhận"
 
-#: includes/reports.php:492
+#: includes/reports.php:507
 msgid "Cooldown"
 msgstr "Thời gian chờ"
 
-#: includes/reports.php:493
+#: includes/reports.php:508
 msgid "Duplicate"
 msgstr "Bản sao"
 
-#: includes/reports.php:494
+#: includes/reports.php:509
 msgid "Already routed"
 msgstr "Đã định tuyến"
 
-#: includes/reports.php:495
+#: includes/reports.php:510
 msgid "Out of order"
 msgstr "Sai thứ tự"
 
-#: includes/reports.php:496
+#: includes/reports.php:511
 msgid "Ignored episode"
 msgstr "Đợt sự kiện bị bỏ qua"
 
-#: includes/reports.php:497
+#: includes/reports.php:512
 msgid "History only"
 msgstr "Chỉ lưu lịch sử"
 
-#: includes/reports.php:545
+#: includes/reports.php:560
 #, php-format
 msgid "Deleted destination #%d"
 msgstr "Đã xóa đích gửi #%d"
 
-#: includes/reports.php:546
+#: includes/reports.php:561
 #, php-format
 msgid "%d destinations"
 msgstr "%d đích gửi"
 
-#: includes/reports.php:558
+#: includes/reports.php:573
 msgid "Delivered"
 msgstr "Đã gửi"
 
-#: includes/reports.php:558
+#: includes/reports.php:573
 msgid "Failed"
 msgstr "Thất bại"
 
-#: includes/reports.php:558
+#: includes/reports.php:573
 msgid "Pending"
 msgstr "Đang chờ xử lý"
 
-#: includes/reports.php:558
+#: includes/reports.php:573
 msgid "Sending"
 msgstr "Đang gửi"
 
-#: includes/reports.php:568
+#: includes/reports.php:583
 msgid "Processing failed"
 msgstr "Xử lý thất bại"
 
-#: includes/reports.php:569
+#: includes/reports.php:584
 msgid "Pending processing"
 msgstr "Đang chờ xử lý"
 
-#: includes/reports.php:571
+#: includes/reports.php:586
 msgid "No matching integration"
 msgstr "Không có tích hợp nào phù hợp"
 
-#: includes/reports.php:571
+#: includes/reports.php:586
 msgid "Suppressed"
 msgstr "Đã chặn"
 
@@ -1162,96 +1162,96 @@ msgstr "Các sự kiện được phản chiếu không có ID bản ghi và kh�
 msgid "Mirrored collector events are always included here unless you narrow by a specific remote Collector ID."
 msgstr "Các sự kiện từ bộ thu thập được phản chiếu luôn được bao gồm ở đây trừ khi bạn lọc theo một ID bộ thu thập từ xa cụ thể."
 
-#: includes/web_view.php:222
+#: includes/web_view.php:228
 msgid "Apply"
 msgstr "Áp dụng"
 
-#: includes/web_view.php:222
+#: includes/web_view.php:228
 msgid "Reset"
 msgstr "Đặt lại"
 
-#: includes/web_view.php:224
+#: includes/web_view.php:230
 msgid "Historical window uses UTC. Current conditions and queues ignore the time window."
 msgstr "Khung lịch sử sử dụng UTC. Các trạng thái hiện tại và hàng đợi bỏ qua khung thời gian."
 
-#: includes/web_view.php:246
+#: includes/web_view.php:252
 msgid "Loading statistics…"
 msgstr "Đang tải thống kê…"
 
-#: includes/web_view.php:259
+#: includes/web_view.php:265
 msgid "Collapse"
 msgstr "Thu gọn"
 
-#: includes/web_view.php:272
+#: includes/web_view.php:278
 msgid "Integration results"
 msgstr "Kết quả tích hợp"
 
-#: includes/web_view.php:273
+#: includes/web_view.php:279
 msgid "Delivery attempts"
 msgstr "Số lần thử gửi"
 
-#: includes/web_view.php:274
+#: includes/web_view.php:280
 msgid "Routing decisions"
 msgstr "Quyết định định tuyến"
 
-#: includes/web_view.php:276
+#: includes/web_view.php:282
 msgid "conditions"
 msgstr "điều kiện"
 
-#: includes/web_view.php:301
+#: includes/web_view.php:307
 msgid "Integration status"
 msgstr "Trạng thái tích hợp"
 
-#: includes/web_view.php:302
+#: includes/web_view.php:308
 msgid "Collector Name"
 msgstr "Tên người sưu tầm"
 
-#: includes/web_view.php:303
+#: includes/web_view.php:309
 msgid "Attempts in current retry cycle"
 msgstr "Số lần thử trong chu kỳ thử lại hiện tại"
 
-#: includes/web_view.php:309
+#: includes/web_view.php:315
 msgid "Action"
 msgstr "Hành động"
 
-#: includes/web_view.php:325
+#: includes/web_view.php:331
 msgid "Display"
 msgstr "Hiển thị"
 
-#: includes/web_view.php:360
+#: includes/web_view.php:366
 msgid "Latest 100 records for this event."
 msgstr "100 bản ghi mới nhất cho sự kiện này."
 
-#: includes/web_view.php:365
+#: includes/web_view.php:371
 msgid "Showing at most 50 records per page."
 msgstr "Hiển thị tối đa 50 bản ghi mỗi trang."
 
-#: includes/web_view.php:366
+#: includes/web_view.php:372
 msgid "Pages"
 msgstr "Trang"
 
-#: includes/web_view.php:369
+#: includes/web_view.php:375
 msgid "Previous"
 msgstr "Trước"
 
-#: includes/web_view.php:372
+#: includes/web_view.php:378
 #, php-format
 msgid "Page %d"
 msgstr "Trang %d"
 
-#: includes/web_view.php:375
+#: includes/web_view.php:381
 msgid "Next"
 msgstr "Tiếp"
 
-#: includes/web_view.php:382
+#: includes/web_view.php:388
 msgid "Selected event details"
 msgstr "Chi tiết sự kiện đã chọn"
 
-#: includes/web_view.php:389
+#: includes/web_view.php:395
 msgid "Show metadata"
 msgstr "Hiển thị siêu dữ liệu"
 
-#: includes/web_view.php:411
+#: includes/web_view.php:417
 msgid "Confirm replay may repeat an external effect"
 msgstr "Xác nhận việc chạy lại có thể lặp lại tác động bên ngoài"
 

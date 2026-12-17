@@ -659,12 +659,10 @@ function alarmmanager_dashboard_events(array $scope, array $filters, string $col
 	return [$sql, $params];
 }
 
-function alarmmanager_dashboard_data(array $scope, array $filters): array {
+function alarmmanager_dashboard_data(array $scope, array $filters, bool $live_only = false): array {
 	require_once(__DIR__ . '/queue.php');
-	[$events, $params]               = alarmmanager_dashboard_events($scope, $filters, 'e.transition');
 	[$current, $current_params]      = alarmmanager_report_where($scope, $filters, null, 's.severity');
 	$result                          = ['can_admin' => $scope['admin'], 'filters' => $filters, 'historical' => [], 'current' => [], 'panels' => [], 'workers' => []];
-	$result['historical']['events']  = alarmmanager_report_row("SELECT COUNT(*) AS events, COALESCE(SUM(e.transition = 'raised'), 0) AS raised, COALESCE(SUM(e.transition = 'recovered'), 0) AS recovered, COALESCE(SUM(e.transition = 'occurrence'), 0) AS occurrences FROM ($events) AS e", $params);
 	$result['current']['conditions'] = alarmmanager_report_row("SELECT COUNT(*) AS active, COALESCE(SUM(s.acknowledged = 1), 0) AS acknowledged FROM plugin_alarmmanager_states AS s INNER JOIN plugin_alarmmanager_events AS e ON e.id = s.last_event_id WHERE s.active = 1 AND $current", $current_params);
 
 	if (alarmmanager_report_includes_remote($filters)) {
@@ -675,8 +673,13 @@ function alarmmanager_dashboard_data(array $scope, array $filters): array {
 	}
 	$result['bucket_seconds']        = alarmmanager_dashboard_bucket($filters['range']);
 
-	foreach (['transitions', 'severity', 'source', 'deliveries', 'attempts', 'suppression', 'endpoints'] as $card) {
-		$result['panels'][$card] = alarmmanager_dashboard_card_data($card, $scope, $filters);
+	if (!$live_only) {
+		[$events, $params]               = alarmmanager_dashboard_events($scope, $filters, 'e.transition');
+		$result['historical']['events']  = alarmmanager_report_row("SELECT COUNT(*) AS events, COALESCE(SUM(e.transition = 'raised'), 0) AS raised, COALESCE(SUM(e.transition = 'recovered'), 0) AS recovered, COALESCE(SUM(e.transition = 'occurrence'), 0) AS occurrences FROM ($events) AS e", $params);
+
+		foreach (['transitions', 'severity', 'source', 'deliveries', 'attempts', 'suppression', 'endpoints'] as $card) {
+			$result['panels'][$card] = alarmmanager_dashboard_card_data($card, $scope, $filters);
+		}
 	}
 
 	$result['current']['queues']    = alarmmanager_dashboard_card_data('queues', $scope, $filters);

@@ -120,7 +120,7 @@ function alarmmanager_dashboard_response(array $scope): void {
 
 	try {
 		$filters = alarmmanager_view_filters();
-		print json_encode(alarmmanager_dashboard_data($scope, $filters), JSON_THROW_ON_ERROR);
+		print json_encode(alarmmanager_dashboard_data($scope, $filters, get_nfilter_request_var('live_only') === '1'), JSON_THROW_ON_ERROR);
 		exit;
 	} catch (JsonException $error) {
 		http_response_code(503);

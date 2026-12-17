@@ -59,7 +59,7 @@ function alarmmanager_poller_bottom(array $args = []): void {
 	try {
 		// A collector missing its schema recreates it before the drain; DDL
 		// also fixes partial replication that disabled remote tables.
-		if (!alarmmanager_schema_ensure()) {
+		if (!alarmmanager_schema_ensure(true)) {
 			return;
 		}
 
@@ -102,7 +102,7 @@ function alarmmanager_poller_bottom(array $args = []): void {
 		}
 		cacti_log(sprintf('ALARMMANAGER STATS: Time:%.4f Mode:poller Processing:%d Delivery:%d Devices:%d Queued:%d', microtime(true) - $started, $counts['processing'], $counts['delivery'], $devices, alarmmanager_queue_waiting_count()), false, 'SYSTEM');
 	} catch (Throwable $error) {
-		if ($error instanceof \AlarmManager\MissingTableException && alarmmanager_schema_ensure()) {
+		if ($error instanceof \AlarmManager\MissingTableException && alarmmanager_schema_ensure(true)) {
 			alarmmanager_log('missing plugin tables recreated; processing resumes next cycle');
 		} else {
 			alarmmanager_log('poller drain failed: ' . $error->getMessage());
