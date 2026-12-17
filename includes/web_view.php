@@ -120,7 +120,7 @@ function alarmmanager_dashboard_response(array $scope): void {
 
 	try {
 		$filters = alarmmanager_view_filters();
-		print json_encode(alarmmanager_dashboard_data($scope, $filters), JSON_THROW_ON_ERROR);
+		print json_encode(alarmmanager_dashboard_data($scope, $filters, get_nfilter_request_var('live_only') === '1'), JSON_THROW_ON_ERROR);
 		exit;
 	} catch (JsonException $error) {
 		http_response_code(503);
@@ -218,6 +218,12 @@ function alarmmanager_web_filters(array $filters, string $tab, bool $dashboard =
 	}
 
 	print '</div></details><div class="alarmmanagerDashboardBarRow">';
+
+	if ($dashboard) {
+		foreach (['collector_id', 'transition', 'status', 'reason', 'job', 'endpoint_id'] as $key) {
+			print '<input type="hidden" name="' . $key . '" value="' . html_escape((string) $filters[$key]) . '">';
+		}
+	}
 	print '<input type="hidden" name="current" value="' . ($filters['current'] ? '1' : '0') . '">';
 	print '<button type="submit">' . __esc('Apply', 'alarmmanager') . '</button><a href="' . html_escape('alarmmanager.php?tab=' . $tab . '&clear=1') . '">' . __esc('Reset', 'alarmmanager') . '</a></div></form></td></tr>';
 	html_end_box(false);

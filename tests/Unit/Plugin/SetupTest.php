@@ -296,6 +296,22 @@ final class SetupTest extends AlarmManagerTestCase {
 		unset($GLOBALS['database_last_error']);
 	}
 
+	public function testSavedProfilesBlockSchemaChanges(): void {
+		self::alarmmanager_test_load('includes/schema.php');
+		$GLOBALS['alarmmanager_test_cell_handler']    = static fn (string $sql) => $sql === 'SELECT VERSION()' ? '10.11.14-MariaDB' : 1;
+		$GLOBALS['alarmmanager_test_query_handler']   = static fn (): array => [['id' => 1]];
+		$GLOBALS['alarmmanager_test_execute_handler'] = function (): bool {
+			$this->fail('The installer must stop before running DDL.');
+		};
+
+		try {
+			$this->assertFalse(alarmmanager_schema_install());
+			$this->assertStringContainsString('legacy_profiles_require_route_migration', implode(' ', $GLOBALS['alarmmanager_test_log']));
+		} finally {
+			unset($GLOBALS['alarmmanager_test_cell_handler'], $GLOBALS['alarmmanager_test_query_handler'], $GLOBALS['alarmmanager_test_execute_handler']);
+		}
+	}
+
 	/** One case per failure branch of each schema step: the step function, the step and reason it
 	 * must log, the information_schema/cell answers to override, and the SQL whose write fails. */
 	public static function schemaStepFailures(): array {
@@ -305,6 +321,7 @@ final class SetupTest extends AlarmManagerTestCase {
 		return [
 			'v1 MySQL server'               => ['alarmmanager_schema_install', 'v1', 'requires_mariadb_10_11', ['SELECT VERSION()' => '8.0.36'], null],
 			'v1 MariaDB older than 10.11'   => ['alarmmanager_schema_install', 'v1', 'requires_mariadb_10_11', ['SELECT VERSION()' => '5.5.5-10.6.18-MariaDB'], null],
+			'v12 profile table unreadable'  => ['alarmmanager_schema_install', 'v12', 'storage_failure', ["TABLE_NAME = 'plugin_alarmmanager_profiles'" => false], null],
 			'v1 create table'               => ['alarmmanager_schema_install', 'v1', 'storage_failure', [], 'CREATE TABLE IF NOT EXISTS plugin_alarmmanager_jobs'],
 			'v1 tables not InnoDB'          => ['alarmmanager_schema_install', 'v1', 'tables_not_innodb', ["ENGINE = 'InnoDB'" => 2], null],
 			'v1 version row'                => ['alarmmanager_schema_install', 'v1', 'storage_failure', [], 'INSERT INTO plugin_alarmmanager_schema'],
