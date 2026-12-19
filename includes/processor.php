@@ -56,15 +56,15 @@ function alarmmanager_route_event(array $record, array $event, array $state, str
 	alarmmanager_event_log_write($event);
 	$event_id = (int) $record['id'];
 
-	// Archived observations remain history; upgrading must never send their old notifications.
-	if ($record['mode'] !== 'centralized') {
-		alarmmanager_decision($event_id, 0, 0, 'historical_only');
+	if (!in_array($disposition, ['applied', 'occurrence'], true)) {
+		alarmmanager_decision($event_id, 0, 0, $disposition);
 
 		return;
 	}
 
-	if (!in_array($disposition, ['applied', 'occurrence'], true)) {
-		alarmmanager_decision($event_id, 0, 0, $disposition);
+	// Archived observations remain history; upgrading must never send their old notifications.
+	if ($record['mode'] !== 'centralized') {
+		alarmmanager_decision($event_id, 0, 0, 'historical_only');
 
 		return;
 	}
@@ -181,7 +181,9 @@ function alarmmanager_process_job(array $claim): bool {
 		if (!$owner) {
 			throw new RuntimeException('lease_lost');
 		}
-		alarmmanager_db_write("UPDATE plugin_alarmmanager_jobs SET status = 'completed', lease_token = NULL, lease_until = NULL, updated_at = UTC_TIMESTAMP(6) WHERE id = ? AND lease_token = ?", [$claim['id'], $claim['lease_token']]);
+		// The mirrored processing record carries the outcome even if it arrives before routing decisions.
+		$condition_error = in_array($disposition, ['applied', 'occurrence'], true) ? '' : $disposition;
+		alarmmanager_db_write("UPDATE plugin_alarmmanager_jobs SET status = 'completed', lease_token = NULL, lease_until = NULL, last_error = ?, updated_at = UTC_TIMESTAMP(6) WHERE id = ? AND lease_token = ?", [$condition_error, $claim['id'], $claim['lease_token']]);
 
 		return true;
 	});
