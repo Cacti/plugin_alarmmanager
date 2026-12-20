@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-16 22:29-0500\n"
+"POT-Creation-Date: 2026-12-17 13:55-0500\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Hebrew (Israel) <https://translate.cacti.net/projects/cacti/core/he_IL/>\n"
@@ -454,7 +454,7 @@ msgstr "הודעה"
 msgid "Next try"
 msgstr "ניסיון הבא"
 
-#: includes/admin_view.php:441 includes/reports.php:500
+#: includes/admin_view.php:441 includes/reports.php:523
 msgid "Queued"
 msgstr "בתור"
 
@@ -803,7 +803,7 @@ msgstr ""
 msgid "Delivery"
 msgstr "נמסר"
 
-#: includes/dashboard_cards.php:264 includes/reports.php:585
+#: includes/dashboard_cards.php:264 includes/reports.php:608
 #: includes/web_view.php:281
 msgid "Processing"
 msgstr "בעיבוד"
@@ -923,97 +923,97 @@ msgstr "הפעל את שירות מנהל ההתראות באספן זה לפנ�
 msgid "Daemon settings could not be saved. Check the Cacti cache directory permissions."
 msgstr "לא ניתן היה לשמור את הגדרות תהליך הרקע. בדוק את הרשאות תיקיית המטמון של Cacti."
 
-#: includes/reports.php:472
+#: includes/reports.php:495
 msgid "Remote history"
 msgstr "היסטוריה מרוחקת"
 
-#: includes/reports.php:501
+#: includes/reports.php:524
 msgid "Test send"
 msgstr "בדיקת שליחה"
 
-#: includes/reports.php:502
+#: includes/reports.php:525
 msgid "No matching rule"
 msgstr "אין כלל תואם"
 
-#: includes/reports.php:503
+#: includes/reports.php:526
 msgid "Destination disabled"
 msgstr "היעד מושבת"
 
-#: includes/reports.php:504
+#: includes/reports.php:527
 msgid "Suppressed by source"
 msgstr "מושתק על ידי המקור"
 
-#: includes/reports.php:505
+#: includes/reports.php:528
 msgid "Maintenance window"
 msgstr "חלון תחזוקה"
 
-#: includes/reports.php:506
+#: includes/reports.php:529
 msgid "Acknowledged"
 msgstr "אושר"
 
-#: includes/reports.php:507
+#: includes/reports.php:530
 msgid "Cooldown"
 msgstr "תקופת צינון"
 
-#: includes/reports.php:508
+#: includes/reports.php:531
 msgid "Duplicate"
 msgstr "שכפל"
 
-#: includes/reports.php:509
+#: includes/reports.php:532
 msgid "Already routed"
 msgstr "כבר נותב"
 
-#: includes/reports.php:510
+#: includes/reports.php:533
 msgid "Out of order"
 msgstr "שלא לפי הסדר"
 
-#: includes/reports.php:511
+#: includes/reports.php:534
 msgid "Ignored episode"
 msgstr "אירוע שהתעלמו ממנו"
 
-#: includes/reports.php:512
+#: includes/reports.php:535
 msgid "History only"
 msgstr "היסטוריה בלבד"
 
-#: includes/reports.php:560
+#: includes/reports.php:583
 #, php-format
 msgid "Deleted destination #%d"
 msgstr "יעד #%d נמחק"
 
-#: includes/reports.php:561
+#: includes/reports.php:584
 #, php-format
 msgid "%d destinations"
 msgstr "%d יעדים"
 
-#: includes/reports.php:573
+#: includes/reports.php:596
 msgid "Delivered"
 msgstr "נמסר"
 
-#: includes/reports.php:573
+#: includes/reports.php:596
 msgid "Failed"
 msgstr "נכשל"
 
-#: includes/reports.php:573
+#: includes/reports.php:596
 msgid "Pending"
 msgstr "ממתין"
 
-#: includes/reports.php:573
+#: includes/reports.php:596
 msgid "Sending"
 msgstr "שולח"
 
-#: includes/reports.php:583
+#: includes/reports.php:606
 msgid "Processing failed"
 msgstr "העיבוד נכשל"
 
-#: includes/reports.php:584
+#: includes/reports.php:607
 msgid "Pending processing"
 msgstr "ממתין לעיבוד"
 
-#: includes/reports.php:586
+#: includes/reports.php:609
 msgid "No matching integration"
 msgstr "אין אינטגרציה תואמת"
 
-#: includes/reports.php:586
+#: includes/reports.php:609
 msgid "Suppressed"
 msgstr "מושתק"
 
