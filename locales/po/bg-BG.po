@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-16 22:29-0500\n"
+"POT-Creation-Date: 2026-12-17 13:55-0500\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Bulgarian <https://translate.cacti.net/projects/cacti/core/bg/>\n"
@@ -454,7 +454,7 @@ msgstr "Съобщение"
 msgid "Next try"
 msgstr "Следващ опит"
 
-#: includes/admin_view.php:441 includes/reports.php:500
+#: includes/admin_view.php:441 includes/reports.php:523
 msgid "Queued"
 msgstr "На опашка"
 
@@ -803,7 +803,7 @@ msgstr ""
 msgid "Delivery"
 msgstr "Доставено"
 
-#: includes/dashboard_cards.php:264 includes/reports.php:585
+#: includes/dashboard_cards.php:264 includes/reports.php:608
 #: includes/web_view.php:281
 msgid "Processing"
 msgstr "Обработка"
@@ -923,97 +923,97 @@ msgstr "Стартирайте услугата на Мениджъра на а�
 msgid "Daemon settings could not be saved. Check the Cacti cache directory permissions."
 msgstr "Настройките на демона не можаха да бъдат запазени. Проверете правата за достъп до кеш директорията на Cacti."
 
-#: includes/reports.php:472
+#: includes/reports.php:495
 msgid "Remote history"
 msgstr "Отдалечена история"
 
-#: includes/reports.php:501
+#: includes/reports.php:524
 msgid "Test send"
 msgstr "Тестово изпращане"
 
-#: includes/reports.php:502
+#: includes/reports.php:525
 msgid "No matching rule"
 msgstr "Няма съвпадащо правило"
 
-#: includes/reports.php:503
+#: includes/reports.php:526
 msgid "Destination disabled"
 msgstr "Дестинацията е деактивирана"
 
-#: includes/reports.php:504
+#: includes/reports.php:527
 msgid "Suppressed by source"
 msgstr "Потиснато от източника"
 
-#: includes/reports.php:505
+#: includes/reports.php:528
 msgid "Maintenance window"
 msgstr "Прозорец за поддръжка"
 
-#: includes/reports.php:506
+#: includes/reports.php:529
 msgid "Acknowledged"
 msgstr "Потвърдено"
 
-#: includes/reports.php:507
+#: includes/reports.php:530
 msgid "Cooldown"
 msgstr "Период на изчакване"
 
-#: includes/reports.php:508
+#: includes/reports.php:531
 msgid "Duplicate"
 msgstr "Дублирай"
 
-#: includes/reports.php:509
+#: includes/reports.php:532
 msgid "Already routed"
 msgstr "Вече маршрутизирано"
 
-#: includes/reports.php:510
+#: includes/reports.php:533
 msgid "Out of order"
 msgstr "Извън ред"
 
-#: includes/reports.php:511
+#: includes/reports.php:534
 msgid "Ignored episode"
 msgstr "Игнориран епизод"
 
-#: includes/reports.php:512
+#: includes/reports.php:535
 msgid "History only"
 msgstr "Само история"
 
-#: includes/reports.php:560
+#: includes/reports.php:583
 #, php-format
 msgid "Deleted destination #%d"
 msgstr "Изтрита дестинация #%d"
 
-#: includes/reports.php:561
+#: includes/reports.php:584
 #, php-format
 msgid "%d destinations"
 msgstr "%d дестинации"
 
-#: includes/reports.php:573
+#: includes/reports.php:596
 msgid "Delivered"
 msgstr "Доставено"
 
-#: includes/reports.php:573
+#: includes/reports.php:596
 msgid "Failed"
 msgstr "Провалена"
 
-#: includes/reports.php:573
+#: includes/reports.php:596
 msgid "Pending"
 msgstr "Изчакващо"
 
-#: includes/reports.php:573
+#: includes/reports.php:596
 msgid "Sending"
 msgstr "Изпращане"
 
-#: includes/reports.php:583
+#: includes/reports.php:606
 msgid "Processing failed"
 msgstr "Неуспешна обработка"
 
-#: includes/reports.php:584
+#: includes/reports.php:607
 msgid "Pending processing"
 msgstr "Чака обработка"
 
-#: includes/reports.php:586
+#: includes/reports.php:609
 msgid "No matching integration"
 msgstr "Няма съвпадаща интеграция"
 
-#: includes/reports.php:586
+#: includes/reports.php:609
 msgid "Suppressed"
 msgstr "Потиснато"
 
