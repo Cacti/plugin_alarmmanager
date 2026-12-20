@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-16 22:29-0500\n"
+"POT-Creation-Date: 2026-12-17 13:55-0500\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: German <https://translate.cacti.net/projects/cacti/core/de/>\n"
@@ -454,7 +454,7 @@ msgstr "Nachricht"
 msgid "Next try"
 msgstr "Nächster Versuch"
 
-#: includes/admin_view.php:441 includes/reports.php:500
+#: includes/admin_view.php:441 includes/reports.php:523
 msgid "Queued"
 msgstr "In Warteschlange"
 
@@ -803,7 +803,7 @@ msgstr ""
 msgid "Delivery"
 msgstr "Zugestellt"
 
-#: includes/dashboard_cards.php:264 includes/reports.php:585
+#: includes/dashboard_cards.php:264 includes/reports.php:608
 #: includes/web_view.php:281
 msgid "Processing"
 msgstr "Verarbeitung"
@@ -923,97 +923,97 @@ msgstr "Starten Sie den Alarm-Manager-Dienst auf diesem Kollektor, bevor Sie Dae
 msgid "Daemon settings could not be saved. Check the Cacti cache directory permissions."
 msgstr "Daemon-Einstellungen konnten nicht gespeichert werden. Überprüfen Sie die Berechtigungen des Cacti-Cache-Verzeichnisses."
 
-#: includes/reports.php:472
+#: includes/reports.php:495
 msgid "Remote history"
 msgstr "Entfernter Verlauf"
 
-#: includes/reports.php:501
+#: includes/reports.php:524
 msgid "Test send"
 msgstr "Testsendung"
 
-#: includes/reports.php:502
+#: includes/reports.php:525
 msgid "No matching rule"
 msgstr "Keine passende Regel"
 
-#: includes/reports.php:503
+#: includes/reports.php:526
 msgid "Destination disabled"
 msgstr "Ziel deaktiviert"
 
-#: includes/reports.php:504
+#: includes/reports.php:527
 msgid "Suppressed by source"
 msgstr "Durch Quelle unterdrückt"
 
-#: includes/reports.php:505
+#: includes/reports.php:528
 msgid "Maintenance window"
 msgstr "Wartungsfenster"
 
-#: includes/reports.php:506
+#: includes/reports.php:529
 msgid "Acknowledged"
 msgstr "Bestätigt"
 
-#: includes/reports.php:507
+#: includes/reports.php:530
 msgid "Cooldown"
 msgstr "Abklingzeit"
 
-#: includes/reports.php:508
+#: includes/reports.php:531
 msgid "Duplicate"
 msgstr "Duplizieren"
 
-#: includes/reports.php:509
+#: includes/reports.php:532
 msgid "Already routed"
 msgstr "Bereits weitergeleitet"
 
-#: includes/reports.php:510
+#: includes/reports.php:533
 msgid "Out of order"
 msgstr "Außerhalb der Reihenfolge"
 
-#: includes/reports.php:511
+#: includes/reports.php:534
 msgid "Ignored episode"
 msgstr "Ignorierte Episode"
 
-#: includes/reports.php:512
+#: includes/reports.php:535
 msgid "History only"
 msgstr "Nur Verlauf"
 
-#: includes/reports.php:560
+#: includes/reports.php:583
 #, php-format
 msgid "Deleted destination #%d"
 msgstr "Ziel #%d gelöscht"
 
-#: includes/reports.php:561
+#: includes/reports.php:584
 #, php-format
 msgid "%d destinations"
 msgstr "%d Ziele"
 
-#: includes/reports.php:573
+#: includes/reports.php:596
 msgid "Delivered"
 msgstr "Zugestellt"
 
-#: includes/reports.php:573
+#: includes/reports.php:596
 msgid "Failed"
 msgstr "Fehlerhaft"
 
-#: includes/reports.php:573
+#: includes/reports.php:596
 msgid "Pending"
 msgstr "Ausstehend"
 
-#: includes/reports.php:573
+#: includes/reports.php:596
 msgid "Sending"
 msgstr "Wird gesendet"
 
-#: includes/reports.php:583
+#: includes/reports.php:606
 msgid "Processing failed"
 msgstr "Verarbeitung fehlgeschlagen"
 
-#: includes/reports.php:584
+#: includes/reports.php:607
 msgid "Pending processing"
 msgstr "Ausstehende Verarbeitung"
 
-#: includes/reports.php:586
+#: includes/reports.php:609
 msgid "No matching integration"
 msgstr "Keine passende Integration"
 
-#: includes/reports.php:586
+#: includes/reports.php:609
 msgid "Suppressed"
 msgstr "Unterdrückt"
 
