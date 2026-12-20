@@ -21,7 +21,7 @@ describe('CollectorReport', function (): void {
 			expect(alarmmanager_schema_install())->toBeTrue();
 			$db->exec('CREATE TABLE poller (id INT PRIMARY KEY, name VARCHAR(128), disabled VARCHAR(3) DEFAULT \'\')');
 			$db->exec('CREATE TABLE settings (name VARCHAR(255) PRIMARY KEY, value TEXT)');
-			$db->exec("INSERT INTO poller VALUES (1, 'Main collector'), (3, 'Remote collector')");
+			$db->exec("INSERT INTO poller (id, name) VALUES (1, 'Main collector'), (3, 'Remote collector'), (7, 'Mirrored collector')");
 			$event                 = json_decode(file_get_contents(dirname(__DIR__, 2) . '/examples/event.json'), true, 32, JSON_THROW_ON_ERROR);
 			$event['collector_id'] = 3;
 			$event['device']['id'] = 42;

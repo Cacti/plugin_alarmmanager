@@ -38,6 +38,10 @@ describe('Email HTML and attachment handling', function (): void {
 	});
 
 	afterEach(function () use (&$root): void {
+		if ($root === '') {
+			return;
+		}
+
 		foreach (['/captured.json', '/plugins/alarmmanager/includes/mail_child.php'] as $file) {
 			if (is_file($root . $file)) {
 				unlink($root . $file);
@@ -47,6 +51,7 @@ describe('Email HTML and attachment handling', function (): void {
 		@rmdir($root . '/plugins/alarmmanager');
 		@rmdir($root . '/plugins');
 		@rmdir($root);
+		$root = '';
 		unset($GLOBALS['alarmmanager_test_query_handler']);
 	});
 
