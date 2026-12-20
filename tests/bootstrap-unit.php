@@ -23,7 +23,7 @@
  | Unit-suite bootstrap. Locates the supported Cacti installation (either  |
  | the plugins/<dir> layout or CACTI_PATH), requires its Composer vendor   |
  | tree, verifies the tests/.cacti-version sentinel, and loads the guarded |
- | recording doubles from tests/Helpers/CactiStubs.php. Never load this    |
+ | recording doubles from tests/helpers/CactiStubs.php. Never load this    |
  | bootstrap into a live Cacti installation.                               |
  +-------------------------------------------------------------------------+
 */
@@ -70,8 +70,9 @@ if (!defined('PHPUNIT_COMPOSER_INSTALL')) {
 	define('PHPUNIT_COMPOSER_INSTALL', $cacti_root . '/include/vendor/autoload.php');
 }
 
-require_once __DIR__ . '/Helpers/CactiStubs.php';
+require_once __DIR__ . '/helpers/CactiStubs.php';
 require_once __DIR__ . '/TestCase.php';
+require_once __DIR__ . '/Pest.php';
 
 if (!defined('POLLER_VERBOSITY_MEDIUM')) {
 	define('POLLER_VERBOSITY_MEDIUM', 5);

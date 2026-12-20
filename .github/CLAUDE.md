@@ -93,15 +93,15 @@ Notes:
 
 ## Tests
 
-- Ported to PHPUnit/Pest: `tests/Unit` (phpunit.xml), `tests/Integration`
-  (phpunit-integration.xml, `#[Group('db')]`). Doubles live in
-  `tests/Helpers/CactiStubs.php` (`function_exists`-guarded so a real Cacti
+- Idiomatic Pest v2+: `tests/unit` (phpunit.xml), `tests/integration`
+  (phpunit-integration.xml, `group('db')`). Doubles live in
+  `tests/helpers/CactiStubs.php` (`function_exists`-guarded so a real Cacti
   tree wins). Cacti-signature stubs for static analysis are in
-  `tests/Helpers/phpstan-stubs.php`, wired from `.phpstan.neon`.
+  `tests/helpers/phpstan-stubs.php`, wired from `.phpstan.neon`.
 - Do not re-add `function_exists()` guards around Cacti core helpers in
   shipping code — production paths always run inside `auth.php`/`cli_check.php`.
 - Web markup claims must be verified through the DB-gated lane
-  (`tests/Integration/WebTest.php`), which loads real Cacti helpers.
+  (`tests/integration/web_test.php`), which loads real Cacti helpers.
 
 ## Documentation discipline
 
