@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-16 22:29-0500\n"
+"POT-Creation-Date: 2026-12-17 13:55-0500\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Hindi <https://translate.cacti.net/projects/cacti/core/hi/>\n"
@@ -454,7 +454,7 @@ msgstr "संदेश"
 msgid "Next try"
 msgstr "अगला प्रयास"
 
-#: includes/admin_view.php:441 includes/reports.php:500
+#: includes/admin_view.php:441 includes/reports.php:523
 msgid "Queued"
 msgstr "कतारबद्ध"
 
@@ -803,7 +803,7 @@ msgstr ""
 msgid "Delivery"
 msgstr "डिलीवर किया गया"
 
-#: includes/dashboard_cards.php:264 includes/reports.php:585
+#: includes/dashboard_cards.php:264 includes/reports.php:608
 #: includes/web_view.php:281
 msgid "Processing"
 msgstr "प्रोसेसिंग"
@@ -923,97 +923,97 @@ msgstr "डेमन वर्कर सक्षम करने से पह�
 msgid "Daemon settings could not be saved. Check the Cacti cache directory permissions."
 msgstr "डेमन सेटिंग्स सहेजी नहीं जा सकीं। Cacti कैश निर्देशिका की अनुमतियां जांचें।"
 
-#: includes/reports.php:472
+#: includes/reports.php:495
 msgid "Remote history"
 msgstr "दूरस्थ इतिहास"
 
-#: includes/reports.php:501
+#: includes/reports.php:524
 msgid "Test send"
 msgstr "परीक्षण भेजें"
 
-#: includes/reports.php:502
+#: includes/reports.php:525
 msgid "No matching rule"
 msgstr "कोई मेल खाता नियम नहीं"
 
-#: includes/reports.php:503
+#: includes/reports.php:526
 msgid "Destination disabled"
 msgstr "गंतव्य अक्षम है"
 
-#: includes/reports.php:504
+#: includes/reports.php:527
 msgid "Suppressed by source"
 msgstr "स्रोत द्वारा रोका गया"
 
-#: includes/reports.php:505
+#: includes/reports.php:528
 msgid "Maintenance window"
 msgstr "रखरखाव विंडो"
 
-#: includes/reports.php:506
+#: includes/reports.php:529
 msgid "Acknowledged"
 msgstr "स्वीकृत"
 
-#: includes/reports.php:507
+#: includes/reports.php:530
 msgid "Cooldown"
 msgstr "कूलडाउन"
 
-#: includes/reports.php:508
+#: includes/reports.php:531
 msgid "Duplicate"
 msgstr "डुप्लीकेट"
 
-#: includes/reports.php:509
+#: includes/reports.php:532
 msgid "Already routed"
 msgstr "पहले से रूट किया गया"
 
-#: includes/reports.php:510
+#: includes/reports.php:533
 msgid "Out of order"
 msgstr "क्रम से बाहर"
 
-#: includes/reports.php:511
+#: includes/reports.php:534
 msgid "Ignored episode"
 msgstr "अनदेखा किया गया एपिसोड"
 
-#: includes/reports.php:512
+#: includes/reports.php:535
 msgid "History only"
 msgstr "केवल इतिहास"
 
-#: includes/reports.php:560
+#: includes/reports.php:583
 #, php-format
 msgid "Deleted destination #%d"
 msgstr "गंतव्य #%d हटाया गया"
 
-#: includes/reports.php:561
+#: includes/reports.php:584
 #, php-format
 msgid "%d destinations"
 msgstr "%d गंतव्य"
 
-#: includes/reports.php:573
+#: includes/reports.php:596
 msgid "Delivered"
 msgstr "डिलीवर किया गया"
 
-#: includes/reports.php:573
+#: includes/reports.php:596
 msgid "Failed"
 msgstr "असफल"
 
-#: includes/reports.php:573
+#: includes/reports.php:596
 msgid "Pending"
 msgstr "लंबित"
 
-#: includes/reports.php:573
+#: includes/reports.php:596
 msgid "Sending"
 msgstr "भेजा जा रहा है"
 
-#: includes/reports.php:583
+#: includes/reports.php:606
 msgid "Processing failed"
 msgstr "प्रोसेसिंग विफल"
 
-#: includes/reports.php:584
+#: includes/reports.php:607
 msgid "Pending processing"
 msgstr "प्रोसेसिंग लंबित"
 
-#: includes/reports.php:586
+#: includes/reports.php:609
 msgid "No matching integration"
 msgstr "कोई मेल खाता एकीकरण नहीं"
 
-#: includes/reports.php:586
+#: includes/reports.php:609
 msgid "Suppressed"
 msgstr "रोका गया"
 
