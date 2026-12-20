@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-16 22:29-0500\n"
+"POT-Creation-Date: 2026-12-17 13:55-0500\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Arabic (Saudi Arabia) <https://translate.cacti.net/projects/cacti/core/ar_SA/>\n"
@@ -454,7 +454,7 @@ msgstr "رسالة"
 msgid "Next try"
 msgstr "المحاولة التالية"
 
-#: includes/admin_view.php:441 includes/reports.php:500
+#: includes/admin_view.php:441 includes/reports.php:523
 msgid "Queued"
 msgstr "في قائمة الانتظار"
 
@@ -803,7 +803,7 @@ msgstr ""
 msgid "Delivery"
 msgstr "تم التسليم"
 
-#: includes/dashboard_cards.php:264 includes/reports.php:585
+#: includes/dashboard_cards.php:264 includes/reports.php:608
 #: includes/web_view.php:281
 msgid "Processing"
 msgstr "قيد المعالجة"
@@ -923,97 +923,97 @@ msgstr "شغّل خدمة مدير الإنذارات على هذا المُجم
 msgid "Daemon settings could not be saved. Check the Cacti cache directory permissions."
 msgstr "تعذر حفظ إعدادات الخدمة الخلفية. تحقق من أذونات دليل ذاكرة التخزين المؤقت في Cacti."
 
-#: includes/reports.php:472
+#: includes/reports.php:495
 msgid "Remote history"
 msgstr "السجل البعيد"
 
-#: includes/reports.php:501
+#: includes/reports.php:524
 msgid "Test send"
 msgstr "إرسال تجريبي"
 
-#: includes/reports.php:502
+#: includes/reports.php:525
 msgid "No matching rule"
 msgstr "لا توجد قاعدة مطابقة"
 
-#: includes/reports.php:503
+#: includes/reports.php:526
 msgid "Destination disabled"
 msgstr "الوجهة معطّلة"
 
-#: includes/reports.php:504
+#: includes/reports.php:527
 msgid "Suppressed by source"
 msgstr "مكبوت من المصدر"
 
-#: includes/reports.php:505
+#: includes/reports.php:528
 msgid "Maintenance window"
 msgstr "نافذة الصيانة"
 
-#: includes/reports.php:506
+#: includes/reports.php:529
 msgid "Acknowledged"
 msgstr "تم الإقرار به"
 
-#: includes/reports.php:507
+#: includes/reports.php:530
 msgid "Cooldown"
 msgstr "فترة التهدئة"
 
-#: includes/reports.php:508
+#: includes/reports.php:531
 msgid "Duplicate"
 msgstr "تكرار"
 
-#: includes/reports.php:509
+#: includes/reports.php:532
 msgid "Already routed"
 msgstr "تم توجيهه مسبقاً"
 
-#: includes/reports.php:510
+#: includes/reports.php:533
 msgid "Out of order"
 msgstr "خارج الترتيب"
 
-#: includes/reports.php:511
+#: includes/reports.php:534
 msgid "Ignored episode"
 msgstr "واقعة مُتجاهَلة"
 
-#: includes/reports.php:512
+#: includes/reports.php:535
 msgid "History only"
 msgstr "السجل فقط"
 
-#: includes/reports.php:560
+#: includes/reports.php:583
 #, php-format
 msgid "Deleted destination #%d"
 msgstr "تم حذف الوجهة #%d"
 
-#: includes/reports.php:561
+#: includes/reports.php:584
 #, php-format
 msgid "%d destinations"
 msgstr "%d وجهة"
 
-#: includes/reports.php:573
+#: includes/reports.php:596
 msgid "Delivered"
 msgstr "تم التسليم"
 
-#: includes/reports.php:573
+#: includes/reports.php:596
 msgid "Failed"
 msgstr "فشل"
 
-#: includes/reports.php:573
+#: includes/reports.php:596
 msgid "Pending"
 msgstr "قيد الانتظار"
 
-#: includes/reports.php:573
+#: includes/reports.php:596
 msgid "Sending"
 msgstr "جارٍ الإرسال"
 
-#: includes/reports.php:583
+#: includes/reports.php:606
 msgid "Processing failed"
 msgstr "فشلت المعالجة"
 
-#: includes/reports.php:584
+#: includes/reports.php:607
 msgid "Pending processing"
 msgstr "بانتظار المعالجة"
 
-#: includes/reports.php:586
+#: includes/reports.php:609
 msgid "No matching integration"
 msgstr "لا يوجد تكامل مطابق"
 
-#: includes/reports.php:586
+#: includes/reports.php:609
 msgid "Suppressed"
 msgstr "مكبوت"
 
