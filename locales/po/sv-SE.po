@@ -3,18 +3,7 @@
 # This file is distributed under the same license as the Alarm Manager package.
 #
 msgid ""
-msgstr ""
-"Project-Id-Version: Alarm Manager 0.12.2\n"
-"Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-17 13:55-0500\n"
-"PO-Revision-Date: 2026-11-28 02:15+0000\n"
-"Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
-"Language-Team: Swedish <https://translate.cacti.net/projects/cacti/core/sv/>\n"
-"Language: sv-SE\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=n != 1;\n"
+msgstr "Project-Id-Version: Alarm Manager 0.12.2\nReport-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\nPOT-Creation-Date: 2026-12-17 13:55-0500\nPO-Revision-Date: 2026-12-26 12:11+0000\nLast-Translator: Daniel Nylander <daniel@danielnylander.se>\nLanguage-Team: Swedish <https://translate.cacti.net/projects/cacti/alarmmanager/sv/>\nLanguage: sv-SE\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=n != 1;\nX-Generator: Weblate 5.11.4\n"
 
 #: alarmmanager_admin.php:50
 msgid "The administration action succeeded."
@@ -767,22 +756,20 @@ msgstr "Sparade inloggningsuppgifter krypteras och visas aldrig. Nya värden ers
 #: includes/dashboard_cards.php:156
 #, php-format
 msgid "+%d more"
-msgstr ""
+msgstr "+%d mer"
 
 #: includes/dashboard_cards.php:231
 msgid "List these events"
-msgstr ""
+msgstr "Visa dessa händelser"
 
 #: includes/dashboard_cards.php:238
-#, fuzzy
-#| msgid "Processing Workers"
 msgid "No recent workers."
-msgstr "Bearbetningsarbetare"
+msgstr "Inga sena arbetsprocesser"
 
 #: includes/dashboard_cards.php:242
 #, php-format
 msgid "%s, poller %d, PID %d, heartbeat %ds ago"
-msgstr ""
+msgstr "%s, datainsamlare %d, PID %d, senaste livstecken för %ds sedan"
 
 #: includes/dashboard_cards.php:253 includes/web_view.php:287
 msgid "No matching records."
@@ -790,18 +777,16 @@ msgstr "Inga matchande poster."
 
 #: includes/dashboard_cards.php:257
 msgid "No attempts in this window."
-msgstr ""
+msgstr "Inga försök i detta fönster"
 
 #: includes/dashboard_cards.php:261
 #, php-format
 msgid "%d/%d ok, %d ms"
-msgstr ""
+msgstr "%d/%d ok, %d ms"
 
 #: includes/dashboard_cards.php:264
-#, fuzzy
-#| msgid "Delivered"
 msgid "Delivery"
-msgstr "Levererad"
+msgstr "Leverans"
 
 #: includes/dashboard_cards.php:264 includes/reports.php:608
 #: includes/web_view.php:281
@@ -810,110 +795,100 @@ msgstr "Bearbetning"
 
 #: includes/dashboard_cards.php:265
 msgid "Queues are empty."
-msgstr ""
+msgstr "Köerna är tomma"
 
 #: includes/dashboard_cards.php:269
 #, php-format
 msgid "%d, oldest %ds"
-msgstr ""
+msgstr "%d, äldst %ds"
 
 #: includes/intropage.php:40
 msgid "Alarm transitions received in the last 24 hours, by kind."
-msgstr ""
+msgstr "Larmövergångar mottagna under de senaste 24 timmarna, efter typ"
 
 #: includes/intropage.php:40
 msgid "Transitions received"
-msgstr ""
+msgstr "Mottagna övergångar"
 
 #: includes/intropage.php:41
 msgid "Alarm events received in the last 24 hours, by severity."
-msgstr ""
+msgstr "Larmhändelser mottagna under de senaste 24 timmarna, efter allvarlighet"
 
 #: includes/intropage.php:41
-#, fuzzy
-#| msgid "Severity"
 msgid "Severity breakdown"
-msgstr "Allvarlighetsgrad"
+msgstr "Allvarlighetsfördelning"
 
 #: includes/intropage.php:42
 msgid "Source breakdown (top 10)"
-msgstr ""
+msgstr "Källbrytning (top 10)"
 
 #: includes/intropage.php:42
 msgid "The ten alarm sources with the most events in the last 24 hours."
-msgstr ""
+msgstr "De tio larmkällorna med flest händelser under de senaste 24 timmarna."
 
 #: includes/intropage.php:43
-#, fuzzy
-#| msgid "Delivery Workers"
 msgid "Delivery jobs created"
-msgstr "Leveransarbetare"
+msgstr "Skapade leveransarbeten"
 
 #: includes/intropage.php:43
 msgid "Delivery jobs created in the last 24 hours, by status."
-msgstr ""
+msgstr "Delar som skapades i de senaste 24 timmarna, enligt status"
 
 #: includes/intropage.php:44
 msgid "Attempts started"
-msgstr ""
+msgstr "Försök som startats"
 
 #: includes/intropage.php:44
 msgid "Delivery attempts started in the last 24 hours, by outcome."
-msgstr ""
+msgstr "Försök att leverera som startats i de senaste 24 timmarna, enligt resultat"
 
 #: includes/intropage.php:45
-#, fuzzy
-#| msgid "Routing decisions"
 msgid "Routing and suppression"
-msgstr "Dirigeringsbeslut"
+msgstr "Dirigeringsbeslut och förhindring"
 
 #: includes/intropage.php:45
 msgid "Routing and suppression decisions made in the last 24 hours, by reason."
-msgstr ""
+msgstr "Dirigeringsbeslut och förhindring som gjorts i de senaste 24 timmarna, enligt anledning"
 
 #: includes/intropage.php:46
 msgid "Endpoint performance (top 10)"
-msgstr ""
+msgstr "Prestanda vid slutpunkter (top 10)"
 
 #: includes/intropage.php:46
 msgid "Successful attempts and average duration of the ten busiest endpoints in the last 24 hours."
-msgstr ""
+msgstr "Lyckade försök och medelvaraktighet för de tio mest använda slutpunkterna i de senaste 24 timmarna"
 
 #: includes/intropage.php:47
-#, fuzzy
-#| msgid "Current job"
 msgid "Current queues"
-msgstr "Aktuellt jobb"
+msgstr "Aktuella köer"
 
 #: includes/intropage.php:47
 msgid "Processing and delivery jobs that are pending, in progress or failed."
-msgstr ""
+msgstr "Bearbetning och leverans av jobb som väntar, är i gång eller har misslyckats."
 
 #: includes/intropage.php:48
 msgid "Alarm Manager worker processes on the main poller and their heartbeats."
-msgstr ""
+msgstr "Arbetsprocesser i Alarm Manager på huvuddatainsamlaren och deras hjärtslag."
 
 #: includes/intropage.php:48
-#, fuzzy
-#| msgid "Local worker health"
 msgid "Current worker health"
-msgstr "Lokal arbetarhälsa"
+msgstr "Nuvarande arbetsprocesshälsa"
 
 #: includes/intropage.php:234
 msgid "Too much data to show here; open the Alarm Manager dashboard."
-msgstr ""
+msgstr "För mycket data att visa här; öppna Alarm Manager-dashbordet."
 
 #: includes/intropage.php:271
 msgid "You do not have permission to view Alarm Manager statistics."
-msgstr ""
+msgstr "Du har inte behörighet att visa statistik för Alarm Manager."
 
 #: includes/intropage.php:273
 msgid "Worker health is shown to Alarm Manager administrators only."
-msgstr ""
+msgstr "Arbetsprocessens hälsa visas endast för administratörer av Alarm Manager."
 
 #: includes/intropage.php:282
 msgid "Statistics unavailable."
-msgstr ""
+msgstr "Statistik är inte tillgänglig."
 
 #: includes/polling.php:165
 msgid "Start the Alarm Manager service on this collector before enabling daemon workers."
@@ -991,7 +966,7 @@ msgstr "Levererad"
 
 #: includes/reports.php:596
 msgid "Failed"
-msgstr "MISSLYCKADES"
+msgstr "Misslyckades"
 
 #: includes/reports.php:596
 msgid "Pending"
