@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-17 13:55-0500\n"
+"POT-Creation-Date: 2026-12-28 00:28+0000\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Igbo <developers@cacti.net>\n"
@@ -124,7 +124,7 @@ msgstr "Nkwenye asambodo na aha onye nnabata ka agbanyere. Tinye faịlụ PEM n
 msgid "Other delivery options"
 msgstr "Nhọrọ nnyefe ndị ọzọ"
 
-#: includes/admin_view.php:189 includes/admin_view.php:458
+#: includes/admin_view.php:189 includes/admin_view.php:464
 msgid "Cancel"
 msgstr "Kagbuo"
 
@@ -272,7 +272,7 @@ msgstr "Mpaghara oge"
 msgid "Times use the selected timezone and the alarm event time. An end time before the start runs overnight. Equal times cover the entire selected day."
 msgstr "Oge na-eji mpaghara oge ahọpụtara na oge ihe omume mkpọka. Oge njedebe tupu mmalite na-agba ọsọ n'abalị. Oge nhata na-ekpuchi ụbọchị ahọpụtara niile."
 
-#: includes/admin_view.php:332 includes/admin_view.php:521
+#: includes/admin_view.php:332 includes/admin_view.php:527
 msgid "Create a rule"
 msgstr "Mepụta iwu"
 
@@ -405,362 +405,378 @@ msgstr "Mepụta iwu"
 msgid "Rules with equal priority run in ID order. Stopping also applies when this rule suppresses notifications."
 msgstr "Iwu nwere mkpa nhata na-agba ọsọ n'usoro ID. Nkwụsị na-emetụtakwa mgbe iwu a gbochiri ọkwa."
 
-#: includes/admin_view.php:417
+#: includes/admin_view.php:412
+#, fuzzy
+#| msgid "Create rule"
+msgid "Delete rule"
+msgstr "Mepụta iwu"
+
+#: includes/admin_view.php:412
+#, fuzzy
+#| msgid "Create a rule"
+msgid "Delete this rule"
+msgstr "Mepụta iwu"
+
+#: includes/admin_view.php:412
+msgid "Deleting stops this rule from routing new alarms. Alarms already queued are still delivered, and routing history is preserved."
+msgstr ""
+
+#: includes/admin_view.php:423
 msgid "Configuration Backup/Restore"
 msgstr "Nchekwa Ndabere/Mweghachi Nhazi"
 
-#: includes/admin_view.php:427
+#: includes/admin_view.php:433
 msgid "Paused"
 msgstr "Akwụsịtụrụ"
 
-#: includes/admin_view.php:427
+#: includes/admin_view.php:433
 msgid "Running"
 msgstr "Na-agba"
 
-#: includes/admin_view.php:428
+#: includes/admin_view.php:434
 msgid "everything has been delivered"
 msgstr "enyefela ihe niile"
 
-#: includes/admin_view.php:428
+#: includes/admin_view.php:434
 #, php-format
 msgid "oldest queued %s UTC"
 msgstr "kacha ochie n'ahịrị %s UTC"
 
-#: includes/admin_view.php:428
+#: includes/admin_view.php:434
 msgid "waiting messages"
 msgstr "ozi na-eche"
 
-#: includes/admin_view.php:431
+#: includes/admin_view.php:437
 msgid "Hide messages"
 msgstr "Zoo ozi"
 
-#: includes/admin_view.php:431
+#: includes/admin_view.php:437
 msgid "View messages"
 msgstr "Lee ozi"
 
-#: includes/admin_view.php:441
+#: includes/admin_view.php:447
 msgid "Endpoint"
 msgstr "Ebe njedebe"
 
-#: includes/admin_view.php:441
+#: includes/admin_view.php:447
 msgid "ID"
 msgstr "Njirimara"
 
-#: includes/admin_view.php:441
+#: includes/admin_view.php:447
 msgid "Message"
 msgstr "Ozi"
 
-#: includes/admin_view.php:441
+#: includes/admin_view.php:447
 msgid "Next try"
 msgstr "Nnwale ọzọ"
 
-#: includes/admin_view.php:441 includes/reports.php:523
+#: includes/admin_view.php:447 includes/reports.php:523
 msgid "Queued"
 msgstr "N'ahịrị nchere"
 
-#: includes/admin_view.php:441
+#: includes/admin_view.php:447
 msgid "Tries"
 msgstr "Mgbalị"
 
-#: includes/admin_view.php:451
+#: includes/admin_view.php:457
 msgid "Times in UTC · first 100 shown"
 msgstr "Oge na UTC · egosiri 100 mbụ"
 
-#: includes/admin_view.php:455
+#: includes/admin_view.php:461
 msgid "Pause delivery"
 msgstr "Kwụsịtụ nnyefe"
 
-#: includes/admin_view.php:455
+#: includes/admin_view.php:461
 msgid "Resume delivery"
 msgstr "Maliteghachi nnyefe"
 
-#: includes/admin_view.php:458
+#: includes/admin_view.php:464
 msgid "Clear queue"
 msgstr "Kpochapụ ahịrị nchere"
 
-#: includes/admin_view.php:459
+#: includes/admin_view.php:465
 #, php-format
 msgid "Discard all %d waiting notifications on this poller?"
 msgstr "Tụfuo ọkwa %d niile na-eche na poller a?"
 
-#: includes/admin_view.php:460
+#: includes/admin_view.php:466
 msgid "Includes retries. They stay in delivery history as failed, reason queue_cleared."
 msgstr "Gụnyere nnwale ọzọ. Ha na-anọgide na akụkọ nnyefe dịka nke dara, ihe kpatara ya bụ queue_cleared."
 
-#: includes/admin_view.php:461
+#: includes/admin_view.php:467
 msgid "Messages already sending and alarm state are kept."
 msgstr "A na-edobe ozi ndị na-ezigarị na ọnọdụ mkpọka."
 
-#: includes/admin_view.php:462
+#: includes/admin_view.php:468
 msgid "Tip: pause delivery first during maintenance."
 msgstr "Ndụmọdụ: kwụsịtụ nnyefe mbụ n'oge mmezi."
 
-#: includes/admin_view.php:463
+#: includes/admin_view.php:469
 msgid "Clear queue…"
 msgstr "Kpochapụ ahịrị nchere…"
 
-#: includes/admin_view.php:464
+#: includes/admin_view.php:470
 msgid "Controls apply to this poller. While paused, alarms are still received and queued; Resume sends them."
 msgstr "Njikwa na-emetụta poller a. Mgbe akwụsịtụrụ, a ka na-anata mkpọka ma tinye ha n'ahịrị nchere; Maliteghachi na-eziga ha."
 
-#: includes/admin_view.php:467
+#: includes/admin_view.php:473
 msgid "View delivery results"
 msgstr "Lee nsonaazụ nnyefe"
 
-#: includes/admin_view.php:470
+#: includes/admin_view.php:476
 msgid "Create an integration, configure its destination and credentials, test a sample alarm here, then select it directly in a rule."
 msgstr "Mepụta njikọta, hazie ebe njedebe ya na asambodo nbanye ya, nwalee mkpọka nlele ebe a, wee họrọ ya kpọmkwem n'ime iwu."
 
-#: includes/admin_view.php:476
+#: includes/admin_view.php:482
 msgid "Configured integrations"
 msgstr "Njikọta ahaziri"
 
-#: includes/admin_view.php:479
+#: includes/admin_view.php:485
 msgid "No integrations yet. Choose a template above to create one."
 msgstr "Enweghị njikọta ugbu a. Họrọ nlereanya dị n'elu iji mepụta otu."
 
-#: includes/admin_view.php:490
+#: includes/admin_view.php:496
 msgid "Alarm Rules"
 msgstr "Iwu Mkpọka"
 
-#: includes/admin_view.php:490
+#: includes/admin_view.php:496
 msgid "Choose which alarms should notify, where to send them and when to pause notifications. Rules run from lowest to highest priority."
 msgstr "Họrọ mkpọka ndị ga-eziga ọkwa, ebe a ga-eziga ha na mgbe a ga-akwụsịtụ ọkwa. Iwu na-agba ọsọ site na mkpa kacha ala ruo kacha elu."
 
-#: includes/admin_view.php:493
+#: includes/admin_view.php:499
 msgid "Create an integration before saving your first rule."
 msgstr "Mepụta njikọta tupu ị chekwaa iwu mbụ gị."
 
-#: includes/admin_view.php:493
+#: includes/admin_view.php:499
 msgid "Create integration"
 msgstr "Mepụta njikọta"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Clear"
 msgstr "Kpochapụ"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Critical"
 msgstr "Dị oke mkpa"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Information"
 msgstr "Ozi"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Major"
 msgstr "Nnukwu"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Minor"
 msgstr "Obere"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Occurrence"
 msgstr "Ihe mere"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Raised"
 msgstr "Ewelitere"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Recovered"
 msgstr "Agbakeela"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Reminder"
 msgstr "Ihe ncheta"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Updated"
 msgstr "Emelitere"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Warning"
 msgstr "Ịdọ aka ná ntị"
 
-#: includes/admin_view.php:520
+#: includes/admin_view.php:526
 msgid "Alarm notifications require an enabled matching Alarm Rule. Without one, alarms remain in history but no notifications are sent."
 msgstr "Ọkwa mkpọka chọrọ Iwu Mkpọka dabara agbanyere. Enweghị ya, mkpọka na-anọgide na akụkọ ihe mere eme mana anaghị eziga ọkwa ọ bụla."
 
-#: includes/admin_view.php:524
+#: includes/admin_view.php:530
 msgid "No rules yet. Create a rule below to start routing alarms to your notification destinations."
 msgstr "Enweghị iwu ugbu a. Mepụta iwu n'okpuru iji malite iduzi mkpọka gaa na ebe njedebe ọkwa gị."
 
-#: includes/admin_view.php:533
+#: includes/admin_view.php:539
 msgid "Credential values are never loaded into this page. Saving replaces the endpoint record; blank values do not preserve an old password. Use the CLI for protected backup/restore and poller provisioning."
 msgstr "Anaghị ebunye uru asambodo nbanye n'ime peeji a. Nchekwa na-edochi ndekọ ebe njikọ ahụ; uru efu anaghị edobe okwuntughe ochie. Jiri CLI maka nchekwa ndabere/mweghachi echedoro na nhazi poller."
 
-#: includes/admin_view.php:536
+#: includes/admin_view.php:542
 msgid "Create endpoint"
 msgstr "Mepụta ebe njikọ"
 
-#: includes/admin_view.php:536
+#: includes/admin_view.php:542
 msgid "No REST API or webhook endpoints have been saved. Create an endpoint to enter its bearer token, Basic authentication username and password, or API-key headers."
 msgstr "Echekwabeghị ebe njikọ REST API ma ọ bụ webhook ọ bụla. Mepụta ebe njikọ iji tinye akara bearer ya, aha njirimara na okwuntughe nkwenye Basic, ma ọ bụ isi ozi igodo API."
 
-#: includes/admin_view.php:540
+#: includes/admin_view.php:546
 msgid "Configured"
 msgstr "Ahaziri"
 
-#: includes/admin_view.php:543
+#: includes/admin_view.php:549
 msgid "Replace credential"
 msgstr "Dochie asambodo nbanye"
 
-#: includes/admin_view.php:549
+#: includes/admin_view.php:555
 msgid "Rotate local key"
 msgstr "Tụgharịa igodo mpaghara"
 
-#: includes/admin_view.php:553
+#: includes/admin_view.php:559
 msgid "Event log"
 msgstr "Ndekọ ihe omume"
 
-#: includes/admin_view.php:553
+#: includes/admin_view.php:559
 msgid "Writes every event as it is processed, independent of which rules match or whether any destination is notified — a complete audit trail for external analysis, for example with Splunk."
 msgstr "Na-ede ihe omume ọ bụla mgbe a na-ahazi ya, n'agbanyeghị iwu ndị dabara ma ọ bụ ma agwala ebe njedebe ọ bụla: ndekọ nyocha zuru ezu maka nyocha mpụga, dịka ọmụmaatụ na Splunk."
 
-#: includes/admin_view.php:555
+#: includes/admin_view.php:561
 msgid "Cacti log"
 msgstr "Ndekọ Cacti"
 
-#: includes/admin_view.php:555
+#: includes/admin_view.php:561
 msgid "External file"
 msgstr "Faịlụ mpụga"
 
-#: includes/admin_view.php:555
+#: includes/admin_view.php:561
 msgid "Write to"
 msgstr "Dee gaa na"
 
-#: includes/admin_view.php:559
+#: includes/admin_view.php:565
 msgid "One JSON object per line (occurred_at, transition, severity, device, alarm key…). The path must already exist, outside the plugin directory and Cacti's web root. Past the size limit, the file rotates to one .1 backup."
 msgstr "Otu ihe JSON n'ahịrị ọ bụla (occurred_at, transition, severity, device, alarm key…). Ụzọ ahụ ga-adịrịrị, n'èzí ndekọ ngwa mgbakwunye na mgbọrọgwụ webụ Cacti. Mgbe ọ gafere oke nha, faịlụ ahụ na-atụgharị gaa na otu nchekwa ndabere .1."
 
-#: includes/admin_view.php:559
+#: includes/admin_view.php:565
 msgid "Save event log settings"
 msgstr "Chekwaa ntọala ndekọ ihe omume"
 
-#: includes/admin_view.php:561
+#: includes/admin_view.php:567
 msgid "Backup and restore"
 msgstr "Nchekwa ndabere na mweghachi"
 
-#: includes/admin_view.php:561
+#: includes/admin_view.php:567
 msgid "Export"
 msgstr "Bupụ"
 
-#: includes/admin_view.php:562
+#: includes/admin_view.php:568
 msgid "Endpoints, message templates, and rules as JSON. Credentials and settings are not included. Endpoint URLs can contain secrets, so keep the file private."
 msgstr "Ebe njikọ, nlereanya ozi, na iwu dịka JSON. Agụnyeghị asambodo nbanye na ntọala. URL ebe njikọ nwere ike ịnwe nzuzo, yabụ debe faịlụ ahụ na nzuzo."
 
-#: includes/admin_view.php:563
+#: includes/admin_view.php:569
 msgid "Export configuration"
 msgstr "Bupụ nhazi"
 
-#: includes/admin_view.php:563
+#: includes/admin_view.php:569
 msgid "Import"
 msgstr "Bubata"
 
-#: includes/admin_view.php:567
+#: includes/admin_view.php:573
 msgid "Replaces the routing configuration using the IDs in the file. Endpoints and rules missing from the file are disabled, not deleted. Saved credentials are kept."
 msgstr "Na-edochi nhazi nduzi site na iji njirimara ID dị na faịlụ ahụ. A na-agbanyụ ebe njikọ na iwu na-efu na faịlụ ahụ, anaghị ehichapụ ha. A na-edobe asambodo nbanye echekwara."
 
-#: includes/admin_view.php:568
+#: includes/admin_view.php:574
 msgid "Import configuration"
 msgstr "Bubata nhazi"
 
-#: includes/admin_view.php:572
+#: includes/admin_view.php:578
 msgid "Local queue health"
 msgstr "Ahụike ahịrị nchere mpaghara"
 
-#: includes/admin_view.php:573
+#: includes/admin_view.php:579
 msgid "Jobs"
 msgstr "Ọrụ"
 
-#: includes/admin_view.php:573
+#: includes/admin_view.php:579
 msgid "Oldest job age (seconds)"
 msgstr "Afọ ọrụ kacha ochie (sekọnd)"
 
-#: includes/admin_view.php:573
+#: includes/admin_view.php:579
 msgid "Queue"
 msgstr "Ahịrị nchere"
 
-#: includes/admin_view.php:573
+#: includes/admin_view.php:579
 msgid "Retries"
 msgstr "Mgbalị ọzọ"
 
-#: includes/admin_view.php:573 includes/admin_view.php:592
+#: includes/admin_view.php:579 includes/admin_view.php:598
 #: includes/web_view.php:192
 msgid "Status"
 msgstr "Ọnọdụ"
 
-#: includes/admin_view.php:588
+#: includes/admin_view.php:594
 msgid "No queue activity recorded."
 msgstr "Edekọbeghị ọrụ ahịrị nchere ọ bụla."
 
-#: includes/admin_view.php:591
+#: includes/admin_view.php:597
 msgid "Local worker health"
 msgstr "Ahụike onye ọrụ mpaghara"
 
-#: includes/admin_view.php:592
+#: includes/admin_view.php:598
 msgid "Current job"
 msgstr "Ọrụ dị ugbu a"
 
-#: includes/admin_view.php:592
+#: includes/admin_view.php:598
 msgid "Heartbeat age (seconds)"
 msgstr "Afọ obi ịkụ (sekọnd)"
 
-#: includes/admin_view.php:592
+#: includes/admin_view.php:598
 msgid "PID"
 msgstr "PID"
 
-#: includes/admin_view.php:592
+#: includes/admin_view.php:598
 msgid "Poller"
 msgstr "Poller"
 
-#: includes/admin_view.php:592
+#: includes/admin_view.php:598
 msgid "Role"
 msgstr "Ọrụ"
 
-#: includes/admin_view.php:592
+#: includes/admin_view.php:598
 msgid "Worker"
 msgstr "Onye ọrụ"
 
-#: includes/admin_view.php:607
+#: includes/admin_view.php:613
 msgid "No local worker heartbeats recorded."
 msgstr "Edekọbeghị obi ịkụ onye ọrụ mpaghara ọ bụla."
 
-#: includes/admin_view.php:610
+#: includes/admin_view.php:616
 msgid "Completed delivery jobs in the last 300 seconds"
 msgstr "Ọrụ nnyefe emechara na sekọnd 300 gara aga"
 
-#: includes/admin_view.php:610
+#: includes/admin_view.php:616
 msgid "Completed processing jobs in the last 300 seconds"
 msgstr "Ọrụ nhazi emechara na sekọnd 300 gara aga"
 
-#: includes/admin_view.php:610
+#: includes/admin_view.php:616
 msgid "Processing streams blocked behind a failed predecessor"
 msgstr "Usoro nhazi egbochiri n'azụ onye bu ya ụzọ nke dara"
 
-#: includes/admin_view.php:613
+#: includes/admin_view.php:619
 msgid "Pending jobs for destination types without a qualified transport"
 msgstr "Ọrụ na-eche maka ụdị ebe njedebe na-enweghị ụzọ mbufe tozuru oke"
 
-#: includes/admin_view.php:620
+#: includes/admin_view.php:626
 msgid "Failed deliveries and replay"
 msgstr "Nnyefe dara na ịmegharị"
 
-#: includes/admin_view.php:620
+#: includes/admin_view.php:626
 msgid "Failed processing jobs and replay"
 msgstr "Ọrụ nhazi dara na ịmegharị"
 
-#: includes/admin_view.php:625
+#: includes/admin_view.php:631
 msgid "Authentication"
 msgstr "Nkwenye Njirimara"
 
-#: includes/admin_view.php:625
+#: includes/admin_view.php:631
 msgid "Authentication type"
 msgstr "Ụdị nkwenye"
 
-#: includes/admin_view.php:651
+#: includes/admin_view.php:657
 msgid "Saved credentials are encrypted and never displayed. New values replace the saved credential record."
 msgstr "Asambodo nbanye echekwara bụ ezoro ezo ma anaghị egosipụta ha. Uru ọhụrụ na-edochi ndekọ asambodo nbanye echekwara."
 
