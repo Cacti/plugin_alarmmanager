@@ -178,6 +178,42 @@ describe('Changed paths', function (): void {
 		});
 	});
 
+	it('deletes a rule after confirmation and drops it from the configuration', function () use ($asAdministrator): void {
+		$asAdministrator(function (array &$writes): void {
+			$base                                       = $GLOBALS['alarmmanager_test_query_handler'];
+			$concurrent                                 = false;
+			$GLOBALS['alarmmanager_test_query_handler'] = static function ($sql, $params = []) use ($base, &$concurrent) {
+				if (str_contains($sql, 'configuration_history')) {
+					return [['definition' => json_encode(['version' => 1, 'endpoints' => [['id' => 7, 'name' => 'Test', 'type' => 'webhook', 'enabled' => true, 'transport' => alarmmanager_integration_templates()['teams']['transport']]],
+						'rules'                                        => [['id' => 4, 'name' => 'Page the on-call', 'enabled' => true, 'endpoints' => [7]]]])]];
+				}
+
+				if ($concurrent && str_contains($sql, 'FOR UPDATE') && str_contains($sql, 'config_revision')) {
+					return [['config_revision' => 2]];
+				}
+
+				if (str_contains($sql, 'FROM plugin_alarmmanager_rules WHERE id = ?')) {
+					return $params === [4] ? [['id' => 4]] : [];
+				}
+
+				return $base($sql, $params);
+			};
+			$delete = ['action' => 'rule_delete', 'revision' => 1, 'id' => 4];
+
+			expect(static fn () => alarmmanager_admin_action($delete))->toThrow(InvalidArgumentException::class, 'confirmation_required');
+			expect(static fn () => alarmmanager_admin_action(['id' => 5, 'confirmed' => 'yes'] + $delete))->toThrow(InvalidArgumentException::class, 'invalid_action');
+			// Another administrator saved between loading the page and locking the configuration.
+			$concurrent = true;
+			expect(static fn () => alarmmanager_admin_action(['confirmed' => 'yes'] + $delete))->toThrow(InvalidArgumentException::class, 'configuration_changed');
+			$concurrent = false;
+			expect(array_filter($writes, static fn (array $write): bool => str_contains($write[0], 'DELETE FROM plugin_alarmmanager_rules')))->toBe([]);
+			expect(alarmmanager_admin_action(['confirmed' => 'yes'] + $delete))->toBe('Rule deleted.');
+			expect(array_values(array_filter($writes, static fn (array $write): bool => str_contains($write[0], 'DELETE FROM plugin_alarmmanager_rules')))[0][1])->toBe([4]);
+			$history = current(array_filter($writes, static fn (array $write): bool => str_contains($write[0], 'INSERT INTO plugin_alarmmanager_configuration_history')));
+			expect(json_decode($history[1][1], true, 24, JSON_THROW_ON_ERROR)['rules'])->toBe([]);
+		});
+	});
+
 	it('requires a genuine upload for configuration uploads', function (): void {
 		alarmmanager_test_load('includes/admin.php');
 		$path = sys_get_temp_dir() . '/alarmmanager-upload-' . bin2hex(random_bytes(5)) . '.json';
