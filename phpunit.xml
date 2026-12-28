@@ -33,5 +33,9 @@
 			<directory>lib</directory>
 			<directory>integrations</directory>
 		</include>
+		<exclude>
+			<!-- A process entry point: it reads argv and exits, so worker_options_test runs it as a child process, like cli/. -->
+			<file>includes/worker.php</file>
+		</exclude>
 	</source>
 </phpunit>
