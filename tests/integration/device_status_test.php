@@ -275,4 +275,84 @@ describe('DeviceStatus', function (): void {
 			$db->exec("DROP DATABASE `{$database}_main`");
 		}
 	});
+
+	it('closes the outage of a device deleted from Cacti without notifying', function (): void {
+		requireAlarmManagerTestDb();
+
+		if (getenv('ALARMMANAGER_TEST_ALLOW_CREATE') !== '1') {
+			$this->markTestSkipped('Disposable database creation must be enabled.');
+		}
+		require_once dirname(__DIR__, 2) . '/setup.php';
+		require_once dirname(__DIR__, 2) . '/includes/polling.php';
+		require_once dirname(__DIR__, 2) . '/includes/processor.php';
+		require_once dirname(__DIR__, 2) . '/includes/queue.php';
+		require_once __DIR__ . '/../fixtures/device_metadata_schema.php';
+		$db                              = alarmmanager_test_connect();
+		$main                            = alarmmanager_test_connect();
+		$GLOBALS['alarmmanager_test_db'] = $db;
+		$GLOBALS['config']               = ['poller_id' => 1];
+		unset($GLOBALS['remote_db_cnn_id']);
+		$database                        = 'alarmmanager_test_' . bin2hex(random_bytes(6));
+		$hosts                           = "CREATE TABLE host (id INT PRIMARY KEY,poller_id INT,status INT,deleted VARCHAR(2) DEFAULT '',disabled VARCHAR(2) DEFAULT '',availability_method INT DEFAULT 1,hostname VARCHAR(255) DEFAULT 'fixture.test',description VARCHAR(255) DEFAULT 'Fixture',status_fail_date DATETIME NULL,status_rec_date DATETIME NULL) ENGINE=InnoDB";
+		$db->exec("CREATE DATABASE `$database` CHARACTER SET utf8mb4");
+		$db->exec("CREATE DATABASE `{$database}_main` CHARACTER SET utf8mb4");
+
+		try {
+			$db->exec("USE `$database`");
+			$main->exec("USE `{$database}_main`");
+			$db->exec('CREATE TABLE settings (name VARCHAR(255) PRIMARY KEY, value TEXT) ENGINE=InnoDB');
+			$db->exec('CREATE TABLE settings_user (user_id INT, name VARCHAR(255), value TEXT, PRIMARY KEY(user_id,name))');
+			$db->exec('CREATE TABLE plugin_config (directory VARCHAR(64) PRIMARY KEY, version VARCHAR(32), status INT)');
+			$db->exec("INSERT INTO plugin_config VALUES ('alarmmanager','0.10.1',1)");
+			$db->exec($hosts);
+			$main->exec($hosts);
+			alarmmanager_test_device_metadata_schema($db);
+			alarmmanager_test_device_metadata_schema($main);
+			expect(plugin_alarmmanager_install())->toBeTrue();
+			alarmmanager_apply_configuration(['version' => 1, 'endpoints' => [['id' => 1, 'name' => 'Fixture', 'type' => 'webhook', 'transport' => ['url' => 'https://example.test']]], 'rules' => [['id' => 1, 'name' => 'Device alarms', 'endpoints' => [1], 'policy' => []]]]);
+			$fail = time() - 100;
+
+			// Main raises the outage of a device it polls; deleting the device closes it.
+			$db->exec("INSERT INTO host (id,poller_id,status,description,status_fail_date) VALUES (60,1,1,'Main device',FROM_UNIXTIME($fail))");
+			expect(alarmmanager_device_status_check())->toBe(1);
+			$db->exec("UPDATE host SET deleted='on' WHERE id=60");
+			expect(alarmmanager_device_status_check())->toBe(1);
+			$db->exec('DELETE FROM host WHERE id=60');
+			expect(alarmmanager_device_status_check())->toBe(0);
+
+			// Collector 2 raises one; Cacti removes the device there and on main.
+			$GLOBALS['config']['poller_id'] = 2;
+			$db->exec("INSERT INTO host (id,poller_id,status,description,status_fail_date) VALUES (61,2,1,'Collector device',FROM_UNIXTIME($fail))");
+			expect(alarmmanager_device_status_check())->toBe(1);
+			$db->exec('DELETE FROM host WHERE id=61');
+			// Offline, the collector cannot tell a deleted device from a moved one.
+			expect(alarmmanager_device_status_check())->toBe(0);
+			$GLOBALS['remote_db_cnn_id'] = $main;
+			expect(alarmmanager_device_status_check())->toBe(1);
+			expect(alarmmanager_device_status_check())->toBe(0);
+			expect((int) $db->query('SELECT COUNT(*) FROM plugin_alarmmanager_device_status')->fetchColumn())->toBe(0);
+
+			$events = $db->query("SELECT transition, JSON_UNQUOTE(JSON_EXTRACT(payload, '$.summary')), JSON_UNQUOTE(JSON_EXTRACT(payload, '$.device.description')), JSON_UNQUOTE(JSON_EXTRACT(payload, '$.context.suppression_reason')) FROM plugin_alarmmanager_events ORDER BY id")->fetchAll(PDO::FETCH_NUM);
+			expect($events)->toBe([
+				['raised', 'Device Offline', 'Main device', null], ['recovered', 'Device deleted', 'Main device', 'device_deleted'],
+				['raised', 'Device Offline', 'Collector device', null], ['recovered', 'Device deleted', 'Collector device', 'device_deleted']
+			]);
+
+			foreach ([1, 2] as $poller) {
+				$GLOBALS['config']['poller_id'] = $poller;
+
+				while ($claim = alarmmanager_claim_processing()) {
+					alarmmanager_process_job($claim);
+				}
+			}
+			expect((int) $db->query('SELECT COUNT(*) FROM plugin_alarmmanager_states WHERE active = 1')->fetchColumn())->toBe(0);
+			// The raises notify; the closures are kept as suppressed decisions with nothing to deliver.
+			expect($db->query('SELECT e.transition, r.reason, COUNT(d.id) FROM plugin_alarmmanager_events AS e INNER JOIN plugin_alarmmanager_decisions AS r ON r.event_row_id = e.id LEFT JOIN plugin_alarmmanager_deliveries AS d ON d.event_row_id = e.id GROUP BY e.id ORDER BY e.id')->fetchAll(PDO::FETCH_NUM))
+				->toBe([['raised', 'queued', 1], ['recovered', 'source_suppressed', 0], ['raised', 'queued', 1], ['recovered', 'source_suppressed', 0]]);
+		} finally {
+			unset($GLOBALS['remote_db_cnn_id']);
+			$db->exec("DROP DATABASE `$database`");
+			$db->exec("DROP DATABASE `{$database}_main`");
+		}
+	});
 });

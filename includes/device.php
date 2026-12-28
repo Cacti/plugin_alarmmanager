@@ -127,8 +127,11 @@ function alarmmanager_device_receipt(array $grant, array $host, string $kind): a
 	return alarmmanager_db_row('SELECT mode, channels, event_row_id FROM plugin_alarmmanager_device_receipts WHERE device_id = ? AND epoch = ? AND transition = ? AND fail_epoch = ? AND rec_epoch = ? ORDER BY sequence DESC LIMIT 1', [$host['id'], $grant['epoch'], $kind, $times['status_fail_date'], $kind === 'recovered' ? $times['status_rec_date'] : 0]);
 }
 
-/** Must run inside the caller's transaction, alongside the source status update. */
-function alarmmanager_device_persist(array $grant, array $host, string $kind, bool $fresh = false): array {
+/**
+ * Must run inside the caller's transaction, alongside the source status update.
+ * @param array<string, mixed> $override event fields that replace the generated ones
+ */
+function alarmmanager_device_persist(array $grant, array $host, string $kind, bool $fresh = false, array $override = []): array {
 	require_once(__DIR__ . '/ingestion.php');
 	$times   = alarmmanager_device_times($host);
 	$receipt = $fresh ? [] : alarmmanager_device_receipt($grant, $host, $kind);
@@ -148,6 +151,10 @@ function alarmmanager_device_persist(array $grant, array $host, string $kind, bo
 		'transition'                                    => $kind, 'severity' => $kind === 'recovered' ? 'clear' : 'major', 'occurred_at' => gmdate('Y-m-d\TH:i:s\Z', $kind === 'updated' ? (int) ($host['alarmmanager_observed_epoch'] ?? time()) : $times[$kind === 'raised' ? 'status_fail_date' : 'status_rec_date']),
 		'collector_id'                                  => alarmmanager_local_poller(), 'device' => array_replace(['id' => (int) $host['id'], 'hostname' => (string) $host['hostname'], 'description' => (string) $host['description'], 'location' => (string) ($host['snmp_sysLocation'] ?? ''), 'contact' => (string) ($host['snmp_sysContact'] ?? ''), 'sysname' => (string) ($host['snmp_sysName'] ?? ''), 'tags' => []], AlarmManagerProducerBridge::deviceDetails($host, alarmmanager_local_poller())),
 		'summary'                                       => alarmmanager_device_summaries()[$kind === 'updated' ? 'recovering' : ($kind === 'raised' ? 'offline' : 'online')], 'context' => ['rule_type' => $grant['owner'] . '-device', 'ownership_epoch' => (int) $grant['epoch']] + ['source_notification_channels' => ['email', 'script']]]);
+
+	if ($override) {
+		$event = alarmmanager_validate_event(array_replace_recursive($event, $override));
+	}
 	$result = alarmmanager_persist_event($event, $grant['mode'], alarmmanager_local_poller());
 	alarmmanager_db_write('UPDATE plugin_alarmmanager_device_owners SET last_sequence = ?, last_episode = ?, last_transition = ? WHERE device_id = ? AND epoch = ?', [$sequence, $episode, $kind, $host['id'], $grant['epoch']]);
 	alarmmanager_db_write('INSERT INTO plugin_alarmmanager_device_receipts (event_id, device_id, transition, epoch, sequence, fail_epoch, rec_epoch, event_row_id, mode, channels, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(6))', [$id, $host['id'], $kind, $grant['epoch'], $sequence, $times['status_fail_date'], $kind === 'recovered' ? $times['status_rec_date'] : 0, $result['event_row_id'], $grant['mode'], $grant['channels']]);
@@ -345,50 +352,64 @@ function alarmmanager_device_status_check(): int {
 }
 
 /**
- * Cacti deletes a device from a collector's database when it moves to another poller, so the collector can no
- * longer see it come back. Close an outage this collector raised once main, where the new poller reports, shows
- * the device up; the outage stays open while the collector is offline or the device is still down.
+ * Close outages this poller raised for devices it no longer polls. Cacti deletes a device from a collector's database
+ * when it moves to another poller: close once main, where the new poller reports, shows it up; the outage stays open
+ * while the collector is offline or the device is still down. A device deleted from Cacti closes quietly: the recovery
+ * is marked suppressed by its source, so it is kept in history and notifies no one.
  */
 function alarmmanager_device_departed_check(int $poller): int {
 	// shortcut: rules with a device query cannot match the closing event (the host row is gone here), so for them only
 	// the condition closes; route it to the raise's destinations if those rules must be notified too.
-	$main = $GLOBALS['remote_db_cnn_id'] ?? null;
+	// Main reads its own host table; a collector asks main, as a moved device also disappears from its database.
+	$main = $poller > 1 ? ($GLOBALS['remote_db_cnn_id'] ?? null) : null;
 
-	if ($poller < 2 || !$main instanceof PDO) {
+	if ($poller > 1 && !$main instanceof PDO) {
 		return 0;
 	}
 	$count = 0;
 
+	// On main, the status check above closes devices moved to a collector, so only deleted ones are left here.
 	foreach (alarmmanager_db_rows("SELECT g.device_id FROM plugin_alarmmanager_device_owners AS g
-		LEFT JOIN host AS h ON h.id = g.device_id AND h.poller_id = ? AND h.deleted = ''
+		LEFT JOIN host AS h ON h.id = g.device_id AND h.deleted = '' AND (h.poller_id = ? OR ? = 1)
 		WHERE g.poller_id = ? AND g.owner = 'core' AND g.last_transition IN ('raised', 'updated') AND h.id IS NULL
-		ORDER BY g.device_id LIMIT 100", [$poller, $poller]) as $device) {
+		ORDER BY g.device_id LIMIT 100", [$poller, $poller, $poller]) as $device) {
 		try {
-			$host = alarmmanager_db_row("SELECT *, UNIX_TIMESTAMP() AS alarmmanager_observed_epoch FROM host WHERE id = ? AND poller_id <> ? AND deleted = '' AND status = 3", [$device['device_id'], $poller], $main);
+			$host    = alarmmanager_db_row('SELECT *, UNIX_TIMESTAMP() AS alarmmanager_observed_epoch FROM host WHERE id = ?', [$device['device_id']], $main);
+			$deleted = !$host || $host['deleted'] !== '';
 
-			if (!$host) {
+			if (!$deleted && ((int) $host['poller_id'] === $poller || (int) $host['status'] !== 3)) {
 				continue;
 			}
-			$count += alarmmanager_transaction(static function () use ($host, $poller): int {
-				$grant = alarmmanager_device_grant((int) $host['id'], true);
+			$count += alarmmanager_transaction(static function () use ($device, $host, $deleted, $poller): int {
+				$grant = alarmmanager_device_grant((int) $device['device_id'], true);
 
 				if (($grant['owner'] ?? '') !== 'core' || !in_array($grant['last_transition'], ['raised', 'updated'], true) || !alarmmanager_device_live($grant)
-					|| alarmmanager_db_row("SELECT id FROM host WHERE id = ? AND poller_id = ? AND deleted = ''", [$host['id'], $poller])) {
+					|| alarmmanager_db_row("SELECT id FROM host WHERE id = ? AND poller_id = ? AND deleted = ''", [$device['device_id'], $poller])) {
 					return 0;
 				}
-				$times = alarmmanager_device_times($host);
 
-				if ($times['status_rec_date'] < 1 || $times['status_rec_date'] < $times['status_fail_date']) {
+				if ($deleted) {
+					// Cacti may have purged the row: name the device as its last event did.
+					$last = alarmmanager_db_row('SELECT e.payload FROM plugin_alarmmanager_device_receipts AS r INNER JOIN plugin_alarmmanager_events AS e ON e.id = r.event_row_id
+						WHERE r.device_id = ? AND r.epoch = ? ORDER BY r.sequence DESC LIMIT 1', [$device['device_id'], $grant['epoch']]);
+					$seen                    = (json_decode((string) ($last['payload'] ?? ''), true) ?: [])['device'] ?? [];
+					$host                    = $host ?: ['id' => (int) $device['device_id'], 'hostname' => (string) ($seen['hostname'] ?? ''), 'description' => (string) ($seen['description'] ?? ''), 'alarmmanager_observed_epoch' => time()];
 					$host['status_rec_date'] = (int) $host['alarmmanager_observed_epoch'];
+				} else {
+					$times = alarmmanager_device_times($host);
+
+					if ($times['status_rec_date'] < 1 || $times['status_rec_date'] < $times['status_fail_date']) {
+						$host['status_rec_date'] = (int) $host['alarmmanager_observed_epoch'];
+					}
 				}
-				alarmmanager_device_persist($grant, $host, 'recovered', true);
+				alarmmanager_device_persist($grant, $host, 'recovered', true, $deleted ? ['summary' => 'Device deleted', 'context' => ['source_suppressed' => true, 'suppression_reason' => 'device_deleted']] : []);
 				// A later move back starts from a clean comparison instead of this stale down snapshot.
-				alarmmanager_db_write('DELETE FROM plugin_alarmmanager_device_status WHERE device_id = ?', [$host['id']]);
+				alarmmanager_db_write('DELETE FROM plugin_alarmmanager_device_status WHERE device_id = ?', [$device['device_id']]);
 
 				return 1;
 			});
 		} catch (Throwable $error) {
-			alarmmanager_log('could not close the outage of device ' . $device['device_id'] . ' after it moved to another poller; next cycle will retry: ' . $error->getMessage());
+			alarmmanager_log('could not close the outage of device ' . $device['device_id'] . ' after it left this poller; next cycle will retry: ' . $error->getMessage());
 		}
 	}
 
