@@ -40,7 +40,7 @@ function alarmmanager_view_device_summaries(): array {
 }
 
 function alarmmanager_form_start(string $action, int $revision, array $hidden = []): void {
-	print '<form method="post" action="alarmmanager_admin.php"' . ($action === 'configuration_save' ? ' enctype="multipart/form-data"' : '') . ' class="alarmmanagerEditor' . (['endpoint_save' => ' alarmmanagerEndpointEditor', 'endpoint_delete' => ' alarmmanagerEndpointDelete', 'queue_clear' => ' alarmmanagerConfirm'][$action] ?? '') . '">';
+	print '<form method="post" action="alarmmanager_admin.php"' . ($action === 'configuration_save' ? ' enctype="multipart/form-data"' : '') . ' class="alarmmanagerEditor' . (['endpoint_save' => ' alarmmanagerEndpointEditor', 'endpoint_delete' => ' alarmmanagerEndpointDelete', 'rule_delete' => ' alarmmanagerEndpointDelete', 'queue_clear' => ' alarmmanagerConfirm'][$action] ?? '') . '">';
 	alarmmanager_csrf_field();
 	print '<input type="hidden" name="action" value="' . html_escape($action) . '"><input type="hidden" name="revision" value="' . $revision . '">';
 
@@ -405,7 +405,13 @@ function alarmmanager_rule_editor(array $item, int $revision, array $configurati
 	print '</fieldset><fieldset class="alarmmanagerRuleSection"><legend>' . __esc('Rule order', 'alarmmanager') . '</legend>';
 	alarmmanager_input('priority', 'Priority (lower numbers run first)', $item['priority'] ?? 100, 'number', 'min="0" max="10000" required');
 	alarmmanager_checkbox('stop', 'Stop checking later rules when this rule matches', $item['stop'] ?? false);
-	print '<p class="alarmmanagerHint">' . __esc('Rules with equal priority run in ID order. Stopping also applies when this rule suppresses notifications.', 'alarmmanager') . '</p></fieldset><div class="alarmmanagerRuleActions"><button type="submit"' . (!$configuration['endpoints'] ? ' disabled' : '') . '>' . __esc($new ? 'Create rule' : 'Save rule', 'alarmmanager') . '</button></div></form></details>';
+	print '<p class="alarmmanagerHint">' . __esc('Rules with equal priority run in ID order. Stopping also applies when this rule suppresses notifications.', 'alarmmanager') . '</p></fieldset><div class="alarmmanagerRuleActions"><button type="submit"' . (!$configuration['endpoints'] ? ' disabled' : '') . '>' . __esc($new ? 'Create rule' : 'Save rule', 'alarmmanager') . '</button></div></form>';
+
+	if (!$new) {
+		alarmmanager_form_start('rule_delete', $revision, ['id' => $item['id']]);
+		print '<h3>' . __esc('Delete rule', 'alarmmanager') . '</h3><p>' . __esc('Deleting stops this rule from routing new alarms. Alarms already queued are still delivered, and routing history is preserved.', 'alarmmanager') . '</p><label><input type="checkbox" name="confirmed" value="yes" required> ' . __esc('Delete this rule', 'alarmmanager') . '</label><button type="submit">' . __esc('Delete rule', 'alarmmanager') . '</button></form>';
+	}
+	print '</details>';
 }
 
 function alarmmanager_admin_markup(array $state, string $section): void {

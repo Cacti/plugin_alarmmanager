@@ -37,12 +37,13 @@ if (!in_array($role, ['processing', 'delivery'], true) || (!function_exists('pcn
 	fwrite(STDERR, "A valid role and pcntl are required.\n");
 	exit(2);
 }
-$settings = ['once' => isset($options['once'])];
+// Not $settings: cli_check.php loads Cacti, which replaces that global with its own settings array.
+$worker_options = ['once' => isset($options['once'])];
 
-foreach (['max_jobs' => ['max-jobs', $settings['once'] ? 100 : 1000000000, 1, 1000000000], 'max_seconds' => ['max-seconds', $settings['once'] ? 30 : 31536000, 1, 31536000], 'lease_seconds' => ['lease-seconds', 180, 15, 600], 'idle_ms' => ['idle-ms', 250, 10, 10000]] as $key => [$argument, $default, $min, $max]) {
-	$settings[$key] = filter_var($options[$argument] ?? $default, FILTER_VALIDATE_INT, ['options' => ['min_range' => $min, 'max_range' => $max]]);
+foreach (['max_jobs' => ['max-jobs', $worker_options['once'] ? 100 : 1000000000, 1, 1000000000], 'max_seconds' => ['max-seconds', $worker_options['once'] ? 30 : 31536000, 1, 31536000], 'lease_seconds' => ['lease-seconds', 180, 15, 600], 'idle_ms' => ['idle-ms', 250, 10, 10000]] as $key => [$argument, $default, $min, $max]) {
+	$worker_options[$key] = filter_var($options[$argument] ?? $default, FILTER_VALIDATE_INT, ['options' => ['min_range' => $min, 'max_range' => $max]]);
 
-	if ($settings[$key] === false) {
+	if ($worker_options[$key] === false) {
 		fwrite(STDERR, "Invalid worker options.\n");
 		exit(2);
 	}
@@ -62,7 +63,7 @@ try {
 		fwrite(STDERR, "Alarm Manager schema unavailable or unverifiable on this poller.\n");
 		exit(1);
 	}
-	alarmmanager_worker_loop($role, $settings, static function () use (&$stop): bool { return $stop; });
+	alarmmanager_worker_loop($role, $worker_options, static function () use (&$stop): bool { return $stop; });
 } catch (Throwable $error) {
 	alarmmanager_log('worker storage/runtime failure: ' . $error->getMessage());
 	fwrite(STDERR, "Alarm Manager worker storage/runtime failure.\n");
