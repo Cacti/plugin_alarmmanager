@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-17 13:55-0500\n"
+"POT-Creation-Date: 2026-12-28 00:28+0000\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Hindi <https://translate.cacti.net/projects/cacti/core/hi/>\n"
@@ -124,7 +124,7 @@ msgstr "प्रमाणपत्र और होस्टनाम सत्
 msgid "Other delivery options"
 msgstr "अन्य डिलीवरी विकल्प"
 
-#: includes/admin_view.php:189 includes/admin_view.php:458
+#: includes/admin_view.php:189 includes/admin_view.php:464
 msgid "Cancel"
 msgstr "कैंसिल करें"
 
@@ -272,7 +272,7 @@ msgstr "समय क्षेत्र"
 msgid "Times use the selected timezone and the alarm event time. An end time before the start runs overnight. Equal times cover the entire selected day."
 msgstr "समय चयनित समय क्षेत्र और अलार्म इवेंट समय का उपयोग करते हैं। प्रारंभ से पहले का समाप्ति समय रात भर चलता है। समान समय पूरे चयनित दिन को कवर करते हैं।"
 
-#: includes/admin_view.php:332 includes/admin_view.php:521
+#: includes/admin_view.php:332 includes/admin_view.php:527
 msgid "Create a rule"
 msgstr "नियम बनाएं"
 
@@ -405,362 +405,378 @@ msgstr "नियम बनाएं"
 msgid "Rules with equal priority run in ID order. Stopping also applies when this rule suppresses notifications."
 msgstr "समान प्राथमिकता वाले नियम आईडी के क्रम में चलते हैं। जब यह नियम सूचनाओं को रोकता है तब भी रोकना लागू होता है।"
 
-#: includes/admin_view.php:417
+#: includes/admin_view.php:412
+#, fuzzy
+#| msgid "Create rule"
+msgid "Delete rule"
+msgstr "नियम बनाएं"
+
+#: includes/admin_view.php:412
+#, fuzzy
+#| msgid "Create a rule"
+msgid "Delete this rule"
+msgstr "नियम बनाएं"
+
+#: includes/admin_view.php:412
+msgid "Deleting stops this rule from routing new alarms. Alarms already queued are still delivered, and routing history is preserved."
+msgstr ""
+
+#: includes/admin_view.php:423
 msgid "Configuration Backup/Restore"
 msgstr "कॉन्फ़िगरेशन बैकअप/पुनर्स्थापना"
 
-#: includes/admin_view.php:427
+#: includes/admin_view.php:433
 msgid "Paused"
 msgstr "रोका गया"
 
-#: includes/admin_view.php:427
+#: includes/admin_view.php:433
 msgid "Running"
 msgstr "चल रहा है"
 
-#: includes/admin_view.php:428
+#: includes/admin_view.php:434
 msgid "everything has been delivered"
 msgstr "सब कुछ डिलीवर हो चुका है"
 
-#: includes/admin_view.php:428
+#: includes/admin_view.php:434
 #, php-format
 msgid "oldest queued %s UTC"
 msgstr "सबसे पुराना कतारबद्ध %s UTC"
 
-#: includes/admin_view.php:428
+#: includes/admin_view.php:434
 msgid "waiting messages"
 msgstr "प्रतीक्षारत संदेश"
 
-#: includes/admin_view.php:431
+#: includes/admin_view.php:437
 msgid "Hide messages"
 msgstr "संदेश छिपाएं"
 
-#: includes/admin_view.php:431
+#: includes/admin_view.php:437
 msgid "View messages"
 msgstr "संदेश देखें"
 
-#: includes/admin_view.php:441
+#: includes/admin_view.php:447
 msgid "Endpoint"
 msgstr "एंडपॉइंट"
 
-#: includes/admin_view.php:441
+#: includes/admin_view.php:447
 msgid "ID"
 msgstr "आईडी"
 
-#: includes/admin_view.php:441
+#: includes/admin_view.php:447
 msgid "Message"
 msgstr "संदेश"
 
-#: includes/admin_view.php:441
+#: includes/admin_view.php:447
 msgid "Next try"
 msgstr "अगला प्रयास"
 
-#: includes/admin_view.php:441 includes/reports.php:523
+#: includes/admin_view.php:447 includes/reports.php:523
 msgid "Queued"
 msgstr "कतारबद्ध"
 
-#: includes/admin_view.php:441
+#: includes/admin_view.php:447
 msgid "Tries"
 msgstr "प्रयास"
 
-#: includes/admin_view.php:451
+#: includes/admin_view.php:457
 msgid "Times in UTC · first 100 shown"
 msgstr "UTC में समय · पहले 100 दिखाए गए"
 
-#: includes/admin_view.php:455
+#: includes/admin_view.php:461
 msgid "Pause delivery"
 msgstr "डिलीवरी रोकें"
 
-#: includes/admin_view.php:455
+#: includes/admin_view.php:461
 msgid "Resume delivery"
 msgstr "डिलीवरी फिर से शुरू करें"
 
-#: includes/admin_view.php:458
+#: includes/admin_view.php:464
 msgid "Clear queue"
 msgstr "कतार साफ़ करें"
 
-#: includes/admin_view.php:459
+#: includes/admin_view.php:465
 #, php-format
 msgid "Discard all %d waiting notifications on this poller?"
 msgstr "क्या इस पोलर पर सभी %d प्रतीक्षारत सूचनाओं को छोड़ दिया जाए?"
 
-#: includes/admin_view.php:460
+#: includes/admin_view.php:466
 msgid "Includes retries. They stay in delivery history as failed, reason queue_cleared."
 msgstr "पुनः प्रयास शामिल हैं। वे डिलीवरी इतिहास में queue_cleared कारण के साथ विफल के रूप में बने रहते हैं।"
 
-#: includes/admin_view.php:461
+#: includes/admin_view.php:467
 msgid "Messages already sending and alarm state are kept."
 msgstr "पहले से भेजे जा रहे संदेश और अलार्म स्थिति सुरक्षित रखी जाती हैं।"
 
-#: includes/admin_view.php:462
+#: includes/admin_view.php:468
 msgid "Tip: pause delivery first during maintenance."
 msgstr "सुझाव: रखरखाव के दौरान पहले डिलीवरी रोकें।"
 
-#: includes/admin_view.php:463
+#: includes/admin_view.php:469
 msgid "Clear queue…"
 msgstr "कतार साफ़ की जा रही है…"
 
-#: includes/admin_view.php:464
+#: includes/admin_view.php:470
 msgid "Controls apply to this poller. While paused, alarms are still received and queued; Resume sends them."
 msgstr "नियंत्रण इस पोलर पर लागू होते हैं। विराम के दौरान, अलार्म अभी भी प्राप्त होते हैं और कतार में लग जाते हैं; पुनः आरंभ करने पर वे भेज दिए जाते हैं।"
 
-#: includes/admin_view.php:467
+#: includes/admin_view.php:473
 msgid "View delivery results"
 msgstr "डिलीवरी परिणाम देखें"
 
-#: includes/admin_view.php:470
+#: includes/admin_view.php:476
 msgid "Create an integration, configure its destination and credentials, test a sample alarm here, then select it directly in a rule."
 msgstr "एक एकीकरण बनाएं, उसका गंतव्य और क्रेडेंशियल कॉन्फ़िगर करें, यहां एक नमूना अलार्म का परीक्षण करें, फिर इसे सीधे किसी नियम में चुनें।"
 
-#: includes/admin_view.php:476
+#: includes/admin_view.php:482
 msgid "Configured integrations"
 msgstr "कॉन्फ़िगर किए गए एकीकरण"
 
-#: includes/admin_view.php:479
+#: includes/admin_view.php:485
 msgid "No integrations yet. Choose a template above to create one."
 msgstr "अभी तक कोई एकीकरण नहीं है। एक बनाने के लिए ऊपर एक टेम्पलेट चुनें।"
 
-#: includes/admin_view.php:490
+#: includes/admin_view.php:496
 msgid "Alarm Rules"
 msgstr "अलार्म नियम"
 
-#: includes/admin_view.php:490
+#: includes/admin_view.php:496
 msgid "Choose which alarms should notify, where to send them and when to pause notifications. Rules run from lowest to highest priority."
 msgstr "चुनें कि कौन से अलार्म सूचना दें, उन्हें कहां भेजें और सूचनाएं कब रोकें। नियम सबसे कम से उच्चतम प्राथमिकता के क्रम में चलते हैं।"
 
-#: includes/admin_view.php:493
+#: includes/admin_view.php:499
 msgid "Create an integration before saving your first rule."
 msgstr "अपना पहला नियम सहेजने से पहले एक एकीकरण बनाएं।"
 
-#: includes/admin_view.php:493
+#: includes/admin_view.php:499
 msgid "Create integration"
 msgstr "एकीकरण बनाएं"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Clear"
 msgstr "साफ़ करें"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Critical"
 msgstr "गंभीर"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Information"
 msgstr "PHP जानकारी"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Major"
 msgstr "गंभीर"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Minor"
 msgstr "मामूली"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Occurrence"
 msgstr "घटना"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Raised"
 msgstr "उत्पन्न"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Recovered"
 msgstr "पुनर्प्राप्त"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Reminder"
 msgstr "अनुस्मारक"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Updated"
 msgstr "अपडेट करें"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Warning"
 msgstr "चेतावनी"
 
-#: includes/admin_view.php:520
+#: includes/admin_view.php:526
 msgid "Alarm notifications require an enabled matching Alarm Rule. Without one, alarms remain in history but no notifications are sent."
 msgstr "अलार्म सूचनाओं के लिए एक सक्षम मेल खाने वाला अलार्म नियम आवश्यक है। इसके बिना, अलार्म इतिहास में बने रहते हैं लेकिन कोई सूचना नहीं भेजी जाती।"
 
-#: includes/admin_view.php:524
+#: includes/admin_view.php:530
 msgid "No rules yet. Create a rule below to start routing alarms to your notification destinations."
 msgstr "अभी तक कोई नियम नहीं है। अपने सूचना गंतव्यों पर अलार्म रूट करना शुरू करने के लिए नीचे एक नियम बनाएं।"
 
-#: includes/admin_view.php:533
+#: includes/admin_view.php:539
 msgid "Credential values are never loaded into this page. Saving replaces the endpoint record; blank values do not preserve an old password. Use the CLI for protected backup/restore and poller provisioning."
 msgstr "क्रेडेंशियल मान इस पृष्ठ पर कभी लोड नहीं किए जाते। सहेजने से एंडपॉइंट रिकॉर्ड बदल जाता है; रिक्त मान पुराना पासवर्ड सुरक्षित नहीं रखते। संरक्षित बैकअप/पुनर्स्थापना और पोलर प्रोविजनिंग के लिए CLI का उपयोग करें।"
 
-#: includes/admin_view.php:536
+#: includes/admin_view.php:542
 msgid "Create endpoint"
 msgstr "एंडपॉइंट बनाएं"
 
-#: includes/admin_view.php:536
+#: includes/admin_view.php:542
 msgid "No REST API or webhook endpoints have been saved. Create an endpoint to enter its bearer token, Basic authentication username and password, or API-key headers."
 msgstr "कोई REST API या वेबहुक एंडपॉइंट सहेजा नहीं गया है। इसका Bearer टोकन, Basic प्रमाणीकरण उपयोगकर्ता नाम और पासवर्ड, या API-कुंजी हेडर दर्ज करने के लिए एक एंडपॉइंट बनाएं।"
 
-#: includes/admin_view.php:540
+#: includes/admin_view.php:546
 msgid "Configured"
 msgstr "कॉन्फ़िगर किया गया"
 
-#: includes/admin_view.php:543
+#: includes/admin_view.php:549
 msgid "Replace credential"
 msgstr "क्रेडेंशियल बदलें"
 
-#: includes/admin_view.php:549
+#: includes/admin_view.php:555
 msgid "Rotate local key"
 msgstr "स्थानीय कुंजी घुमाएं"
 
-#: includes/admin_view.php:553
+#: includes/admin_view.php:559
 msgid "Event log"
 msgstr "इवेंट लॉग"
 
-#: includes/admin_view.php:553
+#: includes/admin_view.php:559
 msgid "Writes every event as it is processed, independent of which rules match or whether any destination is notified — a complete audit trail for external analysis, for example with Splunk."
 msgstr "प्रत्येक इवेंट को प्रोसेस होते समय लिखता है, चाहे कोई भी नियम मेल खाए या किसी भी गंतव्य को सूचित किया जाए या नहीं - बाहरी विश्लेषण के लिए एक पूर्ण ऑडिट ट्रेल, उदाहरण के लिए Splunk के साथ।"
 
-#: includes/admin_view.php:555
+#: includes/admin_view.php:561
 msgid "Cacti log"
 msgstr "Cacti लॉग"
 
-#: includes/admin_view.php:555
+#: includes/admin_view.php:561
 msgid "External file"
 msgstr "बाहरी फ़ाइल"
 
-#: includes/admin_view.php:555
+#: includes/admin_view.php:561
 msgid "Write to"
 msgstr "इसमें लिखें"
 
-#: includes/admin_view.php:559
+#: includes/admin_view.php:565
 msgid "One JSON object per line (occurred_at, transition, severity, device, alarm key…). The path must already exist, outside the plugin directory and Cacti's web root. Past the size limit, the file rotates to one .1 backup."
 msgstr "प्रति पंक्ति एक JSON ऑब्जेक्ट (occurred_at, transition, severity, device, अलार्म कुंजी…)। पथ पहले से मौजूद होना चाहिए, प्लगइन निर्देशिका और Cacti के वेब रूट के बाहर। आकार सीमा पार होने पर, फ़ाइल एक .1 बैकअप में रोटेट हो जाती है।"
 
-#: includes/admin_view.php:559
+#: includes/admin_view.php:565
 msgid "Save event log settings"
 msgstr "इवेंट लॉग सेटिंग्स सहेजें"
 
-#: includes/admin_view.php:561
+#: includes/admin_view.php:567
 msgid "Backup and restore"
 msgstr "बैकअप और पुनर्स्थापना"
 
-#: includes/admin_view.php:561
+#: includes/admin_view.php:567
 msgid "Export"
 msgstr "एक्सपोर्ट"
 
-#: includes/admin_view.php:562
+#: includes/admin_view.php:568
 msgid "Endpoints, message templates, and rules as JSON. Credentials and settings are not included. Endpoint URLs can contain secrets, so keep the file private."
 msgstr "JSON के रूप में एंडपॉइंट, संदेश टेम्पलेट और नियम। क्रेडेंशियल और सेटिंग्स शामिल नहीं हैं। एंडपॉइंट URL में सीक्रेट हो सकते हैं, इसलिए फ़ाइल को निजी रखें।"
 
-#: includes/admin_view.php:563
+#: includes/admin_view.php:569
 msgid "Export configuration"
 msgstr "कॉन्फ़िगरेशन निर्यात करें"
 
-#: includes/admin_view.php:563
+#: includes/admin_view.php:569
 msgid "Import"
 msgstr "आयात करें"
 
-#: includes/admin_view.php:567
+#: includes/admin_view.php:573
 msgid "Replaces the routing configuration using the IDs in the file. Endpoints and rules missing from the file are disabled, not deleted. Saved credentials are kept."
 msgstr "फ़ाइल में दी गई आईडी का उपयोग करके रूटिंग कॉन्फ़िगरेशन को बदलता है। फ़ाइल से अनुपस्थित एंडपॉइंट और नियम हटाए नहीं जाते, बल्कि अक्षम कर दिए जाते हैं। सहेजे गए क्रेडेंशियल सुरक्षित रहते हैं।"
 
-#: includes/admin_view.php:568
+#: includes/admin_view.php:574
 msgid "Import configuration"
 msgstr "कॉन्फ़िगरेशन आयात करें"
 
-#: includes/admin_view.php:572
+#: includes/admin_view.php:578
 msgid "Local queue health"
 msgstr "स्थानीय कतार स्वास्थ्य"
 
-#: includes/admin_view.php:573
+#: includes/admin_view.php:579
 msgid "Jobs"
 msgstr "जॉब"
 
-#: includes/admin_view.php:573
+#: includes/admin_view.php:579
 msgid "Oldest job age (seconds)"
 msgstr "सबसे पुराने जॉब की आयु (सेकंड)"
 
-#: includes/admin_view.php:573
+#: includes/admin_view.php:579
 msgid "Queue"
 msgstr "कतार"
 
-#: includes/admin_view.php:573
+#: includes/admin_view.php:579
 msgid "Retries"
 msgstr "पुनर्प्रयास"
 
-#: includes/admin_view.php:573 includes/admin_view.php:592
+#: includes/admin_view.php:579 includes/admin_view.php:598
 #: includes/web_view.php:192
 msgid "Status"
 msgstr "स्थिति"
 
-#: includes/admin_view.php:588
+#: includes/admin_view.php:594
 msgid "No queue activity recorded."
 msgstr "कोई कतार गतिविधि रिकॉर्ड नहीं की गई।"
 
-#: includes/admin_view.php:591
+#: includes/admin_view.php:597
 msgid "Local worker health"
 msgstr "स्थानीय वर्कर स्वास्थ्य"
 
-#: includes/admin_view.php:592
+#: includes/admin_view.php:598
 msgid "Current job"
 msgstr "वर्तमान जॉब"
 
-#: includes/admin_view.php:592
+#: includes/admin_view.php:598
 msgid "Heartbeat age (seconds)"
 msgstr "हार्टबीट आयु (सेकंड)"
 
-#: includes/admin_view.php:592
+#: includes/admin_view.php:598
 msgid "PID"
 msgstr "PID"
 
-#: includes/admin_view.php:592
+#: includes/admin_view.php:598
 msgid "Poller"
 msgstr "पोलर"
 
-#: includes/admin_view.php:592
+#: includes/admin_view.php:598
 msgid "Role"
 msgstr "भूमिकाओं"
 
-#: includes/admin_view.php:592
+#: includes/admin_view.php:598
 msgid "Worker"
 msgstr "वर्कर"
 
-#: includes/admin_view.php:607
+#: includes/admin_view.php:613
 msgid "No local worker heartbeats recorded."
 msgstr "कोई स्थानीय वर्कर हार्टबीट रिकॉर्ड नहीं किया गया।"
 
-#: includes/admin_view.php:610
+#: includes/admin_view.php:616
 msgid "Completed delivery jobs in the last 300 seconds"
 msgstr "पिछले 300 सेकंड में पूर्ण हुए डिलीवरी जॉब"
 
-#: includes/admin_view.php:610
+#: includes/admin_view.php:616
 msgid "Completed processing jobs in the last 300 seconds"
 msgstr "पिछले 300 सेकंड में पूर्ण हुए प्रोसेसिंग जॉब"
 
-#: includes/admin_view.php:610
+#: includes/admin_view.php:616
 msgid "Processing streams blocked behind a failed predecessor"
 msgstr "विफल पूर्ववर्ती के पीछे अवरुद्ध प्रोसेसिंग स्ट्रीम"
 
-#: includes/admin_view.php:613
+#: includes/admin_view.php:619
 msgid "Pending jobs for destination types without a qualified transport"
 msgstr "योग्य ट्रांसपोर्ट के बिना गंतव्य प्रकारों के लिए लंबित जॉब"
 
-#: includes/admin_view.php:620
+#: includes/admin_view.php:626
 msgid "Failed deliveries and replay"
 msgstr "विफल डिलीवरी और पुनः प्रेषण"
 
-#: includes/admin_view.php:620
+#: includes/admin_view.php:626
 msgid "Failed processing jobs and replay"
 msgstr "विफल प्रोसेसिंग जॉब और पुनः संचालन"
 
-#: includes/admin_view.php:625
+#: includes/admin_view.php:631
 msgid "Authentication"
 msgstr "प्रमाणीकरण"
 
-#: includes/admin_view.php:625
+#: includes/admin_view.php:631
 msgid "Authentication type"
 msgstr "प्रमाणीकरण प्रकार"
 
-#: includes/admin_view.php:651
+#: includes/admin_view.php:657
 msgid "Saved credentials are encrypted and never displayed. New values replace the saved credential record."
 msgstr "सहेजे गए क्रेडेंशियल एन्क्रिप्टेड होते हैं और कभी प्रदर्शित नहीं किए जाते। नए मान सहेजे गए क्रेडेंशियल रिकॉर्ड को बदल देते हैं।"
 
