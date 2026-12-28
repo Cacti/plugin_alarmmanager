@@ -103,7 +103,9 @@ function alarmmanager_replication_configuration(): array {
 		}
 		unset($producer);
 
-		return ['settings' => $settings, 'credentials' => $credentials, 'producers' => $producers, 'paused' => alarmmanager_notifications_paused()];
+		$cleared = alarmmanager_db_row("SELECT value FROM settings WHERE name = 'alarmmanager_queue_cleared_at'");
+
+		return ['settings' => $settings, 'credentials' => $credentials, 'producers' => $producers, 'paused' => alarmmanager_notifications_paused(), 'cleared_at' => (string) ($cleared['value'] ?? '')];
 	});
 }
 
@@ -154,6 +156,16 @@ function alarmmanager_replicate_configuration(PDO $connection, int $poller): voi
 			alarmmanager_db_write('INSERT INTO plugin_alarmmanager_credentials (endpoint_id, ciphertext, updated_at) VALUES (?, ?, UTC_TIMESTAMP(6))', [$id, alarmmanager_encrypt_credential($record, $id, $key)], $connection);
 		}
 		alarmmanager_db_write("REPLACE INTO settings (name, value) VALUES ('alarmmanager_notifications_paused', ?)", [$bundle['paused'] ? '1' : '0'], $connection);
+
+		// Main's Clear queue covers what the collector queued before it, including while it was offline.
+		// shortcut: compares main's clock with the collector's, so with clock skew, notifications queued within the skew
+		// of the clear can be kept or cleared wrongly; mark the clear on the collector's own timeline if pollers drift.
+		if ($bundle['cleared_at'] !== '') {
+			alarmmanager_db_write("UPDATE plugin_alarmmanager_deliveries AS d
+				INNER JOIN plugin_alarmmanager_events AS e ON e.id = d.event_row_id
+				SET d.status = 'failed', d.last_error = 'queue_cleared', d.updated_at = UTC_TIMESTAMP(6)
+				WHERE d.status = 'pending' AND e.processing_poller_id = ? AND d.created_at <= ?", [$poller, $bundle['cleared_at']], $connection);
+		}
 		$marker = json_encode(['digest' => $digest, 'state' => alarmmanager_replication_state($connection)], JSON_THROW_ON_ERROR);
 		alarmmanager_db_write('REPLACE INTO settings_user (user_id, name, value) VALUES (?, ?, ?)', [1, 'alarmmanager_replicated_configuration', $marker], $connection);
 	}, $connection);

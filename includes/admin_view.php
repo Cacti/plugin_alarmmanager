@@ -423,14 +423,22 @@ function alarmmanager_admin_markup(array $state, string $section): void {
 			INNER JOIN plugin_alarmmanager_events AS e ON e.id = d.event_row_id
 			WHERE d.status = 'pending' AND e.processing_poller_id = ?", [alarmmanager_local_poller()]);
 		$waiting = (int) ($count['waiting'] ?? 0);
+		// Main also shows each collector's backlog: its Clear and Pause reach them at their next configuration sync.
+		$main       = alarmmanager_local_poller() === 1;
+		$collectors = $main ? alarmmanager_queue_collector_waiting() : [];
+		$total      = $waiting + array_sum(array_column($collectors, 'waiting'));
 		print '<section class="alarmmanagerSettingsCard alarmmanagerQueueBar"><header>';
 		print '<span class="alarmmanagerBadge" data-state="' . ($paused ? 'paused' : 'running') . '">' . ($paused ? __esc('Paused', 'alarmmanager') : __esc('Running', 'alarmmanager')) . '</span></header>';
-		print '<div class="alarmmanagerQueueCounter"><strong>' . $waiting . '</strong><div><span>' . __esc('waiting messages', 'alarmmanager') . '</span><small>' . ($waiting ? __esc('oldest queued %s UTC', substr((string) $count['oldest'], 0, 16), 'alarmmanager') : __esc('everything has been delivered', 'alarmmanager')) . '</small></div>';
+		print '<div class="alarmmanagerQueueCounter"><strong>' . $waiting . '</strong><div><span>' . __esc('waiting messages', 'alarmmanager') . '</span><small>' . ($waiting ? __esc('oldest queued %s UTC', substr((string) $count['oldest'], 0, 16), 'alarmmanager') : ($total ? __esc('on main', 'alarmmanager') : __esc('everything has been delivered', 'alarmmanager'))) . '</small></div>';
 
 		if ($waiting) {
 			print '<button type="button" class="alarmmanagerQueueToggle" aria-expanded="false" aria-controls="alarmmanager_queue_messages" data-show="' . __esc('View messages', 'alarmmanager') . '" data-hide="' . __esc('Hide messages', 'alarmmanager') . '">' . __esc('View messages', 'alarmmanager') . '</button>';
 		}
 		print '</div>';
+
+		if ($collectors) {
+			print '<p class="alarmmanagerHint">' . __esc('Also waiting on collectors:', 'alarmmanager') . ' ' . implode(', ', array_map(static fn (array $row): string => html_escape($row['name']) . ' ' . $row['waiting'], $collectors)) . '</p>';
+		}
 
 		if ($waiting) {
 			$rows = alarmmanager_db_rows("SELECT d.id, ep.name AS endpoint, JSON_UNQUOTE(JSON_EXTRACT(e.payload, '$.summary')) AS summary, d.created_at, d.attempts, d.available_at
@@ -456,12 +464,16 @@ function alarmmanager_admin_markup(array $state, string $section): void {
 		alarmmanager_form_start('queue_clear', $revision);
 		// The dialog adds confirmed=yes; without it the server rejects the clear.
 		print '<div class="alarmmanagerConfirmDialog" hidden title="' . __esc('Clear queue', 'alarmmanager') . '" data-confirm="' . __esc('Clear queue', 'alarmmanager') . '" data-cancel="' . __esc('Cancel', 'alarmmanager') . '">';
-		print '<p><strong>' . __esc('Discard all %d waiting notifications on this poller?', $waiting, 'alarmmanager') . '</strong></p><ul>';
+		print '<p><strong>' . ($main ? __esc('Discard all %d waiting notifications on main and its collectors?', $total, 'alarmmanager') : __esc('Discard all %d waiting notifications on this poller?', $waiting, 'alarmmanager')) . '</strong></p><ul>';
 		print '<li>' . __esc('Includes retries. They stay in delivery history as failed, reason queue_cleared.', 'alarmmanager') . '</li>';
+
+		if ($main) {
+			print '<li>' . __esc('Collectors discard what they queued before now at their next configuration sync, usually within a minute, or when they reconnect.', 'alarmmanager') . '</li>';
+		}
 		print '<li>' . __esc('Messages already sending and alarm state are kept.', 'alarmmanager') . '</li>';
 		print '<li>' . __esc('Tip: pause delivery first during maintenance.', 'alarmmanager') . '</li></ul></div>';
-		print '<button type="submit" class="alarmmanagerDangerAction"' . ($waiting ? '' : ' disabled') . '>' . __esc('Clear queue…', 'alarmmanager') . '</button></form>';
-		print '</div><p class="alarmmanagerHint">' . __esc('Controls apply to this poller. While paused, alarms are still received and queued; Resume sends them.', 'alarmmanager') . '</p></section>';
+		print '<button type="submit" class="alarmmanagerDangerAction"' . ($total ? '' : ' disabled') . '>' . __esc('Clear queue…', 'alarmmanager') . '</button></form>';
+		print '</div><p class="alarmmanagerHint">' . ($main ? __esc('Pause and Clear also apply to every collector at its next configuration sync. While paused, alarms are still received and queued; Resume sends them.', 'alarmmanager') : __esc('Controls apply to this poller. While paused, alarms are still received and queued; Resume sends them.', 'alarmmanager')) . '</p></section>';
 	} elseif ($section === 'endpoints') {
 		if (isset($_SESSION['alarmmanager_test_result'])) {
 			print '<p role="status">' . html_escape($_SESSION['alarmmanager_test_result']) . '</p><p><a href="alarmmanager.php?tab=events&amp;job=delivery">' . __esc('View delivery results', 'alarmmanager') . '</a></p>';

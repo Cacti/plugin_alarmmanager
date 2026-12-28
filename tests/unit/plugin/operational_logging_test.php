@@ -155,7 +155,7 @@ describe('Operational logging', function (): void {
 			function html_header(...$args) {
 			}
 		}
-		$GLOBALS['alarmmanager_test_query_handler'] = static fn ($sql) => str_contains($sql, 'COUNT(*) AS waiting') ? [['waiting' => 3, 'oldest' => '2026-10-27 03:00:00']] : [];
+		$GLOBALS['alarmmanager_test_query_handler'] = static fn ($sql) => str_contains($sql, 'COUNT(*) AS waiting') && !str_contains($sql, 'remote_history') ? [['waiting' => 3, 'oldest' => '2026-10-27 03:00:00']] : [];
 		ob_start();
 
 		try {

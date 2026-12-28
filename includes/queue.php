@@ -29,6 +29,38 @@ function alarmmanager_notifications_paused(): bool {
 
 	return ($row['value'] ?? '0') === '1';
 }
+/**
+ * Fail the notifications waiting on this poller. On main, collectors fail theirs at their next configuration sync:
+ * the time of the clear travels with the replicated configuration, like the pause setting.
+ */
+function alarmmanager_queue_clear(): void {
+	alarmmanager_transaction(static function (): void {
+		alarmmanager_db_write("UPDATE plugin_alarmmanager_deliveries AS d
+			INNER JOIN plugin_alarmmanager_events AS e ON e.id = d.event_row_id
+			SET d.status = 'failed', d.last_error = 'queue_cleared', d.updated_at = UTC_TIMESTAMP(6)
+			WHERE d.status = 'pending' AND e.processing_poller_id = ?", [alarmmanager_local_poller()]);
+
+		if (alarmmanager_local_poller() === 1) {
+			alarmmanager_db_write("REPLACE INTO settings (name, value) VALUES ('alarmmanager_queue_cleared_at', UTC_TIMESTAMP(6))");
+			alarmmanager_request_configuration_replication();
+		}
+	});
+}
+
+/**
+ * Notifications each enabled collector reports waiting, from the history it mirrors to main.
+ * shortcut: scans the mirrored delivery rows on every Alarm Queue page view; index them if that page gets slow.
+ * @return list<array{name: string, waiting: int}>
+ */
+function alarmmanager_queue_collector_waiting(): array {
+	return array_map(static fn (array $row): array => ['name' => (string) $row['name'], 'waiting' => (int) $row['waiting']], alarmmanager_db_rows("SELECT COALESCE(NULLIF(p.name, ''), CONCAT('Poller #', h.poller_id)) AS name, COUNT(*) AS waiting
+		FROM plugin_alarmmanager_remote_history AS h
+		INNER JOIN poller AS p ON p.id = h.poller_id AND p.disabled = ''
+		LEFT JOIN plugin_alarmmanager_sync_peers AS peer ON peer.poller_id = h.poller_id
+		WHERE h.entity = 'delivery' AND JSON_UNQUOTE(JSON_EXTRACT(h.definition, '$.status')) = 'pending'
+			AND (peer.poller_id IS NULL OR (peer.enabled = 1 AND peer.instance_uuid = h.instance_uuid))
+		GROUP BY h.poller_id, p.name ORDER BY h.poller_id"));
+}
 /** Deliveries still waiting on this poller: shown on the Alarm Queue page and in the poller STATS line. */
 function alarmmanager_queue_waiting_count(): int {
 	$row = alarmmanager_db_row("SELECT COUNT(*) AS waiting FROM plugin_alarmmanager_deliveries AS d
