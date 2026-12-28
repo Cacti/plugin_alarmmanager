@@ -401,7 +401,7 @@ function alarmmanager_admin_action(#[\SensitiveParameter] array $input): string 
 		return 'Test queued for delivery workers; event row ' . $id . '.';
 	}
 
-	if (!in_array($action, ['configuration_save', 'event_log_save', 'endpoint_save', 'endpoint_delete', 'rule_save'], true)) {
+	if (!in_array($action, ['configuration_save', 'event_log_save', 'endpoint_save', 'endpoint_delete', 'rule_save', 'rule_delete'], true)) {
 		throw new InvalidArgumentException('invalid_action');
 	}
 	$test_destination = $action === 'endpoint_save' && ($input['test_destination'] ?? '') === 'yes';
@@ -454,6 +454,32 @@ function alarmmanager_admin_action(#[\SensitiveParameter] array $input): string 
 		});
 
 		return 'Endpoint deleted.';
+	}
+
+	if ($action === 'rule_delete') {
+		$id = alarmmanager_admin_int($input['id'] ?? null, 1);
+
+		if (($input['confirmed'] ?? '') !== 'yes') {
+			throw new InvalidArgumentException('confirmation_required');
+		}
+		alarmmanager_transaction(function () use ($state, $revision, $id): void {
+			$locked = alarmmanager_db_row('SELECT config_revision FROM plugin_alarmmanager_schema WHERE id = 1 FOR UPDATE');
+
+			if ((int) $locked['config_revision'] !== $revision) {
+				throw new InvalidArgumentException('configuration_changed');
+			}
+
+			if (!alarmmanager_db_row('SELECT id FROM plugin_alarmmanager_rules WHERE id = ? FOR UPDATE', [$id])) {
+				throw new InvalidArgumentException('invalid_action');
+			}
+			$settings          = $state['configuration'];
+			$settings['rules'] = array_values(array_filter($settings['rules'], static fn (array $item): bool => (int) $item['id'] !== $id));
+			// Routing decisions keep the rule ID as history; nothing else references a rule.
+			alarmmanager_db_write('DELETE FROM plugin_alarmmanager_rules WHERE id = ?', [$id]);
+			alarmmanager_write_configuration(alarmmanager_configuration($settings), $revision);
+		});
+
+		return 'Rule deleted.';
 	}
 	$settings            = $state['configuration'];
 	$credential          = null;
