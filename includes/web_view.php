@@ -272,7 +272,7 @@ function alarmmanager_dashboard_markup(): void {
  * is appended for administrative users on interactive kinds.
  */
 function alarmmanager_report_table(string $kind, array $result, array $scope, array $filters, bool $detail = false): void {
-	$action_kinds = ['deliveries', 'processing'];
+	$action_kinds = ['conditions', 'deliveries', 'processing'];
 
 	$title = $detail ? match ($kind) {
 		'deliveries' => __('Integration results', 'alarmmanager'),
@@ -348,7 +348,12 @@ function alarmmanager_report_table(string $kind, array $result, array $scope, ar
 		if ($scope['admin'] && in_array($kind, $action_kinds, true)) {
 			print '<td>';
 
-			if ($row['status'] === 'failed') {
+			if ($kind === 'conditions') {
+				// Mirrored collector conditions have no state row on main to acknowledge.
+				if (isset($row['id'])) {
+					alarmmanager_post_form('acknowledge', ['stream_key' => $row['stream_key'], 'acknowledged' => $row['acknowledged'] ? 'no' : 'yes'], $row['acknowledged'] ? 'Clear acknowledgment' : 'Acknowledge');
+				}
+			} elseif ($row['status'] === 'failed') {
 				alarmmanager_post_form('replay', ['queue' => $kind === 'processing' ? 'processing' : 'delivery', 'id' => $row['id']] + ($detail ? ['event_id' => $filters['event_id']] : []), 'Replay failed job', true);
 			}
 

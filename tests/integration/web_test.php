@@ -395,8 +395,8 @@ describe('Web', function (): void {
 			ob_start();
 			alarmmanager_report_table('conditions', alarmmanager_report_list('conditions', $scope, $filters), ['admin' => true], $filters);
 			$conditions_html = ob_get_clean();
-			expect($conditions_html)->not->toContain('name="action"');
-			expect($conditions_html)->not->toContain('<th>Action</th>');
+			expect($conditions_html)->toContain('value="acknowledge"');
+			expect($conditions_html)->toContain('Clear acknowledgment');
 			$old = alarmmanager_secret_key();
 			$waction(['action' => 'key_rotate', 'confirmed' => 'yes']);
 			expect(alarmmanager_secret_key() !== $old && alarmmanager_load_credential(1) === $record)->toBeTrue();
