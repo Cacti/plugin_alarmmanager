@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 1.0.3\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-28 00:48+0000\n"
+"POT-Creation-Date: 2026-12-28 01:19+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Alarm Manager Developers <https://github.com/bmfmancini/plugin_alarmmanager>\n"
 "Language-Team: Alarm Manager Developers <https://github.com/bmfmancini/plugin_alarmmanager>\n"
@@ -425,6 +425,10 @@ msgstr ""
 #: includes/admin_view.php:432
 #, php-format
 msgid "oldest queued %s UTC"
+msgstr ""
+
+#: includes/admin_view.php:432
+msgid "on main"
 msgstr ""
 
 #: includes/admin_view.php:432
