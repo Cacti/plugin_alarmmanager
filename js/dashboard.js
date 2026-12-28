@@ -2406,7 +2406,7 @@
 		function showRefreshStatus() {
 			const f = historicalFilters;
 			status.textContent =
-				`Updated ${new Date().toLocaleTimeString()} · historical UTC window ${f.from} to ${f.to} · ${f.mode} mode` +
+				`Updated ${new Date().toLocaleTimeString()} · historical UTC window ${f.from} to ${f.to}` +
 				(typeof window.bb === 'undefined'
 					? ' · chart library unavailable; linked counts remain available.'
 					: '');
