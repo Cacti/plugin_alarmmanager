@@ -204,12 +204,8 @@ describe('DeviceStatus', function (): void {
 		}
 	});
 
-	it('closes a collector outage once its device moved to another poller is up on main', function (): void {
-		requireAlarmManagerTestDb();
-
-		if (getenv('ALARMMANAGER_TEST_ALLOW_CREATE') !== '1') {
-			$this->markTestSkipped('Disposable database creation must be enabled.');
-		}
+	// Two disposable databases, this poller's and main's, with one webhook rule routing every alarm.
+	$withPollers = static function (callable $test): void {
 		require_once dirname(__DIR__, 2) . '/setup.php';
 		require_once dirname(__DIR__, 2) . '/includes/polling.php';
 		require_once dirname(__DIR__, 2) . '/includes/processor.php';
@@ -238,7 +234,21 @@ describe('DeviceStatus', function (): void {
 			alarmmanager_test_device_metadata_schema($main);
 			expect(plugin_alarmmanager_install())->toBeTrue();
 			alarmmanager_apply_configuration(['version' => 1, 'endpoints' => [['id' => 1, 'name' => 'Fixture', 'type' => 'webhook', 'transport' => ['url' => 'https://example.test']]], 'rules' => [['id' => 1, 'name' => 'Device alarms', 'endpoints' => [1], 'policy' => []]]]);
+			$test($db, $main);
+		} finally {
+			unset($GLOBALS['remote_db_cnn_id']);
+			$db->exec("DROP DATABASE `$database`");
+			$db->exec("DROP DATABASE `{$database}_main`");
+		}
+	};
 
+	it('closes a collector outage once its device moved to another poller is up on main', function () use ($withPollers): void {
+		requireAlarmManagerTestDb();
+
+		if (getenv('ALARMMANAGER_TEST_ALLOW_CREATE') !== '1') {
+			$this->markTestSkipped('Disposable database creation must be enabled.');
+		}
+		$withPollers(static function (PDO $db, PDO $main): void {
 			// Collector 2 raises the outage of a device it polls.
 			$GLOBALS['config']['poller_id'] = 2;
 			$fail                           = time() - 100;
@@ -269,47 +279,16 @@ describe('DeviceStatus', function (): void {
 				alarmmanager_process_job($claim);
 			}
 			expect((int) $db->query('SELECT active FROM plugin_alarmmanager_states')->fetchColumn())->toBe(0);
-		} finally {
-			unset($GLOBALS['remote_db_cnn_id']);
-			$db->exec("DROP DATABASE `$database`");
-			$db->exec("DROP DATABASE `{$database}_main`");
-		}
+		});
 	});
 
-	it('closes the outage of a device deleted from Cacti without notifying', function (): void {
+	it('closes the outage of a device deleted from Cacti without notifying', function () use ($withPollers): void {
 		requireAlarmManagerTestDb();
 
 		if (getenv('ALARMMANAGER_TEST_ALLOW_CREATE') !== '1') {
 			$this->markTestSkipped('Disposable database creation must be enabled.');
 		}
-		require_once dirname(__DIR__, 2) . '/setup.php';
-		require_once dirname(__DIR__, 2) . '/includes/polling.php';
-		require_once dirname(__DIR__, 2) . '/includes/processor.php';
-		require_once dirname(__DIR__, 2) . '/includes/queue.php';
-		require_once __DIR__ . '/../fixtures/device_metadata_schema.php';
-		$db                              = alarmmanager_test_connect();
-		$main                            = alarmmanager_test_connect();
-		$GLOBALS['alarmmanager_test_db'] = $db;
-		$GLOBALS['config']               = ['poller_id' => 1];
-		unset($GLOBALS['remote_db_cnn_id']);
-		$database                        = 'alarmmanager_test_' . bin2hex(random_bytes(6));
-		$hosts                           = "CREATE TABLE host (id INT PRIMARY KEY,poller_id INT,status INT,deleted VARCHAR(2) DEFAULT '',disabled VARCHAR(2) DEFAULT '',availability_method INT DEFAULT 1,hostname VARCHAR(255) DEFAULT 'fixture.test',description VARCHAR(255) DEFAULT 'Fixture',status_fail_date DATETIME NULL,status_rec_date DATETIME NULL) ENGINE=InnoDB";
-		$db->exec("CREATE DATABASE `$database` CHARACTER SET utf8mb4");
-		$db->exec("CREATE DATABASE `{$database}_main` CHARACTER SET utf8mb4");
-
-		try {
-			$db->exec("USE `$database`");
-			$main->exec("USE `{$database}_main`");
-			$db->exec('CREATE TABLE settings (name VARCHAR(255) PRIMARY KEY, value TEXT) ENGINE=InnoDB');
-			$db->exec('CREATE TABLE settings_user (user_id INT, name VARCHAR(255), value TEXT, PRIMARY KEY(user_id,name))');
-			$db->exec('CREATE TABLE plugin_config (directory VARCHAR(64) PRIMARY KEY, version VARCHAR(32), status INT)');
-			$db->exec("INSERT INTO plugin_config VALUES ('alarmmanager','0.10.1',1)");
-			$db->exec($hosts);
-			$main->exec($hosts);
-			alarmmanager_test_device_metadata_schema($db);
-			alarmmanager_test_device_metadata_schema($main);
-			expect(plugin_alarmmanager_install())->toBeTrue();
-			alarmmanager_apply_configuration(['version' => 1, 'endpoints' => [['id' => 1, 'name' => 'Fixture', 'type' => 'webhook', 'transport' => ['url' => 'https://example.test']]], 'rules' => [['id' => 1, 'name' => 'Device alarms', 'endpoints' => [1], 'policy' => []]]]);
+		$withPollers(static function (PDO $db, PDO $main): void {
 			$fail = time() - 100;
 
 			// Main raises the outage of a device it polls; deleting the device closes it.
@@ -349,10 +328,6 @@ describe('DeviceStatus', function (): void {
 			// The raises notify; the closures are kept as suppressed decisions with nothing to deliver.
 			expect($db->query('SELECT e.transition, r.reason, COUNT(d.id) FROM plugin_alarmmanager_events AS e INNER JOIN plugin_alarmmanager_decisions AS r ON r.event_row_id = e.id LEFT JOIN plugin_alarmmanager_deliveries AS d ON d.event_row_id = e.id GROUP BY e.id ORDER BY e.id')->fetchAll(PDO::FETCH_NUM))
 				->toBe([['raised', 'queued', 1], ['recovered', 'source_suppressed', 0], ['raised', 'queued', 1], ['recovered', 'source_suppressed', 0]]);
-		} finally {
-			unset($GLOBALS['remote_db_cnn_id']);
-			$db->exec("DROP DATABASE `$database`");
-			$db->exec("DROP DATABASE `{$database}_main`");
-		}
+		});
 	});
 });
