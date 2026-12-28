@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-17 13:55-0500\n"
+"POT-Creation-Date: 2026-12-28 00:28+0000\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Dutch <https://translate.cacti.net/projects/cacti/core/nl/>\n"
@@ -124,7 +124,7 @@ msgstr "Certificaat- en hostnaamverificatie blijven ingeschakeld. Plaats het PEM
 msgid "Other delivery options"
 msgstr "Overige bezorgingsopties"
 
-#: includes/admin_view.php:189 includes/admin_view.php:458
+#: includes/admin_view.php:189 includes/admin_view.php:464
 msgid "Cancel"
 msgstr "Annuleer"
 
@@ -272,7 +272,7 @@ msgstr "Tijdzone"
 msgid "Times use the selected timezone and the alarm event time. An end time before the start runs overnight. Equal times cover the entire selected day."
 msgstr "Tijden gebruiken de geselecteerde tijdzone en de tijd van de alarmgebeurtenis. Een eindtijd vóór de starttijd loopt door de nacht. Gelijke tijden bestrijken de volledige geselecteerde dag."
 
-#: includes/admin_view.php:332 includes/admin_view.php:521
+#: includes/admin_view.php:332 includes/admin_view.php:527
 msgid "Create a rule"
 msgstr "Regel maken"
 
@@ -405,362 +405,378 @@ msgstr "Regel maken"
 msgid "Rules with equal priority run in ID order. Stopping also applies when this rule suppresses notifications."
 msgstr "Regels met gelijke prioriteit worden in ID-volgorde uitgevoerd. Stoppen geldt ook wanneer deze regel meldingen onderdrukt."
 
-#: includes/admin_view.php:417
+#: includes/admin_view.php:412
+#, fuzzy
+#| msgid "Create rule"
+msgid "Delete rule"
+msgstr "Regel maken"
+
+#: includes/admin_view.php:412
+#, fuzzy
+#| msgid "Create a rule"
+msgid "Delete this rule"
+msgstr "Regel maken"
+
+#: includes/admin_view.php:412
+msgid "Deleting stops this rule from routing new alarms. Alarms already queued are still delivered, and routing history is preserved."
+msgstr ""
+
+#: includes/admin_view.php:423
 msgid "Configuration Backup/Restore"
 msgstr "Configuratieback-up/-herstel"
 
-#: includes/admin_view.php:427
+#: includes/admin_view.php:433
 msgid "Paused"
 msgstr "Gepauzeerd"
 
-#: includes/admin_view.php:427
+#: includes/admin_view.php:433
 msgid "Running"
 msgstr "Wordt uitgevoerd"
 
-#: includes/admin_view.php:428
+#: includes/admin_view.php:434
 msgid "everything has been delivered"
 msgstr "alles is bezorgd"
 
-#: includes/admin_view.php:428
+#: includes/admin_view.php:434
 #, php-format
 msgid "oldest queued %s UTC"
 msgstr "oudste in wachtrij %s UTC"
 
-#: includes/admin_view.php:428
+#: includes/admin_view.php:434
 msgid "waiting messages"
 msgstr "wachtende berichten"
 
-#: includes/admin_view.php:431
+#: includes/admin_view.php:437
 msgid "Hide messages"
 msgstr "Berichten verbergen"
 
-#: includes/admin_view.php:431
+#: includes/admin_view.php:437
 msgid "View messages"
 msgstr "Berichten weergeven"
 
-#: includes/admin_view.php:441
+#: includes/admin_view.php:447
 msgid "Endpoint"
 msgstr "Eindpunt"
 
-#: includes/admin_view.php:441
+#: includes/admin_view.php:447
 msgid "ID"
 msgstr "ID"
 
-#: includes/admin_view.php:441
+#: includes/admin_view.php:447
 msgid "Message"
 msgstr "Bericht"
 
-#: includes/admin_view.php:441
+#: includes/admin_view.php:447
 msgid "Next try"
 msgstr "Volgende poging"
 
-#: includes/admin_view.php:441 includes/reports.php:523
+#: includes/admin_view.php:447 includes/reports.php:523
 msgid "Queued"
 msgstr "In wachtrij"
 
-#: includes/admin_view.php:441
+#: includes/admin_view.php:447
 msgid "Tries"
 msgstr "Pogingen"
 
-#: includes/admin_view.php:451
+#: includes/admin_view.php:457
 msgid "Times in UTC · first 100 shown"
 msgstr "Tijden in UTC · eerste 100 weergegeven"
 
-#: includes/admin_view.php:455
+#: includes/admin_view.php:461
 msgid "Pause delivery"
 msgstr "Bezorging pauzeren"
 
-#: includes/admin_view.php:455
+#: includes/admin_view.php:461
 msgid "Resume delivery"
 msgstr "Bezorging hervatten"
 
-#: includes/admin_view.php:458
+#: includes/admin_view.php:464
 msgid "Clear queue"
 msgstr "Wachtrij legen"
 
-#: includes/admin_view.php:459
+#: includes/admin_view.php:465
 #, php-format
 msgid "Discard all %d waiting notifications on this poller?"
 msgstr "Alle %d wachtende meldingen op deze poller verwijderen?"
 
-#: includes/admin_view.php:460
+#: includes/admin_view.php:466
 msgid "Includes retries. They stay in delivery history as failed, reason queue_cleared."
 msgstr "Inclusief herhaalpogingen. Ze blijven in de bezorgingsgeschiedenis als mislukt, reden queue_cleared."
 
-#: includes/admin_view.php:461
+#: includes/admin_view.php:467
 msgid "Messages already sending and alarm state are kept."
 msgstr "Berichten die al worden verzonden en de alarmstatus blijven behouden."
 
-#: includes/admin_view.php:462
+#: includes/admin_view.php:468
 msgid "Tip: pause delivery first during maintenance."
 msgstr "Tip: pauzeer de bezorging eerst tijdens onderhoud."
 
-#: includes/admin_view.php:463
+#: includes/admin_view.php:469
 msgid "Clear queue…"
 msgstr "Wachtrij legen…"
 
-#: includes/admin_view.php:464
+#: includes/admin_view.php:470
 msgid "Controls apply to this poller. While paused, alarms are still received and queued; Resume sends them."
 msgstr "Bedieningselementen gelden voor deze poller. Tijdens een pauze worden alarmen nog steeds ontvangen en in de wachtrij geplaatst; Hervatten verzendt ze."
 
-#: includes/admin_view.php:467
+#: includes/admin_view.php:473
 msgid "View delivery results"
 msgstr "Bezorgingsresultaten weergeven"
 
-#: includes/admin_view.php:470
+#: includes/admin_view.php:476
 msgid "Create an integration, configure its destination and credentials, test a sample alarm here, then select it directly in a rule."
 msgstr "Maak een integratie, configureer de bestemming en inloggegevens, test hier een voorbeeldalarm en selecteer deze vervolgens direct in een regel."
 
-#: includes/admin_view.php:476
+#: includes/admin_view.php:482
 msgid "Configured integrations"
 msgstr "Geconfigureerde integraties"
 
-#: includes/admin_view.php:479
+#: includes/admin_view.php:485
 msgid "No integrations yet. Choose a template above to create one."
 msgstr "Nog geen integraties. Kies hierboven een sjabloon om er een te maken."
 
-#: includes/admin_view.php:490
+#: includes/admin_view.php:496
 msgid "Alarm Rules"
 msgstr "Alarmregels"
 
-#: includes/admin_view.php:490
+#: includes/admin_view.php:496
 msgid "Choose which alarms should notify, where to send them and when to pause notifications. Rules run from lowest to highest priority."
 msgstr "Kies welke alarmen moeten melden, waar ze naartoe moeten worden gestuurd en wanneer meldingen moeten worden gepauzeerd. Regels worden uitgevoerd van laagste naar hoogste prioriteit."
 
-#: includes/admin_view.php:493
+#: includes/admin_view.php:499
 msgid "Create an integration before saving your first rule."
 msgstr "Maak een integratie voordat u uw eerste regel opslaat."
 
-#: includes/admin_view.php:493
+#: includes/admin_view.php:499
 msgid "Create integration"
 msgstr "Integratie maken"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Clear"
 msgstr "Wissen"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Critical"
 msgstr "Kritiek"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Information"
 msgstr "Informatie"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Major"
 msgstr "Groot"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Minor"
 msgstr "Klein"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Occurrence"
 msgstr "Voorkomen"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Raised"
 msgstr "Geactiveerd"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Recovered"
 msgstr "Hersteld"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Reminder"
 msgstr "Herinnering"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Updated"
 msgstr "Bijgewerkt"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Warning"
 msgstr "Waarschuwing"
 
-#: includes/admin_view.php:520
+#: includes/admin_view.php:526
 msgid "Alarm notifications require an enabled matching Alarm Rule. Without one, alarms remain in history but no notifications are sent."
 msgstr "Alarmmeldingen vereisen een ingeschakelde overeenkomende alarmregel. Zonder een dergelijke regel blijven alarmen in de geschiedenis staan, maar worden er geen meldingen verzonden."
 
-#: includes/admin_view.php:524
+#: includes/admin_view.php:530
 msgid "No rules yet. Create a rule below to start routing alarms to your notification destinations."
 msgstr "Nog geen regels. Maak hieronder een regel om alarmen naar uw meldingsbestemmingen te routeren."
 
-#: includes/admin_view.php:533
+#: includes/admin_view.php:539
 msgid "Credential values are never loaded into this page. Saving replaces the endpoint record; blank values do not preserve an old password. Use the CLI for protected backup/restore and poller provisioning."
 msgstr "Waarden van inloggegevens worden nooit op deze pagina geladen. Opslaan vervangt het eindpuntrecord; lege velden behouden geen oud wachtwoord. Gebruik de CLI voor beveiligde back-up/herstel en poller-provisioning."
 
-#: includes/admin_view.php:536
+#: includes/admin_view.php:542
 msgid "Create endpoint"
 msgstr "Eindpunt maken"
 
-#: includes/admin_view.php:536
+#: includes/admin_view.php:542
 msgid "No REST API or webhook endpoints have been saved. Create an endpoint to enter its bearer token, Basic authentication username and password, or API-key headers."
 msgstr "Er zijn geen REST API- of webhook-eindpunten opgeslagen. Maak een eindpunt om het bearer-token, gebruikersnaam en wachtwoord voor Basic-verificatie of API-sleutelheaders in te voeren."
 
-#: includes/admin_view.php:540
+#: includes/admin_view.php:546
 msgid "Configured"
 msgstr "Geconfigureerd"
 
-#: includes/admin_view.php:543
+#: includes/admin_view.php:549
 msgid "Replace credential"
 msgstr "Inloggegeven vervangen"
 
-#: includes/admin_view.php:549
+#: includes/admin_view.php:555
 msgid "Rotate local key"
 msgstr "Lokale sleutel roteren"
 
-#: includes/admin_view.php:553
+#: includes/admin_view.php:559
 msgid "Event log"
 msgstr "Gebeurtenislogboek"
 
-#: includes/admin_view.php:553
+#: includes/admin_view.php:559
 msgid "Writes every event as it is processed, independent of which rules match or whether any destination is notified — a complete audit trail for external analysis, for example with Splunk."
 msgstr "Schrijft elke gebeurtenis terwijl deze wordt verwerkt, ongeacht welke regels overeenkomen of dat er een bestemming wordt gemeld - een volledig auditspoor voor externe analyse, bijvoorbeeld met Splunk."
 
-#: includes/admin_view.php:555
+#: includes/admin_view.php:561
 msgid "Cacti log"
 msgstr "Cacti-logboek"
 
-#: includes/admin_view.php:555
+#: includes/admin_view.php:561
 msgid "External file"
 msgstr "Extern bestand"
 
-#: includes/admin_view.php:555
+#: includes/admin_view.php:561
 msgid "Write to"
 msgstr "Schrijven naar"
 
-#: includes/admin_view.php:559
+#: includes/admin_view.php:565
 msgid "One JSON object per line (occurred_at, transition, severity, device, alarm key…). The path must already exist, outside the plugin directory and Cacti's web root. Past the size limit, the file rotates to one .1 backup."
 msgstr "Eén JSON-object per regel (occurred_at, transition, severity, device, alarmsleutel…). Het pad moet al bestaan, buiten de plug-inmap en de webroot van Cacti. Voorbij de groottelimiet roteert het bestand naar één .1-back-up."
 
-#: includes/admin_view.php:559
+#: includes/admin_view.php:565
 msgid "Save event log settings"
 msgstr "Instellingen gebeurtenislogboek opslaan"
 
-#: includes/admin_view.php:561
+#: includes/admin_view.php:567
 msgid "Backup and restore"
 msgstr "Back-up en herstel"
 
-#: includes/admin_view.php:561
+#: includes/admin_view.php:567
 msgid "Export"
 msgstr "Exporteer"
 
-#: includes/admin_view.php:562
+#: includes/admin_view.php:568
 msgid "Endpoints, message templates, and rules as JSON. Credentials and settings are not included. Endpoint URLs can contain secrets, so keep the file private."
 msgstr "Eindpunten, berichtsjablonen en regels als JSON. Inloggegevens en instellingen zijn niet inbegrepen. Eindpunt-URL's kunnen geheimen bevatten, dus houd het bestand vertrouwelijk."
 
-#: includes/admin_view.php:563
+#: includes/admin_view.php:569
 msgid "Export configuration"
 msgstr "Configuratie exporteren"
 
-#: includes/admin_view.php:563
+#: includes/admin_view.php:569
 msgid "Import"
 msgstr "Importeren"
 
-#: includes/admin_view.php:567
+#: includes/admin_view.php:573
 msgid "Replaces the routing configuration using the IDs in the file. Endpoints and rules missing from the file are disabled, not deleted. Saved credentials are kept."
 msgstr "Vervangt de routeringsconfiguratie met behulp van de ID's in het bestand. Eindpunten en regels die in het bestand ontbreken, worden uitgeschakeld, niet verwijderd. Opgeslagen inloggegevens blijven behouden."
 
-#: includes/admin_view.php:568
+#: includes/admin_view.php:574
 msgid "Import configuration"
 msgstr "Configuratie importeren"
 
-#: includes/admin_view.php:572
+#: includes/admin_view.php:578
 msgid "Local queue health"
 msgstr "Status lokale wachtrij"
 
-#: includes/admin_view.php:573
+#: includes/admin_view.php:579
 msgid "Jobs"
 msgstr "Taken"
 
-#: includes/admin_view.php:573
+#: includes/admin_view.php:579
 msgid "Oldest job age (seconds)"
 msgstr "Leeftijd oudste taak (seconden)"
 
-#: includes/admin_view.php:573
+#: includes/admin_view.php:579
 msgid "Queue"
 msgstr "Wachtrij"
 
-#: includes/admin_view.php:573
+#: includes/admin_view.php:579
 msgid "Retries"
 msgstr "Pogingen"
 
-#: includes/admin_view.php:573 includes/admin_view.php:592
+#: includes/admin_view.php:579 includes/admin_view.php:598
 #: includes/web_view.php:192
 msgid "Status"
 msgstr "Status"
 
-#: includes/admin_view.php:588
+#: includes/admin_view.php:594
 msgid "No queue activity recorded."
 msgstr "Geen wachtrijactiviteit geregistreerd."
 
-#: includes/admin_view.php:591
+#: includes/admin_view.php:597
 msgid "Local worker health"
 msgstr "Status lokale workers"
 
-#: includes/admin_view.php:592
+#: includes/admin_view.php:598
 msgid "Current job"
 msgstr "Huidige taak"
 
-#: includes/admin_view.php:592
+#: includes/admin_view.php:598
 msgid "Heartbeat age (seconds)"
 msgstr "Heartbeat-leeftijd (seconden)"
 
-#: includes/admin_view.php:592
+#: includes/admin_view.php:598
 msgid "PID"
 msgstr "PID"
 
-#: includes/admin_view.php:592
+#: includes/admin_view.php:598
 msgid "Poller"
 msgstr "Poller"
 
-#: includes/admin_view.php:592
+#: includes/admin_view.php:598
 msgid "Role"
 msgstr "Rol"
 
-#: includes/admin_view.php:592
+#: includes/admin_view.php:598
 msgid "Worker"
 msgstr "Worker"
 
-#: includes/admin_view.php:607
+#: includes/admin_view.php:613
 msgid "No local worker heartbeats recorded."
 msgstr "Geen lokale worker-heartbeats geregistreerd."
 
-#: includes/admin_view.php:610
+#: includes/admin_view.php:616
 msgid "Completed delivery jobs in the last 300 seconds"
 msgstr "Voltooide bezorgingstaken in de afgelopen 300 seconden"
 
-#: includes/admin_view.php:610
+#: includes/admin_view.php:616
 msgid "Completed processing jobs in the last 300 seconds"
 msgstr "Voltooide verwerkingstaken in de afgelopen 300 seconden"
 
-#: includes/admin_view.php:610
+#: includes/admin_view.php:616
 msgid "Processing streams blocked behind a failed predecessor"
 msgstr "Verwerkingsstromen geblokkeerd achter een mislukte voorganger"
 
-#: includes/admin_view.php:613
+#: includes/admin_view.php:619
 msgid "Pending jobs for destination types without a qualified transport"
 msgstr "Openstaande taken voor bestemmingstypen zonder gekwalificeerd transport"
 
-#: includes/admin_view.php:620
+#: includes/admin_view.php:626
 msgid "Failed deliveries and replay"
 msgstr "Mislukte bezorgingen en opnieuw afspelen"
 
-#: includes/admin_view.php:620
+#: includes/admin_view.php:626
 msgid "Failed processing jobs and replay"
 msgstr "Mislukte verwerkingstaken en opnieuw afspelen"
 
-#: includes/admin_view.php:625
+#: includes/admin_view.php:631
 msgid "Authentication"
 msgstr "Authenticatie"
 
-#: includes/admin_view.php:625
+#: includes/admin_view.php:631
 msgid "Authentication type"
 msgstr "Verificatietype"
 
-#: includes/admin_view.php:651
+#: includes/admin_view.php:657
 msgid "Saved credentials are encrypted and never displayed. New values replace the saved credential record."
 msgstr "Opgeslagen inloggegevens worden versleuteld en nooit weergegeven. Nieuwe waarden vervangen het opgeslagen inloggegevenrecord."
 
