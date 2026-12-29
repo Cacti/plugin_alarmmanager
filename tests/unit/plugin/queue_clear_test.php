@@ -28,6 +28,7 @@ describe('Queue clear', function (): void {
 		$before                                       = $GLOBALS['config'];
 		$key                                          = base64_encode(random_bytes(32));
 		$writes                                       = [];
+		$marker                                       = [];
 		$GLOBALS['alarmmanager_test_cell_handler']    = static fn (string $sql) => match (true) {
 			str_contains($sql, '@@in_transaction') => 0,
 			str_contains($sql, 'settings_user')    => $key,
@@ -39,22 +40,31 @@ describe('Queue clear', function (): void {
 			return true;
 		};
 		// Main and the collector differ in node identity; the clear happened before this sync.
-		$GLOBALS['alarmmanager_test_query_handler'] = static fn (string $sql): array => match (true) {
-			str_contains($sql, 'plugin_alarmmanager_node')      => [['instance_uuid' => str_repeat(str_contains($sql, 'FOR UPDATE') ? 'b' : 'a', 32)]],
-			str_contains($sql, 'config_revision')               => [['config_revision' => 1]],
-			str_contains($sql, 'alarmmanager_queue_cleared_at') => [['value' => '2026-12-28 00:49:41.059028']],
-			default                                             => []
+		$GLOBALS['alarmmanager_test_query_handler'] = static function (string $sql) use (&$marker): array {
+			return match (true) {
+				str_contains($sql, 'plugin_alarmmanager_node')        => [['instance_uuid' => str_repeat(str_contains($sql, 'FOR UPDATE') ? 'b' : 'a', 32)]],
+				str_contains($sql, 'config_revision')                 => [['config_revision' => 1]],
+				str_contains($sql, 'alarmmanager_queue_cleared_at')   => [['value' => '2026-12-28 00:49:41.059028']],
+				str_contains($sql, 'SELECT value FROM settings_user') => $marker,
+				default                                               => []
+			};
 		};
 
 		try {
 			$GLOBALS['config']['poller_id'] = 1;
-			alarmmanager_replicate_configuration((new ReflectionClass(PDO::class))->newInstanceWithoutConstructor(), 3);
+			$collector                      = (new ReflectionClass(PDO::class))->newInstanceWithoutConstructor();
+			alarmmanager_replicate_configuration($collector, 3);
+			// A later sync for another change keeps the clear it already applied, so replayed deliveries survive.
+			$saved  = json_decode(current(array_filter($writes, static fn (array $write): bool => str_contains($write[0], 'settings_user')))[1][2], true);
+			$marker = [['value' => json_encode(['digest' => 'changed'] + $saved)]];
+			alarmmanager_replicate_configuration($collector, 3);
 		} finally {
 			$GLOBALS['config'] = $before;
 			alarmmanager_test_reset_state();
 		}
 		$clear = array_values(array_filter($writes, static fn (array $write): bool => str_contains($write[0], "last_error = 'queue_cleared'")));
 		expect($clear)->toHaveCount(1);
+		expect(count(array_filter($writes, static fn (array $write): bool => str_contains($write[0], 'settings_user'))))->toBe(2);
 		expect($clear[0][1])->toBe([3, '2026-12-28 00:49:41.059028']);
 	});
 });

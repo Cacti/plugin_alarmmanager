@@ -189,6 +189,12 @@ describe('ConfigurationReplication', function (): void {
 			$queue->execute([$event, 9, 1, 'after']);
 			alarmmanager_replicate_out($data);
 			expect($connections[2]->query("SELECT endpoint_id, CONCAT(status, ':', last_error) FROM plugin_alarmmanager_deliveries WHERE endpoint_id IN (8, 9)")->fetchAll(PDO::FETCH_KEY_PAIR))->toBe([8 => 'failed:queue_cleared', 9 => 'pending:']);
+			// A delivery replayed after the clear survives later syncs, here forced by a local edit on the collector.
+			$connections[2]->exec("UPDATE plugin_alarmmanager_deliveries SET status = 'pending', last_error = '' WHERE endpoint_id = 8");
+			$connections[2]->exec("REPLACE INTO settings (name, value) VALUES ('alarmmanager_notifications_paused', '1')");
+			alarmmanager_replicate_out($data);
+			expect($connections[2]->query("SELECT value FROM settings WHERE name = 'alarmmanager_notifications_paused'")->fetchColumn())->toBe('0');
+			expect($connections[2]->query("SELECT CONCAT(status, ':', last_error) FROM plugin_alarmmanager_deliveries WHERE endpoint_id = 8")->fetchColumn())->toBe('pending:');
 		} finally {
 			unset($GLOBALS['remote_db_cnn_id']);
 			$GLOBALS['config'] = $before;

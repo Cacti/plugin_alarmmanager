@@ -115,8 +115,13 @@ describe('CollectorReport', function (): void {
 			$outcome->execute([str_repeat('a', 32), 'processing', 20, json_encode(['event_row_id' => 20, 'status' => 'completed'])]);
 			$outcome->execute([str_repeat('a', 32), 'decision', 2, json_encode(['event_row_id' => 20, 'reason' => 'ignored_episode'])]);
 			$outcome->execute([str_repeat('a', 32), 'processing', 1, json_encode(['event_row_id' => 21, 'status' => 'pending'])]);
+			// The collector still holds its old pending delivery, so the Alarm Queue keeps counting it.
+			$outcome->execute([str_repeat('a', 32), 'delivery', 30, json_encode(['event_row_id' => 11, 'status' => 'pending'])]);
+			$outcome->execute([str_repeat('a', 32), 'delivery', 31, json_encode(['event_row_id' => 11, 'status' => 'sent'])]);
 			expect(alarmmanager_report_list('conditions', $scope, $current)['rows'])->toHaveCount(4);
 			alarmmanager_purge_remote_history('UTC_TIMESTAMP(6) - INTERVAL 5 DAY', 100);
+			expect($db->query("SELECT entity_id FROM plugin_alarmmanager_remote_history WHERE entity = 'delivery'")->fetchAll(PDO::FETCH_COLUMN))->toEqual([30]);
+			expect(alarmmanager_queue_collector_waiting())->toBe([['name' => 'Mirrored collector', 'waiting' => 1]]);
 			expect(alarmmanager_report_list('conditions', $scope, $current)['rows'])->toHaveCount(4, 'Rejected recoveries do not supersede retained raises.');
 			$db->exec("INSERT INTO plugin_alarmmanager_sync_peers (poller_id, instance_uuid, key_file) VALUES (7, '" . str_repeat('a', 32) . "', '')");
 			expect(alarmmanager_report_list('conditions', $scope, $current)['rows'])->toHaveCount(3);

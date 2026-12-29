@@ -180,15 +180,16 @@ function alarmmanager_purge_remote_history(string $cutoff, int $limit): void {
 		COALESCE(outcome.has_processing, 0) = 0 AND COALESCE(outcome.rejected, 0) = 0
 		AND COALESCE($transition IN ('raised', 'updated', 'reminder', 'recovered', 'clear'), 0)
 	))";
-	$stale = alarmmanager_db_rows("WITH condition_outcomes AS ($outcomes)
+	// A collector holds its pending deliveries until it sends them; main's Alarm Queue counts their mirrors.
+	$pending = "h.entity = 'delivery' AND " . $member('h', 'status') . " = 'pending'";
+	$stale   = alarmmanager_db_rows("WITH condition_outcomes AS ($outcomes)
 		SELECT h.poller_id, h.instance_uuid, h.entity, h.entity_id FROM plugin_alarmmanager_remote_history AS h
 		LEFT JOIN poller AS p ON p.id = h.poller_id AND p.disabled = ''
 		LEFT JOIN plugin_alarmmanager_sync_peers AS peer ON peer.poller_id = h.poller_id
 		LEFT JOIN condition_outcomes AS outcome ON outcome.poller_id = h.poller_id AND outcome.instance_uuid = h.instance_uuid
 			AND outcome.event_row_id = h.entity_id AND h.entity = 'event'
-		WHERE h.received_at < $cutoff AND NOT ($evidence) AND NOT (h.entity = 'event' AND (
-			(p.id IS NOT NULL AND (peer.poller_id IS NULL OR (peer.enabled = 1 AND peer.instance_uuid = h.instance_uuid))
-			AND ($waiting OR (NOT $newer AND $active) OR $closing)) OR $handoff))
+		WHERE h.received_at < $cutoff AND NOT ($evidence) AND NOT ((p.id IS NOT NULL AND (peer.poller_id IS NULL OR (peer.enabled = 1 AND peer.instance_uuid = h.instance_uuid))
+			AND ($pending OR (h.entity = 'event' AND ($waiting OR (NOT $newer AND $active) OR $closing)))) OR (h.entity = 'event' AND $handoff))
 		ORDER BY h.received_at LIMIT $limit");
 
 	if (!$stale) {
