@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-17 13:55-0500\n"
+"POT-Creation-Date: 2026-12-28 00:28+0000\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Ukrainian <https://translate.cacti.net/projects/cacti/core/uk/>\n"
@@ -124,7 +124,7 @@ msgstr "Перевірка сертифіката та імені вузла з�
 msgid "Other delivery options"
 msgstr "Інші параметри доставки"
 
-#: includes/admin_view.php:189 includes/admin_view.php:458
+#: includes/admin_view.php:189 includes/admin_view.php:464
 msgid "Cancel"
 msgstr "Скасувати"
 
@@ -272,7 +272,7 @@ msgstr "Часовий пояс"
 msgid "Times use the selected timezone and the alarm event time. An end time before the start runs overnight. Equal times cover the entire selected day."
 msgstr "Час використовує вибраний часовий пояс і час події тривоги. Час завершення, раніший за час початку, переходить через північ. Однаковий час охоплює весь вибраний день."
 
-#: includes/admin_view.php:332 includes/admin_view.php:521
+#: includes/admin_view.php:332 includes/admin_view.php:527
 msgid "Create a rule"
 msgstr "Створити правило"
 
@@ -405,362 +405,378 @@ msgstr "Створити правило"
 msgid "Rules with equal priority run in ID order. Stopping also applies when this rule suppresses notifications."
 msgstr "Правила з однаковим пріоритетом виконуються в порядку ID. Зупинка також застосовується, коли це правило приглушує сповіщення."
 
-#: includes/admin_view.php:417
+#: includes/admin_view.php:412
+#, fuzzy
+#| msgid "Create rule"
+msgid "Delete rule"
+msgstr "Створити правило"
+
+#: includes/admin_view.php:412
+#, fuzzy
+#| msgid "Create a rule"
+msgid "Delete this rule"
+msgstr "Створити правило"
+
+#: includes/admin_view.php:412
+msgid "Deleting stops this rule from routing new alarms. Alarms already queued are still delivered, and routing history is preserved."
+msgstr ""
+
+#: includes/admin_view.php:423
 msgid "Configuration Backup/Restore"
 msgstr "Резервне копіювання та відновлення конфігурації"
 
-#: includes/admin_view.php:427
+#: includes/admin_view.php:433
 msgid "Paused"
 msgstr "Призупинено"
 
-#: includes/admin_view.php:427
+#: includes/admin_view.php:433
 msgid "Running"
 msgstr "Працює"
 
-#: includes/admin_view.php:428
+#: includes/admin_view.php:434
 msgid "everything has been delivered"
 msgstr "усе доставлено"
 
-#: includes/admin_view.php:428
+#: includes/admin_view.php:434
 #, php-format
 msgid "oldest queued %s UTC"
 msgstr "найстаріше в черзі %s UTC"
 
-#: includes/admin_view.php:428
+#: includes/admin_view.php:434
 msgid "waiting messages"
 msgstr "повідомлення в очікуванні"
 
-#: includes/admin_view.php:431
+#: includes/admin_view.php:437
 msgid "Hide messages"
 msgstr "Сховати повідомлення"
 
-#: includes/admin_view.php:431
+#: includes/admin_view.php:437
 msgid "View messages"
 msgstr "Показати повідомлення"
 
-#: includes/admin_view.php:441
+#: includes/admin_view.php:447
 msgid "Endpoint"
 msgstr "Кінцева точка"
 
-#: includes/admin_view.php:441
+#: includes/admin_view.php:447
 msgid "ID"
 msgstr "ID"
 
-#: includes/admin_view.php:441
+#: includes/admin_view.php:447
 msgid "Message"
 msgstr "Повідомлення"
 
-#: includes/admin_view.php:441
+#: includes/admin_view.php:447
 msgid "Next try"
 msgstr "Наступна спроба"
 
-#: includes/admin_view.php:441 includes/reports.php:523
+#: includes/admin_view.php:447 includes/reports.php:523
 msgid "Queued"
 msgstr "У черзі"
 
-#: includes/admin_view.php:441
+#: includes/admin_view.php:447
 msgid "Tries"
 msgstr "Спроби"
 
-#: includes/admin_view.php:451
+#: includes/admin_view.php:457
 msgid "Times in UTC · first 100 shown"
 msgstr "Час у UTC · показано перші 100"
 
-#: includes/admin_view.php:455
+#: includes/admin_view.php:461
 msgid "Pause delivery"
 msgstr "Призупинити доставку"
 
-#: includes/admin_view.php:455
+#: includes/admin_view.php:461
 msgid "Resume delivery"
 msgstr "Відновити доставку"
 
-#: includes/admin_view.php:458
+#: includes/admin_view.php:464
 msgid "Clear queue"
 msgstr "Очистити чергу"
 
-#: includes/admin_view.php:459
+#: includes/admin_view.php:465
 #, php-format
 msgid "Discard all %d waiting notifications on this poller?"
 msgstr "Скасувати всі %d сповіщень у черзі на цьому опитувачі?"
 
-#: includes/admin_view.php:460
+#: includes/admin_view.php:466
 msgid "Includes retries. They stay in delivery history as failed, reason queue_cleared."
 msgstr "Включно з повторними спробами. Вони залишаються в історії доставки як невдалі з причиною queue_cleared."
 
-#: includes/admin_view.php:461
+#: includes/admin_view.php:467
 msgid "Messages already sending and alarm state are kept."
 msgstr "Повідомлення, що вже надсилаються, та стан тривог зберігаються."
 
-#: includes/admin_view.php:462
+#: includes/admin_view.php:468
 msgid "Tip: pause delivery first during maintenance."
 msgstr "Порада: спочатку призупиніть доставку на час обслуговування."
 
-#: includes/admin_view.php:463
+#: includes/admin_view.php:469
 msgid "Clear queue…"
 msgstr "Очистити чергу…"
 
-#: includes/admin_view.php:464
+#: includes/admin_view.php:470
 msgid "Controls apply to this poller. While paused, alarms are still received and queued; Resume sends them."
 msgstr "Елементи керування застосовуються до цього опитувача. Під час паузи тривоги й далі надходять і ставляться в чергу; кнопка «Відновити» надішле їх."
 
-#: includes/admin_view.php:467
+#: includes/admin_view.php:473
 msgid "View delivery results"
 msgstr "Перегляд результатів доставки"
 
-#: includes/admin_view.php:470
+#: includes/admin_view.php:476
 msgid "Create an integration, configure its destination and credentials, test a sample alarm here, then select it directly in a rule."
 msgstr "Створіть інтеграцію, налаштуйте її призначення та облікові дані, перевірте тестовою тривогою тут, а потім виберіть її безпосередньо в правилі."
 
-#: includes/admin_view.php:476
+#: includes/admin_view.php:482
 msgid "Configured integrations"
 msgstr "Налаштовані інтеграції"
 
-#: includes/admin_view.php:479
+#: includes/admin_view.php:485
 msgid "No integrations yet. Choose a template above to create one."
 msgstr "Інтеграцій ще немає. Виберіть шаблон вище, щоб створити першу."
 
-#: includes/admin_view.php:490
+#: includes/admin_view.php:496
 msgid "Alarm Rules"
 msgstr "Правила тривог"
 
-#: includes/admin_view.php:490
+#: includes/admin_view.php:496
 msgid "Choose which alarms should notify, where to send them and when to pause notifications. Rules run from lowest to highest priority."
 msgstr "Виберіть, які тривоги мають надсилати сповіщення, куди їх спрямовувати та коли призупиняти сповіщення. Правила виконуються від найнижчого пріоритету до найвищого."
 
-#: includes/admin_view.php:493
+#: includes/admin_view.php:499
 msgid "Create an integration before saving your first rule."
 msgstr "Створіть інтеграцію перед збереженням першого правила."
 
-#: includes/admin_view.php:493
+#: includes/admin_view.php:499
 msgid "Create integration"
 msgstr "Створити інтеграцію"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Clear"
 msgstr "Очистити"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Critical"
 msgstr "Критичний"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Information"
 msgstr "Інформація"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Major"
 msgstr "Висока"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Minor"
 msgstr "Незначна"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Occurrence"
 msgstr "Випадок"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Raised"
 msgstr "Спрацювала"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Recovered"
 msgstr "Відновлено"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Reminder"
 msgstr "Нагадування"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Updated"
 msgstr "Оновлено"
 
-#: includes/admin_view.php:495
+#: includes/admin_view.php:501
 msgid "Warning"
 msgstr "Застереження"
 
-#: includes/admin_view.php:520
+#: includes/admin_view.php:526
 msgid "Alarm notifications require an enabled matching Alarm Rule. Without one, alarms remain in history but no notifications are sent."
 msgstr "Для надсилання сповіщень про тривоги потрібне ввімкнене відповідне правило тривог. Без нього тривоги зберігаються в історії, але сповіщення не надсилаються."
 
-#: includes/admin_view.php:524
+#: includes/admin_view.php:530
 msgid "No rules yet. Create a rule below to start routing alarms to your notification destinations."
 msgstr "Правил ще немає. Створіть правило нижче, щоб почати маршрутизацію тривог до ваших призначень сповіщень."
 
-#: includes/admin_view.php:533
+#: includes/admin_view.php:539
 msgid "Credential values are never loaded into this page. Saving replaces the endpoint record; blank values do not preserve an old password. Use the CLI for protected backup/restore and poller provisioning."
 msgstr "Значення облікових даних ніколи не завантажуються на цю сторінку. Збереження замінює запис кінцевої точки; порожні значення не зберігають старий пароль. Використовуйте CLI для захищеного резервного копіювання/відновлення та підготовки опитувачів."
 
-#: includes/admin_view.php:536
+#: includes/admin_view.php:542
 msgid "Create endpoint"
 msgstr "Створити кінцеву точку"
 
-#: includes/admin_view.php:536
+#: includes/admin_view.php:542
 msgid "No REST API or webhook endpoints have been saved. Create an endpoint to enter its bearer token, Basic authentication username and password, or API-key headers."
 msgstr "Немає збережених кінцевих точок REST API або webhook. Створіть кінцеву точку, щоб указати Bearer-токен, ім'я користувача та пароль для Basic-автентифікації або заголовки ключа API."
 
-#: includes/admin_view.php:540
+#: includes/admin_view.php:546
 msgid "Configured"
 msgstr "Налаштовано"
 
-#: includes/admin_view.php:543
+#: includes/admin_view.php:549
 msgid "Replace credential"
 msgstr "Замінити облікові дані"
 
-#: includes/admin_view.php:549
+#: includes/admin_view.php:555
 msgid "Rotate local key"
 msgstr "Ротувати локальний ключ"
 
-#: includes/admin_view.php:553
+#: includes/admin_view.php:559
 msgid "Event log"
 msgstr "Журнал подій"
 
-#: includes/admin_view.php:553
+#: includes/admin_view.php:559
 msgid "Writes every event as it is processed, independent of which rules match or whether any destination is notified — a complete audit trail for external analysis, for example with Splunk."
 msgstr "Записує кожну подію під час її обробки, незалежно від того, які правила спрацювали й чи було сповіщено будь-яке призначення: повний журнал аудиту для зовнішнього аналізу, наприклад у Splunk."
 
-#: includes/admin_view.php:555
+#: includes/admin_view.php:561
 msgid "Cacti log"
 msgstr "Журнал Cacti"
 
-#: includes/admin_view.php:555
+#: includes/admin_view.php:561
 msgid "External file"
 msgstr "Зовнішній файл"
 
-#: includes/admin_view.php:555
+#: includes/admin_view.php:561
 msgid "Write to"
 msgstr "Записати до"
 
-#: includes/admin_view.php:559
+#: includes/admin_view.php:565
 msgid "One JSON object per line (occurred_at, transition, severity, device, alarm key…). The path must already exist, outside the plugin directory and Cacti's web root. Past the size limit, the file rotates to one .1 backup."
 msgstr "Один JSON-об'єкт на рядок (occurred_at, transition, severity, device, ключ тривоги…). Шлях уже має існувати поза каталогом плагіна та кореневим вебкаталогом Cacti. Після перевищення ліміту розміру файл ротується в одну резервну копію .1."
 
-#: includes/admin_view.php:559
+#: includes/admin_view.php:565
 msgid "Save event log settings"
 msgstr "Зберегти налаштування журналу подій"
 
-#: includes/admin_view.php:561
+#: includes/admin_view.php:567
 msgid "Backup and restore"
 msgstr "Резервне копіювання та відновлення"
 
-#: includes/admin_view.php:561
+#: includes/admin_view.php:567
 msgid "Export"
 msgstr "Експорт"
 
-#: includes/admin_view.php:562
+#: includes/admin_view.php:568
 msgid "Endpoints, message templates, and rules as JSON. Credentials and settings are not included. Endpoint URLs can contain secrets, so keep the file private."
 msgstr "Кінцеві точки, шаблони повідомлень і правила у форматі JSON. Облікові дані та налаштування не включаються. URL кінцевих точок можуть містити секрети, тому зберігайте файл у захищеному місці."
 
-#: includes/admin_view.php:563
+#: includes/admin_view.php:569
 msgid "Export configuration"
 msgstr "Експорт конфігурації"
 
-#: includes/admin_view.php:563
+#: includes/admin_view.php:569
 msgid "Import"
 msgstr "Імпорт"
 
-#: includes/admin_view.php:567
+#: includes/admin_view.php:573
 msgid "Replaces the routing configuration using the IDs in the file. Endpoints and rules missing from the file are disabled, not deleted. Saved credentials are kept."
 msgstr "Замінює конфігурацію маршрутизації з використанням ідентифікаторів із файлу. Кінцеві точки та правила, відсутні у файлі, вимикаються, а не видаляються. Збережені облікові дані залишаються."
 
-#: includes/admin_view.php:568
+#: includes/admin_view.php:574
 msgid "Import configuration"
 msgstr "Імпорт конфігурації"
 
-#: includes/admin_view.php:572
+#: includes/admin_view.php:578
 msgid "Local queue health"
 msgstr "Стан локальної черги"
 
-#: includes/admin_view.php:573
+#: includes/admin_view.php:579
 msgid "Jobs"
 msgstr "Завдання"
 
-#: includes/admin_view.php:573
+#: includes/admin_view.php:579
 msgid "Oldest job age (seconds)"
 msgstr "Вік найстарішого завдання (секунди)"
 
-#: includes/admin_view.php:573
+#: includes/admin_view.php:579
 msgid "Queue"
 msgstr "Черга"
 
-#: includes/admin_view.php:573
+#: includes/admin_view.php:579
 msgid "Retries"
 msgstr "Повторні спроби"
 
-#: includes/admin_view.php:573 includes/admin_view.php:592
+#: includes/admin_view.php:579 includes/admin_view.php:598
 #: includes/web_view.php:192
 msgid "Status"
 msgstr "Статус"
 
-#: includes/admin_view.php:588
+#: includes/admin_view.php:594
 msgid "No queue activity recorded."
 msgstr "Активність черги не зареєстровано."
 
-#: includes/admin_view.php:591
+#: includes/admin_view.php:597
 msgid "Local worker health"
 msgstr "Стан локальних робочих процесів"
 
-#: includes/admin_view.php:592
+#: includes/admin_view.php:598
 msgid "Current job"
 msgstr "Поточне завдання"
 
-#: includes/admin_view.php:592
+#: includes/admin_view.php:598
 msgid "Heartbeat age (seconds)"
 msgstr "Вік пульсу (секунди)"
 
-#: includes/admin_view.php:592
+#: includes/admin_view.php:598
 msgid "PID"
 msgstr "PID"
 
-#: includes/admin_view.php:592
+#: includes/admin_view.php:598
 msgid "Poller"
 msgstr "Опитувач"
 
-#: includes/admin_view.php:592
+#: includes/admin_view.php:598
 msgid "Role"
 msgstr "Роль"
 
-#: includes/admin_view.php:592
+#: includes/admin_view.php:598
 msgid "Worker"
 msgstr "Робочий процес"
 
-#: includes/admin_view.php:607
+#: includes/admin_view.php:613
 msgid "No local worker heartbeats recorded."
 msgstr "Сигнали пульсу локальних робочих процесів не зареєстровано."
 
-#: includes/admin_view.php:610
+#: includes/admin_view.php:616
 msgid "Completed delivery jobs in the last 300 seconds"
 msgstr "Завершені завдання доставки за останні 300 секунд"
 
-#: includes/admin_view.php:610
+#: includes/admin_view.php:616
 msgid "Completed processing jobs in the last 300 seconds"
 msgstr "Завершені завдання обробки за останні 300 секунд"
 
-#: includes/admin_view.php:610
+#: includes/admin_view.php:616
 msgid "Processing streams blocked behind a failed predecessor"
 msgstr "Потоки обробки, заблоковані через збій попередника"
 
-#: includes/admin_view.php:613
+#: includes/admin_view.php:619
 msgid "Pending jobs for destination types without a qualified transport"
 msgstr "Очікувальні завдання для типів призначень без відповідного транспорту"
 
-#: includes/admin_view.php:620
+#: includes/admin_view.php:626
 msgid "Failed deliveries and replay"
 msgstr "Невдалі доставки та повторне надсилання"
 
-#: includes/admin_view.php:620
+#: includes/admin_view.php:626
 msgid "Failed processing jobs and replay"
 msgstr "Невдалі завдання обробки та повторний запуск"
 
-#: includes/admin_view.php:625
+#: includes/admin_view.php:631
 msgid "Authentication"
 msgstr "Аутентифікація"
 
-#: includes/admin_view.php:625
+#: includes/admin_view.php:631
 msgid "Authentication type"
 msgstr "Тип автентифікації"
 
-#: includes/admin_view.php:651
+#: includes/admin_view.php:657
 msgid "Saved credentials are encrypted and never displayed. New values replace the saved credential record."
 msgstr "Збережені облікові дані шифруються й ніколи не відображаються. Нові значення замінюють збережений запис облікових даних."
 

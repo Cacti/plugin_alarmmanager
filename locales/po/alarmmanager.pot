@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 1.0.3\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-28 02:23+0000\n"
+"POT-Creation-Date: 2026-12-29 14:05+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Alarm Manager Developers <https://github.com/bmfmancini/plugin_alarmmanager>\n"
 "Language-Team: Alarm Manager Developers <https://github.com/bmfmancini/plugin_alarmmanager>\n"
@@ -641,6 +641,10 @@ msgstr ""
 msgid "Replace credential"
 msgstr ""
 
+#: includes/admin_view.php:562
+msgid "Remove credential"
+msgstr ""
+
 #: includes/admin_view.php:567
 msgid "Rotate local key"
 msgstr ""
@@ -1238,40 +1242,52 @@ msgstr ""
 msgid "Display"
 msgstr ""
 
-#: includes/web_view.php:366
-msgid "Latest 100 records for this event."
+#: includes/web_view.php:354
+msgid "Acknowledge"
+msgstr ""
+
+#: includes/web_view.php:354
+msgid "Clear acknowledgment"
+msgstr ""
+
+#: includes/web_view.php:357
+msgid "Replay failed job"
 msgstr ""
 
 #: includes/web_view.php:371
+msgid "Latest 100 records for this event."
+msgstr ""
+
+#: includes/web_view.php:376
 msgid "Showing at most 50 records per page."
 msgstr ""
 
-#: includes/web_view.php:372
+#: includes/web_view.php:377
 msgid "Pages"
 msgstr ""
 
-#: includes/web_view.php:375
+#: includes/web_view.php:380
 msgid "Previous"
 msgstr ""
 
-#: includes/web_view.php:378
+#: includes/web_view.php:383
 #, php-format
 msgid "Page %d"
 msgstr ""
 
-#: includes/web_view.php:381
+#: includes/web_view.php:386
 msgid "Next"
 msgstr ""
 
-#: includes/web_view.php:388
+#: includes/web_view.php:393
 msgid "Selected event details"
 msgstr ""
 
-#: includes/web_view.php:395
+#: includes/web_view.php:400
 msgid "Show metadata"
 msgstr ""
 
-#: includes/web_view.php:417
+#: includes/web_view.php:422
 msgid "Confirm replay may repeat an external effect"
 msgstr ""
 
