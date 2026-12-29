@@ -89,4 +89,56 @@ describe('Device departed check', function (): void {
 		expect(count(array_keys($writes, 'DELETE FROM plugin_alarmmanager_device_status WHERE device_id = ?', true)))->toBe(4);
 		expect(implode("\n", $GLOBALS['alarmmanager_test_log'] ?? []))->toContain('could not close the outage of device 53');
 	});
+
+	it('checks at most a hundred moved devices per cycle and wraps after the last one', function (): void {
+		alarmmanager_test_load('includes/device.php');
+		$GLOBALS['remote_db_cnn_id'] = new class () extends PDO {
+			public function __construct() {
+			}
+		};
+		$checked                                    = [];
+		$cursor                                     = [];
+		$GLOBALS['alarmmanager_test_query_handler'] = static function (string $sql, array $params) use (&$checked, &$cursor): array {
+			if (str_contains($sql, 'FROM settings_user')) {
+				return isset($cursor[$params[0]]) ? [['value' => $cursor[$params[0]]]] : [];
+			}
+
+			if (str_contains($sql, 'SELECT g.device_id')) {
+				return array_map(static fn (int $id): array => ['device_id' => $id], array_filter(range(11, 111), static fn (int $id): bool => $id > $params[3]));
+			}
+
+			if (str_contains($sql, 'alarmmanager_observed_epoch')) {
+				$checked[] = $params[0];
+
+				return [['deleted' => '', 'poller_id' => 1, 'status' => 1]];
+			}
+
+			return [];
+		};
+		$GLOBALS['alarmmanager_test_execute_handler'] = static function (string $sql, array $params) use (&$cursor): bool {
+			if (str_contains($sql, 'REPLACE INTO settings_user')) {
+				$cursor[$params[0]] = $params[1];
+			} elseif (str_contains($sql, 'DELETE FROM settings_user')) {
+				unset($cursor[$params[0]]);
+			}
+
+			return true;
+		};
+
+		try {
+			expect(alarmmanager_device_departed_check(2))->toBe(0);
+			expect($checked)->toBe(range(11, 110));
+			expect($cursor)->toBe(['alarmmanager_departed_after_2' => 110]);
+			$checked = [];
+			expect(alarmmanager_device_departed_check(2))->toBe(0);
+			expect($checked)->toBe([111]);
+			expect($cursor)->toBe([]);
+			$checked = [];
+			expect(alarmmanager_device_departed_check(2))->toBe(0);
+			expect($checked)->toBe(range(11, 110));
+		} finally {
+			unset($GLOBALS['remote_db_cnn_id']);
+			alarmmanager_test_reset_state();
+		}
+	});
 });
