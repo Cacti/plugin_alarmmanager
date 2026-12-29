@@ -34,6 +34,12 @@ describe('Report table', function (): void {
 			}
 		}
 
+		if (!function_exists('csrf_get_tokens')) {
+			function csrf_get_tokens() {
+				return 'unit-test';
+			}
+		}
+
 		if (!function_exists('form_selectable_cell')) {
 			function form_selectable_cell($value, ...$args) {
 				print '<td>' . $value . '</td>';
@@ -59,6 +65,13 @@ describe('Report table', function (): void {
 			ob_clean();
 			alarmmanager_report_table('deliveries', ['rows' => [['id' => 7, 'payload' => '{"text":"<b>down</b>"}']]], ['admin' => false], [], true);
 			$payload = ob_get_contents();
+			ob_clean();
+			$stream = str_repeat('a', 64);
+			alarmmanager_report_table('conditions', ['rows' => [['stream_key' => $stream, 'acknowledged' => 0, 'id' => 42], ['stream_key' => str_repeat('b', 64), 'acknowledged' => 0, 'id' => null]], 'page' => 1, 'more' => false], ['admin' => true], []);
+			$conditions = ob_get_contents();
+			ob_clean();
+			alarmmanager_report_table('processing', ['rows' => [['id' => 5, 'status' => 'failed']], 'page' => 1, 'more' => false], ['admin' => true], []);
+			$processing = ob_get_contents();
 		} finally {
 			ob_end_clean();
 			restore_error_handler();
@@ -70,5 +83,10 @@ describe('Report table', function (): void {
 		expect($payload)->toContain('class="linkOverDark alarmmanagerPayloadLink"');
 		expect($payload)->toContain('data-payload="{&quot;text&quot;:&quot;&lt;b&gt;down&lt;/b&gt;&quot;}"');
 		expect($payload)->not->toContain('<b>down</b>');
+		// Main's own condition gets Acknowledge; the mirrored collector row has nothing to acknowledge on main.
+		expect(substr_count($conditions, 'value="acknowledge"'))->toBe(1);
+		expect($conditions)->toContain('name="stream_key" value="' . $stream . '"');
+		expect($conditions)->not->toContain('name="stream_key" value="' . str_repeat('b', 64) . '"');
+		expect($processing)->toContain('value="replay"');
 	});
 });
