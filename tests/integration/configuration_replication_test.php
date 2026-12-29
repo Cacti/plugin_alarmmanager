@@ -33,6 +33,7 @@ describe('ConfigurationReplication', function (): void {
 		require_once dirname(__DIR__, 2) . '/includes/replication.php';
 		require_once dirname(__DIR__, 2) . '/includes/polling.php';
 		require_once dirname(__DIR__, 2) . '/includes/ingestion.php';
+		require_once dirname(__DIR__, 2) . '/includes/queue.php';
 		require_once dirname(__DIR__, 2) . '/tests/fixtures/device_metadata_schema.php';
 		$server      = alarmmanager_test_connect();
 		$connections = $names = [];
@@ -178,6 +179,22 @@ describe('ConfigurationReplication', function (): void {
 			expect((int) $connections[2]->query('SELECT COUNT(*) FROM plugin_alarmmanager_credentials')->fetchColumn())->toBe(0);
 			expect((int) $connections[2]->query('SELECT COUNT(*) FROM plugin_alarmmanager_endpoints WHERE enabled=1')->fetchColumn())->toBe(0);
 			expect((int) $connections[2]->query('SELECT COUNT(*) FROM plugin_alarmmanager_jobs')->fetchColumn())->toBe(1);
+
+			// Clear queue on main reaches the collector at its next sync and spares what it queued after the clear.
+			$event = (int) $connections[2]->query('SELECT id FROM plugin_alarmmanager_events')->fetchColumn();
+			$queue = $connections[2]->prepare("INSERT INTO plugin_alarmmanager_deliveries (event_row_id, endpoint_id, stream_key, sequence, priority, available_at, created_at, updated_at, idempotency_key)
+				VALUES (?, ?, REPEAT('a', 64), 1, 0, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6) + INTERVAL ? MINUTE, UTC_TIMESTAMP(6), SHA2(?, 256))");
+			$queue->execute([$event, 8, -1, 'before']);
+			alarmmanager_queue_clear();
+			$queue->execute([$event, 9, 1, 'after']);
+			alarmmanager_replicate_out($data);
+			expect($connections[2]->query("SELECT endpoint_id, CONCAT(status, ':', last_error) FROM plugin_alarmmanager_deliveries WHERE endpoint_id IN (8, 9)")->fetchAll(PDO::FETCH_KEY_PAIR))->toBe([8 => 'failed:queue_cleared', 9 => 'pending:']);
+			// A delivery replayed after the clear survives later syncs, here forced by a local edit on the collector.
+			$connections[2]->exec("UPDATE plugin_alarmmanager_deliveries SET status = 'pending', last_error = '' WHERE endpoint_id = 8");
+			$connections[2]->exec("REPLACE INTO settings (name, value) VALUES ('alarmmanager_notifications_paused', '1')");
+			alarmmanager_replicate_out($data);
+			expect($connections[2]->query("SELECT value FROM settings WHERE name = 'alarmmanager_notifications_paused'")->fetchColumn())->toBe('0');
+			expect($connections[2]->query("SELECT CONCAT(status, ':', last_error) FROM plugin_alarmmanager_deliveries WHERE endpoint_id = 8")->fetchColumn())->toBe('pending:');
 		} finally {
 			unset($GLOBALS['remote_db_cnn_id']);
 			$GLOBALS['config'] = $before;

@@ -155,7 +155,11 @@ describe('Operational logging', function (): void {
 			function html_header(...$args) {
 			}
 		}
-		$GLOBALS['alarmmanager_test_query_handler'] = static fn ($sql) => str_contains($sql, 'COUNT(*) AS waiting') ? [['waiting' => 3, 'oldest' => '2026-10-27 03:00:00']] : [];
+		$GLOBALS['alarmmanager_test_query_handler'] = static fn ($sql) => match (true) {
+			str_contains($sql, 'remote_history')       => [['name' => 'remote', 'waiting' => 25]],
+			str_contains($sql, 'COUNT(*) AS waiting')  => [['waiting' => 3, 'oldest' => '2026-10-27 03:00:00']],
+			default                                    => []
+		};
 		ob_start();
 
 		try {
@@ -166,5 +170,8 @@ describe('Operational logging', function (): void {
 		}
 		expect($html)->toContain('<div class="alarmmanagerQueueCounter"><strong>3</strong>');
 		expect($html)->toContain('waiting messages');
+		// Main also shows what collectors report waiting, and its Clear covers them.
+		expect($html)->toContain('Also waiting on collectors: remote 25');
+		expect($html)->toContain('waiting notifications on main and its collectors?');
 	});
 });

@@ -45,7 +45,7 @@ const assert=require('node:assert/strict');
    assert.equal(await page.locator('#alarmmanager_queue_messages').isVisible(),!open);
    await clear.click();
    await dialog.waitFor();
-   assert(await dialog.getByText('Discard all '+waiting+' waiting notifications on this poller?').isVisible(),'Dialog states how many messages are discarded');
+   assert(await dialog.getByText(new RegExp('Discard all \\d+ waiting notifications on main and its collectors\\?')).isVisible(),'Dialog states how many messages are discarded');
    await dialog.getByRole('button',{name:'Cancel',exact:true}).click();
    await dialog.waitFor({state:'detached'});
    assert.equal(Number(await counter.textContent()),waiting,'Cancel leaves the queue untouched');

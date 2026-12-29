@@ -24,6 +24,7 @@
 require_once(__DIR__ . '/web_auth.php');
 require_once(__DIR__ . '/routing.php');
 require_once(__DIR__ . '/lifecycle.php');
+require_once(__DIR__ . '/queue.php');
 require_once(__DIR__ . '/credentials.php');
 require_once(__DIR__ . '/delivery.php');
 require_once(__DIR__ . '/supervisor.php');
@@ -312,10 +313,7 @@ function alarmmanager_admin_action(#[\SensitiveParameter] array $input): string 
 		if (($input['confirmed'] ?? '') !== 'yes') {
 			throw new InvalidArgumentException('confirmation_required');
 		}
-		alarmmanager_db_write("UPDATE plugin_alarmmanager_deliveries AS d
-			INNER JOIN plugin_alarmmanager_events AS e ON e.id = d.event_row_id
-			SET d.status = 'failed', d.last_error = 'queue_cleared', d.updated_at = UTC_TIMESTAMP(6)
-			WHERE d.status = 'pending' AND e.processing_poller_id = ?", [alarmmanager_local_poller()]);
+		alarmmanager_queue_clear();
 		alarmmanager_log('Waiting notifications cleared by user ' . alarmmanager_web_username());
 
 		return 'Waiting notifications cleared. History preserved.';

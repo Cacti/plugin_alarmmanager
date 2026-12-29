@@ -73,6 +73,7 @@ describe('SNMP trap and Syslog transports', function (): void {
 		$GLOBALS['alarmmanager_test_boxes']         = [];
 		$GLOBALS['alarmmanager_test_query_handler'] = static fn ($sql) => match (true) {
 			str_contains($sql, 'alarmmanager_notifications_paused') => $paused ? [['value' => '1']] : [],
+			str_contains($sql, 'remote_history')                    => [],
 			str_contains($sql, 'COUNT(*)')                          => [['waiting' => $waiting, 'oldest' => $waiting ? '2026-10-27 02:14:07.000000' : null]],
 			str_contains($sql, 'LIMIT 100')                         => [['id' => 412, 'endpoint' => 'Ops SMS', 'summary' => 'core01 down', 'created_at' => '2026-10-27 02:14:07', 'attempts' => 1, 'available_at' => '2026-10-27 02:15:07']],
 			default                                                 => [],
