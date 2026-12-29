@@ -372,6 +372,7 @@ function alarmmanager_device_departed_check(int $poller): int {
 	foreach (alarmmanager_db_rows("SELECT g.device_id FROM plugin_alarmmanager_device_owners AS g
 		LEFT JOIN host AS h ON h.id = g.device_id AND h.deleted = '' AND (h.poller_id = ? OR ? = 1)
 		WHERE g.poller_id = ? AND g.owner = 'core' AND g.last_transition IN ('raised', 'updated') AND h.id IS NULL
+			AND g.valid_from <= UTC_TIMESTAMP(6) AND g.valid_until > UTC_TIMESTAMP(6)
 		ORDER BY g.device_id LIMIT 100", [$poller, $poller, $poller]) as $device) {
 		try {
 			$host    = alarmmanager_db_row('SELECT *, UNIX_TIMESTAMP() AS alarmmanager_observed_epoch FROM host WHERE id = ?', [$device['device_id']], $main);
@@ -389,10 +390,10 @@ function alarmmanager_device_departed_check(int $poller): int {
 				}
 
 				if ($deleted) {
-					// Cacti may have purged the row: name the device as its last event did.
+					// Cacti may have purged the row: name the device as its last event, or the handoff seed, did.
 					$last = alarmmanager_db_row('SELECT e.payload FROM plugin_alarmmanager_device_receipts AS r INNER JOIN plugin_alarmmanager_events AS e ON e.id = r.event_row_id
 						WHERE r.device_id = ? AND r.epoch = ? ORDER BY r.sequence DESC LIMIT 1', [$device['device_id'], $grant['epoch']]);
-					$seen                    = (json_decode((string) ($last['payload'] ?? ''), true) ?: [])['device'] ?? [];
+					$seen                    = (json_decode((string) ($last['payload'] ?? $grant['seed_event'] ?? ''), true) ?: [])['device'] ?? [];
 					$host                    = $host ?: ['id' => (int) $device['device_id'], 'hostname' => (string) ($seen['hostname'] ?? ''), 'description' => (string) ($seen['description'] ?? ''), 'alarmmanager_observed_epoch' => time()];
 					$host['status_rec_date'] = (int) $host['alarmmanager_observed_epoch'];
 				} else {

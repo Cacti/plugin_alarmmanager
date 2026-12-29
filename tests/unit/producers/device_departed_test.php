@@ -31,11 +31,11 @@ describe('Device departed check', function (): void {
 			public function __construct() {
 			}
 		};
-		$grant = static fn (int $id, string $last = 'raised'): array => ['device_id' => $id, 'deployment_uuid' => str_repeat('a', 32), 'poller_id' => $GLOBALS['config']['poller_id'], 'epoch' => 1, 'owner' => 'core', 'channels' => '["email","script"]', 'last_sequence' => 1, 'last_episode' => str_repeat('e', 64), 'last_transition' => $last, 'seed_event' => null];
+		$grant = static fn (int $id, string $last = 'raised'): array => ['device_id' => $id, 'deployment_uuid' => str_repeat('a', 32), 'poller_id' => $GLOBALS['config']['poller_id'], 'epoch' => 1, 'owner' => 'core', 'channels' => '["email","script"]', 'last_sequence' => 1, 'last_episode' => str_repeat('e', 64), 'last_transition' => $last, 'seed_event' => $id === 55 ? json_encode(['device' => ['hostname' => 'seed.test', 'description' => 'Seeded']]) : null];
 		$host  = static fn (int $id, int $poller, int $status, string $deleted = ''): array => ['id' => $id, 'poller_id' => $poller, 'status' => $status, 'deleted' => $deleted, 'hostname' => 'host.test', 'description' => 'Host ' . $id, 'status_fail_date' => 1000, 'status_rec_date' => 0, 'alarmmanager_observed_epoch' => 2000];
 		// Seen from collector 2: 50 is up on main, 51 still down there, 52 was closed meanwhile, 53 cannot be stored,
-		// and Cacti already purged 54. Main itself has 60 marked deleted.
-		$on_main                                      = [50 => $host(50, 1, 3), 51 => $host(51, 1, 1), 52 => $host(52, 1, 3), 53 => $host(53, 1, 3), 54 => null, 60 => $host(60, 1, 1, 'on')];
+		// and Cacti already purged 54 and 55; 55 came by handoff, so only its seed names it. Main itself has 60 marked deleted.
+		$on_main                                      = [50 => $host(50, 1, 3), 51 => $host(51, 1, 1), 52 => $host(52, 1, 3), 53 => $host(53, 1, 3), 54 => null, 55 => null, 60 => $host(60, 1, 1, 'on')];
 		$devices                                      = [];
 		$writes                                       = [];
 		$payloads                                     = [];
@@ -54,7 +54,7 @@ describe('Device departed check', function (): void {
 				str_contains($sql, 'SELECT g.device_id')                       => array_map(static fn (int $id): array => ['device_id' => $id], $devices),
 				str_contains($sql, 'alarmmanager_observed_epoch')              => $on_main[$params[0]] ? [$on_main[$params[0]]] : [],
 				str_contains($sql, 'FROM plugin_alarmmanager_device_owners')   => $params[0] === 53 ? throw new RuntimeException('fixture_failure') : [$grant($params[0], $params[0] === 52 ? 'recovered' : 'raised')],
-				str_contains($sql, 'FROM plugin_alarmmanager_device_receipts') => [['payload' => json_encode(['device' => ['hostname' => 'gone.test', 'description' => 'Gone']])]],
+				str_contains($sql, 'FROM plugin_alarmmanager_device_receipts') => $params[0] === 55 ? [] : [['payload' => json_encode(['device' => ['hostname' => 'gone.test', 'description' => 'Gone']])]],
 				str_contains($sql, 'SELECT id, payload_hash, ingestion_token') => [['id' => 9, 'payload_hash' => hash('sha256', end($payloads)), 'ingestion_token' => '']],
 				default                                                        => []
 			};
@@ -63,12 +63,12 @@ describe('Device departed check', function (): void {
 
 		try {
 			$GLOBALS['config']['poller_id'] = 2;
-			$devices                        = [50, 51, 52, 53, 54];
+			$devices                        = [50, 51, 52, 53, 54, 55];
 			unset($GLOBALS['remote_db_cnn_id']);
 			// Offline, a collector cannot tell a moved device from a deleted one.
 			expect(alarmmanager_device_departed_check(2))->toBe(0);
 			$GLOBALS['remote_db_cnn_id'] = $main;
-			expect(alarmmanager_device_departed_check(2))->toBe(2);
+			expect(alarmmanager_device_departed_check(2))->toBe(3);
 			unset($GLOBALS['remote_db_cnn_id']);
 			$GLOBALS['config']['poller_id'] = 1;
 			$devices                        = [60];
@@ -82,10 +82,11 @@ describe('Device departed check', function (): void {
 		expect(array_map(static fn (array $event): array => [$event['device']['id'], $event['transition'], $event['summary'], $event['device']['description'], $event['context']['suppression_reason'] ?? null], $events))->toBe([
 			[50, 'recovered', 'Device Online', 'Host 50', null],
 			[54, 'recovered', 'Device deleted', 'Gone', 'device_deleted'],
+			[55, 'recovered', 'Device deleted', 'Seeded', 'device_deleted'],
 			[60, 'recovered', 'Device deleted', 'Host 60', 'device_deleted']
 		]);
-		expect([$events[0]['occurred_at'], $events[0]['episode_id'], $events[2]['context']['source_suppressed']])->toBe(['1970-01-01T00:33:20.000000Z', str_repeat('e', 64), true]);
-		expect(count(array_keys($writes, 'DELETE FROM plugin_alarmmanager_device_status WHERE device_id = ?', true)))->toBe(3);
+		expect([$events[0]['occurred_at'], $events[0]['episode_id'], $events[3]['context']['source_suppressed']])->toBe(['1970-01-01T00:33:20.000000Z', str_repeat('e', 64), true]);
+		expect(count(array_keys($writes, 'DELETE FROM plugin_alarmmanager_device_status WHERE device_id = ?', true)))->toBe(4);
 		expect(implode("\n", $GLOBALS['alarmmanager_test_log'] ?? []))->toContain('could not close the outage of device 53');
 	});
 });

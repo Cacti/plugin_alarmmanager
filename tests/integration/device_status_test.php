@@ -290,13 +290,20 @@ describe('DeviceStatus', function (): void {
 		}
 		$withPollers(static function (PDO $db, PDO $main): void {
 			$fail = time() - 100;
+			// A full batch of expired grants for lower device IDs must not hold back the cleanup.
+			$insert = $db->prepare("INSERT INTO plugin_alarmmanager_device_owners (device_id,deployment_uuid,poller_id,epoch,owner,mode,channels,valid_from,valid_until,last_transition)
+				VALUES (?,?,1,1,'core','centralized','[\"email\",\"script\"]',UTC_TIMESTAMP(6) - INTERVAL 2 DAY,UTC_TIMESTAMP(6) - INTERVAL 1 DAY,'raised')");
+
+			foreach (array_diff(range(1, 101), [61]) as $id) {
+				$insert->execute([$id, str_repeat('a', 32)]);
+			}
 
 			// Main raises the outage of a device it polls; deleting the device closes it.
-			$db->exec("INSERT INTO host (id,poller_id,status,description,status_fail_date) VALUES (60,1,1,'Main device',FROM_UNIXTIME($fail))");
+			$db->exec("INSERT INTO host (id,poller_id,status,description,status_fail_date) VALUES (160,1,1,'Main device',FROM_UNIXTIME($fail))");
 			expect(alarmmanager_device_status_check())->toBe(1);
-			$db->exec("UPDATE host SET deleted='on' WHERE id=60");
+			$db->exec("UPDATE host SET deleted='on' WHERE id=160");
 			expect(alarmmanager_device_status_check())->toBe(1);
-			$db->exec('DELETE FROM host WHERE id=60');
+			$db->exec('DELETE FROM host WHERE id=160');
 			expect(alarmmanager_device_status_check())->toBe(0);
 
 			// Collector 2 raises one; Cacti removes the device there and on main.
