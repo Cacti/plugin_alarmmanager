@@ -547,7 +547,7 @@ function alarmmanager_admin_markup(array $state, string $section): void {
 			alarmmanager_form_start('credential_save', $revision, ['id' => $row['id']]);
 			alarmmanager_auth_editor('bearer', true);
 			print '<button type="submit">' . __esc('Replace credential', 'alarmmanager') . '</button></form>';
-			alarmmanager_post_form('credential_remove', ['id' => $row['id']], 'Remove credential');
+			alarmmanager_post_form('credential_remove', ['id' => $row['id']], __('Remove credential', 'alarmmanager'));
 			print '</details>';
 		}
 		alarmmanager_form_start('key_rotate', $revision);

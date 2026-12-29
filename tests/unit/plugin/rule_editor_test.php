@@ -99,6 +99,28 @@ describe('Rule Editor', function (): void {
 		expect($html)->toContain('download=configuration');
 	});
 
+	it('labels the remove credential button', function (): void {
+		alarmmanager_test_load('includes/admin_view.php');
+
+		if (!function_exists('csrf_get_tokens')) {
+			function csrf_get_tokens() {
+				return 'unit-test';
+			}
+		}
+		$GLOBALS['alarmmanager_test_query_handler'] = static fn (string $sql): array => str_contains($sql, 'plugin_alarmmanager_credentials') ? [['id' => 7, 'name' => 'Hook', 'configured' => 1]] : [];
+		ob_start();
+
+		try {
+			alarmmanager_admin_markup(['revision' => 1, 'configuration' => ['version' => 1, 'endpoints' => [], 'rules' => []]], 'credentials');
+			$html = ob_get_contents();
+		} finally {
+			ob_end_clean();
+			alarmmanager_test_reset_state();
+		}
+		expect($html)->toContain('value="credential_remove"');
+		expect($html)->toContain('<button type="submit">Remove credential</button>');
+	});
+
 	it('rejects missing, failed, and local configuration upload files', function (): void {
 		alarmmanager_test_load('includes/admin.php');
 

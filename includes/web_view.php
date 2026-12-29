@@ -351,10 +351,10 @@ function alarmmanager_report_table(string $kind, array $result, array $scope, ar
 			if ($kind === 'conditions') {
 				// Mirrored collector conditions have no state row on main to acknowledge.
 				if (isset($row['id'])) {
-					alarmmanager_post_form('acknowledge', ['stream_key' => $row['stream_key'], 'acknowledged' => $row['acknowledged'] ? 'no' : 'yes'], $row['acknowledged'] ? 'Clear acknowledgment' : 'Acknowledge');
+					alarmmanager_post_form('acknowledge', ['stream_key' => $row['stream_key'], 'acknowledged' => $row['acknowledged'] ? 'no' : 'yes'], $row['acknowledged'] ? __('Clear acknowledgment', 'alarmmanager') : __('Acknowledge', 'alarmmanager'));
 				}
 			} elseif ($row['status'] === 'failed') {
-				alarmmanager_post_form('replay', ['queue' => $kind === 'processing' ? 'processing' : 'delivery', 'id' => $row['id']] + ($detail ? ['event_id' => $filters['event_id']] : []), 'Replay failed job', true);
+				alarmmanager_post_form('replay', ['queue' => $kind === 'processing' ? 'processing' : 'delivery', 'id' => $row['id']] + ($detail ? ['event_id' => $filters['event_id']] : []), __('Replay failed job', 'alarmmanager'), true);
 			}
 
 			print '</td>';
@@ -422,5 +422,5 @@ function alarmmanager_post_form(string $action, array $hidden, string $label, bo
 		print '<label><input type="checkbox" name="confirmed" value="yes" required> ' . __esc('Confirm replay may repeat an external effect', 'alarmmanager') . '</label>';
 	}
 
-	print '<button type="submit">' . __esc($label, 'alarmmanager') . '</button></form>';
+	print '<button type="submit">' . html_escape($label) . '</button></form>';
 }
