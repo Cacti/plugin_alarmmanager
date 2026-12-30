@@ -369,11 +369,22 @@ function alarmmanager_device_departed_check(int $poller): int {
 	$count = 0;
 
 	// On main, the status check above closes devices moved to a collector, so only deleted ones are left here.
-	foreach (alarmmanager_db_rows("SELECT g.device_id FROM plugin_alarmmanager_device_owners AS g
+	// Stay within 100 checks per cycle, but advance past devices still down on main.
+	// Keep progress local to this poller, outside the settings replicated from main.
+	$key     = 'alarmmanager_departed_after_' . $poller;
+	$after   = (int) (alarmmanager_db_row('SELECT value FROM settings_user WHERE user_id = 0 AND name = ?', [$key])['value'] ?? 0);
+	$devices = alarmmanager_db_rows("SELECT g.device_id FROM plugin_alarmmanager_device_owners AS g
 		LEFT JOIN host AS h ON h.id = g.device_id AND h.deleted = '' AND (h.poller_id = ? OR ? = 1)
 		WHERE g.poller_id = ? AND g.owner = 'core' AND g.last_transition IN ('raised', 'updated') AND h.id IS NULL
 			AND g.valid_from <= UTC_TIMESTAMP(6) AND g.valid_until > UTC_TIMESTAMP(6)
-		ORDER BY g.device_id LIMIT 100", [$poller, $poller, $poller]) as $device) {
+			AND g.device_id > ? ORDER BY g.device_id LIMIT 101", [$poller, $poller, $poller, $after]);
+	$more = count($devices) > 100;
+
+	if ($more) {
+		array_pop($devices);
+	}
+
+	foreach ($devices as $device) {
 		try {
 			$host    = alarmmanager_db_row('SELECT *, UNIX_TIMESTAMP() AS alarmmanager_observed_epoch FROM host WHERE id = ?', [$device['device_id']], $main);
 			$deleted = !$host || $host['deleted'] !== '';
@@ -410,8 +421,14 @@ function alarmmanager_device_departed_check(int $poller): int {
 				return 1;
 			});
 		} catch (Throwable $error) {
-			alarmmanager_log('could not close the outage of device ' . $device['device_id'] . ' after it left this poller; next cycle will retry: ' . $error->getMessage());
+			alarmmanager_log('could not close the outage of device ' . $device['device_id'] . ' after it left this poller; will retry: ' . $error->getMessage());
 		}
+	}
+
+	if ($more) {
+		alarmmanager_db_write('REPLACE INTO settings_user (user_id, name, value) VALUES (0, ?, ?)', [$key, $devices[99]['device_id']]);
+	} elseif ($after > 0) {
+		alarmmanager_db_write('DELETE FROM settings_user WHERE user_id = 0 AND name = ?', [$key]);
 	}
 
 	return $count;

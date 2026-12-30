@@ -282,6 +282,35 @@ describe('DeviceStatus', function (): void {
 		});
 	});
 
+	it('closes later outages when the first hundred moved devices are still down', function () use ($withPollers): void {
+		requireAlarmManagerTestDb();
+
+		if (getenv('ALARMMANAGER_TEST_ALLOW_CREATE') !== '1') {
+			$this->markTestSkipped('Disposable database creation must be enabled.');
+		}
+		$withPollers(static function (PDO $db, PDO $main): void {
+			$GLOBALS['config']['poller_id'] = 2;
+			$hosts                          = array_map(static fn (int $id): string => "($id,2,1,UTC_TIMESTAMP() - INTERVAL 5 MINUTE)", range(1, 102));
+			$db->exec('INSERT INTO host (id,poller_id,status,status_fail_date) VALUES ' . implode(',', $hosts));
+			expect(alarmmanager_device_status_check())->toBe(102);
+
+			// Devices 1 to 100 stay down on main, 101 recovers and 102 was deleted.
+			$db->exec('DELETE FROM host');
+			$main->exec('INSERT INTO host (id,poller_id,status,status_fail_date) VALUES ' . implode(',', array_slice($hosts, 0, 101)));
+			$main->exec('UPDATE host SET poller_id=1');
+			$main->exec('UPDATE host SET status=3,status_rec_date=UTC_TIMESTAMP() WHERE id=101');
+			$GLOBALS['remote_db_cnn_id'] = $main;
+			expect(alarmmanager_device_status_check())->toBe(0);
+			expect(alarmmanager_device_status_check())->toBe(2);
+			expect(alarmmanager_device_status_check())->toBe(0);
+			expect(array_map(intval(...), $db->query("SELECT device_id FROM plugin_alarmmanager_events WHERE transition='recovered' ORDER BY device_id")->fetchAll(PDO::FETCH_COLUMN)))->toBe([101, 102]);
+
+			// At the end of the list the next cycle checks the lowest IDs again.
+			$main->exec('UPDATE host SET status=3,status_rec_date=UTC_TIMESTAMP() WHERE id=1');
+			expect(alarmmanager_device_status_check())->toBe(1);
+		});
+	});
+
 	it('closes the outage of a device deleted from Cacti without notifying', function () use ($withPollers): void {
 		requireAlarmManagerTestDb();
 
