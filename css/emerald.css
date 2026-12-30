@@ -21,11 +21,13 @@
  +-------------------------------------------------------------------------+
 */
 
-/* Alarm Manager palette for the emerald (dark surface) theme; loaded after dashboard.css by alarmmanager_web_assets().
-   Maps the tokens to Emerald's own palette variables; the fallbacks are Emerald's defaults. --search-muted is
-   lighter than --dp-text-muted so muted text keeps 4.5:1 on the card surface. */
+/* Alarm Manager tokens for Emerald: maps the tokens to the theme's own palette variables; the fallbacks are its defaults.
+   --search-muted is lighter than --dp-text-muted so muted text keeps 4.5:1 on the card surface.
+   The severity and series colours are the ones Emerald sets for the shared Card API.
+   Loaded after dashboard.css by alarmmanager_web_assets(). */
 
-#alarmmanager_app {
+#alarmmanager_app,
+#alarmmanager_dashboard_dialog {
 	--search-border: var(--dp-border-strong, #2a4733);
 	--search-card: var(--dp-panel-alt, #12231a);
 	--search-text: var(--dp-text, #b8c9be);
@@ -33,7 +35,19 @@
 	--search-muted: #91a698;
 	--search-accent: var(--dp-accent, #6fe05f);
 	--search-warn: #f0c46b;
-	--search-danger: #f08a80;
+	--search-danger: #ff8a80;
+	--cc-header-bg: var(--dp-header, #050b07);
+	--cc-header-image: none;
+	--cc-header-fg: var(--em-ink, #eef7f0);
+	--cc-sev-up: #5cc46a;
+	--cc-sev-warn: #ffab52;
+	--cc-sev-down: #ff6b6b;
+	--cc-series-1: #19e619;
+	--cc-series-2: #4fd8e8;
+	--cc-series-3: #f2d45c;
+	--cc-series-4: #e8a0d0;
+	--cc-series-5: #8fb6e8;
+	--cc-series-6: #abe3c7;
 }
 
-#alarmmanager_app .alarmmanagerPhoneError { color: #ff8a80; }
+#alarmmanager_app .alarmmanagerPhoneError { color: var(--search-danger); }
