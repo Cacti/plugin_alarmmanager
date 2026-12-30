@@ -2,6 +2,7 @@
 
 --- 1.0.3 ---
 
+* feature: Match Alarm Rules on the alarm type (with the types of recent alarms suggested) and on the name of the source plugin's rule, label the `hmib` source "Host MIB", and list an enabled Host MIB, Syslog or Thold plugin as an alarm source before its first alarm
 * issue#49: Load the dashboard statistics on the first visit from another Cacti page; Cacti runs the page's scripts before it updates the address, so the relative data request went to `/cacti/alarmmanager.php` and failed until the tab was clicked again or the page refreshed
 
 --- 1.0.2 ---
