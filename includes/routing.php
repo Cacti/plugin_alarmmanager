@@ -118,8 +118,8 @@ function alarmmanager_rule_device_fields(): array {
 function alarmmanager_rule_alarm_fields(): array {
 	$fields = [];
 
-	foreach (['source' => __('Alarm source', 'alarmmanager'), 'severity' => __('Severity', 'alarmmanager'), 'transition' => __('Alarm change', 'alarmmanager'), 'summary' => __('Alarm summary', 'alarmmanager')] as $key => $label) {
-		$fields[$key] = ['label' => $label, 'column' => 'a.' . $key, 'operators' => $key === 'summary' ? ['contains', '=', '!=', 'begins', 'ends'] : ['=', '!=']];
+	foreach (['source' => __('Alarm source', 'alarmmanager'), 'severity' => __('Severity', 'alarmmanager'), 'transition' => __('Alarm change', 'alarmmanager'), 'summary' => __('Alarm summary', 'alarmmanager'), 'rule_type' => __('Alarm type', 'alarmmanager'), 'rule_name' => __('Source rule name', 'alarmmanager')] as $key => $label) {
+		$fields[$key] = ['label' => $label, 'column' => 'a.' . $key, 'operators' => in_array($key, ['summary', 'rule_type', 'rule_name'], true) ? ['contains', '=', '!=', 'begins', 'ends'] : ['=', '!=']];
 	}
 
 	foreach (['device_id' => __('Device', 'alarmmanager'), 'collector_id' => __('Collector', 'alarmmanager')] as $key => $label) {
@@ -234,9 +234,9 @@ function alarmmanager_rule_matches(array $rule, array $event): bool {
 
 	if (($rule['alarm_query'] ?? '') !== '') {
 		$query  = AlarmManager\QueryBuilder::compile($rule['alarm_query'], alarmmanager_rule_alarm_fields());
-		$values = [$event['source'], $event['severity'], $event['transition'], $event['summary'], $event['device']['id'], $event['collector_id'], json_encode($event['device']['tags'], JSON_THROW_ON_ERROR)];
+		$values = [$event['source'], $event['severity'], $event['transition'], $event['summary'], $event['device']['id'], $event['collector_id'], json_encode($event['device']['tags'], JSON_THROW_ON_ERROR), $event['context']['rule_type'] ?? '', $event['context']['rule_name'] ?? ''];
 
-		if (!alarmmanager_db_row('SELECT 1 AS matched FROM (SELECT ? AS source, ? AS severity, ? AS transition, ? AS summary, ? AS device_id, ? AS collector_id, ? AS tags) AS a WHERE ' . $query['sql'], array_merge($values, $query['params']))) {
+		if (!alarmmanager_db_row('SELECT 1 AS matched FROM (SELECT ? AS source, ? AS severity, ? AS transition, ? AS summary, ? AS device_id, ? AS collector_id, ? AS tags, ? AS rule_type, ? AS rule_name) AS a WHERE ' . $query['sql'], array_merge($values, $query['params']))) {
 			return false;
 		}
 	}

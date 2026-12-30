@@ -384,11 +384,13 @@ function alarmmanager_rule_editor(array $item, int $revision, array $configurati
 		$alarm_fields[$field]['choices'] = (object) ($choices[$choice] ?? []);
 	}
 
-	foreach (['cacti_device' => __('Device Status', 'alarmmanager'), 'syslog' => __('Syslog', 'alarmmanager'), 'thold' => __('Thold', 'alarmmanager'), 'cacti' => __('Cacti_Admin_Notifications', 'alarmmanager')] as $source => $label) {
+	foreach (['cacti_device' => __('Device Status', 'alarmmanager'), 'hmib' => __('Host MIB', 'alarmmanager'), 'syslog' => __('Syslog', 'alarmmanager'), 'thold' => __('Thold', 'alarmmanager'), 'cacti' => __('Cacti_Admin_Notifications', 'alarmmanager')] as $source => $label) {
 		if (isset($choices['sources'][$source])) {
 			$alarm_fields['source']['choices']->$source = $label;
 		}
 	}
+	// A plain list becomes suggestions; any other type can still be typed.
+	$alarm_fields['rule_type']['choices'] = $choices['rule_types'] ?? [];
 	print '<fieldset class="alarmmanagerRuleSection alarmmanagerQueryBuilder"' . ($alarm_query === '' ? ' hidden disabled' : '') . ' data-query-fields="' . html_escape(json_encode($alarm_fields, JSON_THROW_ON_ERROR)) . '"><legend>' . __esc('Match alarms', 'alarmmanager') . '</legend><p class="alarmmanagerHint">' . __esc('Build alarm conditions using AND, OR, NOT and groups. Alarms must also match the device conditions above.', 'alarmmanager') . '</p><div class="alarmmanagerQueryRows"></div><textarea name="alarm_query" maxlength="8192" hidden>' . html_escape($alarm_query) . '</textarea></fieldset>';
 
 	if (!$choices['sources']) {
@@ -519,6 +521,16 @@ function alarmmanager_admin_markup(array $state, string $section): void {
 				$choices['sources'][$row['source']] = $row['source'];
 			}
 		}
+
+		// An enabled producer is listed before its first alarm.
+		foreach (['hmib', 'syslog', 'thold'] as $source) {
+			if (api_plugin_is_enabled($source)) {
+				$choices['sources'][$source] = $source;
+			}
+		}
+
+		// The type is only in the payload, so suggestions come from recent alarms.
+		$choices['rule_types'] = array_column(alarmmanager_report_rows("SELECT DISTINCT JSON_UNQUOTE(JSON_EXTRACT(payload, '$.context.rule_type')) AS rule_type FROM (SELECT payload FROM plugin_alarmmanager_events ORDER BY id DESC LIMIT 1000) AS recent HAVING rule_type <> '' ORDER BY rule_type LIMIT 256"), 'rule_type');
 
 		foreach (alarmmanager_db_rows('SELECT id, description, hostname FROM host ORDER BY description, id LIMIT 1000') as $device) {
 			$choices['device_ids'][(int) $device['id']] = ($device['description'] ?: $device['hostname']) . ' (#' . $device['id'] . ')';

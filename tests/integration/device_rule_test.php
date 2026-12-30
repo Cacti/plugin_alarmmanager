@@ -64,6 +64,11 @@ describe('DeviceRule', function (): void {
 			expect(alarmmanager_rule_matches($alarmPolicy([['field' => 'tags', 'operator' => 'has', 'value' => 'cor']]), $alarm))->toBeFalse();
 			expect(alarmmanager_rule_matches($alarmPolicy([['field' => 'summary', 'operator' => 'contains', 'value' => "%_!' OR 1=1"]]), $alarm))->toBeFalse();
 			expect(alarmmanager_rule_matches($alarmPolicy([['field' => 'device_id', 'operator' => '=', 'value' => '42'], ['join' => 'AND', 'field' => 'collector_id', 'operator' => '=', 'value' => '2']]), $alarm))->toBeTrue();
+			$typed = $alarmPolicy([['field' => 'rule_type', 'operator' => '=', 'value' => 'hmib-process_restart'], ['join' => 'AND', 'field' => 'rule_name', 'operator' => 'contains', 'value' => 'nginx']]);
+
+			foreach ([[['rule_type' => 'hmib-process_restart', 'rule_name' => 'nginx workers'], true], [['rule_type' => 'hmib-storage', 'rule_name' => 'nginx workers'], false], [['rule_type' => 'hmib-process_restart'], false], [[], false]] as [$context, $expected]) {
+				expect(alarmmanager_rule_matches($typed, ['context' => $context] + $alarm))->toBe($expected);
+			}
 			$policy['alarm_query'] = json_encode(['version' => 1, 'conditions' => [['field' => 'source', 'operator' => '=', 'value' => $event['source']]]], JSON_THROW_ON_ERROR);
 			alarmmanager_apply_configuration(['version' => 1, 'endpoints' => [
 				['id' => 1, 'name' => 'Slack', 'type' => 'webhook', 'transport' => ['url' => 'https://slack.example.test']],

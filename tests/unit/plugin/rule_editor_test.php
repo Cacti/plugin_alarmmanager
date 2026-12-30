@@ -237,6 +237,59 @@ describe('Rule Editor', function (): void {
 		expect(static fn () => alarmmanager_validate_rule_definition(['alarm_query' => json_encode(['version' => 1, 'conditions' => [['field' => 'unknown', 'operator' => '=', 'value' => 'bad']]])]))->toThrow(InvalidArgumentException::class);
 	});
 
+	it('offers enabled producers and recent alarm types', function (): void {
+		alarmmanager_test_load('includes/admin_view.php');
+
+		if (!function_exists('csrf_get_tokens')) {
+			function csrf_get_tokens() {
+				return 'unit-test';
+			}
+		}
+		$fields = static function (bool $enabled): array {
+			$GLOBALS['alarmmanager_test_plugin_enabled'] = $enabled;
+			$GLOBALS['alarmmanager_test_query_handler']  = static fn (string $sql): array => str_contains($sql, 'rule_type') ? [['rule_type' => 'hmib-process_restart']] : (str_contains($sql, 'DISTINCT source') ? [['source' => 'custom'], ['source' => 'syslog']] : []);
+			ob_start();
+
+			try {
+				alarmmanager_admin_markup(['revision' => 1, 'configuration' => ['version' => 1, 'endpoints' => [], 'rules' => []]], 'rules');
+				$html = ob_get_contents();
+			} finally {
+				ob_end_clean();
+				alarmmanager_test_reset_state();
+				unset($GLOBALS['alarmmanager_test_plugin_enabled']);
+			}
+			preg_match_all('/data-query-fields="([^"]+)"/', $html, $matches);
+
+			return json_decode(html_entity_decode($matches[1][1], ENT_QUOTES), true, 32, JSON_THROW_ON_ERROR);
+		};
+		expect($fields(false)['source']['choices'])->toBe(['custom' => 'custom', 'syslog' => 'Syslog']);
+		$enabled = $fields(true);
+		expect($enabled['source']['choices'])->toMatchArray(['custom' => 'custom', 'syslog' => 'Syslog', 'hmib' => 'Host MIB']);
+		expect($enabled['rule_type']['choices'])->toBe(['hmib-process_restart']);
+		expect($enabled['rule_name'])->not->toHaveKey('choices');
+	});
+
+	it('matches the alarm type and source rule name of the event context', function (): void {
+		alarmmanager_test_load('includes/routing.php');
+		$rule  = alarmmanager_validate_rule_definition(['alarm_query' => json_encode(['version' => 1, 'conditions' => [['field' => 'rule_type', 'operator' => '=', 'value' => 'hmib-storage'], ['join' => 'AND', 'field' => 'rule_name', 'operator' => 'begins', 'value' => 'web']]], JSON_THROW_ON_ERROR)]);
+		$event = ['source' => 'hmib', 'severity' => 'major', 'transition' => 'raised', 'summary' => 'x', 'collector_id' => 1, 'occurred_at' => '2026-10-17T03:00:00Z', 'device' => ['id' => 42, 'tags' => []], 'context' => ['rule_type' => 'hmib-storage', 'rule_name' => 'web servers']];
+		$bound = [];
+
+		$GLOBALS['alarmmanager_test_query_handler'] = static function (string $sql, array $params) use (&$bound): array {
+			$bound[] = array_slice($params, 7);
+
+			return [['matched' => 1]];
+		};
+
+		try {
+			expect(alarmmanager_rule_matches($rule, $event))->toBeTrue();
+			expect(alarmmanager_rule_matches($rule, ['context' => []] + $event))->toBeTrue();
+		} finally {
+			alarmmanager_test_reset_state();
+		}
+		expect($bound)->toBe([['hmib-storage', 'web servers', 'hmib-storage', 'web%'], ['', '', 'hmib-storage', 'web%']]);
+	});
+
 	it('validates and preserves device query', function (): void {
 		alarmmanager_test_load('includes/admin.php');
 		$query = json_encode(['version' => 1, 'conditions' => [
