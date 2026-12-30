@@ -119,11 +119,13 @@ describe('Dashboard layout', function (): void {
 		expect(alarmmanager_dashboard_refresh_seconds())->toBe(0);
 	});
 
-	it('reads any time as no time bound, on the report pages only', function (): void {
-		$filters = alarmmanager_report_filters(['range' => '0', 'tab' => 'events']);
-
-		expect([$filters['current'], $filters['from']])->toBe([true, '1970-01-01 00:00:00']);
-		expect(alarmmanager_report_filters(['range' => 86400, 'tab' => 'events'])['current'])->toBeFalse();
+	it('leaves the report pages without a time window of their own', function (): void {
+		// A Received condition bounds Events; an old time range in the address is ignored.
+		foreach (['events', 'conditions'] as $tab) {
+			$filters = alarmmanager_report_filters(['range' => '999999', 'tab' => $tab, 'until' => 1700000000]);
+			expect([$filters['current'], $filters['from'], $filters['to']])->toBe([true, '1970-01-01 00:00:00', '2023-11-14 22:13:20']);
+		}
+		expect(alarmmanager_report_filters(['range' => 86400])['current'])->toBeFalse();
 		expect(fn () => alarmmanager_report_filters(['range' => 0, 'tab' => 'dashboard']))->toThrow(InvalidArgumentException::class);
 		expect(fn () => alarmmanager_report_filters(['range' => 0]))->toThrow(InvalidArgumentException::class);
 

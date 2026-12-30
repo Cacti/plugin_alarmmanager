@@ -68,15 +68,16 @@ describe('Report scope', function (): void {
 		}
 	});
 
-	it('lists events of any time from both halves', function () use ($unionQuery, $viewer): void {
+	it('counts in the last from the page time on both halves', function () use ($unionQuery, $viewer): void {
 		alarmmanager_test_load('includes/reports.php');
-		[$sql, $params]   = $unionQuery('events', $viewer(), ['range' => 0]);
+		$query            = json_encode(['version' => 1, 'conditions' => [['field' => 'received', 'operator' => 'last', 'value' => '3600']]]);
+		[$sql, $params]   = $unionQuery('events', $viewer(), ['until' => 1700000000, 'query' => $query, 'range' => 999999]);
 		[$local, $mirror] = explode(' UNION ALL ', $sql, 2);
 
-		expect($local)->not->toContain('e.received_at >=');
-		// The mirrored window opens at the epoch instead of collapsing to an empty one.
+		// Events has no window of its own: everything received before the page time, which a Received condition narrows.
+		expect($local)->toContain('e.received_at >= ? AND e.received_at < ?');
 		expect($mirror)->toContain('h.received_at >= ? AND h.received_at < ?');
-		expect($params)->toContain('1970-01-01 00:00:00');
+		expect(array_count_values($params))->toMatchArray(['1970-01-01 00:00:00' => 2, '2023-11-14 22:13:20' => 2, '2023-11-14 21:13:20' => 2]);
 		expect(count($params))->toBe(substr_count($sql, '?'));
 	});
 

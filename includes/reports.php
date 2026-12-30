@@ -62,6 +62,11 @@ function alarmmanager_report_query_fields(string $kind = 'dashboard', string $se
 		$fields[$key] = ['label' => $label, 'column' => $column, 'type' => $type, 'operators' => $type === 'integer' ? $number : $text];
 	}
 
+	if ($kind === 'events') {
+		// Choices in key order: the builder sorts only integer fields' choices by name.
+		$fields['received'] = ['label' => 'Received', 'column' => 'e.received_at', 'operators' => ['last'], 'until' => time(), 'choices' => (object) [3600 => '1 hour', 21600 => '6 hours', 86400 => '24 hours', 604800 => '7 days', 2592000 => '30 days']];
+	}
+
 	if ($kind === 'conditions') {
 		$fields['acknowledged'] = ['label' => 'Acknowledged', 'column' => 's.acknowledged', 'operators' => ['='], 'type' => 'integer', 'choices' => (object) ['No', 'Yes']];
 	}
@@ -91,10 +96,11 @@ function alarmmanager_report_row(string $sql, array $params = []): array {
 	return alarmmanager_report_rows($sql, $params)[0] ?? [];
 }
 function alarmmanager_report_filters(array $input): array {
-	$range = filter_var($input['range'] ?? 86400, FILTER_VALIDATE_INT);
+	// The report pages have no time window of their own: a Received search condition bounds Events.
+	$report = in_array($input['tab'] ?? '', ['events', 'conditions'], true);
+	$range  = $report ? 0 : filter_var($input['range'] ?? 86400, FILTER_VALIDATE_INT);
 
-	// 0 is "at any time", which only the Events and Active conditions pages offer.
-	if (!in_array($range, [3600, 21600, 86400, 604800, 2592000], true) && ($range !== 0 || !in_array($input['tab'] ?? '', ['events', 'conditions'], true))) {
+	if (!$report && !in_array($range, [3600, 21600, 86400, 604800, 2592000], true)) {
 		throw new InvalidArgumentException('invalid_filter');
 	}
 	$until = filter_var($input['until'] ?? time(), FILTER_VALIDATE_INT, ['options' => ['min_range' => 946684800, 'max_range' => time() + 60]]);
@@ -144,7 +150,13 @@ function alarmmanager_report_where(array $scope, array $filters, ?string $time_c
 	}
 
 	if (($filters['query'] ?? '') !== '') {
-		$query   = AlarmManager\QueryBuilder::compile($filters['query'], $fields ?? alarmmanager_report_query_fields($kind, $severity_column));
+		$fields ??= alarmmanager_report_query_fields($kind, $severity_column);
+
+		// Both halves of a report count "in the last" back from the page time, so paging stays put.
+		if (isset($fields['received'])) {
+			$fields['received']['until'] = (int) $filters['until'];
+		}
+		$query   = AlarmManager\QueryBuilder::compile($filters['query'], $fields);
 		$where[] = '(' . $query['sql'] . ')';
 		$params  = array_merge($params, $query['params']);
 	}
@@ -291,7 +303,7 @@ function alarmmanager_report_list(string $kind, array $scope, array $filters): a
 		$time = null;
 	}
 
-	if ($kind === 'events' && ($filters['event_id'] > 0 || $filters['current'])) {
+	if ($kind === 'events' && $filters['event_id'] > 0) {
 		$time = null;
 	}
 	[$where, $params] = alarmmanager_report_where($scope, $filters, $time, $severity, $kind);
