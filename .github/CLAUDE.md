@@ -8,8 +8,8 @@ edit that file; follow it.
 
 ## Identity — never drift from these
 
-- GitHub owner is **bmfmancini**, repository **bmfmancini/plugin_alarmmanager**.
-  Nothing here is Cacti Group property. Never push to a Cacti organization.
+- GitHub owner is **Cacti**, repository **Cacti/plugin_alarmmanager**. Open pull
+  requests there, against `main`.
 - The plugin install directory is `alarmmanager` (no `plugin_` prefix). The
   function/settings/hook prefix is `alarmmanager_`; the one Cacti-controlled
   hook registered by this plugin is `alarmmanager_submit`; lifecycle functions
@@ -17,7 +17,7 @@ edit that file; follow it.
 - Every database table is `plugin_alarmmanager_*`.
 - Supported platform: Cacti 1.2.x, PHP >= 8.2, MariaDB >= 10.11 / InnoDB
   (MySQL refused until a lane is qualified).
-- The repository is private by default. Do not change visibility or push
+- The repository is public. Do not change visibility or push
   anywhere without an explicit user instruction.
 - Keep keys, secrets, ciphertext and credentials out of logs, source, commit
   messages and API responses — including the Cacti log lines written by

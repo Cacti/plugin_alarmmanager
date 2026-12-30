@@ -21,12 +21,12 @@
  +-------------------------------------------------------------------------+
 */
 
-/* Alarm Manager palette for the linklight theme; loaded after dashboard.css by alarmmanager_web_assets().
-   Linklight defaults to a light surface and switches to dark through html[data-theme-color='dark'];
-   the tokens map to Linklight's own palette variables, which follow the active color mode. The
-   fallbacks are Linklight's light defaults. */
+/* Alarm Manager tokens for Linklight (Cacti 1.2.x only): light by default, dark through html[data-theme-color='dark']. The tokens map to the
+   theme's own palette variables, which follow the active mode; the fallbacks are its light defaults.
+   Loaded after dashboard.css by alarmmanager_web_assets(). */
 
-#alarmmanager_app {
+#alarmmanager_app,
+#alarmmanager_dashboard_dialog {
 	--search-border: var(--ll-line-strong, #c3cdd4);
 	--search-card: var(--ll-surface, #ffffff);
 	--search-text: var(--ll-ink, #17222b);
@@ -34,7 +34,33 @@
 	--search-muted: var(--ll-muted, #5a6872);
 	--search-accent: var(--ll-link, #1f5fad);
 	--search-warn: var(--ll-warn-text, #a85a00);
-	--search-danger: var(--ll-down, #d6332f);
+	--search-danger: #c42c28;
+	--cc-header-bg: var(--ll-sunken, #f4f7f9);
+	--cc-header-image: none;
+	--cc-header-fg: var(--ll-ink, #17222b);
+	--cc-sev-up: #17804a;
+	--cc-sev-warn: var(--ll-warn-text, #a85a00);
+	--cc-sev-down: #c42c28;
+	--cc-series-1: #1f6fd0;
+	--cc-series-2: #c65a12;
+	--cc-series-3: #008a72;
+	--cc-series-4: #6a4ce2;
+	--cc-series-5: #2e8b1f;
+	--cc-series-6: #c9468a;
 }
 
-#alarmmanager_app .alarmmanagerPhoneError { color: var(--ll-down, #d6332f); }
+html[data-theme-color='dark'] #alarmmanager_app,
+html[data-theme-color='dark'] #alarmmanager_dashboard_dialog {
+	--search-danger: var(--ll-down, #ff5a52);
+	--cc-sev-up: var(--ll-up, #34d27f);
+	--cc-sev-warn: var(--ll-warn-text, #ffb766);
+	--cc-sev-down: var(--ll-down, #ff5a52);
+	--cc-series-1: #338ced;
+	--cc-series-2: #e76624;
+	--cc-series-3: #00a888;
+	--cc-series-4: #9887ef;
+	--cc-series-5: #d28e05;
+	--cc-series-6: #e24d8b;
+}
+
+#alarmmanager_app .alarmmanagerPhoneError { color: var(--search-danger); }

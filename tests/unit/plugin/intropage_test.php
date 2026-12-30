@@ -184,9 +184,9 @@ describe('Intropage', function (): void {
 		$panels = alarmmanager_intropage_panels();
 		$ids    = array_column($panels, 'panel_id');
 
-		expect($panels)->toHaveCount(9);
+		expect($panels)->toHaveCount(10);
 		expect(array_unique($ids))->toBe($ids);
-		expect($ids)->toBe(array_map(static fn (string $card): string => 'alarmmanager_fleet_' . $card, ALARMMANAGER_DASHBOARD_CARDS));
+		expect($ids)->toBe(array_map(static fn (string $card): string => 'alarmmanager_fleet_' . $card, array_keys(alarmmanager_dashboard_card_meta())));
 
 		foreach ($panels as $panel) {
 			expect($panel['panel_id'])->toMatch('/\A[a-z0-9_]{1,50}\z/');
@@ -209,18 +209,18 @@ describe('Intropage', function (): void {
 		$state = &$GLOBALS['alarmmanager_test_intropage'];
 
 		alarmmanager_intropage_sync();
-		expect($state['register_calls'])->toBe(9);
+		expect($state['register_calls'])->toBe(10);
 		expect($GLOBALS['alarmmanager_test_config_options']['alarmmanager_intropage_sync'])->toMatch('/\A[a-f0-9]{64}\z/');
 
 		alarmmanager_intropage_sync();
-		expect($state['register_calls'])->toBe(9);
+		expect($state['register_calls'])->toBe(10);
 
 		alarmmanager_intropage_sync(true);
-		expect($state['register_calls'])->toBe(18);
+		expect($state['register_calls'])->toBe(20);
 
 		unset($state['registered']['alarmmanager_fleet_queues']);
 		alarmmanager_intropage_sync();
-		expect($state['register_calls'])->toBe(27);
+		expect($state['register_calls'])->toBe(30);
 
 		// Same count, different ids: a retired panel stands in for a missing one.
 		unset($state['registered']['alarmmanager_fleet_queues']);
@@ -228,7 +228,7 @@ describe('Intropage', function (): void {
 		alarmmanager_intropage_sync();
 		expect($state['unregistered'])->toBe(['alarmmanager_fleet_retired']);
 		expect($state['registered'])->toHaveKey('alarmmanager_fleet_queues');
-		expect($state['registered'])->toHaveCount(9);
+		expect($state['registered'])->toHaveCount(10);
 	});
 
 	it('logs failed registration and retries', function () use ($installIntropage): void {
@@ -236,8 +236,8 @@ describe('Intropage', function (): void {
 		$state = &$GLOBALS['alarmmanager_test_intropage'];
 
 		$failures = [
-			'Intropage panel alarmmanager_fleet_transitions was not registered: The \'name\' must be 30 characters or fewer.' => ['The \'name\' must be 30 characters or fewer.'],
-			'Intropage panel alarmmanager_fleet_transitions was not registered: unknown error'                                => false
+			'Intropage panel alarmmanager_fleet_overview was not registered: The \'name\' must be 30 characters or fewer.' => ['The \'name\' must be 30 characters or fewer.'],
+			'Intropage panel alarmmanager_fleet_overview was not registered: unknown error'                                => false
 		];
 
 		foreach ($failures as $message => $result) {
@@ -272,7 +272,7 @@ describe('Intropage', function (): void {
 
 			$GLOBALS['config']['poller_id'] = 1;
 			alarmmanager_poller_bottom(['poller_bottom']);
-			expect($GLOBALS['alarmmanager_test_intropage']['register_calls'])->toBe(9);
+			expect($GLOBALS['alarmmanager_test_intropage']['register_calls'])->toBe(10);
 
 			$GLOBALS['alarmmanager_test_intropage']['result'] = new RuntimeException('registration table missing');
 			unset($GLOBALS['alarmmanager_test_config_options']['alarmmanager_intropage_sync']);
@@ -330,6 +330,11 @@ describe('Intropage', function (): void {
 
 	it('maps card severity to Intropage alarms', function (): void {
 		$cases = [
+			['overview', ['active' => 0, 'acknowledged' => 0, 'queued' => 0, 'failed' => 0, 'paused' => false, 'admin' => false], 'ok'],
+			['overview', ['active' => 2, 'acknowledged' => 1, 'queued' => 0, 'failed' => 0, 'paused' => false, 'admin' => false], 'warn'],
+			['overview', ['active' => 2, 'acknowledged' => 2, 'queued' => 0, 'failed' => 0, 'paused' => false, 'admin' => false], 'ok'],
+			['overview', ['active' => 0, 'acknowledged' => 0, 'queued' => 0, 'failed' => 0, 'paused' => true, 'admin' => false], 'warn'],
+			['overview', ['active' => 0, 'acknowledged' => 0, 'queued' => 0, 'failed' => 1, 'paused' => false, 'admin' => false], 'crit'],
 			['transitions', [], 'none'],
 			['transitions', [['label' => 'raised', 'count' => 2], ['label' => 'recovered', 'count' => 1]], 'warn'],
 			['transitions', [['label' => 'raised', 'count' => 1], ['label' => 'recovered', 'count' => 1], ['label' => 'other', 'count' => 9]], 'ok'],
@@ -382,6 +387,7 @@ describe('Intropage', function (): void {
 	it('uses only Card API classes and links no stylesheet in panel bodies', function () use ($installIntropage): void {
 		$css     = alarmmanager_test_read_source('css/card-widgets.css');
 		$samples = [
+			'overview'    => ['active' => 2, 'acknowledged' => 1, 'queued' => 3, 'failed' => 1, 'paused' => false, 'admin' => false],
 			'transitions' => [['bucket' => 0, 'label' => 'raised', 'count' => 1], ['bucket' => 0, 'label' => 'occurrence', 'count' => 1]],
 			'severity'    => [['label' => 'critical', 'count' => 1], ['label' => 'minor', 'count' => 1], ['label' => 'info', 'count' => 1], ['label' => 'other', 'count' => 1]],
 			'source'      => [],
@@ -443,11 +449,11 @@ describe('Intropage', function (): void {
 
 	/** Each transitions tile opens the Events report filtered to exactly the events it counts. */
 	it('links transition tiles to their events', function () use ($installIntropage, $answer, $grant): void {
-		$filters = alarmmanager_report_filters(['range' => 3600, 'until' => 1700000000, 'source' => 'thold', 'device_id' => 42]);
+		$filters = alarmmanager_report_filters(['range' => 3600, 'until' => 1700000000, 'source' => 'thold']);
 		$html    = alarmmanager_dashboard_card_body('transitions', [['bucket' => 0, 'label' => 'raised', 'count' => 3]], 0, $filters);
 
 		expect(substr_count($html, '<a class="ccTile '))->toBe(5);
-		expect($html)->toContain('<a class="ccTile ccTile--down alarmmanagerDashTileLink" href="/cacti/plugins/alarmmanager/alarmmanager.php?tab=events&amp;range=3600&amp;until=1700000000&amp;transition=raised&amp;severity=&amp;source=thold&amp;device_id=42&amp;collector_id=0&amp;query=&amp;job=delivery&amp;status=&amp;reason=&amp;endpoint_id=0&amp;event_id=0&amp;current=0&amp;acknowledged=&amp;page=1" title="List these events" style="color:inherit;text-decoration:none"><span class="ccTileValue">3</span><span class="ccTileLabel">raised</span></a>');
+		expect($html)->toContain('<a class="ccTile ccTile--down alarmmanagerDashTileLink" href="/cacti/plugins/alarmmanager/alarmmanager.php?tab=events&amp;range=3600&amp;until=1700000000&amp;transition=raised&amp;severity=&amp;source=thold&amp;collector_id=0&amp;query=&amp;job=delivery&amp;status=&amp;reason=&amp;endpoint_id=0&amp;event_id=0&amp;current=0&amp;acknowledged=&amp;page=1" title="List these events" style="color:inherit;text-decoration:none"><span class="ccTileValue">3</span><span class="ccTileLabel">raised</span></a>');
 		expect($html)->toContain('transition=reminder');
 		expect(alarmmanager_dashboard_card_body('transitions', [], 0))->not->toContain('<a ');
 		expect(alarmmanager_dashboard_card_body('workers', [['role' => 'delivery', 'status' => 'running', 'pid' => 1, 'poller_id' => 1, 'age_seconds' => 1]], 0, $filters))->not->toContain('<a ');
@@ -493,9 +499,9 @@ describe('Intropage', function (): void {
 		alarmmanager_intropage_update(['id' => 3, 'panel_id' => 'alarmmanager_fleet_source', 'height' => 'double'], 1);
 		[[$normal], [$double]] = $GLOBALS['alarmmanager_test_intropage']['saved'];
 
-		expect(substr_count($normal['data'], 'class="ccDistRow"'))->toBe(4);
+		expect(substr_count($normal['data'], 'class="ccDistRow '))->toBe(4);
 		expect($normal['data'])->toContain('+6 more</a>');
-		expect(substr_count($double['data'], 'class="ccDistRow"'))->toBe(10);
+		expect(substr_count($double['data'], 'class="ccDistRow '))->toBe(10);
 	});
 
 	it('falls back to a notice for oversized panel HTML', function (): void {
@@ -557,10 +563,6 @@ describe('Intropage', function (): void {
 
 			function get_policy_where($graph_auth_method, $policies, $sql_where) {
 				return $sql_where . ' AND h.id IN (SELECT item_id FROM user_auth_perms WHERE user_id = ' . (int) $policies[0]['id'] . ')';
-			}
-
-			function read_user_setting($config_name, $default = false, $force = false, $user = 0) {
-				return $default;
 			}
 		}
 
@@ -651,5 +653,48 @@ describe('Intropage', function (): void {
 
 		expect(alarmmanager_intropage_hash($translated))->toBe(alarmmanager_intropage_hash($panels));
 		expect(alarmmanager_intropage_hash($changed))->not->toBe(alarmmanager_intropage_hash($panels));
+		expect(alarmmanager_intropage_hash(array_slice($panels, 1)))->not->toBe(alarmmanager_intropage_hash($panels));
+	});
+
+	/** The card texts live in dashboard_cards.php and are left out of the locale-independent data, so its source counts. */
+	it('changes the sync hash when the source of the card list changes', function (): void {
+		$root = sys_get_temp_dir() . '/am-hash-' . bin2hex(random_bytes(4));
+		$hash = static fn (): string => (string) shell_exec(escapeshellarg(PHP_BINARY) . ' -r ' . escapeshellarg('require ' . var_export($root . '/includes/intropage.php', true) . '; echo alarmmanager_intropage_hash([]);'));
+
+		mkdir($root . '/includes', 0700, true);
+
+		file_put_contents($root . '/includes/runtime.php', '<?php');
+
+		foreach (['INFO', 'includes/intropage.php', 'includes/dashboard_cards.php'] as $file) {
+			copy(dirname(__DIR__, 3) . '/' . $file, $root . '/' . $file);
+		}
+
+		try {
+			$before = $hash();
+			expect($before)->toMatch('/\A[a-f0-9]{64}\z/');
+			file_put_contents($root . '/includes/dashboard_cards.php', "\n// changed\n", FILE_APPEND);
+			expect($hash())->not->toBe($before);
+		} finally {
+			array_map(unlink(...), [...glob($root . '/includes/*'), $root . '/INFO']);
+			rmdir($root . '/includes');
+			rmdir($root);
+		}
+	});
+
+	it('renders the overview panel with absolute links', function () use ($installIntropage, $answer, $grant): void {
+		$installIntropage();
+		$answer(['AS active' => [['active' => 3, 'acknowledged' => 1]], 'j.status AS label' => [['label' => 'pending', 'count' => 2, 'oldest_age_seconds' => 5]]]);
+		$grant(1, true);
+
+		alarmmanager_intropage_update(['id' => 1, 'panel_id' => 'alarmmanager_fleet_overview'], 1);
+		[$panel] = $GLOBALS['alarmmanager_test_intropage']['saved'][0];
+
+		expect($panel['alarm'])->toBe('yellow');
+		preg_match_all('/href="([^"]*)"/', $panel['data'], $links);
+		expect($links[1])->toHaveCount(5);
+
+		foreach ($links[1] as $link) {
+			expect($link)->toStartWith('/cacti/plugins/alarmmanager/');
+		}
 	});
 });

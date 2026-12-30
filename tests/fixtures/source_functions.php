@@ -47,7 +47,8 @@ function alarmmanager_test_source_function(string $file, string $name): string {
 		if ($collect) {
 			$code .= is_array($token) ? $token[1] : $token;
 
-			if ($token === '{') {
+			// "{$value}" inside a string opens with its own token but closes with a plain brace.
+			if ($token === '{' || (is_array($token) && in_array($token[0], [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES], true))) {
 				$opened = true;
 				$depth++;
 			}

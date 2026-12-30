@@ -7,11 +7,11 @@ authoritative PHP style contract is `.github/instructions/php.instructions.md`
 
 Standing rules that most often get violated:
 
-1. Identity is fixed: repository `bmfmancini/plugin_alarmmanager`, plugin
+1. Identity is fixed: repository `Cacti/plugin_alarmmanager`, plugin
    directory `alarmmanager`, prefix `alarmmanager_` (Cacti lifecycle functions
    are `plugin_alarmmanager_*`), tables `plugin_alarmmanager_*`, hook
-   `alarmmanager_submit`. Never push to or open PRs against a Cacti
-   organization; the repo stays private unless the user changes it.
+   `alarmmanager_submit`. Open PRs in that repository, against `main`. It is
+   public; never change its visibility or push without the user's instruction.
 2. No secrets in logs, source or responses — log reason codes only, via
    `alarmmanager_log()`.
 3. Run the quality gates before every commit (exact commands in

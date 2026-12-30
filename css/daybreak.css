@@ -1,0 +1,67 @@
+/*
+ +-------------------------------------------------------------------------+
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ |                                                                         |
+ | This program is distributed in the hope that it will be useful,         |
+ | but WITHOUT ANY WARRANTY; without even the implied warranty of          |
+ | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the           |
+ | GNU General Public License for more details.                            |
+ +-------------------------------------------------------------------------+
+ | Cacti: The Complete RRDTool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+ | This code is designed, written, and maintained by the Cacti Group. See  |
+ | about.php and/or the AUTHORS file for specific developer information.   |
+ +-------------------------------------------------------------------------+
+ | http://www.cacti.net/                                                   |
+ +-------------------------------------------------------------------------+
+*/
+
+/* Alarm Manager tokens for Daybreak: a palette over Midwinter, so it uses the same variables and html[data-theme-color] switch. The tokens follow the
+   active mode; the fallbacks are Daybreak's light values.
+   Loaded after dashboard.css by alarmmanager_web_assets(). */
+
+#alarmmanager_app,
+#alarmmanager_dashboard_dialog {
+	--search-border: var(--border-color, #d9dee8);
+	--search-card: var(--background-content, #ffffff);
+	--search-text: var(--text-color-lighter, #1b2333);
+	--search-tint: var(--background-content-element, #eef1f7);
+	--search-muted: var(--text-color-light, #4a5468);
+	--search-accent: var(--text-color-highlight-a, #1f4fa3);
+	--search-warn: #8a5c00;
+	--search-danger: #b3122e;
+	--cc-header-bg: var(--background-progress-semilight, #e8eef9);
+	--cc-header-image: none;
+	--cc-header-fg: var(--text-color-high-contrast, #000000);
+	--cc-sev-up: #1a7f37;
+	--cc-sev-warn: #8a5c00;
+	--cc-sev-down: #b3122e;
+	--cc-series-1: #1f6fd0;
+	--cc-series-2: #c65a12;
+	--cc-series-3: #008a72;
+	--cc-series-4: #6a4ce2;
+	--cc-series-5: #2e8b1f;
+	--cc-series-6: #c9468a;
+}
+
+html[data-theme-color='dark'] #alarmmanager_app,
+html[data-theme-color='dark'] #alarmmanager_dashboard_dialog {
+	--search-warn: #e8b923;
+	--search-danger: #ff7b72;
+	--cc-sev-up: #3fb97a;
+	--cc-sev-warn: #e8b923;
+	--cc-sev-down: #ff7b72;
+	--cc-series-1: #d28e05;
+	--cc-series-2: #e24d8b;
+	--cc-series-3: #338ced;
+	--cc-series-4: #e76624;
+	--cc-series-5: #00a888;
+	--cc-series-6: #9887ef;
+}
+
+#alarmmanager_app .alarmmanagerPhoneError { color: var(--search-danger); }

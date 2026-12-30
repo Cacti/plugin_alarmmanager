@@ -21,17 +21,36 @@
  +-------------------------------------------------------------------------+
 */
 
-/* Alarm Manager palette for the sunrise (dark surface) theme; loaded after dashboard.css by alarmmanager_web_assets(). */
+/* Alarm Manager tokens for Sunrise: translucent rows and amber titles over a black to navy (#04335b) page; the card is halfway between the two.
+   The header, severity and series colours are the ones Sunrise sets for the shared Card API.
+   Loaded after dashboard.css by alarmmanager_web_assets(). */
 
-#alarmmanager_app {
-	--search-border: #53606b;
-	--search-card: #20272e;
-	--search-text: #e6edf3;
-	--search-tint: #303c47;
-	--search-muted: #b7c4d0;
-	--search-accent: #8ed6b2;
-	--search-warn: #f0c46b;
-	--search-danger: #f08a80;
+#alarmmanager_app,
+#alarmmanager_dashboard_dialog {
+	--search-border: #33485b;
+	--search-card: #021a2e;
+	--search-text: #e8e8e8;
+	--search-tint: #04335b;
+	--search-muted: #b4b4b4;
+	--search-accent: #93ceff;
+	--search-warn: #ffaa00;
+	--search-danger: #ff7b7b;
+	--cc-header-bg: rgba(0, 0, 0, 0.25);
+	--cc-header-image: linear-gradient(to right, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.1));
+	--cc-header-fg: #ffaa00;
+	--cc-sev-up: #5cc46a;
+	--cc-sev-warn: #ffab52;
+	--cc-sev-down: #ff6b6b;
+	--alarmmanager-wash: 25%;
+	--cc-series-1: #19e619;
+	--cc-series-2: #4fd8e8;
+	--cc-series-3: #f2d45c;
+	--cc-series-4: #e8a0d0;
+	--cc-series-5: #8fb6e8;
+	--cc-series-6: #abe3c7;
 }
 
-#alarmmanager_app .alarmmanagerPhoneError { color: #ff8a80; }
+#alarmmanager_app .alarmmanagerPhoneError { color: var(--search-danger); }
+
+/* Hints sit on the page gradient, which is brighter than a card. */
+#alarmmanager_app > .alarmmanagerHint { color: var(--search-text); }

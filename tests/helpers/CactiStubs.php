@@ -50,6 +50,10 @@ if (!function_exists('alarmmanager_test_reset_state')) {
 		$GLOBALS['alarmmanager_test_version']       = '0.1.0';
 		$GLOBALS['alarmmanager_test_status']        = 1;
 		$GLOBALS['alarmmanager_test_workers']       = [];
+		$GLOBALS['alarmmanager_test_user_settings'] = [];
+		$GLOBALS['alarmmanager_test_charts']        = [];
+		$GLOBALS['alarmmanager_test_request']       = [];
+		unset($GLOBALS['alarmmanager_test_session_prefix']);
 	}
 }
 
@@ -277,6 +281,51 @@ if (!function_exists('set_config_option')) {
 	}
 }
 
+if (!function_exists('read_user_setting')) {
+	function read_user_setting($config_name, $default = false, $force = false, $user = 0) {
+		return $GLOBALS['alarmmanager_test_user_settings'][$config_name] ?? $default;
+	}
+}
+
+if (!function_exists('set_user_setting')) {
+	function set_user_setting($config_name, $value, $user = -1) {
+		$GLOBALS['alarmmanager_test_user_settings'][$config_name] = $value;
+	}
+}
+
+// Core's chart helpers (Cacti 1.2.32+): the doubles record what they were asked to draw.
+if (!function_exists('card_donut')) {
+	function card_donut($segments, $center_label = '', $sub_label = '', $legend = false) {
+		$GLOBALS['alarmmanager_test_charts'][] = $segments;
+
+		// Like core, one circle per segment with its label as an SVG <title> tooltip.
+		return '<svg class="ccDonutSvg" aria-label="' . html_escape($center_label) . '">'
+			. implode('', array_map(static fn (array $segment): string => '<circle><title>' . html_escape($segment['label']) . '</title></circle>', $segments)) . '</svg>';
+	}
+}
+
+if (!function_exists('card_multiline')) {
+	function card_multiline($series, $label, $legend = true) {
+		$GLOBALS['alarmmanager_test_charts'][] = $series;
+
+		return '<svg class="ccSparkSvg" aria-label="' . html_escape($label) . '"></svg>';
+	}
+}
+
+if (!function_exists('get_request_var')) {
+	/** Reads the configured request; Cacti's validate_store_request_vars would have filled in defaults and the session. */
+	function get_request_var($name, $default = '') {
+		return $GLOBALS['alarmmanager_test_request'][$name] ?? $default;
+	}
+}
+
+if (!function_exists('validate_store_request_vars')) {
+	/** Records the session prefix a page remembers its filters under. */
+	function validate_store_request_vars($filters, $sess_prefix = '') {
+		$GLOBALS['alarmmanager_test_session_prefix'] = $sess_prefix;
+	}
+}
+
 if (!function_exists('get_nfilter_request_var')) {
 	function get_nfilter_request_var($name, $default = '') {
 		return $GLOBALS['alarmmanager_test_request'][$name] ?? $default;
@@ -382,6 +431,13 @@ if (!function_exists('api_plugin_hook_function')) {
 if (!function_exists('get_guest_account')) {
 	function get_guest_account() {
 		return 0;
+	}
+}
+
+if (!function_exists('csrf_get_tokens')) {
+	/** A token with quotes, so markup tests see it escaped. */
+	function csrf_get_tokens() {
+		return $GLOBALS['alarmmanager_test_csrf_token'] ?? 'sid:"token"';
 	}
 }
 

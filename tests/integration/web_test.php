@@ -286,7 +286,7 @@ describe('Web', function (): void {
 			$specific             = $filters;
 			$specific['severity'] = 'major';
 			expect((int) alarmmanager_dashboard_data($scope, $specific)['historical']['events']['events'])->toBe(251);
-			$specific['device_id'] = 43;
+			$specific['query'] = json_encode(['version' => 1, 'conditions' => [['field' => 'device_id', 'operator' => '=', 'value' => '43']]]);
 			expect(alarmmanager_report_list('events', $scope, $specific)['rows'])->toBe([]);
 			$obs         = $filters;
 			$obs['mode'] = 'observe';
@@ -305,7 +305,7 @@ describe('Web', function (): void {
 			$_POST = ['__csrf_magic' => 'bad'];
 			$wreject(fn () => alarmmanager_admin_action(['action' => 'credential_remove', 'id' => '1']), 'Bad CSRF denied');
 
-			foreach ([['range' => '999999'], ['page' => '201'], ['until' => '999999999999'], ['source' => "' OR 1=1"], ['device_id' => ['42']]] as $bad) {
+			foreach ([['range' => '999999'], ['page' => '201'], ['until' => '999999999999'], ['source' => "' OR 1=1"], ['endpoint_id' => ['42']]] as $bad) {
 				$wreject(fn () => alarmmanager_report_filters($bad), 'Invalid filter rejected');
 			}
 			$state   = alarmmanager_admin_configuration();
@@ -573,6 +573,160 @@ describe('Web', function (): void {
 				$GLOBALS['alarmmanager_test_db']->rollBack();
 			}
 			$GLOBALS['alarmmanager_test_db']->exec("DROP DATABASE `$database`");
+		}
+	});
+
+	/**
+	 * The dashboard pages and their POST actions, over HTTP through the disposable web fixture.
+	 */
+	it('serves the dashboard, its filters and its POST actions', function (): void {
+		requireAlarmManagerTestDb();
+		alarmmanager_test_load('includes/web_view.php');
+		$cacti = (string) getenv('ALARMMANAGER_CACTI_ROOT');
+
+		if (getenv('ALARMMANAGER_TEST_ALLOW_CREATE') !== '1' || !is_file($cacti . '/include/vendor/csrf/csrf-magic.php')) {
+			$this->markTestSkipped('The web fixture needs ALARMMANAGER_TEST_ALLOW_CREATE=1 and ALARMMANAGER_CACTI_ROOT set to a Cacti 1.2.x tree.');
+		}
+
+		$fixtures = dirname(__DIR__) . '/fixtures';
+		$root     = sys_get_temp_dir() . '/alarmmanager-web-' . bin2hex(random_bytes(6));
+		$log      = ['file', '/dev/null', 'w'];
+		$env      = getenv() + ['ALARMMANAGER_TEST_WEB' => '1'];
+		$server   = null;
+
+		$env['ALARMMANAGER_WEB_ROOT'] = $root;
+
+		try {
+			$seed = proc_open([PHP_BINARY, $fixtures . '/web_seed.php'], [1 => $log, 2 => $log], $pipes, null, $env);
+			expect(proc_close($seed))->toBe(0);
+
+			$socket = stream_socket_server('tcp://127.0.0.1:0');
+			$host   = stream_socket_get_name($socket, false);
+			fclose($socket);
+			$server = proc_open([PHP_BINARY, '-d', 'session.save_path=' . $root . '/sessions', '-S', $host, '-t', $root, $fixtures . '/web_router.php'], [1 => $log, 2 => ['file', $root . '/server.log', 'w']], $pipes, null, $env);
+
+			for ($attempt = 0; $attempt < 50 && !str_contains((string) file_get_contents($root . '/server.log'), 'started'); $attempt++) {
+				usleep(100000);
+			}
+
+			$cookie  = '';
+			$request = static function (string $path, ?array $post = null) use ($host, &$cookie): array {
+				$http = ['ignore_errors' => true, 'follow_location' => 0, 'header' => 'Cookie: ' . $cookie . "\r\n"];
+
+				if ($post !== null) {
+					$http['method'] = 'POST';
+					$http['header'] .= 'Content-Type: application/x-www-form-urlencoded';
+					$http['content'] = http_build_query($post);
+				}
+				$stream  = fopen('http://127.0.0.1' . strrchr($host, ':') . $path, 'r', false, stream_context_create(['http' => $http]));
+				$body    = stream_get_contents($stream);
+				$headers = implode("\n", stream_get_meta_data($stream)['wrapper_data']);
+				fclose($stream);
+
+				if (preg_match('/^Set-Cookie: ([^;]+)/mi', $headers, $match)) {
+					$cookie = $match[1];
+				}
+
+				return ['status' => (int) explode(' ', $headers)[1], 'headers' => $headers, 'body' => $body];
+			};
+			$page  = '/plugins/alarmmanager/alarmmanager.php';
+			$login = static function (int $user) use ($request, &$cookie): void {
+				$cookie = '';
+				$request('/__fixture/login?user=' . $user);
+			};
+			$token = static function (string $html): string {
+				preg_match('/data-csrf="([^"]+)"/', $html, $match);
+
+				return html_entity_decode($match[1] ?? '', ENT_QUOTES);
+			};
+			$cards = static function (string $html): array {
+				preg_match_all('/<section[^>]* data-card="([a-z]+)"/', $html, $match);
+
+				return $match[1];
+			};
+
+			$login(1);
+			$dashboard = $request($page);
+			$html      = $dashboard['body'];
+			expect($dashboard['status'])->toBe(200);
+			expect($dashboard['headers'])->toContain('no-store');
+			expect($cards($html))->toBe(array_keys(alarmmanager_dashboard_card_meta()));
+			expect($html)->toContain('class="ccToolbar"');
+
+			// Card styles before the plugin's own, and the card library before the adapter that uses it.
+			foreach ([['/cards.css', '/card-widgets.css'], ['/card-widgets.css', '/dashboard.css'], ['/js/cards.js', '/js/dashboard_cards.js']] as [$first, $second]) {
+				expect(strpos($html, $first))->not->toBeFalse()->toBeLessThan(strpos($html, $second));
+			}
+
+			// A card refreshed with one tab's filters leaves the filters another tab stored in the session alone.
+			$request($page . '?tab=dashboard&source=cacti&range=3600');
+			$post = $request($page, ['action' => 'dashboard_card', 'card' => 'severity', 'expanded' => '0', 'tab' => 'dashboard', 'source' => 'thold', '__csrf_magic' => $token($html)]);
+			$card = json_decode($post['body'], true);
+			expect($post['status'])->toBe(200);
+			expect($post['headers'])->toContain('no-store')->toContain('application/json');
+			expect($card['card'])->toBe('severity');
+			expect($cards($card['html']))->toBe(['severity']);
+			expect($card['csrf'])->not->toBe('');
+			$html = $request($page . '?tab=dashboard')['body'];
+			expect($html)->toContain('name="source" type="text" size="16" maxlength="32" value="cacti"')->toContain('<option value="3600" selected>');
+
+			// The saved layout and interval come back; a card that is not shown can be added.
+			$layout = ['order' => ['queues', 'overview'], 'expanded' => ['queues' => true]];
+			$saved  = json_decode($request($page, ['action' => 'dashboard_layout', 'layout' => json_encode($layout), '__csrf_magic' => $token($html)])['body'], true);
+			expect($saved['ok'] ?? $saved)->toBeTrue();
+			$saved = json_decode($request($page, ['action' => 'dashboard_refresh', 'refresh' => '60', '__csrf_magic' => $token($html)])['body'], true);
+			expect($saved['ok'] ?? $saved)->toBeTrue();
+			$html = $request($page)['body'];
+			expect($cards($html))->toBe(['queues', 'overview']);
+			expect($html)->toContain('data-refresh-seconds="60"')->toContain('<option value="60" selected>')->toContain('<option value="severity">');
+
+			// Refusals: a bad token, an unknown card, another action and another method.
+			expect(json_decode($request($page, ['action' => 'dashboard_layout', 'layout' => '{"order":[]}', '__csrf_magic' => 'invalid'])['body'], true))->toHaveKey('error');
+			expect(json_decode($request($page, ['action' => 'dashboard_card', 'card' => 'nosuchcard', '__csrf_magic' => $token($html)])['body'], true))->toHaveKey('error');
+			expect($cards($request($page)['body']))->toBe(['queues', 'overview']);
+
+			foreach (['', 'dashboard_data', 'credential_remove'] as $action) {
+				expect($request($page, ['action' => $action, '__csrf_magic' => $token($html)])['status'])->toBe(403);
+			}
+
+			// The documented statistics endpoint still answers a GET.
+			expect(json_decode($request($page . '?action=dashboard_data')['body'], true))->toHaveKeys(['filters', 'panels', 'workers']);
+
+			// Both reports render their filters, and a mirrored collector stays selected although it has no name.
+			foreach (['events', 'conditions'] as $tab) {
+				$report = $request($page . '?tab=' . $tab . '&clear=1');
+				expect($report['status'])->toBe(200);
+				expect($report['body'])->toContain('<table class="filterTable">')->not->toContain('dashboard_cards.js');
+			}
+			expect($request($page . '?tab=events&collector_id=7')['body'])->toContain('<option value="7" selected>');
+
+			// A reader sees no worker card and cannot ask for one; a user without the realm gets nothing.
+			$login(2);
+			$html = $request($page)['body'];
+			expect($cards($html))->toBe(array_values(array_diff(array_keys(alarmmanager_dashboard_card_meta()), ['workers'])));
+			expect($html)->not->toContain('HIDDEN_FORBIDDEN_MARKER')->not->toContain('workers');
+			expect(json_decode($request($page, ['action' => 'dashboard_card', 'card' => 'workers', '__csrf_magic' => $token($html)])['body'], true))->toHaveKey('error');
+			$login(3);
+			$denied = $request($page, ['action' => 'dashboard_card', 'card' => 'severity']);
+			expect($denied['status'])->toBe(403);
+			expect(json_decode($denied['body'], true))->toHaveKey('error');
+			expect($request($page)['status'])->toBe(403);
+		} finally {
+			if (is_resource($server)) {
+				proc_terminate($server);
+				proc_close($server);
+			}
+
+			if (is_file($root . '/database.txt')) {
+				alarmmanager_test_connect()->exec('DROP DATABASE IF EXISTS `' . trim(file_get_contents($root . '/database.txt')) . '`');
+			}
+
+			if (is_dir($root)) {
+				foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST) as $file) {
+					$file->isDir() && !$file->isLink() ? rmdir($file->getPathname()) : unlink($file->getPathname());
+				}
+				rmdir($root);
+			}
 		}
 	});
 })->group('db');

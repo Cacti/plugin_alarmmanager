@@ -21,17 +21,31 @@
  +-------------------------------------------------------------------------+
 */
 
-/* Alarm Manager palette for the dark (dark surface) theme; loaded after dashboard.css by alarmmanager_web_assets(). */
+/* Alarm Manager tokens for Dark: charcoal rows, a black gradient title bar and olive links; the severity colours are its device status text colours.
+   Loaded after dashboard.css by alarmmanager_web_assets(). */
 
-#alarmmanager_app {
-	--search-border: #53606b;
-	--search-card: #20272e;
-	--search-text: #e6edf3;
-	--search-tint: #303c47;
-	--search-muted: #b7c4d0;
-	--search-accent: #8ed6b2;
-	--search-warn: #f0c46b;
-	--search-danger: #f08a80;
+#alarmmanager_app,
+#alarmmanager_dashboard_dialog {
+	--search-border: #444444;
+	--search-card: #202020;
+	--search-text: #fffafa;
+	--search-tint: #252426;
+	--search-muted: #bbbfc2;
+	--search-accent: #94b36b;
+	--search-warn: #ffb057;
+	--search-danger: #e88a8a;
+	--cc-header-bg: #0c0d0d;
+	--cc-header-image: linear-gradient(to bottom, #252426 0%, #0c0d0d 100%);
+	--cc-header-fg: #fffafa;
+	--cc-sev-up: #c3e39b;
+	--cc-sev-warn: #ffb057;
+	--cc-sev-down: #e88a8a;
+	--cc-series-1: #2fae3a;
+	--cc-series-2: #338ced;
+	--cc-series-3: #d28e05;
+	--cc-series-4: #00a888;
+	--cc-series-5: #e76624;
+	--cc-series-6: #9887ef;
 }
 
-#alarmmanager_app .alarmmanagerPhoneError { color: #ff8a80; }
+#alarmmanager_app .alarmmanagerPhoneError { color: var(--search-danger); }

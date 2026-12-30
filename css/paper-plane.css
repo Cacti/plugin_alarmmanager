@@ -21,15 +21,33 @@
  +-------------------------------------------------------------------------+
 */
 
-/* Alarm Manager palette for the paper-plane (dark page chrome, light data surface) theme; loaded after dashboard.css by alarmmanager_web_assets(). */
+/* Alarm Manager tokens for Paper-plane: light data rows and a charcoal gradient title bar on a dark page.
+   Loaded after dashboard.css by alarmmanager_web_assets(). */
 
-#alarmmanager_app {
-	--search-border: #cbd8d1;
-	--search-card: #fff;
-	--search-text: #23362f;
-	--search-tint: #e2ede6;
-	--search-muted: #596d64;
-	--search-accent: #276448;
-	--search-warn: #8a5c00;
-	--search-danger: #a8352a;
+#alarmmanager_app,
+#alarmmanager_dashboard_dialog {
+	--search-border: #d3d3d3;
+	--search-card: #f5f5f5;
+	--search-text: #333333;
+	--search-tint: #e8e8e8;
+	--search-muted: #555555;
+	--search-accent: #145c2e;
+	--search-warn: #7d5300;
+	--search-danger: #b80000;
+	--cc-header-bg: #100000;
+	--cc-header-image: linear-gradient(to bottom, #3a3b3c 0%, #100000 100%);
+	--cc-header-fg: #ffffff;
+	--cc-sev-up: #1b7a1b;
+	--cc-sev-warn: #7d5300;
+	--cc-sev-down: #b80000;
+	--alarmmanager-wash: 60%;
+	--cc-series-1: #2e8b1f;
+	--cc-series-2: #c9468a;
+	--cc-series-3: #1f6fd0;
+	--cc-series-4: #c65a12;
+	--cc-series-5: #008a72;
+	--cc-series-6: #6a4ce2;
 }
+
+/* The page behind the plugin is dark, so headings and hints outside a card need the light data surface too. */
+#alarmmanager_app { background: #f0f0f0; }
