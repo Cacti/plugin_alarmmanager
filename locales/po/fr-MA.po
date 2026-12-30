@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-28 00:28+0000\n"
+"POT-Creation-Date: 2026-12-30 00:49+0000\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: French (Morocco) <developers@cacti.net>\n"
@@ -124,7 +124,7 @@ msgstr "La vérification du certificat et du nom d'hôte reste activée. Provisi
 msgid "Other delivery options"
 msgstr "Autres options de livraison"
 
-#: includes/admin_view.php:189 includes/admin_view.php:464
+#: includes/admin_view.php:189 includes/admin_view.php:474
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -272,7 +272,7 @@ msgstr "Fuseau horaire"
 msgid "Times use the selected timezone and the alarm event time. An end time before the start runs overnight. Equal times cover the entire selected day."
 msgstr "Les horaires utilisent le fuseau horaire sélectionné et l'heure de l'événement d'alarme. Une heure de fin antérieure à l'heure de début s'étend sur la nuit. Des heures identiques couvrent toute la journée sélectionnée."
 
-#: includes/admin_view.php:332 includes/admin_view.php:527
+#: includes/admin_view.php:332 includes/admin_view.php:551
 msgid "Create a rule"
 msgstr "Créer une règle"
 
@@ -354,6 +354,10 @@ msgid "Device Status"
 msgstr "Statut de l’appareil"
 
 #: includes/admin_view.php:387
+msgid "Host MIB"
+msgstr ""
+
+#: includes/admin_view.php:387
 msgid "Syslog"
 msgstr "Journal système"
 
@@ -361,422 +365,454 @@ msgstr "Journal système"
 msgid "Thold"
 msgstr "Thold"
 
-#: includes/admin_view.php:392
+#: includes/admin_view.php:394
 msgid "Build alarm conditions using AND, OR, NOT and groups. Alarms must also match the device conditions above."
 msgstr "Construisez des conditions d'alarme à l'aide des opérateurs ET, OU, NON et de groupes. Les alarmes doivent également correspondre aux conditions de périphérique ci-dessus."
 
-#: includes/admin_view.php:392
+#: includes/admin_view.php:394
 msgid "Match alarms"
 msgstr "Correspondance des alarmes"
 
-#: includes/admin_view.php:395
+#: includes/admin_view.php:397
 msgid "No alarm sources detected yet. Sources appear after their first alarm."
 msgstr "Aucune source d'alarme détectée pour le moment. Les sources apparaissent après leur première alarme."
 
-#: includes/admin_view.php:397
+#: includes/admin_view.php:399
 msgid "By default, matching alarms can notify at any time. Turn on a schedule to limit when this rule matches."
 msgstr "Par défaut, les alarmes correspondantes peuvent notifier à tout moment. Activez une planification pour limiter les périodes de correspondance de cette règle."
 
-#: includes/admin_view.php:397
+#: includes/admin_view.php:399
 msgid "Notification hours"
 msgstr "Heures de notification"
 
-#: includes/admin_view.php:399
+#: includes/admin_view.php:401
 msgid "Suppress notifications"
 msgstr "Inhiber les notifications"
 
-#: includes/admin_view.php:399
+#: includes/admin_view.php:401
 msgid "Suppressed alarms remain in history. Recovery notifications bypass acknowledgment, cooldown and duplicate suppression, but still follow notification hours and maintenance windows."
 msgstr "Les alarmes inhibées restent dans l'historique. Les notifications de rétablissement ignorent l'acquittement, la temporisation et l'inhibition des doublons, mais respectent toujours les heures de notification et les fenêtres de maintenance."
 
-#: includes/admin_view.php:403
+#: includes/admin_view.php:405
 msgid "Set a duration to 0 to turn it off."
 msgstr "Définissez une durée sur 0 pour la désactiver."
 
-#: includes/admin_view.php:405
+#: includes/admin_view.php:407
 msgid "Rule order"
 msgstr "Ordre des règles"
 
-#: includes/admin_view.php:408
+#: includes/admin_view.php:410
 msgid "Create rule"
 msgstr "Créer une règle"
 
-#: includes/admin_view.php:408
+#: includes/admin_view.php:410
 msgid "Rules with equal priority run in ID order. Stopping also applies when this rule suppresses notifications."
 msgstr "Les règles de priorité égale s'exécutent dans l'ordre des ID. L'arrêt s'applique également lorsque cette règle inhibe les notifications."
 
-#: includes/admin_view.php:412
+#: includes/admin_view.php:414
 #, fuzzy
 #| msgid "Create rule"
 msgid "Delete rule"
 msgstr "Créer une règle"
 
-#: includes/admin_view.php:412
+#: includes/admin_view.php:414
 #, fuzzy
 #| msgid "Create a rule"
 msgid "Delete this rule"
 msgstr "Créer une règle"
 
-#: includes/admin_view.php:412
+#: includes/admin_view.php:414
 msgid "Deleting stops this rule from routing new alarms. Alarms already queued are still delivered, and routing history is preserved."
 msgstr ""
 
-#: includes/admin_view.php:423
+#: includes/admin_view.php:425
 msgid "Configuration Backup/Restore"
 msgstr "Sauvegarde/Restauration de la configuration"
 
-#: includes/admin_view.php:433
+#: includes/admin_view.php:439
 msgid "Paused"
 msgstr "En pause"
 
-#: includes/admin_view.php:433
+#: includes/admin_view.php:439
 msgid "Running"
 msgstr "En cours"
 
-#: includes/admin_view.php:434
+#: includes/admin_view.php:440
 msgid "everything has been delivered"
 msgstr "tout a été livré"
 
-#: includes/admin_view.php:434
+#: includes/admin_view.php:440
 #, php-format
 msgid "oldest queued %s UTC"
 msgstr "plus ancien en file d'attente %s UTC"
 
-#: includes/admin_view.php:434
+#: includes/admin_view.php:440
+msgid "on main"
+msgstr ""
+
+#: includes/admin_view.php:440
 msgid "waiting messages"
 msgstr "messages en attente"
 
-#: includes/admin_view.php:437
+#: includes/admin_view.php:443
 msgid "Hide messages"
 msgstr "Masquer les messages"
 
-#: includes/admin_view.php:437
+#: includes/admin_view.php:443
 msgid "View messages"
 msgstr "Afficher les messages"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:448
+#, fuzzy
+#| msgid "Local and mirrored collectors"
+msgid "Also waiting on collectors:"
+msgstr "Collecteurs locaux et en miroir"
+
+#: includes/admin_view.php:457
 msgid "Endpoint"
 msgstr "Point de terminaison"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:457
 msgid "ID"
 msgstr "ID"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:457
 msgid "Message"
 msgstr "Message"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:457
 msgid "Next try"
 msgstr "Prochaine tentative"
 
-#: includes/admin_view.php:447 includes/reports.php:523
+#: includes/admin_view.php:457 includes/reports.php:523
 msgid "Queued"
 msgstr "En file d'attente"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:457
 msgid "Tries"
 msgstr "Essais"
 
-#: includes/admin_view.php:457
+#: includes/admin_view.php:467
 msgid "Times in UTC · first 100 shown"
 msgstr "Horaires en UTC · 100 premiers affichés"
 
-#: includes/admin_view.php:461
+#: includes/admin_view.php:471
 msgid "Pause delivery"
 msgstr "Mettre la livraison en pause"
 
-#: includes/admin_view.php:461
+#: includes/admin_view.php:471
 msgid "Resume delivery"
 msgstr "Reprendre la livraison"
 
-#: includes/admin_view.php:464
+#: includes/admin_view.php:474
 msgid "Clear queue"
 msgstr "Vider la file d'attente"
 
-#: includes/admin_view.php:465
+#: includes/admin_view.php:475
+#, fuzzy, php-format
+#| msgid "Discard all %d waiting notifications on this poller?"
+msgid "Discard all %d waiting notifications on main and its collectors?"
+msgstr "Abandonner les %d notifications en attente sur ce poller ?"
+
+#: includes/admin_view.php:475
 #, php-format
 msgid "Discard all %d waiting notifications on this poller?"
 msgstr "Abandonner les %d notifications en attente sur ce poller ?"
 
-#: includes/admin_view.php:466
+#: includes/admin_view.php:476
 msgid "Includes retries. They stay in delivery history as failed, reason queue_cleared."
 msgstr "Inclut les réessais. Ils restent dans l'historique des livraisons comme échoués, avec le motif queue_cleared."
 
-#: includes/admin_view.php:467
+#: includes/admin_view.php:479
+msgid "Collectors discard what they queued before now at their next configuration sync, usually within a minute, or when they reconnect."
+msgstr ""
+
+#: includes/admin_view.php:481
 msgid "Messages already sending and alarm state are kept."
 msgstr "Les messages déjà en cours d'envoi et l'état des alarmes sont conservés."
 
-#: includes/admin_view.php:468
+#: includes/admin_view.php:482
 msgid "Tip: pause delivery first during maintenance."
 msgstr "Conseil : mettez d'abord la livraison en pause pendant une maintenance."
 
-#: includes/admin_view.php:469
+#: includes/admin_view.php:483
 msgid "Clear queue…"
 msgstr "Vider la file d'attente…"
 
-#: includes/admin_view.php:470
+#: includes/admin_view.php:484
 msgid "Controls apply to this poller. While paused, alarms are still received and queued; Resume sends them."
 msgstr "Les contrôles s'appliquent à ce poller. Pendant la pause, les alarmes continuent d'être reçues et mises en file d'attente ; Reprendre les envoie."
 
-#: includes/admin_view.php:473
+#: includes/admin_view.php:484
+#, fuzzy
+#| msgid "Controls apply to this poller. While paused, alarms are still received and queued; Resume sends them."
+msgid "Pause and Clear also apply to every collector at its next configuration sync. While paused, alarms are still received and queued; Resume sends them."
+msgstr "Les contrôles s'appliquent à ce poller. Pendant la pause, les alarmes continuent d'être reçues et mises en file d'attente ; Reprendre les envoie."
+
+#: includes/admin_view.php:487
 msgid "View delivery results"
 msgstr "Afficher les résultats de livraison"
 
-#: includes/admin_view.php:476
+#: includes/admin_view.php:490
 msgid "Create an integration, configure its destination and credentials, test a sample alarm here, then select it directly in a rule."
 msgstr "Créez une intégration, configurez sa destination et ses identifiants, testez une alarme d'exemple ici, puis sélectionnez-la directement dans une règle."
 
-#: includes/admin_view.php:482
+#: includes/admin_view.php:496
 msgid "Configured integrations"
 msgstr "Intégrations configurées"
 
-#: includes/admin_view.php:485
+#: includes/admin_view.php:499
 msgid "No integrations yet. Choose a template above to create one."
 msgstr "Aucune intégration pour le moment. Choisissez un modèle ci-dessus pour en créer une."
 
-#: includes/admin_view.php:496
+#: includes/admin_view.php:510
 msgid "Alarm Rules"
 msgstr "Règles d'alarme"
 
-#: includes/admin_view.php:496
+#: includes/admin_view.php:510
 msgid "Choose which alarms should notify, where to send them and when to pause notifications. Rules run from lowest to highest priority."
 msgstr "Choisissez quelles alarmes doivent notifier, où les envoyer et quand suspendre les notifications. Les règles s'exécutent de la priorité la plus faible à la plus élevée."
 
-#: includes/admin_view.php:499
+#: includes/admin_view.php:513
 msgid "Create an integration before saving your first rule."
 msgstr "Créez une intégration avant d'enregistrer votre première règle."
 
-#: includes/admin_view.php:499
+#: includes/admin_view.php:513
 msgid "Create integration"
 msgstr "Créer une intégration"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Clear"
 msgstr "Effacer"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Critical"
 msgstr "Critique"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Information"
 msgstr "Information"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Major"
 msgstr "Majeure"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Minor"
 msgstr "Mineure"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Occurrence"
 msgstr "Occurrence"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Raised"
 msgstr "Déclenchée"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Recovered"
 msgstr "Rétablie"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Reminder"
 msgstr "Rappel"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Updated"
 msgstr "Mis à jour"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Warning"
 msgstr "Avertissement"
 
-#: includes/admin_view.php:526
+#: includes/admin_view.php:550
 msgid "Alarm notifications require an enabled matching Alarm Rule. Without one, alarms remain in history but no notifications are sent."
 msgstr "Les notifications d'alarme nécessitent une règle d'alarme correspondante activée. Sans elle, les alarmes restent dans l'historique mais aucune notification n'est envoyée."
 
-#: includes/admin_view.php:530
+#: includes/admin_view.php:554
 msgid "No rules yet. Create a rule below to start routing alarms to your notification destinations."
 msgstr "Aucune règle pour le moment. Créez une règle ci-dessous pour commencer à acheminer les alarmes vers vos destinations de notification."
 
-#: includes/admin_view.php:539
+#: includes/admin_view.php:563
 msgid "Credential values are never loaded into this page. Saving replaces the endpoint record; blank values do not preserve an old password. Use the CLI for protected backup/restore and poller provisioning."
 msgstr "Les valeurs d'identifiants ne sont jamais chargées sur cette page. L'enregistrement remplace l'entrée du point de terminaison ; des champs vides ne conservent pas un ancien mot de passe. Utilisez la CLI pour la sauvegarde/restauration protégée et le provisionnement des pollers."
 
-#: includes/admin_view.php:542
+#: includes/admin_view.php:566
 msgid "Create endpoint"
 msgstr "Créer un point de terminaison"
 
-#: includes/admin_view.php:542
+#: includes/admin_view.php:566
 msgid "No REST API or webhook endpoints have been saved. Create an endpoint to enter its bearer token, Basic authentication username and password, or API-key headers."
 msgstr "Aucun point de terminaison d'API REST ou de webhook n'a été enregistré. Créez un point de terminaison pour saisir son jeton Bearer, le nom d'utilisateur et le mot de passe d'authentification Basic, ou les en-têtes de clé API."
 
-#: includes/admin_view.php:546
+#: includes/admin_view.php:570
 msgid "Configured"
 msgstr "Configuré"
 
-#: includes/admin_view.php:549
+#: includes/admin_view.php:573
 msgid "Replace credential"
 msgstr "Remplacer l'identifiant"
 
-#: includes/admin_view.php:555
+#: includes/admin_view.php:574
+#, fuzzy
+#| msgid "Replace credential"
+msgid "Remove credential"
+msgstr "Remplacer l'identifiant"
+
+#: includes/admin_view.php:579
 msgid "Rotate local key"
 msgstr "Renouveler la clé locale"
 
-#: includes/admin_view.php:559
+#: includes/admin_view.php:583
 msgid "Event log"
 msgstr "Journal des événements"
 
-#: includes/admin_view.php:559
+#: includes/admin_view.php:583
 msgid "Writes every event as it is processed, independent of which rules match or whether any destination is notified — a complete audit trail for external analysis, for example with Splunk."
 msgstr "Enregistre chaque événement dès son traitement, indépendamment des règles correspondantes ou de la notification éventuelle d'une destination : une piste d'audit complète pour une analyse externe, par exemple avec Splunk."
 
-#: includes/admin_view.php:561
+#: includes/admin_view.php:585
 msgid "Cacti log"
 msgstr "Journal Cacti"
 
-#: includes/admin_view.php:561
+#: includes/admin_view.php:585
 msgid "External file"
 msgstr "Fichier externe"
 
-#: includes/admin_view.php:561
+#: includes/admin_view.php:585
 msgid "Write to"
 msgstr "Écrire dans"
 
-#: includes/admin_view.php:565
+#: includes/admin_view.php:589
 msgid "One JSON object per line (occurred_at, transition, severity, device, alarm key…). The path must already exist, outside the plugin directory and Cacti's web root. Past the size limit, the file rotates to one .1 backup."
 msgstr "Un objet JSON par ligne (occurred_at, transition, severity, device, clé d'alarme…). Le chemin doit déjà exister, en dehors du répertoire du plugin et de la racine web de Cacti. Au-delà de la limite de taille, le fichier effectue une rotation vers une sauvegarde .1."
 
-#: includes/admin_view.php:565
+#: includes/admin_view.php:589
 msgid "Save event log settings"
 msgstr "Enregistrer les paramètres du journal des événements"
 
-#: includes/admin_view.php:567
+#: includes/admin_view.php:591
 msgid "Backup and restore"
 msgstr "Sauvegarde et restauration"
 
-#: includes/admin_view.php:567
+#: includes/admin_view.php:591
 msgid "Export"
 msgstr "Exporter"
 
-#: includes/admin_view.php:568
+#: includes/admin_view.php:592
 msgid "Endpoints, message templates, and rules as JSON. Credentials and settings are not included. Endpoint URLs can contain secrets, so keep the file private."
 msgstr "Points de terminaison, modèles de message et règles au format JSON. Les identifiants et paramètres ne sont pas inclus. Les URL de point de terminaison peuvent contenir des secrets : conservez donc ce fichier confidentiel."
 
-#: includes/admin_view.php:569
+#: includes/admin_view.php:593
 msgid "Export configuration"
 msgstr "Exporter la configuration"
 
-#: includes/admin_view.php:569
+#: includes/admin_view.php:593
 msgid "Import"
 msgstr "Importer"
 
-#: includes/admin_view.php:573
+#: includes/admin_view.php:597
 msgid "Replaces the routing configuration using the IDs in the file. Endpoints and rules missing from the file are disabled, not deleted. Saved credentials are kept."
 msgstr "Remplace la configuration d'acheminement en utilisant les ID contenus dans le fichier. Les points de terminaison et les règles absents du fichier sont désactivés, et non supprimés. Les identifiants enregistrés sont conservés."
 
-#: includes/admin_view.php:574
+#: includes/admin_view.php:598
 msgid "Import configuration"
 msgstr "Importer la configuration"
 
-#: includes/admin_view.php:578
+#: includes/admin_view.php:602
 msgid "Local queue health"
 msgstr "État de la file d'attente locale"
 
-#: includes/admin_view.php:579
+#: includes/admin_view.php:603
 msgid "Jobs"
 msgstr "Tâches"
 
-#: includes/admin_view.php:579
+#: includes/admin_view.php:603
 msgid "Oldest job age (seconds)"
 msgstr "Âge de la tâche la plus ancienne (secondes)"
 
-#: includes/admin_view.php:579
+#: includes/admin_view.php:603
 msgid "Queue"
 msgstr "File d'attente"
 
-#: includes/admin_view.php:579
+#: includes/admin_view.php:603
 msgid "Retries"
 msgstr "Tentatives"
 
-#: includes/admin_view.php:579 includes/admin_view.php:598
+#: includes/admin_view.php:603 includes/admin_view.php:622
 #: includes/web_view.php:192
 msgid "Status"
 msgstr "État"
 
-#: includes/admin_view.php:594
+#: includes/admin_view.php:618
 msgid "No queue activity recorded."
 msgstr "Aucune activité de file d'attente enregistrée."
 
-#: includes/admin_view.php:597
+#: includes/admin_view.php:621
 msgid "Local worker health"
 msgstr "État des processus locaux"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Current job"
 msgstr "Tâche actuelle"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Heartbeat age (seconds)"
 msgstr "Âge du signal de vie (secondes)"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "PID"
 msgstr "PID"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Poller"
 msgstr "Agent de collecte"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Role"
 msgstr "Rôle"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Worker"
 msgstr "Processus"
 
-#: includes/admin_view.php:613
+#: includes/admin_view.php:637
 msgid "No local worker heartbeats recorded."
 msgstr "Aucun signal de vie de processus local enregistré."
 
-#: includes/admin_view.php:616
+#: includes/admin_view.php:640
 msgid "Completed delivery jobs in the last 300 seconds"
 msgstr "Tâches de livraison terminées au cours des 300 dernières secondes"
 
-#: includes/admin_view.php:616
+#: includes/admin_view.php:640
 msgid "Completed processing jobs in the last 300 seconds"
 msgstr "Tâches de traitement terminées au cours des 300 dernières secondes"
 
-#: includes/admin_view.php:616
+#: includes/admin_view.php:640
 msgid "Processing streams blocked behind a failed predecessor"
 msgstr "Flux de traitement bloqués derrière un prédécesseur en échec"
 
-#: includes/admin_view.php:619
+#: includes/admin_view.php:643
 msgid "Pending jobs for destination types without a qualified transport"
 msgstr "Tâches en attente pour des types de destination sans transport qualifié"
 
-#: includes/admin_view.php:626
+#: includes/admin_view.php:650
 msgid "Failed deliveries and replay"
 msgstr "Livraisons échouées et rejeu"
 
-#: includes/admin_view.php:626
+#: includes/admin_view.php:650
 msgid "Failed processing jobs and replay"
 msgstr "Tâches de traitement échouées et rejeu"
 
-#: includes/admin_view.php:631
+#: includes/admin_view.php:655
 msgid "Authentication"
 msgstr "Authentification"
 
-#: includes/admin_view.php:631
+#: includes/admin_view.php:655
 msgid "Authentication type"
 msgstr "Type d'authentification"
 
-#: includes/admin_view.php:657
+#: includes/admin_view.php:681
 msgid "Saved credentials are encrypted and never displayed. New values replace the saved credential record."
 msgstr "Les identifiants enregistrés sont chiffrés et ne sont jamais affichés. Les nouvelles valeurs remplacent l'enregistrement d'identifiant existant."
 
@@ -1073,9 +1109,19 @@ msgstr "Source d'alarme"
 msgid "Alarm summary"
 msgstr "Résumé de l'alarme"
 
+#: includes/routing.php:121
+#, fuzzy
+#| msgid "Alarm Rules"
+msgid "Alarm type"
+msgstr "Règles d'alarme"
+
 #: includes/routing.php:121 includes/web_view.php:172
 msgid "Severity"
 msgstr "Sévérité"
+
+#: includes/routing.php:121
+msgid "Source rule name"
+msgstr ""
 
 #: includes/routing.php:125
 msgid "Device"
@@ -1234,40 +1280,56 @@ msgstr "Action"
 msgid "Display"
 msgstr "Afficher"
 
-#: includes/web_view.php:366
+#: includes/web_view.php:354
+#, fuzzy
+#| msgid "Acknowledged"
+msgid "Acknowledge"
+msgstr "Acquitté"
+
+#: includes/web_view.php:354
+#, fuzzy
+#| msgid "Acknowledged"
+msgid "Clear acknowledgment"
+msgstr "Acquitté"
+
+#: includes/web_view.php:357
+msgid "Replay failed job"
+msgstr ""
+
+#: includes/web_view.php:371
 msgid "Latest 100 records for this event."
 msgstr "100 derniers enregistrements pour cet événement."
 
-#: includes/web_view.php:371
+#: includes/web_view.php:376
 msgid "Showing at most 50 records per page."
 msgstr "Affichage d'au plus 50 enregistrements par page."
 
-#: includes/web_view.php:372
+#: includes/web_view.php:377
 msgid "Pages"
 msgstr "Pages"
 
-#: includes/web_view.php:375
+#: includes/web_view.php:380
 msgid "Previous"
 msgstr "Précédent"
 
-#: includes/web_view.php:378
+#: includes/web_view.php:383
 #, php-format
 msgid "Page %d"
 msgstr "Page %d"
 
-#: includes/web_view.php:381
+#: includes/web_view.php:386
 msgid "Next"
 msgstr "Suivant"
 
-#: includes/web_view.php:388
+#: includes/web_view.php:393
 msgid "Selected event details"
 msgstr "Détails de l'événement sélectionné"
 
-#: includes/web_view.php:395
+#: includes/web_view.php:400
 msgid "Show metadata"
 msgstr "Afficher les métadonnées"
 
-#: includes/web_view.php:417
+#: includes/web_view.php:422
 msgid "Confirm replay may repeat an external effect"
 msgstr "Confirmer que le rejeu peut répéter un effet externe"
 
