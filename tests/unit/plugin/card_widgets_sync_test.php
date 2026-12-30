@@ -19,7 +19,7 @@
 
 /*
  * css/card-widgets.css is a verbatim copy of Cacti core's
- * include/css/card-widgets.css.  It is loaded only when the running core does
+ * include/css/card-widgets.css.  Like the rest of the card library it is loaded only when the running core does
  * not ship the file.  The pinned hash is the core file as of
  * Cacti/cacti#9322 and Cacti/cacti#9323;
  * re-sync the file and update the hash together.
@@ -27,49 +27,50 @@
 
 describe('Card widgets sync', function (): void {
 	/**
-	 * Run the card-widgets.css gate from alarmmanager.php against a Cacti tree
-	 * that does or does not ship include/css/card-widgets.css, and return what it
-	 * prints.
+	 * Run the asset section of alarmmanager.php against a Cacti tree that does or does not
+	 * ship the shared card files, and return the plugin files it loads, in order.
 	 *
-	 * @param bool $core_ships Whether the Cacti tree ships the stylesheet.
+	 * @param bool   $core_ships Whether the Cacti tree ships the card library.
+	 * @param string $tab        The report tab being rendered.
 	 *
-	 * @return string The printed markup.
+	 * @return list<string>
 	 */
-	$cardWidgetsGate = static function (bool $core_ships): string {
+	$assets = static function (bool $core_ships, string $tab = 'dashboard'): array {
+		alarmmanager_test_load('includes/web_view.php');
 		$plugin = dirname(__DIR__, 3);
 		$source = file_get_contents($plugin . '/alarmmanager.php');
-		$start  = strpos($source, "if (!file_exists(\$config['base_path'] . '/include/css/card-widgets.css')) {");
+		$start  = strpos($source, 'global $config;');
+		$end    = strpos($source, 'alarmmanager_web_open($scope, $tab);');
 
-		expect($start)->not->toBeFalse();
+		expect($start)->not->toBeFalse()->and($end)->toBeGreaterThan($start);
 
-		$block = substr($source, $start, strpos($source, "\n}\n", $start) + 2 - $start);
 		$base  = sys_get_temp_dir() . '/alarmmanager-widgets-' . uniqid('', true);
 		$gate  = $base . '/gate.php';
+		$files = ['css/cards.css', 'css/card-widgets.css', 'js/cards.js'];
 
 		mkdir($base . '/include/css', 0777, true);
-		file_put_contents($gate, '<?php ' . str_replace('__DIR__', var_export($plugin, true), $block));
+		mkdir($base . '/include/js');
+		file_put_contents($gate, '<?php ' . str_replace('__DIR__', var_export($plugin, true), substr($source, $start, $end - $start)));
 
-		if ($core_ships) {
-			file_put_contents($base . '/include/css/card-widgets.css', '');
+		foreach ($core_ships ? $files : [] as $file) {
+			file_put_contents($base . '/include/' . $file, '');
 		}
 
-		$config = ['base_path' => $base, 'url_path' => '/cacti/'];
+		$config            = $GLOBALS['config'];
+		$GLOBALS['config'] = ['base_path' => $base, 'url_path' => '/cacti/'] + $config;
 
 		try {
 			ob_start();
 
 			include $gate;
 
-			return (string) ob_get_clean();
-		} finally {
-			if ($core_ships) {
-				unlink($base . '/include/css/card-widgets.css');
-			}
+			preg_match_all('~(?:href|src)="/cacti/plugins/alarmmanager/([^?"]+)\?v=\d+"~', (string) ob_get_clean(), $match);
 
-			unlink($gate);
-			rmdir($base . '/include/css');
-			rmdir($base . '/include');
-			rmdir($base);
+			return $match[1];
+		} finally {
+			$GLOBALS['config'] = $config;
+			array_map('unlink', array_merge([$gate], $core_ships ? array_map(static fn (string $file): string => $base . '/include/' . $file, $files) : []));
+			array_map('rmdir', [$base . '/include/css', $base . '/include/js', $base . '/include', $base]);
 		}
 	};
 
@@ -80,11 +81,15 @@ describe('Card widgets sync', function (): void {
 			->and(hash_file('sha256', $file))->toBe('f1b152e70086de7b31ea3e27b6f66b7a199d21d9d29fff38af0bd66d833e6301');
 	});
 
-	it('links the bundled copy when core does not ship the stylesheet', function () use ($cardWidgetsGate): void {
-		expect($cardWidgetsGate(false))->toContain('href="/cacti/plugins/alarmmanager/css/card-widgets.css?v=');
+	it('loads the bundled card library before the files that build on it when core does not ship it', function () use ($assets): void {
+		expect($assets(false))->toBe(['css/cards.css', 'css/card-widgets.css', 'css/dashboard.css', 'css/modern.css', 'js/dashboard.js', 'js/cards.js', 'js/dashboard_cards.js']);
 	});
 
-	it('does not link the bundled copy when core ships the stylesheet', function () use ($cardWidgetsGate): void {
-		expect($cardWidgetsGate(true))->toBe('');
+	it('loads only the plugin files when core ships the card library', function () use ($assets): void {
+		expect($assets(true))->toBe(['css/dashboard.css', 'css/modern.css', 'js/dashboard.js', 'js/dashboard_cards.js']);
+	});
+
+	it('loads the card scripts on the dashboard only', function () use ($assets): void {
+		expect($assets(false, 'events'))->not->toContain('js/cards.js')->not->toContain('js/dashboard_cards.js');
 	});
 });

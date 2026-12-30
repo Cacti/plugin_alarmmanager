@@ -50,6 +50,8 @@ if (!function_exists('alarmmanager_test_reset_state')) {
 		$GLOBALS['alarmmanager_test_version']       = '0.1.0';
 		$GLOBALS['alarmmanager_test_status']        = 1;
 		$GLOBALS['alarmmanager_test_workers']       = [];
+		$GLOBALS['alarmmanager_test_user_settings'] = [];
+		$GLOBALS['alarmmanager_test_charts']        = [];
 	}
 }
 
@@ -274,6 +276,35 @@ $GLOBALS['alarmmanager_test_config_options'] ??= [];
 if (!function_exists('set_config_option')) {
 	function set_config_option($config_name, $value, $remote = false) {
 		$GLOBALS['alarmmanager_test_config_options'][$config_name] = $value;
+	}
+}
+
+if (!function_exists('read_user_setting')) {
+	function read_user_setting($config_name, $default = false, $force = false, $user = 0) {
+		return $GLOBALS['alarmmanager_test_user_settings'][$config_name] ?? $default;
+	}
+}
+
+if (!function_exists('set_user_setting')) {
+	function set_user_setting($config_name, $value, $user = -1) {
+		$GLOBALS['alarmmanager_test_user_settings'][$config_name] = $value;
+	}
+}
+
+// Core's chart helpers (Cacti 1.2.32+): the doubles record what they were asked to draw.
+if (!function_exists('card_donut')) {
+	function card_donut($segments, $center_label = '', $sub_label = '', $legend = false) {
+		$GLOBALS['alarmmanager_test_charts'][] = $segments;
+
+		return '<svg class="ccDonutSvg" aria-label="' . html_escape($center_label) . '"></svg>';
+	}
+}
+
+if (!function_exists('card_multiline')) {
+	function card_multiline($series, $label, $legend = true) {
+		$GLOBALS['alarmmanager_test_charts'][] = $series;
+
+		return '<svg class="ccSparkSvg" aria-label="' . html_escape($label) . '"></svg>';
 	}
 }
 
