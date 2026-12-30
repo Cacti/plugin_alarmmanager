@@ -119,7 +119,7 @@ describe('Dashboard cards', function (): void {
 
 		expect($html)->toContain('<div class="ccCardBody"><p class="ccEmpty">Statistics unavailable.</p></div>');
 		expect($html)->toContain('data-severity="none"');
-		expect(implode("\n", $GLOBALS['alarmmanager_test_log']))->toContain('Dashboard card source could not be rendered: database gone');
+		expect(implode("\n", $GLOBALS['alarmmanager_test_log']))->toContain('dashboard card source failed: card_render_failed')->not->toContain('database gone');
 	});
 
 	it('shows only current state on the overview', function () use ($admin, $viewer, $answer, $links): void {

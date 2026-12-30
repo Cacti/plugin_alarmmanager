@@ -491,8 +491,8 @@ function alarmmanager_dashboard_render_card(string $card, array $scope, array $f
 		$data     = alarmmanager_dashboard_card_data($card, $scope, $filters);
 		$body     = alarmmanager_dashboard_page_body($card, $data, $filters);
 		$severity = ['crit' => 'down', 'warn' => 'warn', 'ok' => 'up'][alarmmanager_dashboard_card_severity($card, $data)] ?? 'none';
-	} catch (Throwable $error) {
-		alarmmanager_log('Dashboard card ' . $card . ' could not be rendered: ' . $error->getMessage());
+	} catch (Throwable) {
+		alarmmanager_log('dashboard card ' . $card . ' failed: card_render_failed');
 		$body     = alarmmanager_dashboard_empty(__('Statistics unavailable.', 'alarmmanager'));
 		$severity = 'none';
 	}

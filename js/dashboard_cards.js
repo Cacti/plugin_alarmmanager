@@ -49,6 +49,8 @@
 		let secondsSinceFull = 0;
 		let pending = 0;
 		let offered = null;
+		// Number of the newest request per card, so an older answer that arrives late is dropped.
+		const newest = {};
 
 		form.serializeArray().forEach(({ name, value }) => {
 			// A fixed end would freeze every later refresh at the time the page was loaded.
@@ -113,9 +115,16 @@
 			return Promise.all(cards.toArray().map((card) => {
 				const id = $(card).attr('data-card');
 				const expanded = $(card).hasClass('ccCardExpanded');
+				const request = newest[id] = (newest[id] || 0) + 1;
 
-				return fetchCard(id, expanded).then((html) => replaceCard(id, html, expanded), (message) => {
-					failure = message;
+				return fetchCard(id, expanded).then((html) => {
+					if (newest[id] === request) {
+						replaceCard(id, html, expanded);
+					}
+				}, (message) => {
+					if (newest[id] === request) {
+						failure = message;
+					}
 				});
 			})).then(() => {
 				pending--;
@@ -176,13 +185,17 @@
 			addControl: add[0],
 			applyTheme: syncAddOptions,
 			onRefresh: (id, card) => refresh($(card)),
-			onAddCard: (id) => fetchCard(id, false).then((html) => {
-				report('load', '');
-				return html;
-			}, (message) => {
-				report('load', message);
-				return null;
-			}),
+			onAddCard: (id) => {
+				newest[id] = (newest[id] || 0) + 1;
+
+				return fetchCard(id, false).then((html) => {
+					report('load', '');
+					return html;
+				}, (message) => {
+					report('load', message);
+					return null;
+				});
+			},
 			onLayoutChange: (state) => {
 				const expanded = {};
 

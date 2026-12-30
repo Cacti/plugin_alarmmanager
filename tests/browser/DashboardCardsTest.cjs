@@ -46,6 +46,12 @@ const assert=require('node:assert/strict');
   await page.keyboard.press('Escape');check(await dialog.count()===0,'Dialog closes');
   // Refresh in place.
   await card('queues').evaluate(element=>{element.dataset.stale='1';});await card('queues').locator('[data-tool=refresh]').click();await page.waitForFunction(()=>!document.querySelector('.ccCard[data-stale]'));check(await card('queues').count()===1,'Card refreshed in place');
+  // The answer to an older refresh that arrives last must not replace the newer one.
+  let release,held=0;const gate=new Promise(resolve=>{release=resolve;});
+  await page.route('**/alarmmanager.php*',async route=>{if(!(route.request().postData()||'').includes('action=dashboard_card'))return route.fallback();const response=await route.fetch(),answer=await response.json(),older=!held++;answer.html=answer.html.replace('data-card=',`data-answer="${older?'older':'newer'}" data-card=`);if(older)await gate;await route.fulfill({response,json:answer});});
+  await card('queues').locator('[data-tool=refresh]').click();while(!held)await page.waitForTimeout(20);await card('queues').locator('[data-tool=refresh]').click();await page.waitForFunction(()=>document.querySelector('.ccCard[data-answer=newer]'));
+  await Promise.all([page.waitForEvent('requestfinished',r=>(r.postData()||'').includes('action=dashboard_card')),release()]);await page.waitForTimeout(200);
+  check(await card('queues').getAttribute('data-answer')==='newer','Late answer to an older refresh is dropped');await page.unroute('**/alarmmanager.php*');
   // An edit that was not applied must not reach a refreshed card.
   await page.locator('#alarmmanager_filters [name=source]').fill('nosuchsource');await card('transitions').evaluate(element=>{element.dataset.stale='1';});await card('transitions').locator('[data-tool=refresh]').click();await page.waitForFunction(()=>!document.querySelector('.ccCard[data-stale]'));check(await raised()===80,'Refreshed card keeps the applied filters');
   check(await page.evaluate(()=>window.ALARM_BAD===undefined),'Refreshed card text escaped');
