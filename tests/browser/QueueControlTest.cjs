@@ -22,9 +22,12 @@ const assert=require('node:assert/strict');
   await Promise.all([page.waitForURL('**/alarmmanager_admin.php?section=queue'),page.getByRole('button',{name:'Pause delivery',exact:true}).click()]);
   await page.getByRole('button',{name:'Resume delivery',exact:true}).waitFor();
   await page.goto(base+'/plugins/alarmmanager/alarmmanager.php');
-  await page.getByText(' · Delivery paused',{exact:true}).waitFor();
-  assert(await page.getByRole('link',{name:/Queued messages \d+/}).isVisible());
-  await page.getByRole('link',{name:'Manage queue',exact:true}).click();
+  const overview=page.locator('.ccCard[data-card=overview]');
+  const queued=overview.locator('a',{hasText:/[\d,]+\s*Queued deliveries/});
+  assert(await queued.isVisible());
+  const delivery=overview.locator('a[href*="section=queue"]');
+  assert.match(await delivery.innerText(),/Paused/,'Overview shows paused delivery');
+  await delivery.click();
   await page.getByRole('button',{name:'Resume delivery',exact:true}).click();
   await page.getByRole('button',{name:'Pause delivery',exact:true}).waitFor();
   for(const width of [1440,390]){
@@ -56,7 +59,8 @@ const assert=require('node:assert/strict');
    assert(await clear.isDisabled(),'Cleared queue disables clear');
   }
   await page.goto(base+'/plugins/alarmmanager/alarmmanager.php');
-  await page.getByRole('link',{name:/Queued messages \d+/}).waitFor();
+  await queued.waitFor();
+  assert.match(await delivery.innerText(),/Running/,'Overview shows running delivery');
   assert.deepEqual(errors,[]);
   console.log('Queue browser checks passed: pause/resume, dashboard status/count, counter, confirm dialog, clear, desktop/mobile.');
  }finally{await browser.close();}
