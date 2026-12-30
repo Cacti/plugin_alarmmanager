@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 1.0.3\n"
 "Report-Msgid-Bugs-To: https://github.com/Cacti/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-30 15:51+0000\n"
+"POT-Creation-Date: 2026-12-30 15:54+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Alarm Manager Developers <https://github.com/Cacti/plugin_alarmmanager>\n"
 "Language-Team: Alarm Manager Developers <https://github.com/Cacti/plugin_alarmmanager>\n"
@@ -573,7 +573,7 @@ msgstr ""
 msgid "Create integration"
 msgstr ""
 
-#: includes/admin_view.php:515 includes/web_view.php:205
+#: includes/admin_view.php:515 includes/web_view.php:207
 msgid "Clear"
 msgstr ""
 
@@ -785,23 +785,23 @@ msgstr ""
 msgid "Pending jobs for destination types without a qualified transport"
 msgstr ""
 
-#: includes/admin_view.php:651
+#: includes/admin_view.php:652
 msgid "Failed deliveries and replay"
 msgstr ""
 
-#: includes/admin_view.php:651
+#: includes/admin_view.php:652
 msgid "Failed processing jobs and replay"
 msgstr ""
 
-#: includes/admin_view.php:656
+#: includes/admin_view.php:657
 msgid "Authentication"
 msgstr ""
 
-#: includes/admin_view.php:656
+#: includes/admin_view.php:657
 msgid "Authentication type"
 msgstr ""
 
-#: includes/admin_view.php:682
+#: includes/admin_view.php:683
 msgid "Saved credentials are encrypted and never displayed. New values replace the saved credential record."
 msgstr ""
 
@@ -927,7 +927,7 @@ msgstr ""
 msgid "%s, poller %d, PID %d, heartbeat %ds ago"
 msgstr ""
 
-#: includes/dashboard_cards.php:361 includes/web_view.php:320
+#: includes/dashboard_cards.php:361 includes/web_view.php:322
 msgid "No matching records."
 msgstr ""
 
@@ -941,7 +941,7 @@ msgid "%d/%d ok, %d ms"
 msgstr ""
 
 #: includes/dashboard_cards.php:372 includes/reports.php:453
-#: includes/web_view.php:314
+#: includes/web_view.php:316
 msgid "Processing"
 msgstr ""
 
@@ -974,8 +974,8 @@ msgstr ""
 msgid "Open in a dialog"
 msgstr ""
 
-#: includes/dashboard_cards.php:496 includes/web_view.php:245
-#: includes/web_view.php:251
+#: includes/dashboard_cards.php:496 includes/web_view.php:247
+#: includes/web_view.php:253
 msgid "Refresh"
 msgstr ""
 
@@ -1169,229 +1169,229 @@ msgstr ""
 msgid "Device tag"
 msgstr ""
 
-#: includes/web_view.php:107
+#: includes/web_view.php:109
 msgid "Report unavailable or permission denied."
 msgstr ""
 
-#: includes/web_view.php:133
+#: includes/web_view.php:135
 msgid "Statistics could not be rendered."
 msgstr ""
 
-#: includes/web_view.php:146 setup.php:136 setup.php:264 setup.php:270
+#: includes/web_view.php:148 setup.php:136 setup.php:264 setup.php:270
 #: setup.php:278 setup.php:294 setup.php:295
 msgid "Alarm Manager"
 msgstr ""
 
-#: includes/web_view.php:153
+#: includes/web_view.php:155
 msgid "Alarm Manager pages"
 msgstr ""
 
-#: includes/web_view.php:194
+#: includes/web_view.php:196
 msgid "Collapse filters"
 msgstr ""
 
-#: includes/web_view.php:195
+#: includes/web_view.php:197
 msgid "Search active conditions"
 msgstr ""
 
-#: includes/web_view.php:195
+#: includes/web_view.php:197
 msgid "Search events"
 msgstr ""
 
-#: includes/web_view.php:196
+#: includes/web_view.php:198
 msgid "Edit filters"
 msgstr ""
 
-#: includes/web_view.php:201
+#: includes/web_view.php:203
 msgid "Received"
 msgstr ""
 
-#: includes/web_view.php:201
+#: includes/web_view.php:203
 msgid "at any time"
 msgstr ""
 
-#: includes/web_view.php:201
+#: includes/web_view.php:203
 msgid "in the last 24 hours"
 msgstr ""
 
-#: includes/web_view.php:201
+#: includes/web_view.php:203
 msgid "in the last 30 days"
 msgstr ""
 
-#: includes/web_view.php:201
+#: includes/web_view.php:203
 msgid "in the last 6 hours"
 msgstr ""
 
-#: includes/web_view.php:201
+#: includes/web_view.php:203
 msgid "in the last 7 days"
 msgstr ""
 
-#: includes/web_view.php:201
+#: includes/web_view.php:203
 msgid "in the last hour"
 msgstr ""
 
-#: includes/web_view.php:204
+#: includes/web_view.php:206
 msgid "Search conditions"
 msgstr ""
 
-#: includes/web_view.php:205
+#: includes/web_view.php:207
 msgid "Clear Filters"
 msgstr ""
 
-#: includes/web_view.php:205
+#: includes/web_view.php:207
 msgid "Search"
 msgstr ""
 
-#: includes/web_view.php:206
+#: includes/web_view.php:208
 msgid "Choose a field, an operator and a value. AND takes precedence over OR; use Group to combine conditions another way, and NOT to exclude one. Times are in UTC."
 msgstr ""
 
-#: includes/web_view.php:206
+#: includes/web_view.php:208
 msgid "Search help"
 msgstr ""
 
-#: includes/web_view.php:209
+#: includes/web_view.php:211
 msgid "Mirrored collector events are included; they carry no Record ID and no detail view."
 msgstr ""
 
-#: includes/web_view.php:220
+#: includes/web_view.php:222
 msgid "Filters"
 msgstr ""
 
-#: includes/web_view.php:236
+#: includes/web_view.php:238
 msgid "Last 24 hours"
 msgstr ""
 
-#: includes/web_view.php:236
+#: includes/web_view.php:238
 msgid "Last 30 days"
 msgstr ""
 
-#: includes/web_view.php:236
+#: includes/web_view.php:238
 msgid "Last 6 hours"
 msgstr ""
 
-#: includes/web_view.php:236
+#: includes/web_view.php:238
 msgid "Last 7 days"
 msgstr ""
 
-#: includes/web_view.php:236
+#: includes/web_view.php:238
 msgid "Last hour"
 msgstr ""
 
-#: includes/web_view.php:236
+#: includes/web_view.php:238
 msgid "Time range"
 msgstr ""
 
-#: includes/web_view.php:239
+#: includes/web_view.php:241
 msgid "Add a card…"
 msgstr ""
 
-#: includes/web_view.php:239
+#: includes/web_view.php:241
 msgid "Add card"
 msgstr ""
 
-#: includes/web_view.php:247
+#: includes/web_view.php:249
 msgid "1 Minute"
 msgstr ""
 
-#: includes/web_view.php:247
+#: includes/web_view.php:249
 msgid "30 Seconds"
 msgstr ""
 
-#: includes/web_view.php:247
+#: includes/web_view.php:249
 msgid "5 Minutes"
 msgstr ""
 
-#: includes/web_view.php:247
+#: includes/web_view.php:249
 msgid "No Refresh"
 msgstr ""
 
-#: includes/web_view.php:252
+#: includes/web_view.php:254
 msgid "Historical window uses UTC. Current conditions and queues ignore the time window."
 msgstr ""
 
-#: includes/web_view.php:311
+#: includes/web_view.php:313
 msgid "Integration results"
 msgstr ""
 
-#: includes/web_view.php:312
+#: includes/web_view.php:314
 msgid "Delivery attempts"
 msgstr ""
 
-#: includes/web_view.php:313
+#: includes/web_view.php:315
 msgid "Routing decisions"
 msgstr ""
 
-#: includes/web_view.php:315
+#: includes/web_view.php:317
 msgid "conditions"
 msgstr ""
 
-#: includes/web_view.php:340
+#: includes/web_view.php:342
 msgid "Integration status"
 msgstr ""
 
-#: includes/web_view.php:341
+#: includes/web_view.php:343
 msgid "Collector Name"
 msgstr ""
 
-#: includes/web_view.php:342
+#: includes/web_view.php:344
 msgid "Attempts in current retry cycle"
 msgstr ""
 
-#: includes/web_view.php:348
+#: includes/web_view.php:350
 msgid "Action"
 msgstr ""
 
-#: includes/web_view.php:364
+#: includes/web_view.php:366
 msgid "Display"
 msgstr ""
 
-#: includes/web_view.php:387
+#: includes/web_view.php:389
 msgid "Acknowledge"
 msgstr ""
 
-#: includes/web_view.php:387
+#: includes/web_view.php:389
 msgid "Clear acknowledgment"
 msgstr ""
 
-#: includes/web_view.php:390
+#: includes/web_view.php:392
 msgid "Replay failed job"
 msgstr ""
 
-#: includes/web_view.php:404
+#: includes/web_view.php:406
 msgid "Latest 100 records for this event."
 msgstr ""
 
-#: includes/web_view.php:409
+#: includes/web_view.php:411
 msgid "Showing at most 50 records per page."
 msgstr ""
 
-#: includes/web_view.php:410
+#: includes/web_view.php:412
 msgid "Pages"
 msgstr ""
 
-#: includes/web_view.php:413
+#: includes/web_view.php:415
 msgid "Previous"
 msgstr ""
 
-#: includes/web_view.php:416
+#: includes/web_view.php:418
 #, php-format
 msgid "Page %d"
 msgstr ""
 
-#: includes/web_view.php:419
+#: includes/web_view.php:421
 msgid "Next"
 msgstr ""
 
-#: includes/web_view.php:426
+#: includes/web_view.php:428
 msgid "Selected event details"
 msgstr ""
 
-#: includes/web_view.php:433
+#: includes/web_view.php:435
 msgid "Show metadata"
 msgstr ""
 
-#: includes/web_view.php:455
+#: includes/web_view.php:457
 msgid "Confirm replay may repeat an external effect"
 msgstr ""
 

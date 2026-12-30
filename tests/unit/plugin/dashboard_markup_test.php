@@ -205,12 +205,20 @@ describe('Dashboard markup', function (): void {
 			$GLOBALS['alarmmanager_test_request'] = ['tab' => 'events', 'query' => $stale];
 			expect(static fn () => alarmmanager_view_filters())->toThrow(InvalidArgumentException::class);
 
+			// A link to one event shows that event whatever Events last searched, and Events keeps that search.
+			$severity                             = json_encode(['version' => 1, 'conditions' => [['field' => 'severity', 'operator' => '=', 'value' => 'critical']]]);
+			$_SESSION['sess_am_events_query']     = $severity;
+			$_REQUEST['event_id']                 = '5';
+			$GLOBALS['alarmmanager_test_request'] = ['tab' => 'events'];
+			expect([alarmmanager_view_filters()['query'], $_SESSION['sess_am_events_query']])->toBe(['', $severity]);
+			unset($_REQUEST['event_id']);
+
 			// The dashboard has no search, whatever its address says.
 			$_REQUEST['tab']                      = 'dashboard';
 			$GLOBALS['alarmmanager_test_request'] = ['tab' => 'dashboard', 'query' => $valid];
 			expect(alarmmanager_view_filters()['query'])->toBe('');
 		} finally {
-			unset($_REQUEST['tab'], $_SESSION['sess_am_conditions_query'], $_SESSION['sess_am_events_query']);
+			unset($_REQUEST['tab'], $_REQUEST['event_id'], $_SESSION['sess_am_conditions_query'], $_SESSION['sess_am_events_query']);
 			$GLOBALS['alarmmanager_test_request'] = [];
 		}
 	});

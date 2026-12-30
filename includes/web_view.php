@@ -64,13 +64,15 @@ function alarmmanager_view_filters(string $session = 'sess_am'): array {
 	$submitted = isset_request_var('query');
 	validate_store_request_vars($spec, $prefix);
 
+	$event  = $tab === 'events' ? get_filter_request_var('event_id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => PHP_INT_MAX], 'default' => 0]) : 0;
 	$values = [
 		'range'    => get_request_var('range', 86400),
 		'until'    => get_filter_request_var('until', FILTER_VALIDATE_INT, ['options' => ['min_range' => 946684800, 'max_range' => time() + 60], 'default' => time()]),
 		'page'     => get_filter_request_var('page', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 200], 'default' => 1]),
-		'query'    => $tab === 'dashboard' ? '' : (string) get_request_var('query', ''),
+		// A link to one event carries no search: it opens that event, and Events keeps the search it remembers.
+		'query'    => $tab === 'dashboard' || ($event > 0 && !$submitted) ? '' : (string) get_request_var('query', ''),
 		'tab'      => $tab,
-		'event_id' => $tab === 'events' ? get_filter_request_var('event_id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => PHP_INT_MAX], 'default' => 0]) : 0
+		'event_id' => $event
 	];
 
 	try {
