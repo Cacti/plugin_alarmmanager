@@ -24,7 +24,8 @@ const assert=require('node:assert/strict');
   await page.goto(base+'/plugins/alarmmanager/alarmmanager.php');
   const overview=page.locator('.ccCard[data-card=overview]');
   const queued=overview.locator('a',{hasText:'Queued deliveries'});
-  assert(await queued.isVisible());
+  // The Overview card fills in after the page loads.
+  await queued.waitFor();
   const delivery=overview.locator('a[href*="section=queue"]');
   assert.match(await delivery.innerText(),/Paused/,'Overview shows paused delivery');
   await delivery.click();

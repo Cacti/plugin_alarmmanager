@@ -222,8 +222,11 @@
 						expanded[id] = true;
 					}
 				});
-				// A removed card's failure is no longer on the page.
-				Object.keys(failed).filter((id) => !state.order.includes(id)).forEach((id) => settle(id, ''));
+				// A removed card's requests still in flight no longer count, and its failure is no longer on the page.
+				Object.keys(newest).filter((id) => !state.order.includes(id)).forEach((id) => {
+					newest[id]++;
+					settle(id, '');
+				});
 				syncAddOptions();
 				save({ action: 'dashboard_layout', layout: JSON.stringify({ order: state.order, expanded }) });
 			},

@@ -10,7 +10,8 @@ const fs=require('node:fs'), path=require('node:path');
  const context=await browser.newContext({viewport:{width:1440,height:1100}}), page=await context.newPage();
  const external=[],errors=[],responses=[];page.on('response',r=>responses.push([r.status(),r.url()]));page.on('request',request=>{if(!request.url().startsWith(base+'/'))external.push(request.url());});page.on('pageerror',error=>errors.push(error.message));
  const screenDir=process.env.ALARMMANAGER_BROWSER_SCREENSHOTS;if(screenDir)fs.mkdirSync(screenDir,{recursive:true});
- async function login(user,theme){await page.goto(`${base}/__fixture/login?user=${user}&theme=${theme}`);await page.waitForFunction(()=>window.jQuery?.('#alarmmanager_dashboard').data('started'));}
+ // The page prints empty cards and fills them afterwards; wait until none still says it is loading.
+ async function login(user,theme){await page.goto(`${base}/__fixture/login?user=${user}&theme=${theme}`);await page.waitForFunction(()=>window.jQuery?.('#alarmmanager_dashboard').data('started')&&![...document.querySelectorAll('#alarmmanager_dashboard .ccEmpty')].some(e=>e.textContent==='Loading…'));}
  // Dashboard cards in the order they are shown.
  const card=key=>page.locator(`#alarmmanager_dashboard > .ccCard[data-card="${key}"]`);
  const order=()=>page.locator('#alarmmanager_dashboard > .ccCard').evaluateAll(cards=>cards.map(c=>c.dataset.card));
@@ -18,7 +19,7 @@ const fs=require('node:fs'), path=require('node:path');
  try {
   // Wait for the fixture listener without a fixed blocking sleep.
   for(let attempt=0;attempt<30;attempt++){try{await context.request.get(base+'/__fixture/login?user=1');break;}catch(error){if(attempt===29)throw error;await new Promise(resolve=>setTimeout(resolve,100));}}
-  await login(1,'modern');check(await page.locator('#tab-alarmmanager').count()===1,'Alarm Manager top-level tab');check(await page.getByRole('link',{name:'Administration',exact:true}).count()===0,'Administration cross-link removed');check(await page.locator('#alarmmanager_dashboard .ccCard svg').count()>=4,'Server-rendered charts present');
+  await login(1,'modern');check(await page.locator('#tab-alarmmanager').count()===1,'Alarm Manager top-level tab');check(await page.getByRole('link',{name:'Administration',exact:true}).count()===0,'Administration cross-link removed');check(await page.locator('#alarmmanager_dashboard .ccCard svg').count()>=4,'Charts present once the cards load');
   check(await page.locator('select[name=mode]').count()===0,'No Observe/Centralized mode selector');
   check(await page.locator('#alarmmanager_dashboard_status').innerText()==='','No dashboard error on load');
   check(await raised()===80,'Administrator count');

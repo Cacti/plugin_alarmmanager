@@ -71,6 +71,13 @@ const assert=require('node:assert/strict');
   await Promise.all([page.waitForEvent('requestfinished',isCard),reopen()]);await page.waitForTimeout(200);
   check(await status.textContent()!=='','A failed newer refresh keeps its message after an older one finishes');await page.unroute('**/alarmmanager.php*');
   await card('queues').locator('[data-tool=refresh]').click();await page.waitForFunction(()=>document.querySelector('#alarmmanager_dashboard_status').textContent==='');checks++;
+  // A card removed while its refresh is running leaves no message behind when that refresh fails.
+  let fail;const failing=new Promise(resolve=>{fail=resolve;});
+  await page.route('**/alarmmanager.php*',async route=>{if(!isCard(route.request()))return route.fallback();await failing;await route.abort();});
+  await Promise.all([page.waitForRequest(isCard),card('suppression').locator('[data-tool=refresh]').click()]);await saved(()=>card('suppression').locator('[data-tool=remove]').click());
+  await Promise.all([page.waitForEvent('requestfailed',isCard),fail()]);await page.waitForTimeout(200);
+  check(await status.textContent()==='','A card removed during its refresh leaves no message behind');await page.unroute('**/alarmmanager.php*');
+  await saved(()=>page.locator('#alarmmanager_dashboard_add').selectOption('suppression',{force:true}));
   // An edit that was not applied must not reach a refreshed card.
   await page.locator('#alarmmanager_filters [name=source]').fill('nosuchsource');await card('transitions').evaluate(element=>{element.dataset.stale='1';});await card('transitions').locator('[data-tool=refresh]').click();await page.waitForFunction(()=>!document.querySelector('.ccCard[data-stale]'));check(await raised()===80,'Refreshed card keeps the applied filters');
   check(await page.evaluate(()=>window.ALARM_BAD===undefined),'Refreshed card text escaped');
