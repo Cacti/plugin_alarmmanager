@@ -647,8 +647,8 @@ function alarmmanager_admin_markup(array $state, string $section): void {
 			}
 			print '</p>';
 		}
-		// Failed work can be older than any time window, so its links search all time.
-		$failed = static fn (string $field): string => html_escape('alarmmanager.php?tab=events&range=0&query=' . rawurlencode(json_encode(['version' => 1, 'conditions' => [['field' => $field, 'operator' => '=', 'value' => 'failed']]], JSON_THROW_ON_ERROR)));
+		// Failed work can be older than any time window, so its links carry no Received condition.
+		$failed = static fn (string $field): string => html_escape('alarmmanager.php?tab=events&query=' . rawurlencode(json_encode(['version' => 1, 'conditions' => [['field' => $field, 'operator' => '=', 'value' => 'failed']]], JSON_THROW_ON_ERROR)));
 		print '<p><a href="' . $failed('processing_status') . '">' . __esc('Failed processing jobs and replay', 'alarmmanager') . '</a></p><p><a href="' . $failed('delivery_status') . '">' . __esc('Failed deliveries and replay', 'alarmmanager') . '</a></p>';
 	}
 }

@@ -140,9 +140,10 @@ describe('Dashboard cards', function (): void {
 		// Each number opens a search of its own condition, which replaces whatever that page remembered.
 		expect([$queries[0]['tab'], $queries[0]['query']])->toBe(['conditions', '']);
 		expect([$queries[1]['tab'], $search($queries[1])])->toBe(['conditions', [['field' => 'acknowledged', 'operator' => '=', 'value' => '1']]]);
-		// Queued work can be older than any time window, so the queue numbers search all time.
-		expect([$queries[2]['tab'], $queries[2]['range'], $search($queries[2])])->toBe(['events', '0', [['field' => 'delivery_status', 'operator' => '=', 'value' => 'pending']]]);
-		expect([$queries[3]['range'], $search($queries[3])[0]['value']])->toBe(['0', 'failed']);
+		// Queued work can be older than any time window, so the queue numbers carry no Received condition.
+		expect([$queries[2]['tab'], $search($queries[2])])->toBe(['events', [['field' => 'delivery_status', 'operator' => '=', 'value' => 'pending']]]);
+		expect($search($queries[3]))->toBe([['field' => 'delivery_status', 'operator' => '=', 'value' => 'failed']]);
+		expect(array_keys($queries[2]))->toBe(['tab', 'until', 'query', 'page']);
 
 		foreach (array_slice($queries, 1, 3) as $link) {
 			expect(alarmmanager_report_filters($link)['query'])->toBe($link['query']);
@@ -175,25 +176,28 @@ describe('Dashboard cards', function (): void {
 		]);
 		$filters  = alarmmanager_report_filters(['range' => 3600, 'until' => 1700000000]);
 		$expected = [
-			'transitions' => ['3600', ['transition', 'raised']],
-			'severity'    => ['3600', ['severity', 'critical']],
-			'source'      => ['3600', ['source', 'syslog']],
-			'deliveries'  => ['3600', ['delivery_status', 'failed']],
-			'attempts'    => ['3600', ['attempt_outcome', 'retry']],
-			'suppression' => ['3600', ['decision_reason', 'cooldown']],
-			'endpoints'   => ['3600', ['destination', '9']],
-			'queues'      => ['0', ['processing_status', 'leased']]
+			'transitions' => [true, ['transition', 'raised']],
+			'severity'    => [true, ['severity', 'critical']],
+			'source'      => [true, ['source', 'syslog']],
+			'deliveries'  => [true, ['delivery_status', 'failed']],
+			'attempts'    => [true, ['attempt_outcome', 'retry']],
+			'suppression' => [true, ['decision_reason', 'cooldown']],
+			'endpoints'   => [true, ['destination', '9']],
+			'queues'      => [false, ['processing_status', 'leased']]
 		];
 
-		foreach ($expected as $card => [$range, $condition]) {
+		foreach ($expected as $card => [$window, $condition]) {
 			$found = $links(alarmmanager_dashboard_render_card($card, $admin, $filters));
+			$own   = ['field' => $condition[0], 'operator' => '=', 'value' => $condition[1]];
+			// A historical number searches the dashboard's window; queued work searches all time.
+			$rows = $window ? [['field' => 'received', 'operator' => 'last', 'value' => '3600'], ['join' => 'AND'] + $own] : [$own];
 
 			expect($found)->toHaveCount(['transitions' => 5, 'queues' => 2][$card] ?? 1);
-			expect($found[0])->toBe(['tab' => 'events', 'range' => $range, 'until' => '1700000000', 'query' => json_encode(['version' => 1, 'conditions' => [['field' => $condition[0], 'operator' => '=', 'value' => $condition[1]]]]), 'page' => '1']);
+			expect($found[0])->toBe(['tab' => 'events', 'until' => '1700000000', 'query' => json_encode(['version' => 1, 'conditions' => $rows]), 'page' => '1']);
 			expect(alarmmanager_report_filters($found[0])['query'])->toBe($found[0]['query']);
 
 			if ($card === 'queues') {
-				expect([json_decode($found[1]['query'], true)['conditions'][0]['field'], $found[1]['range']])->toBe(['delivery_status', '0']);
+				expect(json_decode($found[1]['query'], true)['conditions'])->toBe([['field' => 'delivery_status', 'operator' => '=', 'value' => 'pending']]);
 			}
 		}
 	});

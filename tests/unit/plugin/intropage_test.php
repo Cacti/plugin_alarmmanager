@@ -453,7 +453,7 @@ describe('Intropage', function (): void {
 		$html    = alarmmanager_dashboard_card_body('transitions', [['bucket' => 0, 'label' => 'raised', 'count' => 3]], 0, $filters);
 
 		expect(substr_count($html, '<a class="ccTile '))->toBe(5);
-		expect($html)->toContain('<a class="ccTile ccTile--down alarmmanagerDashTileLink" href="/cacti/plugins/alarmmanager/alarmmanager.php?tab=events&amp;range=3600&amp;until=1700000000&amp;query=%7B%22version%22%3A1%2C%22conditions%22%3A%5B%7B%22field%22%3A%22transition%22%2C%22operator%22%3A%22%3D%22%2C%22value%22%3A%22raised%22%7D%5D%7D&amp;page=1" title="List these events" style="color:inherit;text-decoration:none"><span class="ccTileValue">3</span><span class="ccTileLabel">raised</span></a>');
+		expect($html)->toContain('<a class="ccTile ccTile--down alarmmanagerDashTileLink" href="/cacti/plugins/alarmmanager/alarmmanager.php?tab=events&amp;until=1700000000&amp;query=%7B%22version%22%3A1%2C%22conditions%22%3A%5B%7B%22field%22%3A%22received%22%2C%22operator%22%3A%22last%22%2C%22value%22%3A%223600%22%7D%2C%7B%22join%22%3A%22AND%22%2C%22field%22%3A%22transition%22%2C%22operator%22%3A%22%3D%22%2C%22value%22%3A%22raised%22%7D%5D%7D&amp;page=1" title="List these events" style="color:inherit;text-decoration:none"><span class="ccTileValue">3</span><span class="ccTileLabel">raised</span></a>');
 		expect($html)->toContain(rawurlencode('"value":"reminder"'));
 		expect(alarmmanager_dashboard_card_body('transitions', [], 0))->not->toContain('<a ');
 		expect(alarmmanager_dashboard_card_body('workers', [['role' => 'delivery', 'status' => 'running', 'pid' => 1, 'poller_id' => 1, 'age_seconds' => 1]], 0, $filters))->not->toContain('<a ');
@@ -462,7 +462,7 @@ describe('Intropage', function (): void {
 		$answer(['AS bucket' => [['bucket' => 0, 'label' => 'recovered', 'count' => 2]]]);
 		$grant(1, true);
 		alarmmanager_intropage_update(['id' => 5, 'panel_id' => 'alarmmanager_fleet_transitions'], 1);
-		expect($GLOBALS['alarmmanager_test_intropage']['saved'][0][0]['data'])->toContain('alarmmanager.php?tab=events&amp;range=86400&amp;until=');
+		expect($GLOBALS['alarmmanager_test_intropage']['saved'][0][0]['data'])->toContain('alarmmanager.php?tab=events&amp;until=')->toContain(rawurlencode('{"field":"received","operator":"last","value":"86400"}'));
 		expect($GLOBALS['alarmmanager_test_intropage']['saved'][0][0]['data'])->toContain(rawurlencode('"value":"recovered"'));
 	});
 
