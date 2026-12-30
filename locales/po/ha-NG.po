@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-28 00:28+0000\n"
+"POT-Creation-Date: 2026-12-30 00:49+0000\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Hausa <developers@cacti.net>\n"
@@ -124,7 +124,7 @@ msgstr "Tabbatar da takardar shaida da sunan uwar garke na ci gaba da kunnuwa. S
 msgid "Other delivery options"
 msgstr "Sauran zaɓuɓɓukan isarwa"
 
-#: includes/admin_view.php:189 includes/admin_view.php:464
+#: includes/admin_view.php:189 includes/admin_view.php:474
 msgid "Cancel"
 msgstr "Soke"
 
@@ -272,7 +272,7 @@ msgstr "Yankin lokaci"
 msgid "Times use the selected timezone and the alarm event time. An end time before the start runs overnight. Equal times cover the entire selected day."
 msgstr "Lokuta suna amfani da yankin lokaci da aka zaɓa da lokacin lamarin ƙararrawa. Lokacin ƙarshe kafin farawa yana gudana cikin dare. Lokuta masu daidai suna rufe dukkan ranar da aka zaɓa."
 
-#: includes/admin_view.php:332 includes/admin_view.php:527
+#: includes/admin_view.php:332 includes/admin_view.php:551
 msgid "Create a rule"
 msgstr "Ƙirƙiri ƙa'ida"
 
@@ -354,6 +354,10 @@ msgid "Device Status"
 msgstr "Matsayin Na'ura"
 
 #: includes/admin_view.php:387
+msgid "Host MIB"
+msgstr ""
+
+#: includes/admin_view.php:387
 msgid "Syslog"
 msgstr "Syslog"
 
@@ -361,422 +365,454 @@ msgstr "Syslog"
 msgid "Thold"
 msgstr "Thold"
 
-#: includes/admin_view.php:392
+#: includes/admin_view.php:394
 msgid "Build alarm conditions using AND, OR, NOT and groups. Alarms must also match the device conditions above."
 msgstr "Gina sharuɗɗan ƙararrawa ta amfani da AND, OR, NOT da ƙungiyoyi. Dole ne ƙararrawa su dace da sharuɗɗan na'ura da ke sama."
 
-#: includes/admin_view.php:392
+#: includes/admin_view.php:394
 msgid "Match alarms"
 msgstr "Daidaita ƙararrawa"
 
-#: includes/admin_view.php:395
+#: includes/admin_view.php:397
 msgid "No alarm sources detected yet. Sources appear after their first alarm."
 msgstr "Ba a gano tushen ƙararrawa tukuna ba. Tushe suna bayyana bayan ƙararrawarsu ta farko."
 
-#: includes/admin_view.php:397
+#: includes/admin_view.php:399
 msgid "By default, matching alarms can notify at any time. Turn on a schedule to limit when this rule matches."
 msgstr "Ta tsoho, ƙararrawa masu dacewa na iya sanarwa a kowane lokaci. Kunna jadawali don iyakance lokacin da wannan ƙa'idar za ta yi aiki."
 
-#: includes/admin_view.php:397
+#: includes/admin_view.php:399
 msgid "Notification hours"
 msgstr "Sa'o'in sanarwa"
 
-#: includes/admin_view.php:399
+#: includes/admin_view.php:401
 msgid "Suppress notifications"
 msgstr "Danne sanarwa"
 
-#: includes/admin_view.php:399
+#: includes/admin_view.php:401
 msgid "Suppressed alarms remain in history. Recovery notifications bypass acknowledgment, cooldown and duplicate suppression, but still follow notification hours and maintenance windows."
 msgstr "Ƙararrawar da aka danne suna zama a tarihi. Sanarwar farfaɗowa tana tsallake karɓa, lokacin hutu da danne kwafi, amma har yanzu tana bin sa'o'in sanarwa da lokutan gyara."
 
-#: includes/admin_view.php:403
+#: includes/admin_view.php:405
 msgid "Set a duration to 0 to turn it off."
 msgstr "Saita tsawon lokaci zuwa 0 don kashe shi."
 
-#: includes/admin_view.php:405
+#: includes/admin_view.php:407
 msgid "Rule order"
 msgstr "Tsarin ƙa'ida"
 
-#: includes/admin_view.php:408
+#: includes/admin_view.php:410
 msgid "Create rule"
 msgstr "Ƙirƙiri ƙa'ida"
 
-#: includes/admin_view.php:408
+#: includes/admin_view.php:410
 msgid "Rules with equal priority run in ID order. Stopping also applies when this rule suppresses notifications."
 msgstr "Ƙa'idoji masu fifiko iri ɗaya suna gudana bisa tsarin ID. Dakatarwa tana aiki kuma lokacin da wannan ƙa'idar ta danne sanarwa."
 
-#: includes/admin_view.php:412
+#: includes/admin_view.php:414
 #, fuzzy
 #| msgid "Create rule"
 msgid "Delete rule"
 msgstr "Ƙirƙiri ƙa'ida"
 
-#: includes/admin_view.php:412
+#: includes/admin_view.php:414
 #, fuzzy
 #| msgid "Create a rule"
 msgid "Delete this rule"
 msgstr "Ƙirƙiri ƙa'ida"
 
-#: includes/admin_view.php:412
+#: includes/admin_view.php:414
 msgid "Deleting stops this rule from routing new alarms. Alarms already queued are still delivered, and routing history is preserved."
 msgstr ""
 
-#: includes/admin_view.php:423
+#: includes/admin_view.php:425
 msgid "Configuration Backup/Restore"
 msgstr "Ajiyar Baya/Maidowa na Saituna"
 
-#: includes/admin_view.php:433
+#: includes/admin_view.php:439
 msgid "Paused"
 msgstr "An dakatar"
 
-#: includes/admin_view.php:433
+#: includes/admin_view.php:439
 msgid "Running"
 msgstr "Ana Gudanarwa"
 
-#: includes/admin_view.php:434
+#: includes/admin_view.php:440
 msgid "everything has been delivered"
 msgstr "an isar da komai"
 
-#: includes/admin_view.php:434
+#: includes/admin_view.php:440
 #, php-format
 msgid "oldest queued %s UTC"
 msgstr "mafi tsufa a layi %s UTC"
 
-#: includes/admin_view.php:434
+#: includes/admin_view.php:440
+msgid "on main"
+msgstr ""
+
+#: includes/admin_view.php:440
 msgid "waiting messages"
 msgstr "saƙonni masu jira"
 
-#: includes/admin_view.php:437
+#: includes/admin_view.php:443
 msgid "Hide messages"
 msgstr "Ɓoye saƙonni"
 
-#: includes/admin_view.php:437
+#: includes/admin_view.php:443
 msgid "View messages"
 msgstr "Duba saƙonni"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:448
+#, fuzzy
+#| msgid "Local and mirrored collectors"
+msgid "Also waiting on collectors:"
+msgstr "Masu tattarawa na gida da waɗanda aka kwafa"
+
+#: includes/admin_view.php:457
 msgid "Endpoint"
 msgstr "Wurin Haɗi (Endpoint)"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:457
 msgid "ID"
 msgstr "Lambar ID"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:457
 msgid "Message"
 msgstr "Saƙo"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:457
 msgid "Next try"
 msgstr "Gwaji na gaba"
 
-#: includes/admin_view.php:447 includes/reports.php:523
+#: includes/admin_view.php:457 includes/reports.php:523
 msgid "Queued"
 msgstr "A cikin layi"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:457
 msgid "Tries"
 msgstr "Ƙoƙari"
 
-#: includes/admin_view.php:457
+#: includes/admin_view.php:467
 msgid "Times in UTC · first 100 shown"
 msgstr "Lokuta a UTC · an nuna 100 na farko"
 
-#: includes/admin_view.php:461
+#: includes/admin_view.php:471
 msgid "Pause delivery"
 msgstr "Dakatar da isarwa"
 
-#: includes/admin_view.php:461
+#: includes/admin_view.php:471
 msgid "Resume delivery"
 msgstr "Ci gaba da isarwa"
 
-#: includes/admin_view.php:464
+#: includes/admin_view.php:474
 msgid "Clear queue"
 msgstr "Share layi"
 
-#: includes/admin_view.php:465
+#: includes/admin_view.php:475
+#, fuzzy, php-format
+#| msgid "Discard all %d waiting notifications on this poller?"
+msgid "Discard all %d waiting notifications on main and its collectors?"
+msgstr "A zubar da dukkan sanarwa %d masu jira akan wannan poller ɗin?"
+
+#: includes/admin_view.php:475
 #, php-format
 msgid "Discard all %d waiting notifications on this poller?"
 msgstr "A zubar da dukkan sanarwa %d masu jira akan wannan poller ɗin?"
 
-#: includes/admin_view.php:466
+#: includes/admin_view.php:476
 msgid "Includes retries. They stay in delivery history as failed, reason queue_cleared."
 msgstr "Ya haɗa da sake gwadawa. Suna zama a tarihin isarwa a matsayin waɗanda suka gaza, dalili queue_cleared."
 
-#: includes/admin_view.php:467
+#: includes/admin_view.php:479
+msgid "Collectors discard what they queued before now at their next configuration sync, usually within a minute, or when they reconnect."
+msgstr ""
+
+#: includes/admin_view.php:481
 msgid "Messages already sending and alarm state are kept."
 msgstr "Ana riƙe saƙonnin da aka riga aka fara aikawa da yanayin ƙararrawa."
 
-#: includes/admin_view.php:468
+#: includes/admin_view.php:482
 msgid "Tip: pause delivery first during maintenance."
 msgstr "Shawara: dakatar da isarwa da farko yayin gyara."
 
-#: includes/admin_view.php:469
+#: includes/admin_view.php:483
 msgid "Clear queue…"
 msgstr "Share layi…"
 
-#: includes/admin_view.php:470
+#: includes/admin_view.php:484
 msgid "Controls apply to this poller. While paused, alarms are still received and queued; Resume sends them."
 msgstr "Sarrafawa tana aiki akan wannan poller ɗin. Yayin da aka dakata, ana ci gaba da karɓa da saka ƙararrawa a layi; Ci gaba yana aika su."
 
-#: includes/admin_view.php:473
+#: includes/admin_view.php:484
+#, fuzzy
+#| msgid "Controls apply to this poller. While paused, alarms are still received and queued; Resume sends them."
+msgid "Pause and Clear also apply to every collector at its next configuration sync. While paused, alarms are still received and queued; Resume sends them."
+msgstr "Sarrafawa tana aiki akan wannan poller ɗin. Yayin da aka dakata, ana ci gaba da karɓa da saka ƙararrawa a layi; Ci gaba yana aika su."
+
+#: includes/admin_view.php:487
 msgid "View delivery results"
 msgstr "Duba sakamakon isarwa"
 
-#: includes/admin_view.php:476
+#: includes/admin_view.php:490
 msgid "Create an integration, configure its destination and credentials, test a sample alarm here, then select it directly in a rule."
 msgstr "Ƙirƙiri haɗin tsari, saita makomarsa da shaidun shigarsa, gwada ƙararrawa ta misali a nan, sannan zaɓe shi kai tsaye a cikin ƙa'ida."
 
-#: includes/admin_view.php:482
+#: includes/admin_view.php:496
 msgid "Configured integrations"
 msgstr "Haɗin tsari da aka saita"
 
-#: includes/admin_view.php:485
+#: includes/admin_view.php:499
 msgid "No integrations yet. Choose a template above to create one."
 msgstr "Babu haɗin tsari tukuna. Zaɓi samfuri a sama don ƙirƙirar ɗaya."
 
-#: includes/admin_view.php:496
+#: includes/admin_view.php:510
 msgid "Alarm Rules"
 msgstr "Ƙa'idojin Ƙararrawa"
 
-#: includes/admin_view.php:496
+#: includes/admin_view.php:510
 msgid "Choose which alarms should notify, where to send them and when to pause notifications. Rules run from lowest to highest priority."
 msgstr "Zaɓi waɗanne ƙararrawa ne za su sanar, inda za a aika su da lokacin dakatar da sanarwa. Ƙa'idoji suna aiki daga mafi ƙanƙanta zuwa mafi girman fifiko."
 
-#: includes/admin_view.php:499
+#: includes/admin_view.php:513
 msgid "Create an integration before saving your first rule."
 msgstr "Ƙirƙiri haɗin tsari kafin ajiye ƙa'idar ku ta farko."
 
-#: includes/admin_view.php:499
+#: includes/admin_view.php:513
 msgid "Create integration"
 msgstr "Ƙirƙiri haɗin tsari"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Clear"
 msgstr "Share"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Critical"
 msgstr "Mai Tsanani"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Information"
 msgstr "Bayani"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Major"
 msgstr "Babba"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Minor"
 msgstr "Ƙarama"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Occurrence"
 msgstr "Faruwa"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Raised"
 msgstr "An tayar"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Recovered"
 msgstr "An farfaɗo"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Reminder"
 msgstr "Tunatarwa"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Updated"
 msgstr "An Sabunta"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Warning"
 msgstr "Gargaɗi"
 
-#: includes/admin_view.php:526
+#: includes/admin_view.php:550
 msgid "Alarm notifications require an enabled matching Alarm Rule. Without one, alarms remain in history but no notifications are sent."
 msgstr "Sanarwar ƙararrawa tana buƙatar Ƙa'idar Ƙararrawa mai dacewa da aka kunna. Ba tare da ita ba, ƙararrawa za su kasance a tarihi amma ba za a aika sanarwa ba."
 
-#: includes/admin_view.php:530
+#: includes/admin_view.php:554
 msgid "No rules yet. Create a rule below to start routing alarms to your notification destinations."
 msgstr "Babu ƙa'idoji tukuna. Ƙirƙiri ƙa'ida a ƙasa don fara tura ƙararrawa zuwa makoman sanarwar ku."
 
-#: includes/admin_view.php:539
+#: includes/admin_view.php:563
 msgid "Credential values are never loaded into this page. Saving replaces the endpoint record; blank values do not preserve an old password. Use the CLI for protected backup/restore and poller provisioning."
 msgstr "Ba a taɓa loda ƙimomin shaidar shiga cikin wannan shafin ba. Ajiyewa yana maye gurbin rikodin wurin haɗi; filaye fanko ba sa riƙe tsohuwar kalmar sirri. Yi amfani da CLI don ajiyar baya/maidowa mai kariya da tanadin poller."
 
-#: includes/admin_view.php:542
+#: includes/admin_view.php:566
 msgid "Create endpoint"
 msgstr "Ƙirƙiri wurin haɗi"
 
-#: includes/admin_view.php:542
+#: includes/admin_view.php:566
 msgid "No REST API or webhook endpoints have been saved. Create an endpoint to enter its bearer token, Basic authentication username and password, or API-key headers."
 msgstr "Ba a ajiye wuraren haɗi na REST API ko webhook ba. Ƙirƙiri wurin haɗi don shigar da alamar bearer, sunan mai amfani da kalmar sirri na tabbatarwar Basic, ko kan saƙo na maɓallin API."
 
-#: includes/admin_view.php:546
+#: includes/admin_view.php:570
 msgid "Configured"
 msgstr "An Saita"
 
-#: includes/admin_view.php:549
+#: includes/admin_view.php:573
 msgid "Replace credential"
 msgstr "Maye gurbin shaidar shiga"
 
-#: includes/admin_view.php:555
+#: includes/admin_view.php:574
+#, fuzzy
+#| msgid "Replace credential"
+msgid "Remove credential"
+msgstr "Maye gurbin shaidar shiga"
+
+#: includes/admin_view.php:579
 msgid "Rotate local key"
 msgstr "Juya maɓallin gida"
 
-#: includes/admin_view.php:559
+#: includes/admin_view.php:583
 msgid "Event log"
 msgstr "Rajistan lamurra"
 
-#: includes/admin_view.php:559
+#: includes/admin_view.php:583
 msgid "Writes every event as it is processed, independent of which rules match or whether any destination is notified — a complete audit trail for external analysis, for example with Splunk."
 msgstr "Yana rubuta kowane lamari yayin da ake sarrafa shi, ba tare da la'akari da ƙa'idojin da suka dace ko an sanar da wata makoma ba: cikakken tarihin bincike don nazari na waje, misali tare da Splunk."
 
-#: includes/admin_view.php:561
+#: includes/admin_view.php:585
 msgid "Cacti log"
 msgstr "Rajistan Cacti"
 
-#: includes/admin_view.php:561
+#: includes/admin_view.php:585
 msgid "External file"
 msgstr "Fayil na waje"
 
-#: includes/admin_view.php:561
+#: includes/admin_view.php:585
 msgid "Write to"
 msgstr "Rubuta zuwa"
 
-#: includes/admin_view.php:565
+#: includes/admin_view.php:589
 msgid "One JSON object per line (occurred_at, transition, severity, device, alarm key…). The path must already exist, outside the plugin directory and Cacti's web root. Past the size limit, the file rotates to one .1 backup."
 msgstr "Abun JSON guda ɗaya a kowane layi (occurred_at, transition, severity, device, alarm key…). Dole ne hanyar ta riga ta wanzu, a wajen kundin ƙarin aikin da tushen yanar gizon Cacti. Da zarar ya wuce iyakar girma, fayil ɗin yana juyawa zuwa ajiyar baya .1 guda ɗaya."
 
-#: includes/admin_view.php:565
+#: includes/admin_view.php:589
 msgid "Save event log settings"
 msgstr "Ajiye saitunan rajistan lamurra"
 
-#: includes/admin_view.php:567
+#: includes/admin_view.php:591
 msgid "Backup and restore"
 msgstr "Ajiyar baya da maidowa"
 
-#: includes/admin_view.php:567
+#: includes/admin_view.php:591
 msgid "Export"
 msgstr "Fitarwa"
 
-#: includes/admin_view.php:568
+#: includes/admin_view.php:592
 msgid "Endpoints, message templates, and rules as JSON. Credentials and settings are not included. Endpoint URLs can contain secrets, so keep the file private."
 msgstr "Wuraren haɗi, samfuran saƙo, da ƙa'idoji a matsayin JSON. Shaidun shiga da saituna ba sa ciki. URL na wurin haɗi na iya ƙunsar sirrika, don haka a kiyaye fayil ɗin a asirce."
 
-#: includes/admin_view.php:569
+#: includes/admin_view.php:593
 msgid "Export configuration"
 msgstr "Fitar da saiti"
 
-#: includes/admin_view.php:569
+#: includes/admin_view.php:593
 msgid "Import"
 msgstr "Shigowa"
 
-#: includes/admin_view.php:573
+#: includes/admin_view.php:597
 msgid "Replaces the routing configuration using the IDs in the file. Endpoints and rules missing from the file are disabled, not deleted. Saved credentials are kept."
 msgstr "Yana maye gurbin saitin turawa ta amfani da lambobin ID a cikin fayil ɗin. Wuraren haɗi da ƙa'idojin da ba sa cikin fayil ɗin ana kashe su, ba a share su ba. Ana riƙe shaidun shigar da aka ajiye."
 
-#: includes/admin_view.php:574
+#: includes/admin_view.php:598
 msgid "Import configuration"
 msgstr "Shigar da saiti"
 
-#: includes/admin_view.php:578
+#: includes/admin_view.php:602
 msgid "Local queue health"
 msgstr "Lafiyar layin gida"
 
-#: includes/admin_view.php:579
+#: includes/admin_view.php:603
 msgid "Jobs"
 msgstr "Ayyuka"
 
-#: includes/admin_view.php:579
+#: includes/admin_view.php:603
 msgid "Oldest job age (seconds)"
 msgstr "Shekarun aiki mafi tsufa (daƙiƙu)"
 
-#: includes/admin_view.php:579
+#: includes/admin_view.php:603
 msgid "Queue"
 msgstr "Layi"
 
-#: includes/admin_view.php:579
+#: includes/admin_view.php:603
 msgid "Retries"
 msgstr "Maimaita Gwaji"
 
-#: includes/admin_view.php:579 includes/admin_view.php:598
+#: includes/admin_view.php:603 includes/admin_view.php:622
 #: includes/web_view.php:192
 msgid "Status"
 msgstr "Matsayi"
 
-#: includes/admin_view.php:594
+#: includes/admin_view.php:618
 msgid "No queue activity recorded."
 msgstr "Ba a rubuta aikin layi ba."
 
-#: includes/admin_view.php:597
+#: includes/admin_view.php:621
 msgid "Local worker health"
 msgstr "Lafiyar ma'aikacin gida"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Current job"
 msgstr "Aikin yanzu"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Heartbeat age (seconds)"
 msgstr "Shekarun bugun zuciya (daƙiƙu)"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "PID"
 msgstr "PID"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Poller"
 msgstr "Mai Tattara Bayanai"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Role"
 msgstr "Matsayin aiki"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Worker"
 msgstr "Ma'aikaci"
 
-#: includes/admin_view.php:613
+#: includes/admin_view.php:637
 msgid "No local worker heartbeats recorded."
 msgstr "Ba a rubuta bugun zuciyar ma'aikacin gida ba."
 
-#: includes/admin_view.php:616
+#: includes/admin_view.php:640
 msgid "Completed delivery jobs in the last 300 seconds"
 msgstr "Ayyukan isarwa da aka kammala a cikin daƙiƙu 300 da suka wuce"
 
-#: includes/admin_view.php:616
+#: includes/admin_view.php:640
 msgid "Completed processing jobs in the last 300 seconds"
 msgstr "Ayyukan sarrafawa da aka kammala a cikin daƙiƙu 300 da suka wuce"
 
-#: includes/admin_view.php:616
+#: includes/admin_view.php:640
 msgid "Processing streams blocked behind a failed predecessor"
 msgstr "Rafukan sarrafawa da aka toshe a bayan wanda ya gabata da ya gaza"
 
-#: includes/admin_view.php:619
+#: includes/admin_view.php:643
 msgid "Pending jobs for destination types without a qualified transport"
 msgstr "Ayyuka masu jira don nau'ikan makoma ba tare da ingantacciyar hanyar sufuri ba"
 
-#: includes/admin_view.php:626
+#: includes/admin_view.php:650
 msgid "Failed deliveries and replay"
 msgstr "Isarwa da ta gaza da sake kunnawa"
 
-#: includes/admin_view.php:626
+#: includes/admin_view.php:650
 msgid "Failed processing jobs and replay"
 msgstr "Ayyukan sarrafawa da suka gaza da sake kunnawa"
 
-#: includes/admin_view.php:631
+#: includes/admin_view.php:655
 msgid "Authentication"
 msgstr "Tantancewa"
 
-#: includes/admin_view.php:631
+#: includes/admin_view.php:655
 msgid "Authentication type"
 msgstr "Nau'in tabbatarwa"
 
-#: includes/admin_view.php:657
+#: includes/admin_view.php:681
 msgid "Saved credentials are encrypted and never displayed. New values replace the saved credential record."
 msgstr "Shaidun shiga da aka ajiye an ɓoye su kuma ba a taɓa nuna su ba. Sabbin ƙimomi suna maye gurbin rikodin shaidar shiga da aka ajiye."
 
@@ -1073,9 +1109,19 @@ msgstr "Tushen ƙararrawa"
 msgid "Alarm summary"
 msgstr "Taƙaitaccen ƙararrawa"
 
+#: includes/routing.php:121
+#, fuzzy
+#| msgid "Alarm Rules"
+msgid "Alarm type"
+msgstr "Ƙa'idojin Ƙararrawa"
+
 #: includes/routing.php:121 includes/web_view.php:172
 msgid "Severity"
 msgstr "Tsanani"
+
+#: includes/routing.php:121
+msgid "Source rule name"
+msgstr ""
 
 #: includes/routing.php:125
 msgid "Device"
@@ -1234,40 +1280,56 @@ msgstr "Aiki"
 msgid "Display"
 msgstr "Nuni"
 
-#: includes/web_view.php:366
+#: includes/web_view.php:354
+#, fuzzy
+#| msgid "Acknowledged"
+msgid "Acknowledge"
+msgstr "An karɓa"
+
+#: includes/web_view.php:354
+#, fuzzy
+#| msgid "Acknowledged"
+msgid "Clear acknowledgment"
+msgstr "An karɓa"
+
+#: includes/web_view.php:357
+msgid "Replay failed job"
+msgstr ""
+
+#: includes/web_view.php:371
 msgid "Latest 100 records for this event."
 msgstr "Rikodi 100 na baya-bayan nan don wannan lamari."
 
-#: includes/web_view.php:371
+#: includes/web_view.php:376
 msgid "Showing at most 50 records per page."
 msgstr "Ana nuna rikodi mafi yawa 50 a kowane shafi."
 
-#: includes/web_view.php:372
+#: includes/web_view.php:377
 msgid "Pages"
 msgstr "Shafuka"
 
-#: includes/web_view.php:375
+#: includes/web_view.php:380
 msgid "Previous"
 msgstr "Na baya"
 
-#: includes/web_view.php:378
+#: includes/web_view.php:383
 #, php-format
 msgid "Page %d"
 msgstr "Shafi %d"
 
-#: includes/web_view.php:381
+#: includes/web_view.php:386
 msgid "Next"
 msgstr "Na gaba"
 
-#: includes/web_view.php:388
+#: includes/web_view.php:393
 msgid "Selected event details"
 msgstr "Cikakken bayanin lamarin da aka zaɓa"
 
-#: includes/web_view.php:395
+#: includes/web_view.php:400
 msgid "Show metadata"
 msgstr "Nuna metadata"
 
-#: includes/web_view.php:417
+#: includes/web_view.php:422
 msgid "Confirm replay may repeat an external effect"
 msgstr "Tabbatar da sake kunnawa na iya maimaita tasiri na waje"
 
