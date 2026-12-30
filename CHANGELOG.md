@@ -13,6 +13,7 @@
 * feature: Remove the Event row ID filter and search condition; an event's details open from its Record ID
 * issue: Emptying the Endpoint ID or Event row ID filter no longer makes every Alarm Manager page fail on Cacti 1.2.29 to 1.2.31 and develop; both filters are gone
 * issue#87: Close the outage of a device that is disabled in Cacti while it is down. The alarm stayed in Active conditions until the device was enabled again and came up. As with a deleted device, the closing event is kept in history and notifies no one
+* issue#87: State in the rule form that a recovery has the severity Clear. A rule that matches only other severities, for example Critical and Major, sends the alarm but not its recovery, so an incident at the destination stays open. Matching did not change: add Clear to such rules
 * feature: Match Alarm Rules on the alarm type (with the types of recent alarms suggested) and on the name of the source plugin's rule, label the `hmib` source "Host MIB", and list an enabled Host MIB, Syslog or Thold plugin as an alarm source before its first alarm
 * issue#49: Load the dashboard statistics on the first visit from another Cacti page; Cacti runs the page's scripts before it updates the address, so the relative data request went to `/cacti/alarmmanager.php` and failed until the tab was clicked again or the page refreshed
 

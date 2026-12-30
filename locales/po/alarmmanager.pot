@@ -367,6 +367,10 @@ msgid "Thold"
 msgstr ""
 
 #: includes/admin_view.php:394
+msgid "A recovery has the severity Clear. To also send recoveries, include Clear when you match on severity."
+msgstr ""
+
+#: includes/admin_view.php:394
 msgid "Build alarm conditions using AND, OR, NOT and groups. Alarms must also match the device conditions above."
 msgstr ""
 
