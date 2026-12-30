@@ -57,6 +57,7 @@ try {
 			exit;
 		}
 		alarmmanager_dashboard_response($scope);
+		exit;
 	}
 
 	// Routing decisions are part of Events; keep old links and bookmarks working. Read the raw value
@@ -72,6 +73,7 @@ try {
 	$detail  = $tab === 'events' ? alarmmanager_event_detail($scope, $filters) : null;
 } catch (Throwable $error) {
 	alarmmanager_view_error($error);
+	exit;
 }
 
 general_header();

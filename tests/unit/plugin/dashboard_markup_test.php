@@ -23,6 +23,18 @@ if (!function_exists('csrf_get_tokens')) {
 	}
 }
 
+if (!function_exists('validate_store_request_vars')) {
+	function validate_store_request_vars($filters, $sess_prefix = '') {
+		$GLOBALS['alarmmanager_test_session_prefix'] = $sess_prefix;
+	}
+}
+
+if (!function_exists('get_request_var')) {
+	function get_request_var($name, $default = '') {
+		return $_REQUEST[$name] ?? $default;
+	}
+}
+
 describe('Dashboard markup', function (): void {
 	/** Output of a function that prints. */
 	$capture = static function (callable $print): string {
@@ -118,5 +130,35 @@ describe('Dashboard markup', function (): void {
 		expect($field('range', ['range' => 3600]))->toContain('<option value="3600" selected>');
 		expect($field('event_id', ['event_id' => 12]))->toContain('value="12"');
 		expect(static fn () => alarmmanager_filter_field('nosuch', []))->toThrow(InvalidArgumentException::class);
+	});
+
+	it('names mirrored collectors and explains their events', function () use ($capture): void {
+		$GLOBALS['alarmmanager_test_query_handler'] = static fn (string $sql): array => str_contains($sql, 'plugin_alarmmanager_remote_history') ? [['poller_id' => 2, 'name' => 'Branch'], ['poller_id' => 3, 'name' => '']] : [];
+
+		try {
+			expect(alarmmanager_filter_choices('collector_id'))->toBe([0 => 'Local and mirrored collectors', 2 => '2 - Branch (mirrored)', 3 => '3 - ']);
+			expect($capture(fn () => alarmmanager_web_filters(alarmmanager_report_filters(['collector_id' => 2]), 'events')))->toContain('Mirrored events carry no Record ID');
+		} finally {
+			unset($GLOBALS['alarmmanager_test_query_handler']);
+		}
+	});
+
+	it('leaves the remembered filters alone when asked to', function (): void {
+		expect(alarmmanager_view_filters('')['range'])->toBe(86400);
+		expect($GLOBALS['alarmmanager_test_session_prefix'])->toBe('');
+		alarmmanager_view_filters();
+		expect($GLOBALS['alarmmanager_test_session_prefix'])->toBe('sess_am');
+	});
+
+	it('answers a failed dashboard action with JSON and a failed page with text', function () use ($capture): void {
+		$answer = static function (string $action) use ($capture): string {
+			$GLOBALS['alarmmanager_test_request'] = ['action' => $action];
+
+			return $capture(fn () => alarmmanager_view_error(new InvalidArgumentException('invalid_filter')));
+		};
+
+		expect(json_decode($answer('dashboard_card'), true))->toBe(['error' => 'Report unavailable or permission denied.']);
+		expect($answer(''))->toBe('Report unavailable or permission denied.');
+		unset($GLOBALS['alarmmanager_test_request']);
 	});
 });

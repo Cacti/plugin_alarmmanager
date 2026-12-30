@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 1.0.3\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-30 00:49+0000\n"
+"POT-Creation-Date: 2026-12-30 04:20+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Alarm Manager Developers <https://github.com/bmfmancini/plugin_alarmmanager>\n"
 "Language-Team: Alarm Manager Developers <https://github.com/bmfmancini/plugin_alarmmanager>\n"
@@ -426,11 +426,11 @@ msgstr ""
 msgid "Configuration Backup/Restore"
 msgstr ""
 
-#: includes/admin_view.php:439
+#: includes/admin_view.php:439 includes/dashboard_cards.php:326
 msgid "Paused"
 msgstr ""
 
-#: includes/admin_view.php:439
+#: includes/admin_view.php:439 includes/dashboard_cards.php:326
 msgid "Running"
 msgstr ""
 
@@ -479,7 +479,7 @@ msgstr ""
 msgid "Next try"
 msgstr ""
 
-#: includes/admin_view.php:457 includes/reports.php:523
+#: includes/admin_view.php:457 includes/reports.php:524
 msgid "Queued"
 msgstr ""
 
@@ -573,7 +573,7 @@ msgstr ""
 msgid "Create integration"
 msgstr ""
 
-#: includes/admin_view.php:515
+#: includes/admin_view.php:515 includes/web_view.php:279
 msgid "Clear"
 msgstr ""
 
@@ -730,7 +730,7 @@ msgid "Retries"
 msgstr ""
 
 #: includes/admin_view.php:603 includes/admin_view.php:622
-#: includes/web_view.php:192
+#: includes/web_view.php:208
 msgid "Status"
 msgstr ""
 
@@ -806,141 +806,211 @@ msgstr ""
 msgid "Saved credentials are encrypted and never displayed. New values replace the saved credential record."
 msgstr ""
 
-#: includes/dashboard_cards.php:156
+#: includes/dashboard_cards.php:44
+msgid "Active and acknowledged conditions, queued and failed deliveries, and whether delivery is running."
+msgstr ""
+
+#: includes/dashboard_cards.php:44
+msgid "Alarm overview"
+msgstr ""
+
+#: includes/dashboard_cards.php:45
+msgid "Alarm transitions received in the last 24 hours, by kind."
+msgstr ""
+
+#: includes/dashboard_cards.php:45
+msgid "Transitions received"
+msgstr ""
+
+#: includes/dashboard_cards.php:46
+msgid "Alarm events received in the last 24 hours, by severity."
+msgstr ""
+
+#: includes/dashboard_cards.php:46
+msgid "Severity breakdown"
+msgstr ""
+
+#: includes/dashboard_cards.php:47
+msgid "Source breakdown (top 10)"
+msgstr ""
+
+#: includes/dashboard_cards.php:47
+msgid "The ten alarm sources with the most events in the last 24 hours."
+msgstr ""
+
+#: includes/dashboard_cards.php:48
+msgid "Delivery jobs created"
+msgstr ""
+
+#: includes/dashboard_cards.php:48
+msgid "Delivery jobs created in the last 24 hours, by status."
+msgstr ""
+
+#: includes/dashboard_cards.php:49
+msgid "Attempts started"
+msgstr ""
+
+#: includes/dashboard_cards.php:49
+msgid "Delivery attempts started in the last 24 hours, by outcome."
+msgstr ""
+
+#: includes/dashboard_cards.php:50
+msgid "Routing and suppression"
+msgstr ""
+
+#: includes/dashboard_cards.php:50
+msgid "Routing and suppression decisions made in the last 24 hours, by reason."
+msgstr ""
+
+#: includes/dashboard_cards.php:51
+msgid "Endpoint performance (top 10)"
+msgstr ""
+
+#: includes/dashboard_cards.php:51
+msgid "Successful attempts and average duration of the ten busiest endpoints in the last 24 hours."
+msgstr ""
+
+#: includes/dashboard_cards.php:52
+msgid "Current queues"
+msgstr ""
+
+#: includes/dashboard_cards.php:52
+msgid "Processing and delivery jobs that are pending, in progress or failed."
+msgstr ""
+
+#: includes/dashboard_cards.php:53
+msgid "Alarm Manager worker processes on the main poller and their heartbeats."
+msgstr ""
+
+#: includes/dashboard_cards.php:53
+msgid "Current worker health"
+msgstr ""
+
+#: includes/dashboard_cards.php:209
 #, php-format
 msgid "+%d more"
 msgstr ""
 
-#: includes/dashboard_cards.php:231
+#: includes/dashboard_cards.php:317
+msgid "Active conditions"
+msgstr ""
+
+#: includes/dashboard_cards.php:318 includes/reports.php:530
+#: includes/web_view.php:213
+msgid "Acknowledged"
+msgstr ""
+
+#: includes/dashboard_cards.php:319
+msgid "Queued deliveries"
+msgstr ""
+
+#: includes/dashboard_cards.php:320
+msgid "Failed deliveries"
+msgstr ""
+
+#: includes/dashboard_cards.php:326 includes/dashboard_cards.php:384
+msgid "Delivery"
+msgstr ""
+
+#: includes/dashboard_cards.php:330
+msgid "Manage queue"
+msgstr ""
+
+#: includes/dashboard_cards.php:353
 msgid "List these events"
 msgstr ""
 
-#: includes/dashboard_cards.php:238
+#: includes/dashboard_cards.php:358
 msgid "No recent workers."
 msgstr ""
 
-#: includes/dashboard_cards.php:242
+#: includes/dashboard_cards.php:362
 #, php-format
 msgid "%s, poller %d, PID %d, heartbeat %ds ago"
 msgstr ""
 
-#: includes/dashboard_cards.php:253 includes/web_view.php:287
+#: includes/dashboard_cards.php:373 includes/web_view.php:404
 msgid "No matching records."
 msgstr ""
 
-#: includes/dashboard_cards.php:257
+#: includes/dashboard_cards.php:377
 msgid "No attempts in this window."
 msgstr ""
 
-#: includes/dashboard_cards.php:261
+#: includes/dashboard_cards.php:381
 #, php-format
 msgid "%d/%d ok, %d ms"
 msgstr ""
 
-#: includes/dashboard_cards.php:264
-msgid "Delivery"
-msgstr ""
-
-#: includes/dashboard_cards.php:264 includes/reports.php:608
-#: includes/web_view.php:281
+#: includes/dashboard_cards.php:384 includes/reports.php:609
+#: includes/web_view.php:187 includes/web_view.php:398
 msgid "Processing"
 msgstr ""
 
-#: includes/dashboard_cards.php:265
+#: includes/dashboard_cards.php:385
 msgid "Queues are empty."
 msgstr ""
 
-#: includes/dashboard_cards.php:269
+#: includes/dashboard_cards.php:389
 #, php-format
 msgid "%d, oldest %ds"
 msgstr ""
 
-#: includes/intropage.php:40
-msgid "Alarm transitions received in the last 24 hours, by kind."
+#: includes/dashboard_cards.php:439
+msgid "Transitions received over time"
 msgstr ""
 
-#: includes/intropage.php:40
-msgid "Transitions received"
+#: includes/dashboard_cards.php:496 includes/intropage.php:274
+msgid "Statistics unavailable."
 msgstr ""
 
-#: includes/intropage.php:41
-msgid "Alarm events received in the last 24 hours, by severity."
+#: includes/dashboard_cards.php:502
+msgid "Show more"
 msgstr ""
 
-#: includes/intropage.php:41
-msgid "Severity breakdown"
+#: includes/dashboard_cards.php:503
+msgid "Show less"
 msgstr ""
 
-#: includes/intropage.php:42
-msgid "Source breakdown (top 10)"
+#: includes/dashboard_cards.php:505
+msgid "Open in a dialog"
 msgstr ""
 
-#: includes/intropage.php:42
-msgid "The ten alarm sources with the most events in the last 24 hours."
+#: includes/dashboard_cards.php:506 includes/web_view.php:331
+#: includes/web_view.php:337
+msgid "Refresh"
 msgstr ""
 
-#: includes/intropage.php:43
-msgid "Delivery jobs created"
+#: includes/dashboard_cards.php:507
+msgid "Remove from page"
 msgstr ""
 
-#: includes/intropage.php:43
-msgid "Delivery jobs created in the last 24 hours, by status."
+#: includes/dashboard_cards.php:518
+msgid "Drag to reorder card"
 msgstr ""
 
-#: includes/intropage.php:44
-msgid "Attempts started"
+#: includes/dashboard_layout.php:94
+msgid "Invalid request. Please try again."
 msgstr ""
 
-#: includes/intropage.php:44
-msgid "Delivery attempts started in the last 24 hours, by outcome."
+#: includes/dashboard_layout.php:106 includes/dashboard_layout.php:122
+msgid "Unknown card."
 msgstr ""
 
-#: includes/intropage.php:45
-msgid "Routing and suppression"
+#: includes/dashboard_layout.php:140
+msgid "Invalid refresh interval."
 msgstr ""
 
-#: includes/intropage.php:45
-msgid "Routing and suppression decisions made in the last 24 hours, by reason."
-msgstr ""
-
-#: includes/intropage.php:46
-msgid "Endpoint performance (top 10)"
-msgstr ""
-
-#: includes/intropage.php:46
-msgid "Successful attempts and average duration of the ten busiest endpoints in the last 24 hours."
-msgstr ""
-
-#: includes/intropage.php:47
-msgid "Current queues"
-msgstr ""
-
-#: includes/intropage.php:47
-msgid "Processing and delivery jobs that are pending, in progress or failed."
-msgstr ""
-
-#: includes/intropage.php:48
-msgid "Alarm Manager worker processes on the main poller and their heartbeats."
-msgstr ""
-
-#: includes/intropage.php:48
-msgid "Current worker health"
-msgstr ""
-
-#: includes/intropage.php:234
+#: includes/intropage.php:226
 msgid "Too much data to show here; open the Alarm Manager dashboard."
 msgstr ""
 
-#: includes/intropage.php:271
+#: includes/intropage.php:263
 msgid "You do not have permission to view Alarm Manager statistics."
 msgstr ""
 
-#: includes/intropage.php:273
+#: includes/intropage.php:265
 msgid "Worker health is shown to Alarm Manager administrators only."
-msgstr ""
-
-#: includes/intropage.php:282
-msgid "Statistics unavailable."
 msgstr ""
 
 #: includes/polling.php:165
@@ -951,97 +1021,93 @@ msgstr ""
 msgid "Daemon settings could not be saved. Check the Cacti cache directory permissions."
 msgstr ""
 
-#: includes/reports.php:495
+#: includes/reports.php:496
 msgid "Remote history"
 msgstr ""
 
-#: includes/reports.php:524
+#: includes/reports.php:525
 msgid "Test send"
 msgstr ""
 
-#: includes/reports.php:525
+#: includes/reports.php:526
 msgid "No matching rule"
 msgstr ""
 
-#: includes/reports.php:526
+#: includes/reports.php:527
 msgid "Destination disabled"
 msgstr ""
 
-#: includes/reports.php:527
+#: includes/reports.php:528
 msgid "Suppressed by source"
 msgstr ""
 
-#: includes/reports.php:528
+#: includes/reports.php:529
 msgid "Maintenance window"
 msgstr ""
 
-#: includes/reports.php:529
-msgid "Acknowledged"
-msgstr ""
-
-#: includes/reports.php:530
+#: includes/reports.php:531
 msgid "Cooldown"
 msgstr ""
 
-#: includes/reports.php:531
+#: includes/reports.php:532
 msgid "Duplicate"
 msgstr ""
 
-#: includes/reports.php:532
+#: includes/reports.php:533
 msgid "Already routed"
 msgstr ""
 
-#: includes/reports.php:533
+#: includes/reports.php:534
 msgid "Out of order"
 msgstr ""
 
-#: includes/reports.php:534
+#: includes/reports.php:535
 msgid "Ignored episode"
 msgstr ""
 
-#: includes/reports.php:535
+#: includes/reports.php:536
 msgid "History only"
-msgstr ""
-
-#: includes/reports.php:583
-#, php-format
-msgid "Deleted destination #%d"
 msgstr ""
 
 #: includes/reports.php:584
 #, php-format
+msgid "Deleted destination #%d"
+msgstr ""
+
+#: includes/reports.php:585
+#, php-format
 msgid "%d destinations"
 msgstr ""
 
-#: includes/reports.php:596
+#: includes/reports.php:597
 msgid "Delivered"
 msgstr ""
 
-#: includes/reports.php:596
+#: includes/reports.php:597 includes/web_view.php:188
 msgid "Failed"
 msgstr ""
 
-#: includes/reports.php:596
+#: includes/reports.php:597 includes/web_view.php:188
 msgid "Pending"
 msgstr ""
 
-#: includes/reports.php:596
+#: includes/reports.php:597
 msgid "Sending"
 msgstr ""
 
-#: includes/reports.php:606
+#: includes/reports.php:607
 msgid "Processing failed"
 msgstr ""
 
-#: includes/reports.php:607
+#: includes/reports.php:608
 msgid "Pending processing"
 msgstr ""
 
-#: includes/reports.php:609
+#: includes/reports.php:610
 msgid "No matching integration"
 msgstr ""
 
-#: includes/reports.php:609
+#: includes/reports.php:610
 msgid "Suppressed"
 msgstr ""
 
@@ -1089,7 +1155,7 @@ msgstr ""
 msgid "Alarm type"
 msgstr ""
 
-#: includes/routing.php:121 includes/web_view.php:172
+#: includes/routing.php:121 includes/web_view.php:203
 msgid "Severity"
 msgstr ""
 
@@ -1105,201 +1171,285 @@ msgstr ""
 msgid "Device tag"
 msgstr ""
 
-#: includes/web_view.php:101
+#: includes/web_view.php:106
 msgid "Report unavailable or permission denied."
 msgstr ""
 
-#: includes/web_view.php:127
+#: includes/web_view.php:132
 msgid "Statistics could not be rendered."
 msgstr ""
 
-#: includes/web_view.php:140 setup.php:136 setup.php:264 setup.php:270
+#: includes/web_view.php:145 setup.php:136 setup.php:264 setup.php:270
 #: setup.php:278 setup.php:294 setup.php:295
 msgid "Alarm Manager"
 msgstr ""
 
-#: includes/web_view.php:147
+#: includes/web_view.php:152
 msgid "Alarm Manager pages"
 msgstr ""
 
-#: includes/web_view.php:160 includes/web_view.php:163
-msgid "Alarm statistics"
-msgstr ""
-
-#: includes/web_view.php:160
-msgid "Filters"
-msgstr ""
-
-#: includes/web_view.php:163
-msgid "Time range"
-msgstr ""
-
-#: includes/web_view.php:169
-msgid "Off"
-msgstr ""
-
-#: includes/web_view.php:169
-msgid "Refresh"
-msgstr ""
-
 #: includes/web_view.php:171
-msgid "Advanced filter JSON"
-msgstr ""
-
-#: includes/web_view.php:171
-msgid "Filter document"
-msgstr ""
-
-#: includes/web_view.php:171
-msgid "Quick filters"
-msgstr ""
-
-#: includes/web_view.php:171
-msgid "Search conditions"
-msgstr ""
-
-#: includes/web_view.php:172 includes/web_view.php:192
-msgid "All"
-msgstr ""
-
-#: includes/web_view.php:172
-msgid "Source"
-msgstr ""
-
-#: includes/web_view.php:179
-msgid "Device ID"
-msgstr ""
-
-#: includes/web_view.php:182
-msgid "Status type"
-msgstr ""
-
-#: includes/web_view.php:201
-msgid "event_id"
-msgstr ""
-
-#: includes/web_view.php:206
-msgid "Collector ID"
-msgstr ""
-
-#: includes/web_view.php:206
 msgid "Local and mirrored collectors"
 msgstr ""
 
-#: includes/web_view.php:209
+#: includes/web_view.php:174
 msgid "mirrored"
 msgstr ""
 
-#: includes/web_view.php:214
+#: includes/web_view.php:180
+msgid "All"
+msgstr ""
+
+#: includes/web_view.php:184
+msgid "Last 24 hours"
+msgstr ""
+
+#: includes/web_view.php:184
+msgid "Last 30 days"
+msgstr ""
+
+#: includes/web_view.php:184
+msgid "Last 6 hours"
+msgstr ""
+
+#: includes/web_view.php:184
+msgid "Last 7 days"
+msgstr ""
+
+#: includes/web_view.php:184
+msgid "Last hour"
+msgstr ""
+
+#: includes/web_view.php:187
+msgid "Attempt"
+msgstr ""
+
+#: includes/web_view.php:187
+msgid "Integration"
+msgstr ""
+
+#: includes/web_view.php:188
+msgid "Abandoned attempt"
+msgstr ""
+
+#: includes/web_view.php:188
+msgid "Attempt in progress"
+msgstr ""
+
+#: includes/web_view.php:188
+msgid "Delivered / processed"
+msgstr ""
+
+#: includes/web_view.php:188
+msgid "Failed attempt"
+msgstr ""
+
+#: includes/web_view.php:188
+msgid "Retry attempt"
+msgstr ""
+
+#: includes/web_view.php:188
+msgid "Sending / processing"
+msgstr ""
+
+#: includes/web_view.php:188
+msgid "Successful attempt"
+msgstr ""
+
+#: includes/web_view.php:189
+msgid "No"
+msgstr ""
+
+#: includes/web_view.php:189
+msgid "Yes"
+msgstr ""
+
+#: includes/web_view.php:202
+msgid "Time range"
+msgstr ""
+
+#: includes/web_view.php:204
+msgid "Source"
+msgstr ""
+
+#: includes/web_view.php:205
+msgid "Device ID"
+msgstr ""
+
+#: includes/web_view.php:206
+msgid "Transition"
+msgstr ""
+
+#: includes/web_view.php:207
+msgid "Status type"
+msgstr ""
+
+#: includes/web_view.php:209
+msgid "Reason"
+msgstr ""
+
+#: includes/web_view.php:210
+msgid "Endpoint ID"
+msgstr ""
+
+#: includes/web_view.php:211
+msgid "Event row ID"
+msgstr ""
+
+#: includes/web_view.php:212
+msgid "Collector ID"
+msgstr ""
+
+#: includes/web_view.php:250
+msgid "Advanced"
+msgstr ""
+
+#: includes/web_view.php:251
+msgid "Advanced filter JSON"
+msgstr ""
+
+#: includes/web_view.php:251
+msgid "Filter document"
+msgstr ""
+
+#: includes/web_view.php:251
+msgid "Search conditions"
+msgstr ""
+
+#: includes/web_view.php:262
 msgid "Mirrored events carry no Record ID and no detail view."
 msgstr ""
 
-#: includes/web_view.php:216
+#: includes/web_view.php:263
 msgid "Mirrored collector events are always included here unless you narrow by a specific remote Collector ID."
 msgstr ""
 
-#: includes/web_view.php:228
-msgid "Apply"
-msgstr ""
-
-#: includes/web_view.php:228
-msgid "Reset"
-msgstr ""
-
-#: includes/web_view.php:230
-msgid "Historical window uses UTC. Current conditions and queues ignore the time window."
-msgstr ""
-
-#: includes/web_view.php:252
-msgid "Loading statistics…"
-msgstr ""
-
-#: includes/web_view.php:265
-msgid "Collapse"
+#: includes/web_view.php:278
+msgid "Go"
 msgstr ""
 
 #: includes/web_view.php:278
-msgid "Integration results"
+msgid "Set/Refresh Filters"
 msgstr ""
 
 #: includes/web_view.php:279
-msgid "Delivery attempts"
-msgstr ""
-
-#: includes/web_view.php:280
-msgid "Routing decisions"
+msgid "Clear Filters"
 msgstr ""
 
 #: includes/web_view.php:282
+msgid "Historical window uses UTC. Current conditions and queues ignore the time window."
+msgstr ""
+
+#: includes/web_view.php:290
+msgid "Filters"
+msgstr ""
+
+#: includes/web_view.php:325
+msgid "Add a card…"
+msgstr ""
+
+#: includes/web_view.php:325
+msgid "Add card"
+msgstr ""
+
+#: includes/web_view.php:333
+msgid "1 Minute"
+msgstr ""
+
+#: includes/web_view.php:333
+msgid "30 Seconds"
+msgstr ""
+
+#: includes/web_view.php:333
+msgid "5 Minutes"
+msgstr ""
+
+#: includes/web_view.php:333
+msgid "No Refresh"
+msgstr ""
+
+#: includes/web_view.php:395
+msgid "Integration results"
+msgstr ""
+
+#: includes/web_view.php:396
+msgid "Delivery attempts"
+msgstr ""
+
+#: includes/web_view.php:397
+msgid "Routing decisions"
+msgstr ""
+
+#: includes/web_view.php:399
 msgid "conditions"
 msgstr ""
 
-#: includes/web_view.php:307
+#: includes/web_view.php:424
 msgid "Integration status"
 msgstr ""
 
-#: includes/web_view.php:308
+#: includes/web_view.php:425
 msgid "Collector Name"
 msgstr ""
 
-#: includes/web_view.php:309
+#: includes/web_view.php:426
 msgid "Attempts in current retry cycle"
 msgstr ""
 
-#: includes/web_view.php:315
+#: includes/web_view.php:432
 msgid "Action"
 msgstr ""
 
-#: includes/web_view.php:331
+#: includes/web_view.php:448
 msgid "Display"
 msgstr ""
 
-#: includes/web_view.php:354
+#: includes/web_view.php:471
 msgid "Acknowledge"
 msgstr ""
 
-#: includes/web_view.php:354
+#: includes/web_view.php:471
 msgid "Clear acknowledgment"
 msgstr ""
 
-#: includes/web_view.php:357
+#: includes/web_view.php:474
 msgid "Replay failed job"
 msgstr ""
 
-#: includes/web_view.php:371
+#: includes/web_view.php:488
 msgid "Latest 100 records for this event."
 msgstr ""
 
-#: includes/web_view.php:376
+#: includes/web_view.php:493
 msgid "Showing at most 50 records per page."
 msgstr ""
 
-#: includes/web_view.php:377
+#: includes/web_view.php:494
 msgid "Pages"
 msgstr ""
 
-#: includes/web_view.php:380
+#: includes/web_view.php:497
 msgid "Previous"
 msgstr ""
 
-#: includes/web_view.php:383
+#: includes/web_view.php:500
 #, php-format
 msgid "Page %d"
 msgstr ""
 
-#: includes/web_view.php:386
+#: includes/web_view.php:503
 msgid "Next"
 msgstr ""
 
-#: includes/web_view.php:393
+#: includes/web_view.php:510
 msgid "Selected event details"
 msgstr ""
 
-#: includes/web_view.php:400
+#: includes/web_view.php:517
 msgid "Show metadata"
 msgstr ""
 
-#: includes/web_view.php:422
+#: includes/web_view.php:539
 msgid "Confirm replay may repeat an external effect"
 msgstr ""
 

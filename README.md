@@ -25,7 +25,7 @@ See [CHANGELOG.md](https://github.com/Cacti/plugin_alarmmanager/blob/main/CHANGE
 - **Alarm rules:** Route alarms to multiple destinations using device, collector, source, severity, and other alarm filters. Notification hours, maintenance windows, acknowledgments, cooldowns, and duplicate controls help manage repeated notifications.
 - **Custom messages:** Combine text with alarm and device fields, configure messages for different alarm states, and override destination templates for individual rules.
 - **Queued delivery:** Independent destination queues with retries, ordered alarm processing, and configurable processing and delivery workers.
-- **Dashboard and history:** View active conditions, event history, routing decisions, delivery attempts, external ticket references, and worker status. Search with filters and grouped conditions, and replay failed jobs.
+- **Dashboard and history:** View active conditions, event history, routing decisions, delivery attempts, external ticket references, and worker status. Search with filters and grouped conditions, and replay failed jobs. Each user can drag the dashboard cards into their own order, expand, enlarge, remove and add them, and choose a refresh interval.
 - **Queue controls:** Inspect waiting messages, pause and resume delivery, or clear waiting deliveries with confirmation. Already claimed deliveries may finish after pausing.
 - **Distributed collectors:** Each collector processes and delivers its own alarms. Configuration is managed on the main poller and distributed through Cacti's native replication; remote history returns to the main poller while local delivery continues during a main-poller outage.
 - **Administration:** Encrypted credentials, configuration import/export, message previews, explicit test sends, and permission-scoped access.
@@ -130,6 +130,7 @@ When the [Intropage](https://github.com/Cacti/plugin_intropage) plugin is instal
 
 | Panel id | Title | Level | Width |
 | --- | --- | --- | --- |
+| `alarmmanager_fleet_overview` | Alarm overview | User | quarter-panel |
 | `alarmmanager_fleet_transitions` | Transitions received | User | quarter-panel |
 | `alarmmanager_fleet_severity` | Severity breakdown | User | quarter-panel |
 | `alarmmanager_fleet_source` | Source breakdown (top 10) | User | quarter-panel |

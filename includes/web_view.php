@@ -98,7 +98,7 @@ function alarmmanager_view_tab(): string {
  * bare translated notice otherwise. The Cacti chrome is deliberately skipped
  * so a reporting failure cannot cascade into the shell.
  *
- * @return never
+ * @return void
  */
 function alarmmanager_view_error(Throwable $error): void {
 	http_response_code($error instanceof InvalidArgumentException ? 400 : ($error instanceof AlarmManager\StorageException ? 503 : 403));
@@ -108,11 +108,11 @@ function alarmmanager_view_error(Throwable $error): void {
 	if (in_array(get_nfilter_request_var('action'), ['dashboard_data', ...ALARMMANAGER_DASHBOARD_ACTIONS], true)) {
 		header('Content-Type: application/json');
 		print json_encode(['error' => $message]) . "\n";
-		exit;
+
+		return;
 	}
 
 	print html_escape($message);
-	exit;
 }
 /**
  * Dashboard statistics as JSON; the JS client drives this with
