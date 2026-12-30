@@ -23,7 +23,6 @@
 */
 
 require_once(__DIR__ . '/reports.php');
-require_once(__DIR__ . '/dashboard_cards.php');
 require_once(__DIR__ . '/dashboard_layout.php');
 
 const ALARMMANAGER_TABS              = ['dashboard', 'conditions', 'events'];
