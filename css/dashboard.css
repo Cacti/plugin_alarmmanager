@@ -501,7 +501,13 @@ body:has(#alarmmanager_app :is(.select2-container--open, .ui-selectmenu-button-o
 	height: 96px;
 }
 
+/* The line colours follow ALARMMANAGER_DASHBOARD_TRANSITIONS, so raised and recovered match the tiles below. */
 .alarmmanagerTrend {
+	--cc-series-1: var(--cc-sev-down);
+	--cc-series-2: var(--cc-sev-up);
+	--cc-series-3: #2f81d8;
+	--cc-series-4: #9a6fe0;
+	--cc-series-5: var(--cc-sev-warn);
 	margin-bottom: 10px;
 }
 
@@ -514,18 +520,16 @@ body:has(#alarmmanager_app :is(.select2-container--open, .ui-selectmenu-button-o
 	height: 240px;
 }
 
-/* A donut sits beside its legend and drops above it when the card is too narrow for both. */
+/* A donut sits beside its legend and shrinks with the card, so both fit the shared row height. */
 :is(.ccCardBody, .ccDialogBody):has(> .ccDonut) {
 	display: flex;
-	flex-wrap: wrap;
 	align-items: center;
-	align-content: center;
-	justify-content: center;
-	gap: 8px 14px;
+	justify-content: safe center;
+	gap: 12px;
 }
 
 :is(.ccCardBody, .ccDialogBody) > .ccDonut {
-	flex: 0 0 130px;
+	flex: 0 0 clamp(80px, 38%, 130px);
 }
 
 .ccDonut + .ccStackLegend {
@@ -533,9 +537,10 @@ body:has(#alarmmanager_app :is(.select2-container--open, .ui-selectmenu-button-o
 	flex-direction: column;
 	flex-wrap: nowrap;
 	gap: 5px;
-	min-width: 110px;
+	min-width: 0;
 	margin: 0;
 	font-size: 12px;
+	overflow-wrap: anywhere;
 }
 
 .ccDonut + .ccStackLegend .ccStackChip {

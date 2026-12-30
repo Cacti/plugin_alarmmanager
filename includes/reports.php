@@ -128,7 +128,8 @@ function alarmmanager_report_filters(array $input): array {
 	}
 
 	foreach (['device_id', 'endpoint_id', 'event_id', 'collector_id', 'page'] as $key) {
-		$value        = $input[$key] ?? ($key === 'page' ? 1 : 0);
+		// Some Cacti versions pass on, and remember, an emptied number field as ''.
+		$value        = ($input[$key] ?? '') === '' ? ($key === 'page' ? 1 : 0) : $input[$key];
 		$result[$key] = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => $key === 'page' ? 1 : 0, 'max_range' => $key === 'page' ? 200 : ($key === 'event_id' ? PHP_INT_MAX : 2147483647)]]);
 
 		if ($result[$key] === false) {

@@ -48,6 +48,7 @@
 		let timer = null;
 		let secondsSinceFull = 0;
 		let pending = 0;
+		let offered = null;
 
 		form.serializeArray().forEach(({ name, value }) => {
 			// A fixed end would freeze every later refresh at the time the page was loaded.
@@ -158,13 +159,16 @@
 		/** Offer exactly the cards that are not on the dashboard. */
 		function syncAddOptions() {
 			const present = $(grid).children('.ccCard').toArray().map((card) => $(card).attr('data-card'));
+			const missing = Object.keys(catalog).filter((key) => !present.includes(key));
 
+			// The library also calls this after every card refresh; rebuilding the list then would close it under the user.
+			if (missing.join() === offered) {
+				return;
+			}
+
+			offered = missing.join();
 			add.find('option').slice(1).remove();
-			Object.entries(catalog).forEach(([key, title]) => {
-				if (!present.includes(key)) {
-					add.append($('<option>').val(key).text(title));
-				}
-			});
+			missing.forEach((key) => add.append($('<option>').val(key).text(catalog[key])));
 			refreshSelect(add);
 		}
 

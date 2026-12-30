@@ -36,9 +36,17 @@ try {
 			throw new RuntimeException('permission_denied');
 		}
 
-		header('Content-Type: application/json');
+		$filters = alarmmanager_view_filters('');
 		// Cacti 1.2.x tokens expire, so every answer carries the next one for a dashboard that stays open.
-		print json_encode(alarmmanager_dashboard_post($action, $scope, alarmmanager_view_filters('')) + ['csrf' => csrf_get_tokens()], JSON_THROW_ON_ERROR);
+		$csrf = csrf_get_tokens();
+
+		if ($action === 'dashboard_card') {
+			// A refresh posts every card at once; without this they and the user's next page wait for each other.
+			cacti_session_close();
+		}
+
+		header('Content-Type: application/json');
+		print json_encode(alarmmanager_dashboard_post($action, $scope, $filters) + ['csrf' => $csrf], JSON_THROW_ON_ERROR);
 		exit;
 	}
 

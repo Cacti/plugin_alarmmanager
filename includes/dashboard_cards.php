@@ -34,8 +34,8 @@ const ALARMMANAGER_DASHBOARD_TRANSITIONS = ['raised', 'recovered', 'occurrence',
  * The one list of statistics cards, in default order. The dashboard, its saved
  * layouts and the Intropage panels all derive from it. A title must fit
  * Intropage's 30 character limit; the description is the Intropage panel's,
- * which always counts the last 24 hours. Live cards show current state only,
- * so refreshing them never scans event history.
+ * which always counts the last 24 hours. Live cards show current state, whatever
+ * the time window, and are the ones the short refresh interval reloads.
  *
  * @return array<string, array{title: string, description: string, span: int, expandable: bool, admin: bool, live: bool}>
  */
@@ -209,9 +209,10 @@ function alarmmanager_dashboard_more(int $hidden): string {
 	return '<p class="ccEmpty"><a href="' . html_escape(($config['url_path'] ?? '') . 'plugins/alarmmanager/alarmmanager.php?tab=dashboard') . '">' . html_escape(__('+%d more', $hidden, 'alarmmanager')) . '</a></p>';
 }
 /**
- * Report URL listing exactly what one number counts: the card's window, scope
- * and filters, every one set explicitly so a filter remembered in the session
- * cannot hide rows, with the number's own filters on top.
+ * Report URL listing the events behind one number: the card's window, scope and
+ * filters, every one set explicitly so a filter remembered in the session cannot
+ * hide rows, with the number's own filters on top. The list shows events by the
+ * time they were received, so a number that counts jobs or attempts can differ.
  *
  * @param array<string, mixed>      $filters The alarmmanager_report_filters() the card was counted with.
  * @param array<string, int|string> $extra   Filters selecting the number's own rows.
