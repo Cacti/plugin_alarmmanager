@@ -320,6 +320,11 @@ body:has(#alarmmanager_app :is(.select2-container--open, .ui-selectmenu-button-o
 	border: 1px solid var(--search-border);
 	background: var(--search-card);
 	color: var(--search-text);
+	font-size: 12px;
+}
+
+#alarmmanager_app > .alarmmanagerHint {
+	font-size: 12px;
 }
 
 #alarmmanager_filters.ccToolbar label {
@@ -333,12 +338,25 @@ body:has(#alarmmanager_app :is(.select2-container--open, .ui-selectmenu-button-o
 }
 
 /* Clear is a link, but it stands beside the Go button and has to match it. */
-#alarmmanager_app #alarmmanager_filters a.ui-button {
+#alarmmanager_app #alarmmanager_filters :is(button, a).ui-button {
+	display: inline-flex;
+	align-items: center;
+	box-sizing: border-box;
+	height: 26px;
+	min-height: 0;
+	margin: 0;
+	padding: 0 10px;
+	font-weight: normal;
 	border: 1px solid var(--search-border);
 	border-radius: 5px;
 	background: var(--search-tint);
 	color: var(--search-text);
 	text-decoration: none;
+}
+
+/* Midwinter stretches text inputs to the full row. */
+#alarmmanager_filters :is(.ccToolbarLabel + input, td > input) {
+	width: auto;
 }
 
 #alarmmanager_filters input[name="device_id"] {
@@ -354,6 +372,7 @@ body:has(#alarmmanager_app :is(.select2-container--open, .ui-selectmenu-button-o
 }
 
 #alarmmanager_filters .filterTable td {
+	background: transparent;
 	color: inherit;
 }
 
@@ -389,6 +408,7 @@ body:has(#alarmmanager_app :is(.select2-container--open, .ui-selectmenu-button-o
 
 #alarmmanager_filters legend {
 	color: inherit;
+	font-family: inherit;
 	font-size: 13px;
 	font-weight: 600;
 }
@@ -445,7 +465,8 @@ body:has(#alarmmanager_app :is(.select2-container--open, .ui-selectmenu-button-o
 	color: color-mix(in srgb, currentColor 75%, transparent);
 }
 
-#alarmmanager_app :is(.ccTool, .ccDrag):is(:hover, :focus-visible) {
+#alarmmanager_app :is(.ccTool, .ccDrag):is(:hover, :focus-visible),
+#alarmmanager_app :is(.ccTool, .ccDrag) > i {
 	color: inherit;
 }
 
@@ -472,12 +493,21 @@ body:has(#alarmmanager_app :is(.select2-container--open, .ui-selectmenu-button-o
 	text-align: center;
 }
 
+:is(#alarmmanager_dashboard, #alarmmanager_dashboard_dialog) .ccTiles {
+	grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+}
+
 .alarmmanagerTrend .ccSpark {
 	height: 96px;
 }
 
 .alarmmanagerTrend {
 	margin-bottom: 10px;
+}
+
+/* The five transition tiles stay on one line, so the trend above them fits the shared row height. */
+#alarmmanager_dashboard .alarmmanagerTrend + .ccTiles {
+	grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
 #alarmmanager_dashboard_dialog .alarmmanagerTrend .ccSpark {
@@ -537,6 +567,7 @@ body:has(#alarmmanager_app :is(.select2-container--open, .ui-selectmenu-button-o
 }
 
 #alarmmanager_dashboard_dialog {
+	padding: 10px 12px;
 	background: var(--search-card);
 	overflow-wrap: anywhere;
 }
@@ -580,6 +611,10 @@ body:has(#alarmmanager_app :is(.select2-container--open, .ui-selectmenu-button-o
 	/* One card per row has no neighbour to line up with, so only expandable cards are cut. */
 	#alarmmanager_dashboard .ccCard:not(.ccCardExpandable) .ccCardBody {
 		flex-basis: auto;
+	}
+
+	#alarmmanager_dashboard .alarmmanagerTrend + .ccTiles {
+		grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
 	}
 
 	#alarmmanager_filters .ccRefresh {

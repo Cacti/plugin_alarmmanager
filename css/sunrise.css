@@ -51,3 +51,6 @@
 }
 
 #alarmmanager_app .alarmmanagerPhoneError { color: var(--search-danger); }
+
+/* Hints sit on the page gradient, which is brighter than a card. */
+#alarmmanager_app > .alarmmanagerHint { color: var(--search-text); }
