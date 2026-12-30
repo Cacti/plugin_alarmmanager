@@ -357,8 +357,8 @@ body:has(#alarmmanager_app :is(.select2-container--open, .ui-selectmenu-button-o
 	min-width: 180px;
 }
 
-/* The search of Events and Active conditions, after Syslog's: a header with the fold toggle, the time row, the
-   conditions with Search and Clear beside them, then help. The filter panel is its frame, so the builder has none. */
+/* The search of Events and Active conditions, after Syslog's: a header with the fold toggle, the conditions
+   with Search and Clear beside them, then help. The filter panel is its frame, so the builder has none. */
 #alarmmanager_filters .alarmmanagerSearch > header {
 	display: flex;
 	align-items: center;
@@ -374,15 +374,6 @@ body:has(#alarmmanager_app :is(.select2-container--open, .ui-selectmenu-button-o
 #alarmmanager_filters .alarmmanagerSearchSummary {
 	margin: 6px 0 0;
 	overflow-wrap: anywhere;
-}
-
-/* Lined up with the field column of the condition rows, after their 65px AND/OR column. */
-#alarmmanager_filters .alarmmanagerSearchTime {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	margin-top: 10px;
-	padding-left: 73px;
 }
 
 #alarmmanager_filters .alarmmanagerSearchQuery {
@@ -599,10 +590,6 @@ body:has(#alarmmanager_app :is(.select2-container--open, .ui-selectmenu-button-o
 		grid-column: span 4;
 	}
 
-	/* The condition rows drop their AND/OR column here, so the time row has nothing to line up with. */
-	#alarmmanager_filters .alarmmanagerSearchTime {
-		padding-left: 0;
-	}
 }
 
 @media (max-width: 639px) {

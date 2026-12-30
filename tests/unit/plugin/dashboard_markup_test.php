@@ -110,7 +110,7 @@ describe('Dashboard markup', function (): void {
 		$filters = alarmmanager_report_filters([]);
 		$forms   = [
 			'dashboard'  => [fn () => alarmmanager_dashboard_toolbar($filters, [], 0), ['range', 'tab']],
-			'events'     => [fn () => alarmmanager_web_filters($filters, 'events'), ['query', 'range', 'tab']],
+			'events'     => [fn () => alarmmanager_web_filters($filters, 'events'), ['query', 'tab']],
 			'conditions' => [fn () => alarmmanager_web_filters($filters, 'conditions'), ['query', 'tab']]
 		];
 
@@ -124,19 +124,22 @@ describe('Dashboard markup', function (): void {
 	});
 
 	it('makes the search the filter of the report pages', function () use ($capture): void {
-		$events     = $capture(fn () => alarmmanager_web_filters(alarmmanager_report_filters(['range' => 0, 'tab' => 'events']), 'events'));
+		$events     = $capture(fn () => alarmmanager_web_filters(alarmmanager_report_filters(['tab' => 'events', 'query' => alarmmanager_default_search('events')]), 'events'));
 		$conditions = $capture(fn () => alarmmanager_web_filters(alarmmanager_report_filters([]), 'conditions'));
 
 		expect($events)->toContain('<section class="alarmmanagerSearch"')->toContain('Search events</h3>')
 			->toContain('aria-expanded="true"')->toContain('<p class="alarmmanagerSearchSummary" hidden></p>');
-		preg_match_all('/<option value="(\d+)"( selected)?>([^<]+)</', $events, $options, PREG_SET_ORDER);
-		expect(array_map(static fn (array $option): string => $option[1] . '=' . $option[3], $options))->toBe(['3600=in the last hour', '21600=in the last 6 hours', '86400=in the last 24 hours', '604800=in the last 7 days', '2592000=in the last 30 days', '0=at any time']);
-		expect($options[5][2])->toBe(' selected');
-		expect($events)->toContain('<textarea name="query" maxlength="8192" hidden>')->not->toContain('Advanced filter JSON');
+		// The time window is a condition like any other, offered in the order of its spans.
+		expect($events)->not->toContain('alarmmanagerSearchTime')->not->toContain('name="range"');
+		preg_match('/data-query-fields="([^"]+)"/', $events, $match);
+		$received = json_decode(html_entity_decode($match[1]), true)['received'];
+		expect($received)->toBe(['label' => 'Received', 'operators' => ['last'], 'choices' => ['3600' => '1 hour', '21600' => '6 hours', '86400' => '24 hours', '604800' => '7 days', '2592000' => '30 days']]);
+		expect($events)->toContain('<textarea name="query" maxlength="8192" hidden>' . html_escape('{"version":1,"conditions":[{"field":"received","operator":"last","value":"86400"}]}') . '</textarea>');
+		expect($events)->not->toContain('Advanced filter JSON')->toContain('Without a Received condition, Events searches all time.');
 		expect($events)->toContain('<button type="submit"')->toContain('href="alarmmanager.php?tab=events&amp;clear=1"');
 		expect($events)->toContain('<details class="alarmmanagerSearchHelp">')->toContain('Mirrored collector events are included');
 
-		expect($conditions)->toContain('Search active conditions</h3>')->not->toContain('name="range"')->not->toContain('Mirrored collector events');
+		expect($conditions)->toContain('Search active conditions</h3>')->not->toContain('Mirrored collector events')->not->toContain('&quot;received&quot;');
 		expect($conditions)->toContain('<details class="alarmmanagerSearchHelp">');
 	});
 
@@ -195,10 +198,10 @@ describe('Dashboard markup', function (): void {
 			expect(alarmmanager_view_filters()['query'])->toBe($valid);
 			expect($GLOBALS['alarmmanager_test_session_prefix'])->toBe('sess_am_conditions');
 
-			// Events never sees the conditions search, and its own stale one is forgotten instead of failing the page.
+			// Events never sees the conditions search, and its own stale one gives way to a fresh search.
 			$_REQUEST['tab']                      = 'events';
 			$GLOBALS['alarmmanager_test_request'] = ['tab' => 'events'];
-			expect(alarmmanager_view_filters()['query'])->toBe('');
+			expect(alarmmanager_view_filters()['query'])->toBe(alarmmanager_default_search('events'));
 			expect($_SESSION)->not->toHaveKey('sess_am_events_query')->toHaveKey('sess_am_conditions_query');
 
 			// A stale search submitted again is still refused.
@@ -211,7 +214,12 @@ describe('Dashboard markup', function (): void {
 			$_REQUEST['event_id']                 = '5';
 			$GLOBALS['alarmmanager_test_request'] = ['tab' => 'events'];
 			expect([alarmmanager_view_filters()['query'], $_SESSION['sess_am_events_query']])->toBe(['', $severity]);
-			unset($_REQUEST['event_id']);
+			unset($_REQUEST['event_id'], $_SESSION['sess_am_events_query']);
+
+			// A first visit, or Clear, searches the last 24 hours; only Events has a time condition.
+			$GLOBALS['alarmmanager_test_request'] = ['tab' => 'events'];
+			expect(alarmmanager_view_filters()['query'])->toBe('{"version":1,"conditions":[{"field":"received","operator":"last","value":"86400"}]}');
+			expect(alarmmanager_default_search('conditions'))->toBe('');
 
 			// The dashboard has no search, whatever its address says.
 			$_REQUEST['tab']                      = 'dashboard';

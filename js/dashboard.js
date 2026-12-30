@@ -1604,7 +1604,8 @@
 					'ends': 'ends with',
 					'=': 'equals',
 					'!=': 'does not equal',
-					'has': 'has tag'
+					'has': 'has tag',
+					'last': 'in the last'
 				};
 				/** Describe conditions in words, as the folded search shows them; blank values are left out. */
 				function describe(conditions) {
@@ -1626,15 +1627,10 @@
 					);
 					return text;
 				}
-				const summary = panel?.querySelector('.alarmmanagerSearchSummary'),
-					time = panel?.querySelector('.alarmmanagerSearchTime select');
-				/** Show the search's one-line summary: the time row ANDed with the conditions, as the server applies them. */
+				const summary = panel?.querySelector('.alarmmanagerSearchSummary');
+				/** Show the search's one-line summary. */
 				function summarize() {
-					if (!panel) return;
-					let conditions = describe(rows);
-					const window = time ? 'Received ' + time.selectedOptions[0].text : '';
-					if (window && conditions && rows.slice(1).some((row) => row.join === 'OR')) conditions = `(${conditions})`;
-					summary.textContent = [window, conditions].filter(Boolean).join(' AND ') || 'No search conditions';
+					if (panel) summary.textContent = describe(rows) || 'No search conditions';
 				}
 				const status = node('p');
 				status.setAttribute('role', 'status');
@@ -1749,14 +1745,7 @@
 											/** Convert a query operator into its display label. */
 											(op) => [
 												op,
-												{
-													'contains': 'contains',
-													'begins': 'begins with',
-													'ends': 'ends with',
-													'=': 'equals',
-													'!=': 'does not equal',
-													'has': 'has tag'
-												}[op] || op
+												operatorLabels[op] || op
 											]
 										),
 										condition.operator,
@@ -1912,8 +1901,6 @@
 						}
 					};
 					toggle.addEventListener('click', () => open(body.hidden));
-					// Cacti may skin the select, which then announces changes through jQuery only.
-					if (time) jQuery(time).on('change', summarize);
 					let remembered = false;
 					try {
 						remembered = localStorage.getItem('alarmmanager.search.open') === '1';

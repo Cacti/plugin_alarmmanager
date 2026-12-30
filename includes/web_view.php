@@ -54,12 +54,12 @@ function alarmmanager_web_assets(): void {
 function alarmmanager_view_filters(string $session = 'sess_am'): array {
 	$tab    = alarmmanager_view_tab();
 	$prefix = $session === '' ? '' : $session . '_' . $tab;
-	$spec   = ['range' => ['filter' => FILTER_VALIDATE_INT, 'pageset' => true, 'default' => 86400, 'options' => ['options' => ['min_range' => 0, 'max_range' => PHP_INT_MAX]]]];
+	$fresh  = alarmmanager_default_search($tab);
 
-	// The dashboard has no search. Each report page remembers its own, because their search fields differ.
-	if ($tab !== 'dashboard') {
-		$spec['query'] = ['filter' => FILTER_UNSAFE_RAW, 'pageset' => true, 'default' => ''];
-	}
+	// The dashboard has a time range and no search. Each report page remembers its own search, because their fields differ.
+	$spec = $tab === 'dashboard'
+		? ['range' => ['filter' => FILTER_VALIDATE_INT, 'pageset' => true, 'default' => 86400, 'options' => ['options' => ['min_range' => 0, 'max_range' => PHP_INT_MAX]]]]
+		: ['query' => ['filter' => FILTER_UNSAFE_RAW, 'pageset' => true, 'default' => $fresh]];
 
 	$submitted = isset_request_var('query');
 	validate_store_request_vars($spec, $prefix);
@@ -70,7 +70,7 @@ function alarmmanager_view_filters(string $session = 'sess_am'): array {
 		'until'    => get_filter_request_var('until', FILTER_VALIDATE_INT, ['options' => ['min_range' => 946684800, 'max_range' => time() + 60], 'default' => time()]),
 		'page'     => get_filter_request_var('page', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 200], 'default' => 1]),
 		// A link to one event carries no search: it opens that event, and Events keeps the search it remembers.
-		'query'    => $tab === 'dashboard' || ($event > 0 && !$submitted) ? '' : (string) get_request_var('query', ''),
+		'query'    => $tab === 'dashboard' || ($event > 0 && !$submitted) ? '' : (string) get_request_var('query', $fresh),
 		'tab'      => $tab,
 		'event_id' => $event
 	];
@@ -78,14 +78,18 @@ function alarmmanager_view_filters(string $session = 'sess_am'): array {
 	try {
 		return alarmmanager_report_filters($values);
 	} catch (InvalidArgumentException $error) {
-		// A remembered search stops validating when an upgrade renames a field; forget it instead of failing the page.
-		if ($submitted || $prefix === '' || $values['query'] === '') {
+		// A remembered search stops validating when an upgrade renames a field; start a fresh one instead of failing the page.
+		if ($submitted || $prefix === '' || $values['query'] === $fresh) {
 			throw $error;
 		}
 		kill_session_var($prefix . '_query');
 
-		return alarmmanager_report_filters(['query' => ''] + $values);
+		return alarmmanager_report_filters(['query' => $fresh] + $values);
 	}
+}
+/** The search a page starts with, and returns to on Clear: Events looks at the last 24 hours. */
+function alarmmanager_default_search(string $tab): string {
+	return $tab === 'events' ? '{"version":1,"conditions":[{"field":"received","operator":"last","value":"86400"}]}' : '';
 }
 /**
  * The report tab, validated as an enum by Cacti's own filter machinery.
@@ -185,7 +189,7 @@ function alarmmanager_web_select(string $id, string $name, array $choices, strin
  * @param array<string, mixed> $filters
  */
 function alarmmanager_web_search(array $filters, string $tab): void {
-	$fields = array_map(static fn (array $field): array => array_diff_key($field, ['column' => true, 'exists' => true]), alarmmanager_report_query_fields($tab));
+	$fields = array_map(static fn (array $field): array => array_diff_key($field, ['column' => true, 'exists' => true, 'until' => true]), alarmmanager_report_query_fields($tab));
 
 	$fields['collector_id']['choices'] = (object) array_column(alarmmanager_view_collectors(), 'name', 'poller_id');
 
@@ -198,17 +202,12 @@ function alarmmanager_web_search(array $filters, string $tab): void {
 	print '<button type="button" class="alarmmanagerSearchToggle ui-button ui-corner-all ui-widget" aria-expanded="true" aria-controls="alarmmanager_search_body" data-hide="' . $hide . '" data-show="' . __esc('Edit filters', 'alarmmanager') . '">' . $hide . '</button></header>';
 	print '<p class="alarmmanagerSearchSummary" hidden></p><div id="alarmmanager_search_body" class="alarmmanagerSearchBody">';
 
-	// Active conditions are current state, so only Events has a time window: the page's time range, shown as the first row.
-	if ($tab === 'events') {
-		print '<div class="alarmmanagerSearchTime"><label for="alarmmanager_search_range">' . __esc('Received', 'alarmmanager') . '</label>' . alarmmanager_web_select('alarmmanager_search_range', 'range', [3600 => __('in the last hour', 'alarmmanager'), 21600 => __('in the last 6 hours', 'alarmmanager'), 86400 => __('in the last 24 hours', 'alarmmanager'), 604800 => __('in the last 7 days', 'alarmmanager'), 2592000 => __('in the last 30 days', 'alarmmanager'), 0 => __('at any time', 'alarmmanager')], (string) $filters['range']) . '</div>';
-	}
-
 	print '<div class="alarmmanagerSearchQuery"><fieldset class="alarmmanagerQueryBuilder" data-query-fields="' . html_escape(json_encode($fields, JSON_THROW_ON_ERROR)) . '"><legend>' . __esc('Search conditions', 'alarmmanager') . '</legend><div class="alarmmanagerQueryRows"></div><textarea name="query" maxlength="8192" hidden>' . html_escape($filters['query']) . '</textarea></fieldset>';
 	print '<span class="alarmmanagerSearchButtons"><button type="submit" class="ui-button ui-corner-all ui-widget">' . __esc('Search', 'alarmmanager') . '</button> <a class="ui-button ui-corner-all ui-widget" href="' . html_escape('alarmmanager.php?tab=' . $tab . '&clear=1') . '" title="' . __esc('Clear Filters', 'alarmmanager') . '">' . __esc('Clear', 'alarmmanager') . '</a></span></div>';
 	print '<details class="alarmmanagerSearchHelp"><summary>' . __esc('Search help', 'alarmmanager') . '</summary><p>' . __esc('Choose a field, an operator and a value. AND takes precedence over OR; use Group to combine conditions another way, and NOT to exclude one. Times are in UTC.', 'alarmmanager') . '</p>';
 
 	if ($tab === 'events') {
-		print '<p>' . __esc('Mirrored collector events are included; they carry no Record ID and no detail view.', 'alarmmanager') . '</p>';
+		print '<p>' . __esc('Without a Received condition, Events searches all time.', 'alarmmanager') . '</p><p>' . __esc('Mirrored collector events are included; they carry no Record ID and no detail view.', 'alarmmanager') . '</p>';
 	}
 
 	print '</details></div></section>';
@@ -262,7 +261,7 @@ function alarmmanager_view_collectors(): array {
 	return alarmmanager_db_rows("SELECT p.id AS poller_id, COALESCE(NULLIF(p.name, ''), CONCAT('Poller #', p.id)) AS name FROM poller AS p WHERE p.id = ? OR (p.id > 1 AND EXISTS (SELECT 1 FROM plugin_alarmmanager_remote_history AS h WHERE h.poller_id = p.id)) ORDER BY p.name, p.id LIMIT 20", [alarmmanager_local_poller()]);
 }
 function alarmmanager_report_url(array $filters, string $tab, array $extra = []): string {
-	$values = array_intersect_key($filters, array_flip(['range', 'until', 'event_id', 'query']));
+	$values = array_intersect_key($filters, array_flip(['until', 'event_id', 'query']));
 
 	if ($tab === 'events' && isset($extra['event_id'])) {
 		unset($values['query']);
