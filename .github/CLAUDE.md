@@ -8,8 +8,8 @@ edit that file; follow it.
 
 ## Identity — never drift from these
 
-- GitHub owner is **bmfmancini**, repository **bmfmancini/plugin_alarmmanager**.
-  Nothing here is Cacti Group property. Never push to a Cacti organization.
+- GitHub owner is **Cacti**, repository **Cacti/plugin_alarmmanager**. Open pull
+  requests there, against `main`.
 - The plugin install directory is `alarmmanager` (no `plugin_` prefix). The
   function/settings/hook prefix is `alarmmanager_`; the one Cacti-controlled
   hook registered by this plugin is `alarmmanager_submit`; lifecycle functions
