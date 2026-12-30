@@ -17,24 +17,6 @@
  +-------------------------------------------------------------------------+
 */
 
-if (!function_exists('csrf_get_tokens')) {
-	function csrf_get_tokens() {
-		return 'sid:"token"';
-	}
-}
-
-if (!function_exists('validate_store_request_vars')) {
-	function validate_store_request_vars($filters, $sess_prefix = '') {
-		$GLOBALS['alarmmanager_test_session_prefix'] = $sess_prefix;
-	}
-}
-
-if (!function_exists('get_request_var')) {
-	function get_request_var($name, $default = '') {
-		return $GLOBALS['alarmmanager_test_request'][$name] ?? $default;
-	}
-}
-
 describe('Dashboard markup', function (): void {
 	/** Output of a function that prints. */
 	$capture = static function (callable $print): string {
