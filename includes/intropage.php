@@ -36,25 +36,16 @@ const ALARMMANAGER_INTROPAGE_PREFIX = 'alarmmanager_fleet_';
  * @return list<array<string, mixed>>
  */
 function alarmmanager_intropage_panels(): array {
-	$cards = [
-		'transitions' => [__('Transitions received', 'alarmmanager'), __('Alarm transitions received in the last 24 hours, by kind.', 'alarmmanager')],
-		'severity'    => [__('Severity breakdown', 'alarmmanager'), __('Alarm events received in the last 24 hours, by severity.', 'alarmmanager')],
-		'source'      => [__('Source breakdown (top 10)', 'alarmmanager'), __('The ten alarm sources with the most events in the last 24 hours.', 'alarmmanager')],
-		'deliveries'  => [__('Delivery jobs created', 'alarmmanager'), __('Delivery jobs created in the last 24 hours, by status.', 'alarmmanager')],
-		'attempts'    => [__('Attempts started', 'alarmmanager'), __('Delivery attempts started in the last 24 hours, by outcome.', 'alarmmanager')],
-		'suppression' => [__('Routing and suppression', 'alarmmanager'), __('Routing and suppression decisions made in the last 24 hours, by reason.', 'alarmmanager')],
-		'endpoints'   => [__('Endpoint performance (top 10)', 'alarmmanager'), __('Successful attempts and average duration of the ten busiest endpoints in the last 24 hours.', 'alarmmanager')],
-		'queues'      => [__('Current queues', 'alarmmanager'), __('Processing and delivery jobs that are pending, in progress or failed.', 'alarmmanager')],
-		'workers'     => [__('Current worker health', 'alarmmanager'), __('Alarm Manager worker processes on the main poller and their heartbeats.', 'alarmmanager')]
-	];
+	require_once(__DIR__ . '/dashboard_cards.php');
+
 	$panels = [];
 
-	foreach ($cards as $card => [$name, $description]) {
+	foreach (alarmmanager_dashboard_card_meta() as $card => $meta) {
 		$panels[] = [
 			'panel_id'     => ALARMMANAGER_INTROPAGE_PREFIX . $card,
 			'plugin'       => 'alarmmanager',
-			'name'         => $name,
-			'description'  => $description,
+			'name'         => $meta['title'],
+			'description'  => $meta['description'],
 			'class'        => 'alarmmanager',
 			'level'        => defined('PANEL_USER') ? PANEL_USER : 1,
 			'alarm'        => 'grey',
@@ -72,9 +63,10 @@ function alarmmanager_intropage_panels(): array {
 }
 /**
  * Locale-independent fingerprint of the panel definitions: the translated
- * name and description are left out, and the source of this file and the
- * plugin version stand in for them, so any change to a definition (or to its
- * untranslated text) re-registers while the poller's locale never does.
+ * name and description are left out, and the source of this file, the source
+ * of the card list and the plugin version stand in for them, so any change to
+ * a definition (or to its untranslated text) re-registers while the poller's
+ * locale never does.
  *
  * @param list<array<string, mixed>> $panels
  */
@@ -82,7 +74,7 @@ function alarmmanager_intropage_hash(array $panels): string {
 	$info = parse_ini_file(dirname(__DIR__) . '/INFO', true);
 	$data = array_map(static fn (array $panel): array => array_diff_key($panel, ['name' => true, 'description' => true]), $panels);
 
-	return hash('sha256', json_encode($data, JSON_THROW_ON_ERROR) . hash_file('sha256', __FILE__) . ($info['info']['version'] ?? ''));
+	return hash('sha256', json_encode($data, JSON_THROW_ON_ERROR) . hash_file('sha256', __FILE__) . hash_file('sha256', __DIR__ . '/dashboard_cards.php') . ($info['info']['version'] ?? ''));
 }
 /**
  * Register the panels with Intropage when the definitions or the plugin

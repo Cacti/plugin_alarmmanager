@@ -659,18 +659,51 @@ function alarmmanager_dashboard_events(array $scope, array $filters, string $col
 	return [$sql, $params];
 }
 
-function alarmmanager_dashboard_data(array $scope, array $filters, bool $live_only = false): array {
-	require_once(__DIR__ . '/queue.php');
-	[$current, $current_params]      = alarmmanager_report_where($scope, $filters, null, 's.severity');
-	$result                          = ['can_admin' => $scope['admin'], 'filters' => $filters, 'historical' => [], 'current' => [], 'panels' => [], 'workers' => []];
-	$result['current']['conditions'] = alarmmanager_report_row("SELECT COUNT(*) AS active, COALESCE(SUM(s.acknowledged = 1), 0) AS acknowledged FROM plugin_alarmmanager_states AS s INNER JOIN plugin_alarmmanager_events AS e ON e.id = s.last_event_id WHERE s.active = 1 AND $current", $current_params);
+/**
+ * Active and acknowledged conditions right now, whatever the time window.
+ *
+ * @param array<string, mixed> $scope
+ * @param array<string, mixed> $filters
+ *
+ * @return array<string, mixed>
+ */
+function alarmmanager_dashboard_conditions(array $scope, array $filters): array {
+	[$current, $current_params] = alarmmanager_report_where($scope, $filters, null, 's.severity');
+	$conditions                 = alarmmanager_report_row("SELECT COUNT(*) AS active, COALESCE(SUM(s.acknowledged = 1), 0) AS acknowledged FROM plugin_alarmmanager_states AS s INNER JOIN plugin_alarmmanager_events AS e ON e.id = s.last_event_id WHERE s.active = 1 AND $current", $current_params);
 
 	if (alarmmanager_report_includes_remote($filters)) {
-		[$remote, $remote_params]                  = alarmmanager_report_remote_conditions($filters);
-		[$where, $where_params]                    = alarmmanager_report_where($scope, $filters, null, 'e.severity', 'dashboard', alarmmanager_report_remote_fields('dashboard'));
-		$count                                     = alarmmanager_report_row("SELECT COUNT(*) AS total FROM $remote WHERE $where", [...$remote_params, ...$where_params]);
-		$result['current']['conditions']['active'] = (int) ($result['current']['conditions']['active'] ?? 0) + (int) ($count['total'] ?? 0);
+		[$remote, $remote_params] = alarmmanager_report_remote_conditions($filters);
+		[$where, $where_params]   = alarmmanager_report_where($scope, $filters, null, 'e.severity', 'dashboard', alarmmanager_report_remote_fields('dashboard'));
+		$count                    = alarmmanager_report_row("SELECT COUNT(*) AS total FROM $remote WHERE $where", [...$remote_params, ...$where_params]);
+		$conditions['active']     = (int) ($conditions['active'] ?? 0) + (int) ($count['total'] ?? 0);
 	}
+
+	return $conditions;
+}
+/**
+ * Unfinished jobs of one queue by status, with the age of the oldest.
+ *
+ * @param array<string, mixed> $scope
+ * @param array<string, mixed> $filters
+ *
+ * @return list<array<string, mixed>>
+ */
+function alarmmanager_dashboard_queue(string $queue, array $scope, array $filters): array {
+	$table            = $queue === 'processing' ? 'plugin_alarmmanager_jobs AS j' : 'plugin_alarmmanager_deliveries AS j';
+	[$where, $params] = alarmmanager_report_where($scope, $filters, null);
+
+	return alarmmanager_report_rows("SELECT j.status AS label, COUNT(*) AS count, COALESCE(MAX(TIMESTAMPDIFF(SECOND, j.created_at, UTC_TIMESTAMP())), 0) AS oldest_age_seconds
+		FROM $table
+		INNER JOIN plugin_alarmmanager_events AS e ON e.id = j.event_row_id
+		WHERE $where
+		AND j.status IN ('pending', 'leased', 'failed')
+		GROUP BY j.status", $params);
+}
+
+function alarmmanager_dashboard_data(array $scope, array $filters, bool $live_only = false): array {
+	require_once(__DIR__ . '/queue.php');
+	$result                          = ['can_admin' => $scope['admin'], 'filters' => $filters, 'historical' => [], 'current' => [], 'panels' => [], 'workers' => []];
+	$result['current']['conditions'] = alarmmanager_dashboard_conditions($scope, $filters);
 	$result['bucket_seconds']        = alarmmanager_dashboard_bucket($filters['range']);
 
 	if (!$live_only) {
@@ -700,7 +733,7 @@ function alarmmanager_dashboard_bucket(int $range): int {
 }
 /**
  * Statistics behind one dashboard card, shared by the dashboard_data JSON
- * response and the server-rendered Intropage panels.
+ * response, the server-rendered dashboard cards and the Intropage panels.
  *
  * @param array<string, mixed> $scope
  * @param array<string, mixed> $filters
@@ -764,19 +797,22 @@ function alarmmanager_dashboard_card_data(string $card, array $scope, array $fil
 	}
 
 	if ($card === 'queues') {
-		$queues = [];
+		return ['processing' => alarmmanager_dashboard_queue('processing', $scope, $filters), 'delivery' => alarmmanager_dashboard_queue('delivery', $scope, $filters)];
+	}
 
-		foreach (['processing' => 'plugin_alarmmanager_jobs AS j', 'delivery' => 'plugin_alarmmanager_deliveries AS j'] as $queue => $table) {
-			[$where, $params] = alarmmanager_report_where($scope, $filters, null);
-			$queues[$queue]   = alarmmanager_report_rows("SELECT j.status AS label, COUNT(*) AS count, COALESCE(MAX(TIMESTAMPDIFF(SECOND, j.created_at, UTC_TIMESTAMP())), 0) AS oldest_age_seconds
-				FROM $table
-				INNER JOIN plugin_alarmmanager_events AS e ON e.id = j.event_row_id
-				WHERE $where
-				AND j.status IN ('pending', 'leased', 'failed')
-				GROUP BY j.status", $params);
-		}
+	if ($card === 'overview') {
+		require_once(__DIR__ . '/queue.php');
+		$conditions = alarmmanager_dashboard_conditions($scope, $filters);
+		$jobs       = array_column(alarmmanager_dashboard_queue('delivery', $scope, $filters), 'count', 'label');
 
-		return $queues;
+		return [
+			'active'       => (int) ($conditions['active'] ?? 0),
+			'acknowledged' => (int) ($conditions['acknowledged'] ?? 0),
+			'queued'       => (int) ($jobs['pending'] ?? 0),
+			'failed'       => (int) ($jobs['failed'] ?? 0),
+			'paused'       => alarmmanager_notifications_paused(),
+			'admin'        => $scope['admin']
+		];
 	}
 
 	if ($card === 'workers') {
