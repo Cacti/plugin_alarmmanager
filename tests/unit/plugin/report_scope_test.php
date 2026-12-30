@@ -54,13 +54,13 @@ describe('Report scope', function (): void {
 		alarmmanager_test_load('includes/reports.php');
 
 		foreach (['events', 'conditions'] as $kind) {
-			[$sql, $params]   = $unionQuery($kind, $viewer(), ['severity' => 'critical', 'device_id' => 5, 'source' => 'thold']);
+			[$sql, $params]   = $unionQuery($kind, $viewer(), ['severity' => 'critical', 'source' => 'thold']);
 			[$local, $mirror] = explode(' UNION ALL ', $sql, 2);
 
 			expect(substr_count($local, $marker))->toBe(1);
 			expect(substr_count($mirror, $marker))->toBe(1);
 
-			foreach (['e.device_id = ?', 'e.severity = ?', 'e.source = ?'] as $predicate) {
+			foreach (['e.severity = ?', 'e.source = ?'] as $predicate) {
 				expect($mirror)->toContain($predicate);
 			}
 			expect(count($params))->toBe(substr_count($sql, '?'));

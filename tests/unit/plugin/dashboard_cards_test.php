@@ -167,7 +167,7 @@ describe('Dashboard cards', function (): void {
 			'_jobs AS j'         => [['label' => 'leased', 'count' => 1, 'oldest_age_seconds' => 5]],
 			'_deliveries AS j'   => [['label' => 'pending', 'count' => 1, 'oldest_age_seconds' => 5]]
 		]);
-		$filters  = alarmmanager_report_filters(['range' => 3600, 'until' => 1700000000, 'device_id' => 42, 'collector_id' => 1, 'job' => 'attempt', 'status' => 'success', 'reason' => 'duplicate', 'endpoint_id' => 8]);
+		$filters  = alarmmanager_report_filters(['range' => 3600, 'until' => 1700000000, 'collector_id' => 1, 'job' => 'attempt', 'status' => 'success', 'reason' => 'duplicate', 'endpoint_id' => 8]);
 		$inherit  = ['job' => 'attempt', 'status' => 'success', 'reason' => 'duplicate', 'endpoint_id' => '8', 'current' => '0'];
 		$expected = [
 			'transitions' => ['transition' => 'raised'] + $inherit,
@@ -186,7 +186,8 @@ describe('Dashboard cards', function (): void {
 
 			expect($found)->toHaveCount(['transitions' => 5, 'queues' => 2][$card] ?? 1);
 			expect(array_intersect_key($found[0], $query))->toEqual($query);
-			expect([$found[0]['tab'], $found[0]['range'], $found[0]['until'], $found[0]['device_id'], $found[0]['collector_id']])->toBe(['events', '3600', '1700000000', '42', '1']);
+			expect([$found[0]['tab'], $found[0]['range'], $found[0]['until'], $found[0]['collector_id']])->toBe(['events', '3600', '1700000000', '1']);
+			expect($found[0])->not->toHaveKey('device_id');
 
 			if ($card === 'queues') {
 				expect([$found[1]['job'], $found[1]['status'], $found[1]['current']])->toBe(['delivery', 'pending', '1']);

@@ -286,7 +286,7 @@ describe('Web', function (): void {
 			$specific             = $filters;
 			$specific['severity'] = 'major';
 			expect((int) alarmmanager_dashboard_data($scope, $specific)['historical']['events']['events'])->toBe(251);
-			$specific['device_id'] = 43;
+			$specific['query'] = json_encode(['version' => 1, 'conditions' => [['field' => 'device_id', 'operator' => '=', 'value' => '43']]]);
 			expect(alarmmanager_report_list('events', $scope, $specific)['rows'])->toBe([]);
 			$obs         = $filters;
 			$obs['mode'] = 'observe';
@@ -305,7 +305,7 @@ describe('Web', function (): void {
 			$_POST = ['__csrf_magic' => 'bad'];
 			$wreject(fn () => alarmmanager_admin_action(['action' => 'credential_remove', 'id' => '1']), 'Bad CSRF denied');
 
-			foreach ([['range' => '999999'], ['page' => '201'], ['until' => '999999999999'], ['source' => "' OR 1=1"], ['device_id' => ['42']]] as $bad) {
+			foreach ([['range' => '999999'], ['page' => '201'], ['until' => '999999999999'], ['source' => "' OR 1=1"], ['endpoint_id' => ['42']]] as $bad) {
 				$wreject(fn () => alarmmanager_report_filters($bad), 'Invalid filter rejected');
 			}
 			$state   = alarmmanager_admin_configuration();

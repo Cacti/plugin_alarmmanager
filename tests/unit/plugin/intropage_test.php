@@ -449,11 +449,11 @@ describe('Intropage', function (): void {
 
 	/** Each transitions tile opens the Events report filtered to exactly the events it counts. */
 	it('links transition tiles to their events', function () use ($installIntropage, $answer, $grant): void {
-		$filters = alarmmanager_report_filters(['range' => 3600, 'until' => 1700000000, 'source' => 'thold', 'device_id' => 42]);
+		$filters = alarmmanager_report_filters(['range' => 3600, 'until' => 1700000000, 'source' => 'thold']);
 		$html    = alarmmanager_dashboard_card_body('transitions', [['bucket' => 0, 'label' => 'raised', 'count' => 3]], 0, $filters);
 
 		expect(substr_count($html, '<a class="ccTile '))->toBe(5);
-		expect($html)->toContain('<a class="ccTile ccTile--down alarmmanagerDashTileLink" href="/cacti/plugins/alarmmanager/alarmmanager.php?tab=events&amp;range=3600&amp;until=1700000000&amp;transition=raised&amp;severity=&amp;source=thold&amp;device_id=42&amp;collector_id=0&amp;query=&amp;job=delivery&amp;status=&amp;reason=&amp;endpoint_id=0&amp;event_id=0&amp;current=0&amp;acknowledged=&amp;page=1" title="List these events" style="color:inherit;text-decoration:none"><span class="ccTileValue">3</span><span class="ccTileLabel">raised</span></a>');
+		expect($html)->toContain('<a class="ccTile ccTile--down alarmmanagerDashTileLink" href="/cacti/plugins/alarmmanager/alarmmanager.php?tab=events&amp;range=3600&amp;until=1700000000&amp;transition=raised&amp;severity=&amp;source=thold&amp;collector_id=0&amp;query=&amp;job=delivery&amp;status=&amp;reason=&amp;endpoint_id=0&amp;event_id=0&amp;current=0&amp;acknowledged=&amp;page=1" title="List these events" style="color:inherit;text-decoration:none"><span class="ccTileValue">3</span><span class="ccTileLabel">raised</span></a>');
 		expect($html)->toContain('transition=reminder');
 		expect(alarmmanager_dashboard_card_body('transitions', [], 0))->not->toContain('<a ');
 		expect(alarmmanager_dashboard_card_body('workers', [['role' => 'delivery', 'status' => 'running', 'pid' => 1, 'poller_id' => 1, 'age_seconds' => 1]], 0, $filters))->not->toContain('<a ');

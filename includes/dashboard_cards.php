@@ -227,7 +227,6 @@ function alarmmanager_dashboard_events_url(array $filters, array $extra): string
 		'transition'   => (string) $filters['transition'],
 		'severity'     => (string) $filters['severity'],
 		'source'       => (string) $filters['source'],
-		'device_id'    => (int) $filters['device_id'],
 		'collector_id' => (int) $filters['collector_id'],
 		'query'        => (string) $filters['query'],
 		'job'          => (string) $filters['job'],

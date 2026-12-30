@@ -60,7 +60,6 @@ function alarmmanager_view_filters(string $session = 'sess_am'): array {
 		'status'       => ['filter' => FILTER_CALLBACK, 'pageset' => true, 'default' => '', 'options' => ['options' => static fn ($value) => in_array($value, ['pending', 'leased', 'completed', 'failed', 'success', 'retry', 'failure', 'abandoned', 'in_progress'], true) ? $value : false]],
 		'source'       => ['filter' => FILTER_VALIDATE_REGEXP, 'pageset' => true, 'default' => '', 'options' => ['options' => ['regexp' => '/\A[A-Za-z0-9_.:@\/-]*\z/D']]],
 		'reason'       => ['filter' => FILTER_VALIDATE_REGEXP, 'pageset' => true, 'default' => '', 'options' => ['options' => ['regexp' => '/\A[A-Za-z0-9_.:@\/-]*\z/D']]],
-		'device_id'    => ['filter' => FILTER_VALIDATE_INT, 'pageset' => true, 'default' => 0, 'options' => ['options' => ['min_range' => 0, 'max_range' => 2147483647]]],
 		'collector_id' => ['filter' => FILTER_VALIDATE_INT, 'pageset' => true, 'default' => 0, 'options' => ['options' => ['min_range' => 0, 'max_range' => 2147483647]]],
 		'endpoint_id'  => ['filter' => FILTER_VALIDATE_INT, 'pageset' => true, 'default' => 0, 'options' => ['options' => ['min_range' => 0, 'max_range' => 2147483647]]],
 		'current'      => ['filter' => FILTER_CALLBACK, 'pageset' => true, 'default' => '0', 'options' => ['options' => static fn ($value) => in_array($value, ['0', '1'], true) ? $value : false]],
@@ -202,7 +201,6 @@ function alarmmanager_filter_field(string $key, array $filters): array {
 		'range'        => __('Time range', 'alarmmanager'),
 		'severity'     => __('Severity', 'alarmmanager'),
 		'source'       => __('Source', 'alarmmanager'),
-		'device_id'    => __('Device ID', 'alarmmanager'),
 		'transition'   => __('Transition', 'alarmmanager'),
 		'job'          => __('Status type', 'alarmmanager'),
 		'status'       => __('Status', 'alarmmanager'),
@@ -292,7 +290,7 @@ function alarmmanager_web_filters(array $filters, string $tab): void {
 	alarmmanager_web_hidden_filters($filters, $tab);
 	print '<table class="filterTable"><tr>';
 
-	foreach (['range', 'source', 'severity', 'device_id'] as $key) {
+	foreach (['range', 'source', 'severity'] as $key) {
 		print '<td>' . implode('</td><td>', alarmmanager_filter_field($key, $filters)) . '</td>';
 	}
 
@@ -315,7 +313,7 @@ function alarmmanager_dashboard_toolbar(array $filters, array $absent, int $refr
 	print '<form id="alarmmanager_filters" class="ccToolbar" method="get" action="alarmmanager.php">';
 	alarmmanager_web_hidden_filters($filters, 'dashboard');
 
-	foreach (['range', 'source', 'severity', 'device_id'] as $key) {
+	foreach (['range', 'source', 'severity'] as $key) {
 		print implode('', alarmmanager_filter_field($key, $filters));
 	}
 
@@ -344,7 +342,7 @@ function alarmmanager_view_collectors(): array {
 	return alarmmanager_db_rows('SELECT p.id AS poller_id, p.name FROM poller AS p WHERE p.id > 1 AND EXISTS (SELECT 1 FROM plugin_alarmmanager_remote_history AS h WHERE h.poller_id = p.id) ORDER BY p.name, p.id LIMIT 20');
 }
 function alarmmanager_report_url(array $filters, string $tab, array $extra = []): string {
-	$values = array_intersect_key($filters, array_flip(['job', 'range', 'until', 'source', 'severity', 'transition', 'status', 'reason', 'device_id', 'endpoint_id', 'event_id', 'current', 'acknowledged', 'query', 'collector_id']));
+	$values = array_intersect_key($filters, array_flip(['job', 'range', 'until', 'source', 'severity', 'transition', 'status', 'reason', 'endpoint_id', 'event_id', 'current', 'acknowledged', 'query', 'collector_id']));
 
 	if ($tab === 'events' && isset($extra['event_id'])) {
 		unset($values['query'], $values['status'], $values['endpoint_id']);

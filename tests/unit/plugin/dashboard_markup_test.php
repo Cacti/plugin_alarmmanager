@@ -89,7 +89,7 @@ describe('Dashboard markup', function (): void {
 
 	it('submits every filter of a tab', function () use ($capture, $names): void {
 		$filters = alarmmanager_report_filters([]);
-		$common  = ['tab', 'current', 'query', 'range', 'source', 'severity', 'device_id', 'transition', 'status', 'endpoint_id'];
+		$common  = ['tab', 'current', 'query', 'range', 'source', 'severity', 'transition', 'status', 'endpoint_id'];
 		$forms   = [
 			'dashboard'  => [fn () => alarmmanager_dashboard_toolbar($filters, [], 0), ['job', 'reason', 'collector_id']],
 			'events'     => [fn () => alarmmanager_web_filters($filters, 'events'), ['job', 'event_id', 'collector_id']],
