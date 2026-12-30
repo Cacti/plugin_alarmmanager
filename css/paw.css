@@ -21,15 +21,29 @@
  +-------------------------------------------------------------------------+
 */
 
-/* Alarm Manager palette for the paw (light surface) theme; loaded after dashboard.css by alarmmanager_web_assets(). */
+/* Alarm Manager tokens for Paw: grey row stripes under a near-black title bar, with blue links.
+   Loaded after dashboard.css by alarmmanager_web_assets(). */
 
-#alarmmanager_app {
-	--search-border: #cbd8d1;
-	--search-card: #fff;
-	--search-text: #23362f;
-	--search-tint: #e2ede6;
-	--search-muted: #596d64;
-	--search-accent: #276448;
+#alarmmanager_app,
+#alarmmanager_dashboard_dialog {
+	--search-border: #d3d3d3;
+	--search-card: #ffffff;
+	--search-text: #000000;
+	--search-tint: #e5e5e5;
+	--search-muted: #4d4d4d;
+	--search-accent: #2d4ca8;
 	--search-warn: #8a5c00;
-	--search-danger: #a8352a;
+	--search-danger: #c40000;
+	--cc-header-bg: rgba(0, 0, 0, 0.9);
+	--cc-header-image: none;
+	--cc-header-fg: #ffffff;
+	--cc-sev-up: #1b7a1b;
+	--cc-sev-warn: #8a5c00;
+	--cc-sev-down: #c40000;
+	--cc-series-1: #1f6fd0;
+	--cc-series-2: #c65a12;
+	--cc-series-3: #008a72;
+	--cc-series-4: #6a4ce2;
+	--cc-series-5: #2e8b1f;
+	--cc-series-6: #c9468a;
 }

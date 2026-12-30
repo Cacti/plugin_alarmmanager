@@ -22,68 +22,8 @@
 */
 
 /* Adapted from plugin_syslog dashboard.css at be1a8151c21ff81684d0e8ca0f9f0a78a8d48f27. */
-/* Dashboard bar header: heading on the left, Time Range/Refresh on the right. */
-#alarmmanager_filters .alarmmanagerSearchHeader {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	flex-wrap: wrap;
-}
 
-#alarmmanager_filters .alarmmanagerDashboardTimespan {
-	margin-left: auto;
-}
-
-.alarmmanagerDashboardBar .alarmmanagerDashboardTimespan,
-.alarmmanagerDashboardBar .alarmmanagerDashboardTimespan label,
-.alarmmanagerDashboardBar .alarmmanagerDashboardRefresh,
-.alarmmanagerDashboardBar .alarmmanagerDashboardRefresh label,
-.alarmmanagerDashboardBar .alarmmanagerDashboardBarRow label {
-	font-size: 12px;
-	color: var(--search-text, #23362f);
-}
-
-#alarmmanager_filters .alarmmanagerDashboardTimespan select,
-#alarmmanager_filters .alarmmanagerDashboardRefresh select,
-#alarmmanager_filters .alarmmanagerDashboardBarRow select {
-	box-sizing: border-box;
-	min-width: 140px;
-	border: 1px solid var(--search-border, #cbd8d1);
-	border-radius: 7px;
-	background: var(--search-card, #fff);
-	color: var(--search-text, #23362f);
-	font-size: 12px;
-	padding: 4px 8px;
-}
-
-.alarmmanagerDashboardBarRow {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	flex-wrap: wrap;
-	margin-top: 10px;
-}
-
-.alarmmanagerDashboardBarRow label {
-	margin-right: -4px;
-}
-
-#alarmmanager_filters .alarmmanagerDashboardBarRow input[type='button'] {
-	font-size: 12px;
-}
-
-.alarmmanagerDashboardPanelActions {
-	margin-left: auto;
-}
-
-.alarmmanagerDashboardGrid {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
-	gap: 14px;
-	margin: 10px 4px;
-	align-items: start;
-}
-
+/* Configuration accordions on the admin pages and the selected event on the Events tab. */
 .alarmmanagerDashboardCard {
 	box-sizing: border-box;
 	position: relative;
@@ -95,37 +35,44 @@
 	overflow: hidden;
 }
 
-/* The statistics dashboard cards use the shared card chrome (css/cards.css):
-   .ccCard / .ccCardHeader / .ccTitle / .ccTools / .ccTool, themed from the
-   --cc-* custom properties bound on #alarmmanager_app above. The collapse
-   toggle keeps its own .alarmmanagerCardToggle hook for the JS below. The
-   .alarmmanagerDashboardCard rule above still styles the admin app's
-   <details> configuration accordions, which are not card-API surfaces. */
-
-.alarmmanagerChart {
-	min-height: 260px;
-	padding: 6px 6px 0 0;
+/* Neutral light palette; css/<theme>.css, linked after this file, overrides these tokens for the active Cacti theme.
+   jQuery UI moves the maximize dialog to <body>, so it needs the tokens as well. */
+#alarmmanager_app,
+#alarmmanager_dashboard_dialog {
+	--search-border: #cbd8d1;
+	--search-card: #fff;
+	--search-text: #23362f;
+	--search-tint: #e2ede6;
+	--search-muted: #596d64;
+	--search-accent: #276448;
+	--search-warn: #8a5c00;
+	--search-danger: #a8352a;
+	--cc-cols: 8;
+	--cc-card: var(--search-card);
+	--cc-text: var(--search-text);
+	--cc-border: var(--search-border);
+	--cc-header-bg: var(--search-tint);
+	--cc-header-image: none;
+	--cc-header-fg: var(--search-text);
+	--cc-sev-up: #1b7a1b;
+	--cc-sev-warn: var(--search-warn);
+	--cc-sev-down: var(--search-danger);
+	--cc-sev-up-border: var(--cc-sev-up);
+	--cc-sev-warn-border: var(--cc-sev-warn);
+	--cc-sev-down-border: var(--cc-sev-down);
+	color: var(--search-text);
 }
 
-
-/* Neutral light palette; css/<theme>.css, linked after this file, overrides these tokens for the active Cacti theme. */
-#alarmmanager_app { --search-border:#cbd8d1; --search-card:#fff; --search-text:#23362f; --search-tint:#e2ede6; --search-muted:#596d64; --search-accent:#276448; --search-warn:#8a5c00; --search-danger:#a8352a; --cc-card:var(--search-card); --cc-text:var(--search-text); --cc-border:var(--search-border); --cc-header-bg:var(--search-tint); color:var(--search-text); padding:12px; max-width:1800px; box-sizing:border-box; }
+#alarmmanager_app { padding:12px; max-width:1800px; box-sizing:border-box; }
 #alarmmanager_app h1 { font-size:22px; margin:0 0 12px; }
-#alarmmanager_app a:not(.tab) { color:var(--search-accent); text-decoration:underline; overflow-wrap:anywhere; }
-.alarmmanagerDashboardBar { padding:12px; border:1px solid var(--search-border); border-radius:8px; background:var(--search-card); }
-.alarmmanagerSearchHeader h2 { margin:0; font-size:16px; }
+#alarmmanager_app a:not(.tab), #alarmmanager_dashboard_dialog a { color:var(--search-accent); text-decoration:underline; overflow-wrap:anywhere; }
 #alarmmanager_app label { display:inline-flex; flex-wrap:wrap; align-items:center; gap:6px; }
 #alarmmanager_app input, #alarmmanager_app select, #alarmmanager_app textarea { box-sizing:border-box; max-width:100%; color:var(--search-text); background:var(--search-card); border:1px solid var(--search-border); border-radius:4px; padding:6px; font:inherit; }
 #alarmmanager_app input[type=checkbox] { width:auto; }
-#alarmmanager_app button { cursor:pointer; color:var(--search-text); background:var(--search-tint); border:1px solid var(--search-border); border-radius:5px; padding:7px 10px; font:inherit; }
-#alarmmanager_app :focus-visible { outline:2px solid var(--search-accent); outline-offset:2px; }
-.alarmmanagerCardBody { padding:10px; }
-.alarmmanagerChart { min-height:230px; padding:4px 0; }
-.alarmmanagerChart[hidden] { display:none; }
-.alarmmanagerCardBody[hidden], .alarmmanagerDashboardCard[hidden] { display:none; }
-.alarmmanagerSummary { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
-.alarmmanagerSummary a { padding:8px 12px; border:1px solid var(--search-border); border-radius:5px; background:var(--search-card); }
-.alarmmanagerLegend ul { margin:0; padding-left:20px; line-height:1.8; }
+/* Card tools and drag handles keep the shared chrome look; :where() leaves this rule's specificity unchanged. */
+#alarmmanager_app button:where(:not(.ccTool, .ccDrag)) { cursor:pointer; color:var(--search-text); background:var(--search-tint); border:1px solid var(--search-border); border-radius:5px; padding:7px 10px; font:inherit; }
+#alarmmanager_app :focus-visible, #alarmmanager_dashboard_dialog :focus-visible { outline:2px solid var(--search-accent); outline-offset:2px; }
+.alarmmanagerDashboardCard[hidden] { display:none; }
 .alarmmanagerHint { color:var(--search-muted); line-height:1.5; }
 /* Cacti lays out #main as a table, which sizes the wrapper to the table it holds; contain its width so wide reports scroll instead of being cut off. */
 .alarmmanagerTableScroll { overflow:auto; max-width:100%; contain:inline-size; border:1px solid var(--search-border); border-radius:6px; }
@@ -152,11 +99,8 @@
 .alarmmanagerMappingRow label { min-width:0; display:flex !important; flex-direction:column; align-items:stretch !important; }
 .alarmmanagerMappingRow input { width:100%; }
 #alarmmanager_app pre { white-space:pre-wrap; overflow-wrap:anywhere; }
-#alarmmanager_app .bb text { fill:var(--search-text); }
-#alarmmanager_app .bb-axis path, #alarmmanager_app .bb-axis line { stroke:var(--search-border); }
-@media(max-width:600px) { #alarmmanager_app { padding:8px; } .alarmmanagerDashboardGrid { margin:10px 0; grid-template-columns:1fr; } .alarmmanagerDashboardTimespan { margin-left:0 !important; } .alarmmanagerSearchHeader { align-items:flex-start !important; } .alarmmanagerDashboardBarRow { display:grid; grid-template-columns:1fr; } .alarmmanagerDashboardBarRow label { min-width:0; justify-content:space-between; } .alarmmanagerEditor { padding:10px; } .alarmmanagerEditor > label { flex-basis:100%; min-width:0; } }
+@media(max-width:600px) { #alarmmanager_app { padding:8px; } .alarmmanagerEditor { padding:10px; } .alarmmanagerEditor > label { flex-basis:100%; min-width:0; } }
 
-.alarmmanagerSwatch { display:inline-block; width:10px; height:10px; margin-right:7px; border-radius:2px; }
 
 .alarmmanagerEventDetail { margin:12px; display:grid; grid-template-columns:minmax(100px,180px) minmax(0,1fr); gap:8px; }
 .alarmmanagerEventDetail dt { font-weight:bold; } .alarmmanagerEventDetail dd { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; }
@@ -198,8 +142,6 @@ body:has(#alarmmanager_app :is(.select2-container--open, .ui-selectmenu-button-o
 .alarmmanagerQueryGroupRow { grid-template-columns:65px minmax(0,1fr) auto; }
 .alarmmanagerQueryGroup { border-left:3px solid var(--search-border); padding-left:12px; min-width:0; }
 .alarmmanagerQueryActions { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
-.alarmmanagerQuickFilters { margin:8px 0; }
-.alarmmanagerQuickFilters summary { cursor:pointer; }
 .alarmmanagerQueryRaw textarea { display:block; width:100%; }
 @media(max-width:900px) { .alarmmanagerQueryRow, .alarmmanagerQueryGroupRow { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } .alarmmanagerQueryGroup { grid-column:1 / -1; } }
 
@@ -367,14 +309,269 @@ body:has(#alarmmanager_app :is(.select2-container--open, .ui-selectmenu-button-o
 	#alarmmanager_app .alarmmanagerSettingsCard .alarmmanagerPrimaryAction { width:100%; box-sizing:border-box; justify-content:center; }
 }
 
+/* Filters: the dashboard toolbar and the Events/Active conditions filterTable share one panel, so their
+   labels sit on the card surface whatever the page behind it looks like. */
+#alarmmanager_filters {
+	box-sizing: border-box;
+	margin: 10px 0;
+	padding: 10px;
+	/* Cacti lays out #main as a table; without this a wide control would widen the page instead of shrinking. */
+	contain: inline-size;
+	border: 1px solid var(--search-border);
+	background: var(--search-card);
+	color: var(--search-text);
+}
+
+#alarmmanager_filters.ccToolbar label {
+	font-size: 12px;
+	font-weight: 600;
+}
+
+#alarmmanager_filters :is(input, select, button:not(.ccTool), a.ui-button) {
+	padding: 4px 8px;
+	font-size: 12px;
+}
+
+/* Clear is a link, but it stands beside the Go button and has to match it. */
+#alarmmanager_app #alarmmanager_filters a.ui-button {
+	border: 1px solid var(--search-border);
+	border-radius: 5px;
+	background: var(--search-tint);
+	color: var(--search-text);
+	text-decoration: none;
+}
+
+#alarmmanager_filters input[name="device_id"] {
+	width: 90px;
+}
+
+#alarmmanager_filters .ccAdd {
+	min-width: 180px;
+}
+
+#alarmmanager_filters .filterTable tr {
+	background: transparent;
+}
+
+#alarmmanager_filters .filterTable td {
+	color: inherit;
+}
+
+/* A closed Advanced section is one line; an open one takes the whole row. */
+#alarmmanager_filters .alarmmanagerAdvanced {
+	flex: 1 0 100%;
+	min-width: 0;
+}
+
+#alarmmanager_filters .alarmmanagerAdvanced > summary {
+	width: fit-content;
+	padding: 4px 0;
+}
+
+#alarmmanager_filters .alarmmanagerAdvanced label {
+	display: inline-flex;
+	margin: 0;
+}
+
+#alarmmanager_filters .alarmmanagerAdvancedFields {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 14px;
+}
+
+#alarmmanager_filters .alarmmanagerAdvancedFields > span {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	max-width: 100%;
+}
+
+#alarmmanager_filters legend {
+	color: inherit;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+#alarmmanager_dashboard_status:empty {
+	display: none;
+}
+
+/* Dashboard cards. Every collapsed body starts from the same height and grows with its row, so cards that
+   share a row always end on the same line; longer content scrolls or waits for the expand tool. */
+#alarmmanager_dashboard.ccGrid {
+	align-items: stretch;
+	margin: 10px 0;
+	/* As for the filters: a long name is cut instead of widening the page. */
+	contain: inline-size;
+}
+
+#alarmmanager_dashboard .ccCardBody {
+	flex: 1 1 210px;
+	box-sizing: border-box;
+	overflow: auto;
+	padding-top: 10px;
+}
+
+#alarmmanager_dashboard .ccCardExpandable:not(.ccCardExpanded) .ccCardBody {
+	max-height: none;
+	overflow: hidden;
+}
+
+#alarmmanager_dashboard .ccCardExpanded .ccCardBody {
+	flex-basis: auto;
+	min-height: 210px;
+}
+
+/* Some core themes (Emerald, Sunrise) set these on the shared classes; Sunrise's card is translucent over a bright
+   gradient, which leaves text unreadable in places, so the plugin's opaque surface applies here too. */
+#alarmmanager_filters,
+#alarmmanager_dashboard,
+#alarmmanager_dashboard_dialog .ccDialogBody {
+	--cc-card: var(--search-card);
+	--cc-text: var(--search-text);
+	--cc-border: var(--search-border);
+	color: var(--search-text);
+}
+
+/* The --cc-sev-* tokens are solid so they work as text and fills; a header needs a translucent wash of them. */
+#alarmmanager_dashboard .ccCardHeader {
+	--cc-sev-up: color-mix(in srgb, var(--cc-sev-up-border) var(--alarmmanager-wash, 40%), transparent);
+	--cc-sev-warn: color-mix(in srgb, var(--cc-sev-warn-border) var(--alarmmanager-wash, 40%), transparent);
+	--cc-sev-down: color-mix(in srgb, var(--cc-sev-down-border) var(--alarmmanager-wash, 40%), transparent);
+}
+
+#alarmmanager_app :is(.ccTool, .ccDrag) {
+	color: color-mix(in srgb, currentColor 75%, transparent);
+}
+
+#alarmmanager_app :is(.ccTool, .ccDrag):is(:hover, :focus-visible) {
+	color: inherit;
+}
+
+/* The core secondary text is a fraction of the body colour, too faint on some themes. */
+:is(#alarmmanager_dashboard, #alarmmanager_dashboard_dialog) :is(.ccEmpty, .ccDonutSub, .ccStatLabel, .ccTileLabel, .ccDistValue) {
+	color: var(--search-muted);
+}
+
+/* The core pill puts white text on a colour made for text; use a tint of it under the body text instead. */
+:is(#alarmmanager_dashboard, #alarmmanager_dashboard_dialog) .ccPill {
+	--pill: var(--search-muted);
+	border: 1px solid var(--pill);
+	background: color-mix(in srgb, var(--pill) 15%, transparent);
+	color: var(--search-text);
+}
+
+:is(#alarmmanager_dashboard, #alarmmanager_dashboard_dialog) .ccPill--up { --pill: var(--cc-sev-up); }
+:is(#alarmmanager_dashboard, #alarmmanager_dashboard_dialog) .ccPill--warn { --pill: var(--cc-sev-warn); }
+:is(#alarmmanager_dashboard, #alarmmanager_dashboard_dialog) .ccPill--down { --pill: var(--cc-sev-down); }
+
+:is(#alarmmanager_dashboard, #alarmmanager_dashboard_dialog) .ccTileLabel {
+	max-width: 100%;
+	overflow-wrap: anywhere;
+	text-align: center;
+}
+
+.alarmmanagerTrend .ccSpark {
+	height: 96px;
+}
+
+.alarmmanagerTrend {
+	margin-bottom: 10px;
+}
+
+#alarmmanager_dashboard_dialog .alarmmanagerTrend .ccSpark {
+	height: 240px;
+}
+
+/* A donut sits beside its legend and drops above it when the card is too narrow for both. */
+:is(.ccCardBody, .ccDialogBody):has(> .ccDonut) {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	align-content: center;
+	justify-content: center;
+	gap: 8px 14px;
+}
+
+:is(.ccCardBody, .ccDialogBody) > .ccDonut {
+	flex: 0 0 130px;
+}
+
+.ccDonut + .ccStackLegend {
+	flex: 0 1 auto;
+	flex-direction: column;
+	flex-wrap: nowrap;
+	gap: 5px;
+	min-width: 110px;
+	margin: 0;
+	font-size: 12px;
+}
+
+.ccDonut + .ccStackLegend .ccStackChip {
+	flex: none;
+}
+
 /* Dashboard tiles that open the list behind their number. */
-a.alarmmanagerDashTileLink {
+#alarmmanager_app a.alarmmanagerDashTileLink,
+#alarmmanager_dashboard_dialog a.alarmmanagerDashTileLink {
 	color: inherit;
 	text-decoration: none;
 }
 
-a.alarmmanagerDashTileLink:hover,
-a.alarmmanagerDashTileLink:focus-visible {
+#alarmmanager_app a.alarmmanagerDashTileLink:hover,
+#alarmmanager_dashboard_dialog a.alarmmanagerDashTileLink:hover {
 	outline: 2px solid color-mix(in srgb, currentColor 40%, transparent);
 	outline-offset: 1px;
+}
+
+#alarmmanager_dashboard_dialog {
+	background: var(--search-card);
+	overflow-wrap: anywhere;
+}
+
+@media (max-width: 1099px) {
+	#alarmmanager_dashboard.ccGrid {
+		--cc-cols: 4;
+	}
+
+	#alarmmanager_dashboard :is(.ccW5, .ccW6, .ccW7, .ccW8) {
+		grid-column: span 4;
+	}
+
+	/* The filterTable is one long table row; let its cells wrap instead of widening the page. */
+	#alarmmanager_filters .filterTable,
+	#alarmmanager_filters .filterTable tbody {
+		display: block;
+	}
+
+	#alarmmanager_filters .filterTable tr {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+	}
+
+	#alarmmanager_filters .filterTable td:first-child {
+		width: auto;
+		min-width: 0;
+	}
+}
+
+@media (max-width: 639px) {
+	#alarmmanager_dashboard.ccGrid {
+		--cc-cols: 1;
+	}
+
+	#alarmmanager_dashboard > .ccCard {
+		grid-column: 1 / -1;
+	}
+
+	/* One card per row has no neighbour to line up with, so only expandable cards are cut. */
+	#alarmmanager_dashboard .ccCard:not(.ccCardExpandable) .ccCardBody {
+		flex-basis: auto;
+	}
+
+	#alarmmanager_filters .ccRefresh {
+		margin-left: 0;
+	}
 }

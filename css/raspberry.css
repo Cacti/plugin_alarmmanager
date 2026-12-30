@@ -21,15 +21,29 @@
  +-------------------------------------------------------------------------+
 */
 
-/* Alarm Manager palette for the raspberry (light surface) theme; loaded after dashboard.css by alarmmanager_web_assets(). */
+/* Alarm Manager tokens for Raspberry: a pale purple row stripe under a purple title bar.
+   Loaded after dashboard.css by alarmmanager_web_assets(). */
 
-#alarmmanager_app {
-	--search-border: #cbd8d1;
-	--search-card: #fff;
-	--search-text: #23362f;
-	--search-tint: #e2ede6;
-	--search-muted: #596d64;
-	--search-accent: #276448;
+#alarmmanager_app,
+#alarmmanager_dashboard_dialog {
+	--search-border: #d3d3d3;
+	--search-card: #ffffff;
+	--search-text: #000000;
+	--search-tint: #f5e5f5;
+	--search-muted: #4d4d4d;
+	--search-accent: #770077;
 	--search-warn: #8a5c00;
-	--search-danger: #a8352a;
+	--search-danger: #c40000;
+	--cc-header-bg: rgba(102, 0, 102, 0.7);
+	--cc-header-image: none;
+	--cc-header-fg: #ffffff;
+	--cc-sev-up: #1b7a1b;
+	--cc-sev-warn: #8a5c00;
+	--cc-sev-down: #c40000;
+	--cc-series-1: #c9468a;
+	--cc-series-2: #1f6fd0;
+	--cc-series-3: #c65a12;
+	--cc-series-4: #008a72;
+	--cc-series-5: #6a4ce2;
+	--cc-series-6: #2e8b1f;
 }

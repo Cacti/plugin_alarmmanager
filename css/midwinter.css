@@ -21,32 +21,50 @@
  +-------------------------------------------------------------------------+
 */
 
-/* Alarm Manager palette for the midwinter theme; loaded after dashboard.css by alarmmanager_web_assets().
-   Midwinter defaults to a dark surface and switches to light through html[data-theme-color='light'];
-   the tokens map to Midwinter's own palette variables, which follow the active color mode. */
+/* Alarm Manager tokens for Midwinter: dark by default, light through html[data-theme-color='light']. The tokens map to the theme's own palette
+   variables, which follow the active mode. Cacti 1.2.x and develop ship different sets, hence the nested fallbacks.
+   Loaded after dashboard.css by alarmmanager_web_assets(). */
 
-#alarmmanager_app {
+#alarmmanager_app,
+#alarmmanager_dashboard_dialog {
 	--search-border: var(--separator, #85879a);
 	--search-card: var(--background-lowlight, #161722);
 	--search-text: var(--text-color-lighter, #d6d7db);
 	--search-tint: var(--background-highlight, #232534);
-	--search-muted: var(--text-color-medium, #9294a3);
+	--search-muted: var(--text-color-light, #bbbcc4);
 	--search-accent: var(--text-color-highlight-a, #4ca6e0);
 	--search-warn: #f0c46b;
 	--search-danger: #f08a80;
+	--cc-header-bg: var(--background-progress-semilight, #242635);
+	--cc-header-image: none;
+	--cc-header-fg: var(--text-color-high-contrast, #dadbe0);
+	--cc-sev-up: #32cd32;
+	--cc-sev-warn: #f0c46b;
+	--cc-sev-down: #f08a80;
+	--cc-series-1: #338ced;
+	--cc-series-2: #e76624;
+	--cc-series-3: #00a888;
+	--cc-series-4: #9887ef;
+	--cc-series-5: #d28e05;
+	--cc-series-6: #e24d8b;
 }
 
-#alarmmanager_app .alarmmanagerPhoneError { color: #ff8a80; }
-
-/* Light mode: Midwinter's highlight is a saturated blue and its medium text is under 4.5:1 on white,
-   so the tint, muted, warn and danger tokens use the light palette instead. */
-html[data-theme-color='light'] #alarmmanager_app {
-	--search-card: var(--background-content, #fff);
-	--search-tint: var(--background-lowlight, #f9f9fa);
-	--search-muted: #596d64;
-	--search-accent: var(--background-navigation, #106fbc);
+html[data-theme-color='light'] #alarmmanager_app,
+html[data-theme-color='light'] #alarmmanager_dashboard_dialog {
+	--search-card: var(--background-content, #ffffff);
+	--search-tint: var(--background-navigation-sticky, #f7f7f7);
+	--search-accent: var(--background-navigation-top-blue, #106fbc);
 	--search-warn: #8a5c00;
 	--search-danger: #a8352a;
+	--cc-sev-up: #1b7a1b;
+	--cc-sev-warn: #8a5c00;
+	--cc-sev-down: #c40000;
+	--cc-series-1: #1f6fd0;
+	--cc-series-2: #c65a12;
+	--cc-series-3: #008a72;
+	--cc-series-4: #6a4ce2;
+	--cc-series-5: #2e8b1f;
+	--cc-series-6: #c9468a;
 }
 
-html[data-theme-color='light'] #alarmmanager_app .alarmmanagerPhoneError { color: #c0392b; }
+#alarmmanager_app .alarmmanagerPhoneError { color: var(--search-danger); }

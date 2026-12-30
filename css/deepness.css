@@ -21,10 +21,11 @@
  +-------------------------------------------------------------------------+
 */
 
-/* Alarm Manager palette for the deepness (dark surface) theme; loaded after dashboard.css by alarmmanager_web_assets().
-   Maps the tokens to Deepness's own palette variables; the fallbacks are Deepness's defaults. */
+/* Alarm Manager tokens for Deepness: maps the tokens to the theme's own palette variables; the fallbacks are its defaults.
+   Loaded after dashboard.css by alarmmanager_web_assets(). */
 
-#alarmmanager_app {
+#alarmmanager_app,
+#alarmmanager_dashboard_dialog {
 	--search-border: var(--dp-border-strong, #32415a);
 	--search-card: var(--dp-panel-alt, #161c25);
 	--search-text: var(--dp-text, #e6edf3);
@@ -32,7 +33,19 @@
 	--search-muted: var(--dp-text-muted, #97a3b0);
 	--search-accent: var(--dp-accent, #18b981);
 	--search-warn: #f0c46b;
-	--search-danger: #f08a80;
+	--search-danger: #ff8a80;
+	--cc-header-bg: var(--dp-header, #070a0e);
+	--cc-header-image: none;
+	--cc-header-fg: var(--dp-text, #e6edf3);
+	--cc-sev-up: #3dd9a1;
+	--cc-sev-warn: #ff8f1e;
+	--cc-sev-down: #ff6b6b;
+	--cc-series-1: #00a888;
+	--cc-series-2: #e76624;
+	--cc-series-3: #338ced;
+	--cc-series-4: #e24d8b;
+	--cc-series-5: #d28e05;
+	--cc-series-6: #9887ef;
 }
 
-#alarmmanager_app .alarmmanagerPhoneError { color: #ff8a80; }
+#alarmmanager_app .alarmmanagerPhoneError { color: var(--search-danger); }
