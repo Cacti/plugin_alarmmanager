@@ -618,7 +618,7 @@ describe('Web', function (): void {
 					$http['header'] .= 'Content-Type: application/x-www-form-urlencoded';
 					$http['content'] = http_build_query($post);
 				}
-				$stream  = fopen('http://' . $host . $path, 'r', false, stream_context_create(['http' => $http]));
+				$stream  = fopen('http://127.0.0.1' . strrchr($host, ':') . $path, 'r', false, stream_context_create(['http' => $http]));
 				$body    = stream_get_contents($stream);
 				$headers = implode("\n", stream_get_meta_data($stream)['wrapper_data']);
 				fclose($stream);

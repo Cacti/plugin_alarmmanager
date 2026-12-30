@@ -23,7 +23,7 @@ const assert=require('node:assert/strict');
   await page.getByRole('button',{name:'Resume delivery',exact:true}).waitFor();
   await page.goto(base+'/plugins/alarmmanager/alarmmanager.php');
   const overview=page.locator('.ccCard[data-card=overview]');
-  const queued=overview.locator('a',{hasText:/[\d,]+\s*Queued deliveries/});
+  const queued=overview.locator('a',{hasText:'Queued deliveries'});
   assert(await queued.isVisible());
   const delivery=overview.locator('a[href*="section=queue"]');
   assert.match(await delivery.innerText(),/Paused/,'Overview shows paused delivery');

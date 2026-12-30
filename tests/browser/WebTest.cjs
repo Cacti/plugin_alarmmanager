@@ -23,7 +23,7 @@ const fs=require('node:fs'), path=require('node:path');
   check(await page.locator('#alarmmanager_dashboard_status').innerText()==='','No dashboard error on load');
   check(await raised()===80,'Administrator count');
   const defaults=['overview','transitions','severity','source','deliveries','attempts','suppression','endpoints','queues','workers'];
-  check((await order()).sort().join()===[...defaults].sort().join(),'Every card is on the dashboard');
+  const shown=await order();check(shown.length===defaults.length&&defaults.every(id=>shown.includes(id)),'Every card is on the dashboard');
   check(await card('transitions').locator('svg polyline').evaluateAll(lines=>lines.some(l=>l.getBoundingClientRect().height>2)),'Transition chart contains nonzero UTC data');
   check(await page.evaluate(()=>window.ALARM_BAD===undefined),'Dashboard text escaped');
   if(screenDir)await page.screenshot({path:path.join(screenDir,'modern-dashboard.png'),fullPage:true});

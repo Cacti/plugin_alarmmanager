@@ -31,7 +31,7 @@ if (!function_exists('validate_store_request_vars')) {
 
 if (!function_exists('get_request_var')) {
 	function get_request_var($name, $default = '') {
-		return $_REQUEST[$name] ?? $default;
+		return $GLOBALS['alarmmanager_test_request'][$name] ?? $default;
 	}
 }
 
