@@ -23,8 +23,11 @@
 */
 
 require_once(__DIR__ . '/reports.php');
+require_once(__DIR__ . '/dashboard_cards.php');
+require_once(__DIR__ . '/dashboard_layout.php');
 
-const ALARMMANAGER_TABS = ['dashboard', 'conditions', 'events'];
+const ALARMMANAGER_TABS              = ['dashboard', 'conditions', 'events'];
+const ALARMMANAGER_DASHBOARD_ACTIONS = ['dashboard_card', 'dashboard_layout', 'dashboard_refresh'];
 
 function alarmmanager_web_assets(): void {
 	global $config;
@@ -44,9 +47,12 @@ function alarmmanager_web_assets(): void {
  * Filters validated both by the Cacti request-var machinery (persistence in
  * the session) and by the report engine's own whitelists.
  *
+ * @param string $session Session prefix; '' neither reads nor writes the session, so a card refreshed in
+ *                        one browser tab cannot change the filters another tab remembers.
+ *
  * @return array<string, mixed>
  */
-function alarmmanager_view_filters(): array {
+function alarmmanager_view_filters(string $session = 'sess_am'): array {
 	$spec = [
 		'range'        => ['filter' => FILTER_VALIDATE_INT, 'pageset' => true, 'default' => 86400, 'options' => ['options' => ['min_range' => 0, 'max_range' => PHP_INT_MAX]]],
 		'severity'     => ['filter' => FILTER_CALLBACK, 'pageset' => true, 'default' => '', 'options' => ['options' => static fn ($value) => in_array($value, ['critical', 'major', 'minor', 'warning', 'info', 'clear'], true) ? $value : false]],
@@ -62,7 +68,7 @@ function alarmmanager_view_filters(): array {
 		'acknowledged' => ['filter' => FILTER_CALLBACK, 'pageset' => true, 'default' => '', 'options' => ['options' => static fn ($value) => in_array($value, ['', '0', '1'], true) ? $value : false]],
 	];
 
-	validate_store_request_vars($spec, 'sess_am');
+	validate_store_request_vars($spec, $session);
 
 	$values = [];
 
@@ -100,7 +106,7 @@ function alarmmanager_view_error(Throwable $error): void {
 
 	$message = __('Report unavailable or permission denied.', 'alarmmanager');
 
-	if (get_nfilter_request_var('action') === 'dashboard_data') {
+	if (in_array(get_nfilter_request_var('action'), ['dashboard_data', ...ALARMMANAGER_DASHBOARD_ACTIONS], true)) {
 		header('Content-Type: application/json');
 		print json_encode(['error' => $message]) . "\n";
 		exit;
@@ -156,78 +162,183 @@ function alarmmanager_web_open(array $scope, string $tab, bool $show_title = tru
 
 	print '</ul></nav></div>';
 }
-function alarmmanager_web_filters(array $filters, string $tab, bool $dashboard = false): void {
-	html_start_box($dashboard ? __esc('Alarm statistics', 'alarmmanager') : __esc('Filters', 'alarmmanager'), '100%', false, 3, 'center', '');
-	print "<tr class='even noprint'><td class='noprint'><form id='alarmmanager_filters' method='get' action='alarmmanager.php' class='alarmmanagerDashboardBar'>";
-	print '<input type="hidden" name="tab" value="' . html_escape($tab) . '">';
-	print '<div class="alarmmanagerSearchHeader"><h2>' . __esc($dashboard ? 'Alarm statistics' : 'Filters', 'alarmmanager') . '</h2><div class="alarmmanagerDashboardTimespan"><label>' . __esc('Time range', 'alarmmanager') . ' <select name="range">';
-
-	foreach ([3600 => 'Last hour', 21600 => 'Last 6 hours', 86400 => 'Last 24 hours', 604800 => 'Last 7 days', 2592000 => 'Last 30 days'] as $value => $label) {
-		print '<option value="' . $value . '" ' . ($filters['range'] === $value ? 'selected' : '') . '>' . __esc($label, 'alarmmanager') . '</option>';
-	}
-
-	print '</select></label></div><label>' . __esc('Refresh', 'alarmmanager') . ' <select id="alarmmanager_refresh"><option value="0">' . __esc('Off', 'alarmmanager') . '</option><option value="30">30s</option><option value="60">60s</option><option value="300">5m</option></select></label></div><div class="alarmmanagerDashboardBarRow">';
-	$fields = array_map(static fn (array $field): array => array_diff_key($field, ['column' => true]), alarmmanager_report_query_fields($tab));
-	print '</div><fieldset class="alarmmanagerQueryBuilder" data-query-fields="' . html_escape(json_encode($fields, JSON_THROW_ON_ERROR)) . '"><legend>' . __esc('Search conditions', 'alarmmanager') . '</legend><div class="alarmmanagerQueryRows"></div><details class="alarmmanagerQueryRaw"><summary>' . __esc('Advanced filter JSON', 'alarmmanager') . '</summary><label>' . __esc('Filter document', 'alarmmanager') . '<textarea name="query" maxlength="8192">' . html_escape($filters['query'] ?? '') . '</textarea></label></details></fieldset><details class="alarmmanagerQuickFilters"><summary>' . __esc('Quick filters', 'alarmmanager') . '</summary><div class="alarmmanagerDashboardBarRow">';
-	print '<label>' . __esc('Source', 'alarmmanager') . ' <input name="source" maxlength="32" value="' . html_escape((string) $filters['source']) . '"></label><label>' . __esc('Severity', 'alarmmanager') . ' <select name="severity"><option value="">' . __esc('All', 'alarmmanager') . '</option>';
-
-	foreach (['critical', 'major', 'minor', 'warning', 'info', 'clear'] as $value) {
-		print '<option ' . ($filters['severity'] === $value ? 'selected' : '') . '>' . html_escape($value) . '</option>';
-	}
-
-	print '</select></label>';
-	print '<label>' . __esc('Device ID', 'alarmmanager') . ' <input name="device_id" type="number" min="0" max="2147483647" value="' . html_escape((string) $filters['device_id']) . '"></label>';
-
-	if ($tab === 'events') {
-		print '<label>' . __esc('Status type', 'alarmmanager') . ' <select name="job">';
-
-		foreach (['delivery' => 'Integration', 'processing' => 'Processing', 'attempt' => 'Attempt'] as $value => $label) {
-			print '<option value="' . $value . '"' . (($filters['job'] ?? 'delivery') === $value ? ' selected' : '') . '>' . __esc($label, 'alarmmanager') . '</option>';
-		}
-		print '</select></label>';
-	}
-
-	if (!$dashboard) {
-		if ($tab === 'events') {
-			print '<label>' . __esc('Status', 'alarmmanager') . ' <select name="status"><option value="">' . __esc('All', 'alarmmanager') . '</option>';
-
-			foreach (['pending' => 'Pending', 'leased' => 'Sending / processing', 'completed' => 'Delivered / processed', 'failed' => 'Failed', 'success' => 'Successful attempt', 'retry' => 'Retry attempt', 'failure' => 'Failed attempt', 'abandoned' => 'Abandoned attempt', 'in_progress' => 'Attempt in progress'] as $value => $label) {
-				print '<option value="' . $value . '"' . ($filters['status'] === $value ? ' selected' : '') . '>' . __esc($label, 'alarmmanager') . '</option>';
-			}
-			print '</select></label>';
-		}
-
-		foreach (array_merge($tab === 'events' ? ['transition', 'endpoint_id', 'event_id'] : ['transition', 'status', 'reason', 'endpoint_id', 'acknowledged']) as $key) {
-			print '<label>' . __esc($key === 'event_id' ? 'Event row ID' : str_replace('_', ' ', ucfirst($key)), 'alarmmanager') . ' <input name="' . html_escape($key) . '" maxlength="32" value="' . html_escape((string) $filters[$key]) . '"></label>';
-		}
-	}
-
-	if ($tab === 'events') {
-		print '<label>' . __esc('Collector ID', 'alarmmanager') . ' <select name="collector_id"><option value="0">' . __esc('Local and mirrored collectors', 'alarmmanager') . '</option>';
+/**
+ * Choices of a filter that is a select; an empty list means a text or number field.
+ *
+ * @return array<int|string, string>
+ */
+function alarmmanager_filter_choices(string $key): array {
+	if ($key === 'collector_id') {
+		$choices = [0 => __('Local and mirrored collectors', 'alarmmanager')];
 
 		foreach (alarmmanager_view_collectors() as $collector) {
-			print '<option value="' . (int) $collector['poller_id'] . '"' . (($filters['collector_id'] ?? 0) === (int) $collector['poller_id'] ? ' selected' : '') . '>' . html_escape((string) $collector['poller_id'] . ' - ' . $collector['name'] . ($collector['name'] === '' ? '' : ' (' . __('mirrored', 'alarmmanager') . ')')) . '</option>';
+			$choices[(int) $collector['poller_id']] = $collector['poller_id'] . ' - ' . $collector['name'] . ($collector['name'] === '' ? '' : ' (' . __('mirrored', 'alarmmanager') . ')');
 		}
-		print '</select></label>';
 
-		if (($filters['collector_id'] ?? 0) > 1) {
-			print '<p class="alarmmanagerHint" role="note">' . __esc('Mirrored events carry no Record ID and no detail view.', 'alarmmanager') . '</p>';
-		} else {
-			print '<p class="alarmmanagerHint" role="note">' . __esc('Mirrored collector events are always included here unless you narrow by a specific remote Collector ID.', 'alarmmanager') . '</p>';
-		}
+		return $choices;
 	}
 
-	print '</div></details><div class="alarmmanagerDashboardBarRow">';
+	$all  = ['' => __('All', 'alarmmanager')];
+	$same = static fn (string ...$values): array => $all + array_combine($values, $values);
 
-	if ($dashboard) {
-		foreach (['collector_id', 'transition', 'status', 'reason', 'job', 'endpoint_id'] as $key) {
-			print '<input type="hidden" name="' . $key . '" value="' . html_escape((string) $filters[$key]) . '">';
-		}
+	return match ($key) {
+		'range'        => [3600 => __('Last hour', 'alarmmanager'), 21600 => __('Last 6 hours', 'alarmmanager'), 86400 => __('Last 24 hours', 'alarmmanager'), 604800 => __('Last 7 days', 'alarmmanager'), 2592000 => __('Last 30 days', 'alarmmanager')],
+		'severity'     => $same('critical', 'major', 'minor', 'warning', 'info', 'clear'),
+		'transition'   => $same('raised', 'updated', 'reminder', 'recovered', 'occurrence'),
+		'job'          => ['delivery' => __('Integration', 'alarmmanager'), 'processing' => __('Processing', 'alarmmanager'), 'attempt' => __('Attempt', 'alarmmanager')],
+		'status'       => $all + ['pending' => __('Pending', 'alarmmanager'), 'leased' => __('Sending / processing', 'alarmmanager'), 'completed' => __('Delivered / processed', 'alarmmanager'), 'failed' => __('Failed', 'alarmmanager'), 'success' => __('Successful attempt', 'alarmmanager'), 'retry' => __('Retry attempt', 'alarmmanager'), 'failure' => __('Failed attempt', 'alarmmanager'), 'abandoned' => __('Abandoned attempt', 'alarmmanager'), 'in_progress' => __('Attempt in progress', 'alarmmanager')],
+		'acknowledged' => $all + [0 => __('No', 'alarmmanager'), 1 => __('Yes', 'alarmmanager')],
+		default        => []
+	};
+}
+/**
+ * Label and control of one report filter.
+ *
+ * @param array<string, mixed> $filters
+ *
+ * @return array{0: string, 1: string} The label and the control, for the page to place.
+ */
+function alarmmanager_filter_field(string $key, array $filters): array {
+	$label = match ($key) {
+		'range'        => __('Time range', 'alarmmanager'),
+		'severity'     => __('Severity', 'alarmmanager'),
+		'source'       => __('Source', 'alarmmanager'),
+		'device_id'    => __('Device ID', 'alarmmanager'),
+		'transition'   => __('Transition', 'alarmmanager'),
+		'job'          => __('Status type', 'alarmmanager'),
+		'status'       => __('Status', 'alarmmanager'),
+		'reason'       => __('Reason', 'alarmmanager'),
+		'endpoint_id'  => __('Endpoint ID', 'alarmmanager'),
+		'event_id'     => __('Event row ID', 'alarmmanager'),
+		'collector_id' => __('Collector ID', 'alarmmanager'),
+		'acknowledged' => __('Acknowledged', 'alarmmanager'),
+		default        => throw new InvalidArgumentException('invalid_filter')
+	};
+	$id      = 'alarmmanager_filter_' . $key;
+	$value   = (string) $filters[$key];
+	$choices = alarmmanager_filter_choices($key);
+	$label   = '<label class="ccToolbarLabel" for="' . $id . '">' . html_escape($label) . '</label>';
+
+	if (!$choices) {
+		$type = in_array($key, ['source', 'reason'], true) ? 'type="text" size="16" maxlength="32"' : 'type="number" min="0"' . ($key === 'event_id' ? '' : ' max="2147483647"');
+
+		return [$label, '<input id="' . $id . '" name="' . $key . '" ' . $type . ' value="' . html_escape($value) . '">'];
 	}
-	print '<input type="hidden" name="current" value="' . ($filters['current'] ? '1' : '0') . '">';
-	print '<button type="submit">' . __esc('Apply', 'alarmmanager') . '</button><a href="' . html_escape('alarmmanager.php?tab=' . $tab . '&clear=1') . '">' . __esc('Reset', 'alarmmanager') . '</a></div></form></td></tr>';
-	html_end_box(false);
+
+	$html = '<select id="' . $id . '" name="' . $key . '">';
+
+	// A value that is not offered, such as a collector without a name, stays selected instead of being dropped on submit.
+	foreach ($choices + [$value => $value] as $choice => $text) {
+		$html .= '<option value="' . html_escape((string) $choice) . '"' . ((string) $choice === $value ? ' selected' : '') . '>' . html_escape($text) . '</option>';
+	}
+
+	return [$label, $html . '</select>'];
+}
+/**
+ * Collapsed filter section with the query builder and the less-used filters of a tab. It is open when one of them is set.
+ *
+ * @param array<string, mixed> $filters
+ */
+function alarmmanager_web_advanced_filters(array $filters, string $tab): void {
+	$keys = match ($tab) {
+		'dashboard' => ['transition', 'job', 'status', 'reason', 'endpoint_id', 'collector_id'],
+		'events'    => ['job', 'status', 'transition', 'endpoint_id', 'event_id', 'collector_id'],
+		default     => ['transition', 'status', 'reason', 'endpoint_id', 'acknowledged']
+	};
+	$set    = array_filter($keys, static fn (string $key): bool => !in_array($filters[$key], ['', 0, 'delivery'], true));
+	$fields = array_map(static fn (array $field): array => array_diff_key($field, ['column' => true]), alarmmanager_report_query_fields($tab));
+
+	print '<details class="alarmmanagerAdvanced"' . ($set || $filters['query'] !== '' ? ' open' : '') . '><summary>' . __esc('Advanced', 'alarmmanager') . '</summary>';
+	print '<fieldset class="alarmmanagerQueryBuilder" data-query-fields="' . html_escape(json_encode($fields, JSON_THROW_ON_ERROR)) . '"><legend>' . __esc('Search conditions', 'alarmmanager') . '</legend><div class="alarmmanagerQueryRows"></div><details class="alarmmanagerQueryRaw"><summary>' . __esc('Advanced filter JSON', 'alarmmanager') . '</summary><label>' . __esc('Filter document', 'alarmmanager') . '<textarea name="query" maxlength="8192">' . html_escape($filters['query']) . '</textarea></label></details></fieldset>';
+	print '<div class="alarmmanagerAdvancedFields">';
+
+	foreach ($keys as $key) {
+		print '<span>' . implode(' ', alarmmanager_filter_field($key, $filters)) . '</span>';
+	}
+
+	print '</div>';
+
+	if ($tab === 'events') {
+		print '<p class="alarmmanagerHint" role="note">' . ($filters['collector_id'] > 1
+			? __esc('Mirrored events carry no Record ID and no detail view.', 'alarmmanager')
+			: __esc('Mirrored collector events are always included here unless you narrow by a specific remote Collector ID.', 'alarmmanager')) . '</p>';
+	}
+
+	print '</details>';
+}
+/**
+ * Fields every filter form submits without showing them.
+ *
+ * @param array<string, mixed> $filters
+ */
+function alarmmanager_web_hidden_filters(array $filters, string $tab): void {
+	print '<input type="hidden" name="tab" value="' . html_escape($tab) . '"><input type="hidden" name="current" value="' . ($filters['current'] ? '1' : '0') . '">';
+}
+/** Buttons that apply and clear the filters of a tab. */
+function alarmmanager_web_filter_buttons(string $tab): void {
+	print '<button type="submit" class="ui-button ui-corner-all ui-widget" title="' . __esc('Set/Refresh Filters', 'alarmmanager') . '">' . __esc('Go', 'alarmmanager') . '</button> ';
+	print '<a class="ui-button ui-corner-all ui-widget" href="' . html_escape('alarmmanager.php?tab=' . $tab . '&clear=1') . '" title="' . __esc('Clear Filters', 'alarmmanager') . '">' . __esc('Clear', 'alarmmanager') . '</a>';
+}
+function alarmmanager_web_filter_hint(): void {
 	print '<p class="alarmmanagerHint">' . __esc('Historical window uses UTC. Current conditions and queues ignore the time window.', 'alarmmanager') . '</p>';
+}
+/**
+ * Filters of the Active conditions and Events reports, laid out like the filter of a Cacti list page.
+ *
+ * @param array<string, mixed> $filters
+ */
+function alarmmanager_web_filters(array $filters, string $tab): void {
+	html_start_box(__esc('Filters', 'alarmmanager'), '100%', false, 3, 'center', '');
+	print "<tr class='even noprint'><td class='noprint'><form id='alarmmanager_filters' method='get' action='alarmmanager.php'>";
+	alarmmanager_web_hidden_filters($filters, $tab);
+	print '<table class="filterTable"><tr>';
+
+	foreach (['range', 'source', 'severity', 'device_id'] as $key) {
+		print '<td>' . implode('</td><td>', alarmmanager_filter_field($key, $filters)) . '</td>';
+	}
+
+	print '<td><span>';
+	alarmmanager_web_filter_buttons($tab);
+	print '</span></td></tr></table>';
+	alarmmanager_web_advanced_filters($filters, $tab);
+	print '</form></td></tr>';
+	html_end_box(false);
+	alarmmanager_web_filter_hint();
+}
+/**
+ * Dashboard toolbar: filters, the cards that can be added and the refresh controls.
+ *
+ * @param array<string, mixed>  $filters
+ * @param array<string, string> $absent  Titles by key of the cards that are not on the dashboard.
+ * @param int                   $refresh Automatic refresh interval in seconds; 0 is off.
+ */
+function alarmmanager_dashboard_toolbar(array $filters, array $absent, int $refresh): void {
+	print '<form id="alarmmanager_filters" class="ccToolbar" method="get" action="alarmmanager.php">';
+	alarmmanager_web_hidden_filters($filters, 'dashboard');
+
+	foreach (['range', 'source', 'severity', 'device_id'] as $key) {
+		print implode('', alarmmanager_filter_field($key, $filters));
+	}
+
+	alarmmanager_web_filter_buttons('dashboard');
+
+	// The next two controls have no name: they are not filters, so they stay out of the submitted URL.
+	print '<label class="ccToolbarLabel" for="alarmmanager_dashboard_add">' . __esc('Add card', 'alarmmanager') . '</label><select id="alarmmanager_dashboard_add" class="ccAdd"><option value="">' . __esc('Add a card…', 'alarmmanager') . '</option>';
+
+	foreach ($absent as $card => $title) {
+		print '<option value="' . html_escape($card) . '">' . html_escape($title) . '</option>';
+	}
+
+	print '</select><div class="ccRefresh"><label class="ccToolbarLabel" for="alarmmanager_refresh">' . __esc('Refresh', 'alarmmanager') . '</label><select id="alarmmanager_refresh" class="ccRefreshInterval">';
+
+	foreach ([0 => __('No Refresh', 'alarmmanager'), 30 => __('30 Seconds', 'alarmmanager'), 60 => __('1 Minute', 'alarmmanager'), 300 => __('5 Minutes', 'alarmmanager')] as $seconds => $text) {
+		print '<option value="' . $seconds . '"' . ($seconds === $refresh ? ' selected' : '') . '>' . html_escape($text) . '</option>';
+	}
+
+	print '</select><button type="button" id="alarmmanager_refresh_now" class="ccTool" aria-label="' . __esc('Refresh', 'alarmmanager') . '" title="' . __esc('Refresh', 'alarmmanager') . '"><i class="fas fa-sync-alt" aria-hidden="true"></i></button></div>';
+	alarmmanager_web_advanced_filters($filters, 'dashboard');
+	print '</form>';
+	alarmmanager_web_filter_hint();
 }
 /** @return list<array<string, mixed>> */
 function alarmmanager_view_collectors(): array {
@@ -248,24 +359,31 @@ function alarmmanager_report_url(array $filters, string $tab, array $extra = [])
 
 	return 'alarmmanager.php?' . http_build_query($values);
 }
-function alarmmanager_dashboard_markup(): void {
-	print '<div id="alarmmanager_dashboard" aria-live="polite"><p id="alarmmanager_dashboard_status" role="status">' . __esc('Loading statistics…', 'alarmmanager') . '</p><div id="alarmmanager_current" class="alarmmanagerSummary"></div><div id="alarmmanager_historical" class="alarmmanagerSummary"></div><div class="alarmmanagerDashboardGrid">';
+/**
+ * The dashboard: its toolbar and the viewer's cards, in the order and size they saved.
+ *
+ * @param array<string, mixed> $scope
+ * @param array<string, mixed> $filters
+ */
+function alarmmanager_dashboard_markup(array $scope, array $filters): void {
+	$layout  = alarmmanager_dashboard_layout($scope);
+	$refresh = alarmmanager_dashboard_refresh_seconds();
+	$catalog = [];
 
-	foreach ([
-		'transitions' => 'Transitions received',
-		'severity'    => 'Severity breakdown',
-		'source'      => 'Source breakdown (top 10)',
-		'deliveries'  => 'Delivery jobs created',
-		'attempts'    => 'Attempts started',
-		'suppression' => 'Routing and suppression decisions',
-		'endpoints'   => 'Endpoint performance (top 10)',
-		'queues'      => 'Current queues',
-		'workers'     => 'Current worker health'
-	] as $id => $label) {
-		print '<article class="ccCard" data-card="' . html_escape($id) . '" data-severity="none" id="alarmmanager_panel_' . html_escape($id) . '"><header class="ccCardHeader"><h3 class="ccTitle">' . __esc($label, 'alarmmanager') . '</h3><span class="ccTools"><button type="button" class="ccTool alarmmanagerCardToggle" aria-expanded="true">' . __esc('Collapse', 'alarmmanager') . '</button></span></header><div class="ccCardBody alarmmanagerCardBody"><div class="alarmmanagerChart" id="alarmmanager_chart_' . html_escape($id) . '" ' . (in_array($id, ['endpoints', 'queues', 'workers'], true) ? 'hidden' : '') . '></div><div class="alarmmanagerLegend" id="alarmmanager_legend_' . html_escape($id) . '"></div></div></article>';
+	foreach (array_intersect_key(alarmmanager_dashboard_card_meta(), array_flip(alarmmanager_dashboard_available_cards($scope))) as $card => $meta) {
+		$catalog[$card] = $meta['title'];
 	}
 
-	print '</div></div>';
+	alarmmanager_dashboard_toolbar($filters, array_diff_key($catalog, array_flip($layout['order'])), $refresh);
+
+	print '<span id="alarmmanager_dashboard_status" role="status" aria-live="polite"></span>';
+	print '<div id="alarmmanager_dashboard" class="ccGrid" data-csrf="' . html_escape(csrf_get_tokens()) . '" data-refresh-seconds="' . $refresh . '" data-catalog="' . html_escape(json_encode($catalog, JSON_THROW_ON_ERROR)) . '">';
+
+	foreach ($layout['order'] as $card) {
+		print alarmmanager_dashboard_render_card($card, $scope, $filters, !empty($layout['expanded'][$card]));
+	}
+
+	print '</div><div id="alarmmanager_dashboard_dialog" hidden></div>';
 }
 /**
  * Report headers are derived from the row column aliases; the action column
