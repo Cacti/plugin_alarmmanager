@@ -296,7 +296,9 @@ if (!function_exists('card_donut')) {
 	function card_donut($segments, $center_label = '', $sub_label = '', $legend = false) {
 		$GLOBALS['alarmmanager_test_charts'][] = $segments;
 
-		return '<svg class="ccDonutSvg" aria-label="' . html_escape($center_label) . '"></svg>';
+		// Like core, one circle per segment with its label as an SVG <title> tooltip.
+		return '<svg class="ccDonutSvg" aria-label="' . html_escape($center_label) . '">'
+			. implode('', array_map(static fn (array $segment): string => '<circle><title>' . html_escape($segment['label']) . '</title></circle>', $segments)) . '</svg>';
 	}
 }
 

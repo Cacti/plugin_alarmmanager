@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 1.0.3\n"
 "Report-Msgid-Bugs-To: https://github.com/Cacti/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-30 13:47+0000\n"
+"POT-Creation-Date: 2026-12-30 14:02+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Alarm Manager Developers <https://github.com/Cacti/plugin_alarmmanager>\n"
 "Language-Team: Alarm Manager Developers <https://github.com/Cacti/plugin_alarmmanager>\n"
@@ -960,32 +960,32 @@ msgstr ""
 msgid "Transitions received over time"
 msgstr ""
 
-#: includes/dashboard_cards.php:495 includes/intropage.php:274
+#: includes/dashboard_cards.php:497 includes/intropage.php:274
 msgid "Statistics unavailable."
 msgstr ""
 
-#: includes/dashboard_cards.php:501
+#: includes/dashboard_cards.php:503
 msgid "Show more"
 msgstr ""
 
-#: includes/dashboard_cards.php:502
+#: includes/dashboard_cards.php:504
 msgid "Show less"
 msgstr ""
 
-#: includes/dashboard_cards.php:504
+#: includes/dashboard_cards.php:506
 msgid "Open in a dialog"
 msgstr ""
 
-#: includes/dashboard_cards.php:505 includes/web_view.php:329
+#: includes/dashboard_cards.php:507 includes/web_view.php:329
 #: includes/web_view.php:335
 msgid "Refresh"
 msgstr ""
 
-#: includes/dashboard_cards.php:506
+#: includes/dashboard_cards.php:508
 msgid "Remove from page"
 msgstr ""
 
-#: includes/dashboard_cards.php:517
+#: includes/dashboard_cards.php:519
 msgid "Drag to reorder card"
 msgstr ""
 

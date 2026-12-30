@@ -215,6 +215,15 @@ describe('Dashboard cards', function (): void {
 		expect($html)->not->toContain('ccDistRow');
 	});
 
+	/** Cacti 1.2.32's top-tab loader keeps only the page up to its second '</title>', so a tooltip there cut the dashboard short. */
+	it('keeps SVG titles out of the donuts', function () use ($admin, $answer): void {
+		$answer(['AS label' => [['label' => 'major', 'count' => 1], ['label' => 'clear', 'count' => 1]]]);
+
+		foreach (['severity', 'deliveries', 'attempts'] as $card) {
+			expect(alarmmanager_dashboard_render_card($card, $admin, alarmmanager_report_filters([])))->toContain('<circle>')->not->toContain('<title>');
+		}
+	});
+
 	it('tells abandoned attempts apart from failures', function () use ($admin, $answer): void {
 		$answer(['a.outcome AS label' => [['label' => 'success', 'count' => 2], ['label' => 'abandoned', 'count' => 1], ['label' => 'failure', 'count' => 1]]]);
 		alarmmanager_dashboard_render_card('attempts', $admin, alarmmanager_report_filters([]));

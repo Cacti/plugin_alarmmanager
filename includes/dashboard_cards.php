@@ -469,7 +469,9 @@ function alarmmanager_dashboard_page_body(string $card, array $data, array $filt
 		}
 	}
 
-	return card_donut($segments, number_format($total)) . '<div class="ccStackLegend' . ($levels ? ' alarmmanagerSeverityLegend' : '') . '">' . $legend . '</div>';
+	// Cacti 1.2.32's top-tab loader (loadTopTab) keeps the page only up to its second '</title>', so the segment tooltips
+	// would cut the dashboard short there; the legend and the chart's aria-label already name every segment.
+	return preg_replace('~<title>[^<]*</title>~', '', card_donut($segments, number_format($total))) . '<div class="ccStackLegend' . ($levels ? ' alarmmanagerSeverityLegend' : '') . '">' . $legend . '</div>';
 }
 /**
  * One complete dashboard card: Card API chrome, tools and body. A card that
