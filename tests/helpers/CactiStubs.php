@@ -52,6 +52,8 @@ if (!function_exists('alarmmanager_test_reset_state')) {
 		$GLOBALS['alarmmanager_test_workers']       = [];
 		$GLOBALS['alarmmanager_test_user_settings'] = [];
 		$GLOBALS['alarmmanager_test_charts']        = [];
+		$GLOBALS['alarmmanager_test_request']       = [];
+		unset($GLOBALS['alarmmanager_test_session_prefix']);
 	}
 }
 
@@ -310,6 +312,38 @@ if (!function_exists('card_multiline')) {
 	}
 }
 
+if (!function_exists('get_request_var')) {
+	/** Reads the configured request; Cacti's validate_store_request_vars would have filled in defaults and the session. */
+	function get_request_var($name, $default = '') {
+		return $GLOBALS['alarmmanager_test_request'][$name] ?? $default;
+	}
+}
+
+if (!function_exists('validate_store_request_vars')) {
+	/** Records the session prefix and, like Cacti, fills an absent request value from the session. */
+	function validate_store_request_vars($filters, $sess_prefix = '') {
+		$GLOBALS['alarmmanager_test_session_prefix'] = $sess_prefix;
+
+		foreach (array_keys($filters) as $name) {
+			if ($sess_prefix !== '' && !isset($GLOBALS['alarmmanager_test_request'][$name]) && isset($_SESSION[$sess_prefix . '_' . $name])) {
+				$GLOBALS['alarmmanager_test_request'][$name] = $_SESSION[$sess_prefix . '_' . $name];
+			}
+		}
+	}
+}
+
+if (!function_exists('isset_request_var')) {
+	function isset_request_var($name) {
+		return isset($GLOBALS['alarmmanager_test_request'][$name]);
+	}
+}
+
+if (!function_exists('kill_session_var')) {
+	function kill_session_var($name) {
+		unset($_SESSION[$name]);
+	}
+}
+
 if (!function_exists('get_nfilter_request_var')) {
 	function get_nfilter_request_var($name, $default = '') {
 		return $GLOBALS['alarmmanager_test_request'][$name] ?? $default;
@@ -415,6 +449,13 @@ if (!function_exists('api_plugin_hook_function')) {
 if (!function_exists('get_guest_account')) {
 	function get_guest_account() {
 		return 0;
+	}
+}
+
+if (!function_exists('csrf_get_tokens')) {
+	/** A token with quotes, so markup tests see it escaped. */
+	function csrf_get_tokens() {
+		return $GLOBALS['alarmmanager_test_csrf_token'] ?? 'sid:"token"';
 	}
 }
 

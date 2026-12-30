@@ -51,6 +51,10 @@
 		let offered = null;
 		// Number of the newest request per card, so an older answer that arrives late is dropped.
 		const newest = {};
+		// The failure of each card's newest request, so an older refresh that finishes later cannot clear it.
+		const failed = {};
+		// Settings saves run one at a time, in the order they were made, so a slow older save cannot overwrite a newer one.
+		let saving = Promise.resolve();
 
 		form.serializeArray().forEach(({ name, value }) => {
 			// A fixed end would freeze every later refresh at the time the page was loaded.
@@ -63,6 +67,22 @@
 		function report(concern, message) {
 			messages[concern] = message;
 			app.find('#alarmmanager_dashboard_status').text(Object.values(messages).filter(Boolean).join(' '));
+		}
+
+		/** Record the outcome of a card's newest request and show the failures of all cards. */
+		function settle(id, message) {
+			if (message) {
+				failed[id] = message;
+			} else {
+				delete failed[id];
+			}
+
+			report('load', [...new Set(Object.values(failed))].join(' '));
+		}
+
+		/** Queue a settings save behind the ones before it; a failed save does not stop the next. */
+		function save(data) {
+			saving = saving.then(() => post(data, saveFailed)).then(() => report('save', ''), (message) => report('save', message));
 		}
 
 		/** POST one dashboard action; a refusal and a failed request both reject with a message. */
@@ -106,10 +126,8 @@
 			}
 		}
 
-		/** Refresh cards in place and report one message for all of them. */
+		/** Refresh cards in place. */
 		function refresh(cards) {
-			let failure = '';
-
 			pending++;
 
 			return Promise.all(cards.toArray().map((card) => {
@@ -120,15 +138,15 @@
 				return fetchCard(id, expanded).then((html) => {
 					if (newest[id] === request) {
 						replaceCard(id, html, expanded);
+						settle(id, '');
 					}
 				}, (message) => {
 					if (newest[id] === request) {
-						failure = message;
+						settle(id, message);
 					}
 				});
 			})).then(() => {
 				pending--;
-				report('load', failure);
 			});
 		}
 
@@ -189,10 +207,10 @@
 				newest[id] = (newest[id] || 0) + 1;
 
 				return fetchCard(id, false).then((html) => {
-					report('load', '');
+					settle(id, '');
 					return html;
 				}, (message) => {
-					report('load', message);
+					settle(id, message);
 					return null;
 				});
 			},
@@ -204,11 +222,10 @@
 						expanded[id] = true;
 					}
 				});
+				// A removed card's failure is no longer on the page.
+				Object.keys(failed).filter((id) => !state.order.includes(id)).forEach((id) => settle(id, ''));
 				syncAddOptions();
-				post({ action: 'dashboard_layout', layout: JSON.stringify({ order: state.order, expanded }) }, saveFailed).then(
-					() => report('save', ''),
-					(message) => report('save', message)
-				);
+				save({ action: 'dashboard_layout', layout: JSON.stringify({ order: state.order, expanded }) });
 			},
 			maximize: (id, mode, card) => {
 				$('#alarmmanager_dashboard_dialog')
@@ -240,10 +257,7 @@
 		app.on('change', '#alarmmanager_filters select[name=range]', () => form[0].requestSubmit());
 		app.on('change', '#alarmmanager_refresh', function() {
 			schedule(Number(this.value));
-			post({ action: 'dashboard_refresh', refresh: this.value }, saveFailed).then(
-				() => report('save', ''),
-				(message) => report('save', message)
-			);
+			save({ action: 'dashboard_refresh', refresh: this.value });
 		});
 		app.on('click', '#alarmmanager_refresh_now', function() {
 			const icon = $(this).find('i');
@@ -257,6 +271,8 @@
 			void refresh($(grid).children('.ccCard')).then(() => icon.removeClass('fa-spin'));
 		});
 		schedule(Number($(grid).attr('data-refresh-seconds')));
+		// The page prints the cards empty, because their statistics would hold the session while it is built.
+		void refresh($(grid).children('.ccCard'));
 	}
 
 	$(() => {

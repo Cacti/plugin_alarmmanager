@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 1.0.3\n"
 "Report-Msgid-Bugs-To: https://github.com/Cacti/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-30 16:20+0000\n"
+"POT-Creation-Date: 2026-12-30 20:46+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Alarm Manager Developers <https://github.com/Cacti/plugin_alarmmanager>\n"
 "Language-Team: Alarm Manager Developers <https://github.com/Cacti/plugin_alarmmanager>\n"
@@ -927,7 +927,7 @@ msgstr ""
 msgid "%s, poller %d, PID %d, heartbeat %ds ago"
 msgstr ""
 
-#: includes/dashboard_cards.php:360 includes/web_view.php:321
+#: includes/dashboard_cards.php:360 includes/web_view.php:322
 msgid "No matching records."
 msgstr ""
 
@@ -941,7 +941,7 @@ msgid "%d/%d ok, %d ms"
 msgstr ""
 
 #: includes/dashboard_cards.php:371 includes/reports.php:465
-#: includes/web_view.php:315
+#: includes/web_view.php:316
 msgid "Processing"
 msgstr ""
 
@@ -958,32 +958,36 @@ msgstr ""
 msgid "Transitions received over time"
 msgstr ""
 
-#: includes/dashboard_cards.php:485 includes/intropage.php:274
+#: includes/dashboard_cards.php:480
+msgid "Loading…"
+msgstr ""
+
+#: includes/dashboard_cards.php:490 includes/intropage.php:274
 msgid "Statistics unavailable."
 msgstr ""
 
-#: includes/dashboard_cards.php:491
+#: includes/dashboard_cards.php:496
 msgid "Show more"
 msgstr ""
 
-#: includes/dashboard_cards.php:492
+#: includes/dashboard_cards.php:497
 msgid "Show less"
 msgstr ""
 
-#: includes/dashboard_cards.php:494
+#: includes/dashboard_cards.php:499
 msgid "Open in a dialog"
 msgstr ""
 
-#: includes/dashboard_cards.php:495 includes/web_view.php:246
+#: includes/dashboard_cards.php:500 includes/web_view.php:246
 #: includes/web_view.php:252
 msgid "Refresh"
 msgstr ""
 
-#: includes/dashboard_cards.php:496
+#: includes/dashboard_cards.php:501
 msgid "Remove from page"
 msgstr ""
 
-#: includes/dashboard_cards.php:507
+#: includes/dashboard_cards.php:512
 msgid "Drag to reorder card"
 msgstr ""
 
@@ -1286,88 +1290,88 @@ msgstr ""
 msgid "Historical window uses UTC. Current conditions and queues ignore the time window."
 msgstr ""
 
-#: includes/web_view.php:312
+#: includes/web_view.php:313
 msgid "Integration results"
 msgstr ""
 
-#: includes/web_view.php:313
+#: includes/web_view.php:314
 msgid "Delivery attempts"
 msgstr ""
 
-#: includes/web_view.php:314
+#: includes/web_view.php:315
 msgid "Routing decisions"
 msgstr ""
 
-#: includes/web_view.php:316
+#: includes/web_view.php:317
 msgid "conditions"
 msgstr ""
 
-#: includes/web_view.php:341
+#: includes/web_view.php:342
 msgid "Integration status"
 msgstr ""
 
-#: includes/web_view.php:342
+#: includes/web_view.php:343
 msgid "Collector Name"
 msgstr ""
 
-#: includes/web_view.php:343
+#: includes/web_view.php:344
 msgid "Attempts in current retry cycle"
 msgstr ""
 
-#: includes/web_view.php:349
+#: includes/web_view.php:350
 msgid "Action"
 msgstr ""
 
-#: includes/web_view.php:365
+#: includes/web_view.php:366
 msgid "Display"
 msgstr ""
 
-#: includes/web_view.php:388
+#: includes/web_view.php:389
 msgid "Acknowledge"
 msgstr ""
 
-#: includes/web_view.php:388
+#: includes/web_view.php:389
 msgid "Clear acknowledgment"
 msgstr ""
 
-#: includes/web_view.php:391
+#: includes/web_view.php:392
 msgid "Replay failed job"
 msgstr ""
 
-#: includes/web_view.php:405
+#: includes/web_view.php:406
 msgid "Latest 100 records for this event."
 msgstr ""
 
-#: includes/web_view.php:410
+#: includes/web_view.php:411
 msgid "Showing at most 50 records per page."
 msgstr ""
 
-#: includes/web_view.php:411
+#: includes/web_view.php:412
 msgid "Pages"
 msgstr ""
 
-#: includes/web_view.php:414
+#: includes/web_view.php:415
 msgid "Previous"
 msgstr ""
 
-#: includes/web_view.php:417
+#: includes/web_view.php:418
 #, php-format
 msgid "Page %d"
 msgstr ""
 
-#: includes/web_view.php:420
+#: includes/web_view.php:421
 msgid "Next"
 msgstr ""
 
-#: includes/web_view.php:427
+#: includes/web_view.php:428
 msgid "Selected event details"
 msgstr ""
 
-#: includes/web_view.php:434
+#: includes/web_view.php:435
 msgid "Show metadata"
 msgstr ""
 
-#: includes/web_view.php:456
+#: includes/web_view.php:457
 msgid "Confirm replay may repeat an external effect"
 msgstr ""
 

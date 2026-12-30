@@ -295,8 +295,9 @@ function alarmmanager_dashboard_markup(array $scope, array $filters): void {
 	print '<span id="alarmmanager_dashboard_status" role="status" aria-live="polite"></span>';
 	print '<div id="alarmmanager_dashboard" class="ccGrid" data-csrf="' . html_escape(csrf_get_tokens()) . '" data-refresh-seconds="' . $refresh . '" data-catalog="' . html_escape(json_encode($catalog, JSON_THROW_ON_ERROR)) . '">';
 
+	// Statistics can take seconds and the page holds the session, so the cards load afterwards through dashboard_card, which does not.
 	foreach ($layout['order'] as $card) {
-		print alarmmanager_dashboard_render_card($card, $scope, $filters, !empty($layout['expanded'][$card]));
+		print alarmmanager_dashboard_render_card($card, $scope, $filters, !empty($layout['expanded'][$card]), false);
 	}
 
 	print '</div><div id="alarmmanager_dashboard_dialog" hidden></div>';
