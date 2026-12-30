@@ -55,15 +55,8 @@ function alarmmanager_view_filters(string $session = 'sess_am'): array {
 	$spec = [
 		'range'        => ['filter' => FILTER_VALIDATE_INT, 'pageset' => true, 'default' => 86400, 'options' => ['options' => ['min_range' => 0, 'max_range' => PHP_INT_MAX]]],
 		'severity'     => ['filter' => FILTER_CALLBACK, 'pageset' => true, 'default' => '', 'options' => ['options' => static fn ($value) => in_array($value, ['critical', 'major', 'minor', 'warning', 'info', 'clear'], true) ? $value : false]],
-		'transition'   => ['filter' => FILTER_CALLBACK, 'pageset' => true, 'default' => '', 'options' => ['options' => static fn ($value) => in_array($value, ['raised', 'updated', 'reminder', 'recovered', 'occurrence'], true) ? $value : false]],
-		'job'          => ['filter' => FILTER_CALLBACK, 'pageset' => true, 'default' => 'delivery', 'options' => ['options' => static fn ($value) => in_array($value, ['delivery', 'processing', 'attempt'], true) ? $value : false]],
-		'status'       => ['filter' => FILTER_CALLBACK, 'pageset' => true, 'default' => '', 'options' => ['options' => static fn ($value) => in_array($value, ['pending', 'leased', 'completed', 'failed', 'success', 'retry', 'failure', 'abandoned', 'in_progress'], true) ? $value : false]],
 		'source'       => ['filter' => FILTER_VALIDATE_REGEXP, 'pageset' => true, 'default' => '', 'options' => ['options' => ['regexp' => '/\A[A-Za-z0-9_.:@\/-]*\z/D']]],
-		'reason'       => ['filter' => FILTER_VALIDATE_REGEXP, 'pageset' => true, 'default' => '', 'options' => ['options' => ['regexp' => '/\A[A-Za-z0-9_.:@\/-]*\z/D']]],
-		'collector_id' => ['filter' => FILTER_VALIDATE_INT, 'pageset' => true, 'default' => 0, 'options' => ['options' => ['min_range' => 0, 'max_range' => 2147483647]]],
-		'endpoint_id'  => ['filter' => FILTER_VALIDATE_INT, 'pageset' => true, 'default' => 0, 'options' => ['options' => ['min_range' => 0, 'max_range' => 2147483647]]],
 		'current'      => ['filter' => FILTER_CALLBACK, 'pageset' => true, 'default' => '0', 'options' => ['options' => static fn ($value) => in_array($value, ['0', '1'], true) ? $value : false]],
-		'acknowledged' => ['filter' => FILTER_CALLBACK, 'pageset' => true, 'default' => '', 'options' => ['options' => static fn ($value) => in_array($value, ['', '0', '1'], true) ? $value : false]],
 	];
 
 	validate_store_request_vars($spec, $session);
@@ -166,26 +159,12 @@ function alarmmanager_web_open(array $scope, string $tab, bool $show_title = tru
  * @return array<int|string, string>
  */
 function alarmmanager_filter_choices(string $key): array {
-	if ($key === 'collector_id') {
-		$choices = [0 => __('Local and mirrored collectors', 'alarmmanager')];
-
-		foreach (alarmmanager_view_collectors() as $collector) {
-			$choices[(int) $collector['poller_id']] = $collector['poller_id'] . ' - ' . $collector['name'] . ($collector['name'] === '' ? '' : ' (' . __('mirrored', 'alarmmanager') . ')');
-		}
-
-		return $choices;
-	}
-
 	$all  = ['' => __('All', 'alarmmanager')];
 	$same = static fn (string ...$values): array => $all + array_combine($values, $values);
 
 	return match ($key) {
 		'range'        => [3600 => __('Last hour', 'alarmmanager'), 21600 => __('Last 6 hours', 'alarmmanager'), 86400 => __('Last 24 hours', 'alarmmanager'), 604800 => __('Last 7 days', 'alarmmanager'), 2592000 => __('Last 30 days', 'alarmmanager')],
 		'severity'     => $same('critical', 'major', 'minor', 'warning', 'info', 'clear'),
-		'transition'   => $same('raised', 'updated', 'reminder', 'recovered', 'occurrence'),
-		'job'          => ['delivery' => __('Integration', 'alarmmanager'), 'processing' => __('Processing', 'alarmmanager'), 'attempt' => __('Attempt', 'alarmmanager')],
-		'status'       => $all + ['pending' => __('Pending', 'alarmmanager'), 'leased' => __('Sending / processing', 'alarmmanager'), 'completed' => __('Delivered / processed', 'alarmmanager'), 'failed' => __('Failed', 'alarmmanager'), 'success' => __('Successful attempt', 'alarmmanager'), 'retry' => __('Retry attempt', 'alarmmanager'), 'failure' => __('Failed attempt', 'alarmmanager'), 'abandoned' => __('Abandoned attempt', 'alarmmanager'), 'in_progress' => __('Attempt in progress', 'alarmmanager')],
-		'acknowledged' => $all + [0 => __('No', 'alarmmanager'), 1 => __('Yes', 'alarmmanager')],
 		default        => []
 	};
 }
@@ -201,14 +180,6 @@ function alarmmanager_filter_field(string $key, array $filters): array {
 		'range'        => __('Time range', 'alarmmanager'),
 		'severity'     => __('Severity', 'alarmmanager'),
 		'source'       => __('Source', 'alarmmanager'),
-		'transition'   => __('Transition', 'alarmmanager'),
-		'job'          => __('Status type', 'alarmmanager'),
-		'status'       => __('Status', 'alarmmanager'),
-		'reason'       => __('Reason', 'alarmmanager'),
-		'endpoint_id'  => __('Endpoint ID', 'alarmmanager'),
-		'event_id'     => __('Event row ID', 'alarmmanager'),
-		'collector_id' => __('Collector ID', 'alarmmanager'),
-		'acknowledged' => __('Acknowledged', 'alarmmanager'),
 		default        => throw new InvalidArgumentException('invalid_filter')
 	};
 	$id      = 'alarmmanager_filter_' . $key;
@@ -217,48 +188,37 @@ function alarmmanager_filter_field(string $key, array $filters): array {
 	$label   = '<label class="ccToolbarLabel" for="' . $id . '">' . html_escape($label) . '</label>';
 
 	if (!$choices) {
-		$type = in_array($key, ['source', 'reason'], true) ? 'type="text" size="16" maxlength="32"' : 'type="number" min="0"' . ($key === 'event_id' ? '' : ' max="2147483647"');
-
-		return [$label, '<input id="' . $id . '" name="' . $key . '" ' . $type . ' value="' . html_escape($value) . '">'];
+		return [$label, '<input id="' . $id . '" name="' . $key . '" type="text" size="16" maxlength="32" value="' . html_escape($value) . '">'];
 	}
 
 	$html = '<select id="' . $id . '" name="' . $key . '">';
 
-	// A value that is not offered, such as a collector without a name, stays selected instead of being dropped on submit.
-	foreach ($choices + [$value => $value] as $choice => $text) {
+	foreach ($choices as $choice => $text) {
 		$html .= '<option value="' . html_escape((string) $choice) . '"' . ((string) $choice === $value ? ' selected' : '') . '>' . html_escape($text) . '</option>';
 	}
 
 	return [$label, $html . '</select>'];
 }
 /**
- * Collapsed filter section with the query builder and the less-used filters of a tab. It is open when one of them is set.
+ * Collapsed section with the search builder of a tab. It is open when a search is applied.
+ * Destinations and collectors are offered by name; the field list itself stays free of lookups because every card compiles it.
  *
  * @param array<string, mixed> $filters
  */
 function alarmmanager_web_advanced_filters(array $filters, string $tab): void {
-	$keys = match ($tab) {
-		'dashboard' => ['transition', 'job', 'status', 'reason', 'endpoint_id', 'collector_id'],
-		'events'    => ['job', 'status', 'transition', 'endpoint_id', 'event_id', 'collector_id'],
-		default     => ['transition', 'status', 'reason', 'endpoint_id', 'acknowledged']
-	};
-	$set    = array_filter($keys, static fn (string $key): bool => !in_array($filters[$key], ['', 0, 'delivery'], true));
-	$fields = array_map(static fn (array $field): array => array_diff_key($field, ['column' => true]), alarmmanager_report_query_fields($tab));
+	$fields = array_map(static fn (array $field): array => array_diff_key($field, ['column' => true, 'exists' => true]), alarmmanager_report_query_fields($tab));
 
-	print '<details class="alarmmanagerAdvanced"' . ($set || $filters['query'] !== '' ? ' open' : '') . '><summary>' . __esc('Advanced', 'alarmmanager') . '</summary>';
-	print '<fieldset class="alarmmanagerQueryBuilder" data-query-fields="' . html_escape(json_encode($fields, JSON_THROW_ON_ERROR)) . '"><legend>' . __esc('Search conditions', 'alarmmanager') . '</legend><div class="alarmmanagerQueryRows"></div><details class="alarmmanagerQueryRaw"><summary>' . __esc('Advanced filter JSON', 'alarmmanager') . '</summary><label>' . __esc('Filter document', 'alarmmanager') . '<textarea name="query" maxlength="8192">' . html_escape($filters['query']) . '</textarea></label></details></fieldset>';
-	print '<div class="alarmmanagerAdvancedFields">';
+	$fields['collector_id']['choices'] = (object) array_column(alarmmanager_view_collectors(), 'name', 'poller_id');
 
-	foreach ($keys as $key) {
-		print '<span>' . implode(' ', alarmmanager_filter_field($key, $filters)) . '</span>';
+	if (isset($fields['destination'])) {
+		$fields['destination']['choices'] = (object) array_column(alarmmanager_db_rows('SELECT id, name FROM plugin_alarmmanager_endpoints ORDER BY name, id LIMIT 500'), 'name', 'id');
 	}
 
-	print '</div>';
+	print '<details class="alarmmanagerAdvanced"' . ($filters['query'] !== '' ? ' open' : '') . '><summary>' . __esc('Advanced', 'alarmmanager') . '</summary>';
+	print '<fieldset class="alarmmanagerQueryBuilder" data-query-fields="' . html_escape(json_encode($fields, JSON_THROW_ON_ERROR)) . '"><legend>' . __esc('Search conditions', 'alarmmanager') . '</legend><div class="alarmmanagerQueryRows"></div><details class="alarmmanagerQueryRaw"><summary>' . __esc('Advanced filter JSON', 'alarmmanager') . '</summary><label>' . __esc('Filter document', 'alarmmanager') . '<textarea name="query" maxlength="8192">' . html_escape($filters['query']) . '</textarea></label></details></fieldset>';
 
 	if ($tab === 'events') {
-		print '<p class="alarmmanagerHint" role="note">' . ($filters['collector_id'] > 1
-			? __esc('Mirrored events carry no Record ID and no detail view.', 'alarmmanager')
-			: __esc('Mirrored collector events are always included here unless you narrow by a specific remote Collector ID.', 'alarmmanager')) . '</p>';
+		print '<p class="alarmmanagerHint" role="note">' . __esc('Mirrored collector events are included; they carry no Record ID and no detail view.', 'alarmmanager') . '</p>';
 	}
 
 	print '</details>';
@@ -337,15 +297,19 @@ function alarmmanager_dashboard_toolbar(array $filters, array $absent, int $refr
 	print '</form>';
 	alarmmanager_web_filter_hint();
 }
-/** @return list<array<string, mixed>> */
+/**
+ * This poller and the collectors with mirrored history.
+ *
+ * @return list<array<string, mixed>>
+ */
 function alarmmanager_view_collectors(): array {
-	return alarmmanager_db_rows('SELECT p.id AS poller_id, p.name FROM poller AS p WHERE p.id > 1 AND EXISTS (SELECT 1 FROM plugin_alarmmanager_remote_history AS h WHERE h.poller_id = p.id) ORDER BY p.name, p.id LIMIT 20');
+	return alarmmanager_db_rows("SELECT p.id AS poller_id, COALESCE(NULLIF(p.name, ''), CONCAT('Poller #', p.id)) AS name FROM poller AS p WHERE p.id = ? OR (p.id > 1 AND EXISTS (SELECT 1 FROM plugin_alarmmanager_remote_history AS h WHERE h.poller_id = p.id)) ORDER BY p.name, p.id LIMIT 20", [alarmmanager_local_poller()]);
 }
 function alarmmanager_report_url(array $filters, string $tab, array $extra = []): string {
-	$values = array_intersect_key($filters, array_flip(['job', 'range', 'until', 'source', 'severity', 'transition', 'status', 'reason', 'endpoint_id', 'event_id', 'current', 'acknowledged', 'query', 'collector_id']));
+	$values = array_intersect_key($filters, array_flip(['range', 'until', 'source', 'severity', 'event_id', 'current', 'query']));
 
 	if ($tab === 'events' && isset($extra['event_id'])) {
-		unset($values['query'], $values['status'], $values['endpoint_id']);
+		unset($values['query']);
 	}
 
 	$values = array_merge($values, ['tab' => $tab], $extra);

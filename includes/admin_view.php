@@ -484,7 +484,7 @@ function alarmmanager_admin_markup(array $state, string $section): void {
 		print '</div><p class="alarmmanagerHint">' . ($main ? __esc('Pause and Clear also apply to every collector at its next configuration sync. While paused, alarms are still received and queued; Resume sends them.', 'alarmmanager') : __esc('Controls apply to this poller. While paused, alarms are still received and queued; Resume sends them.', 'alarmmanager')) . '</p></section>';
 	} elseif ($section === 'endpoints') {
 		if (isset($_SESSION['alarmmanager_test_result'])) {
-			print '<p role="status">' . html_escape($_SESSION['alarmmanager_test_result']) . '</p><p><a href="alarmmanager.php?tab=events&amp;job=delivery">' . __esc('View delivery results', 'alarmmanager') . '</a></p>';
+			print '<p role="status">' . html_escape($_SESSION['alarmmanager_test_result']) . '</p><p><a href="alarmmanager.php?tab=events">' . __esc('View delivery results', 'alarmmanager') . '</a></p>';
 			unset($_SESSION['alarmmanager_test_result']);
 		}
 		print '<p>' . __esc('Create an integration, configure its destination and credentials, test a sample alarm here, then select it directly in a rule.', 'alarmmanager') . '</p>';
@@ -647,7 +647,8 @@ function alarmmanager_admin_markup(array $state, string $section): void {
 			}
 			print '</p>';
 		}
-		print '<p><a href="alarmmanager.php?tab=events&amp;job=processing&amp;status=failed">' . __esc('Failed processing jobs and replay', 'alarmmanager') . '</a></p><p><a href="alarmmanager.php?tab=events&amp;job=delivery&amp;status=failed">' . __esc('Failed deliveries and replay', 'alarmmanager') . '</a></p>';
+		$failed = static fn (string $field): string => html_escape('alarmmanager.php?tab=events&query=' . rawurlencode(json_encode(['version' => 1, 'conditions' => [['field' => $field, 'operator' => '=', 'value' => 'failed']]], JSON_THROW_ON_ERROR)));
+		print '<p><a href="' . $failed('processing_status') . '">' . __esc('Failed processing jobs and replay', 'alarmmanager') . '</a></p><p><a href="' . $failed('delivery_status') . '">' . __esc('Failed deliveries and replay', 'alarmmanager') . '</a></p>';
 	}
 }
 

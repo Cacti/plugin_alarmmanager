@@ -1732,8 +1732,12 @@
 									if (condition.value !== '' && !(condition.value in choices))
 										choices[condition.value] =
 											`#${condition.value} (not listed)`;
+									const entries = Object.entries(choices);
+									// Number keys such as destination IDs come back in key order, so their names are sorted here.
+									if (definition.type === 'integer')
+										entries.sort((a, b) => a[1].localeCompare(b[1]));
 									input = select(
-										[['', 'Choose a value'], ...Object.entries(choices)],
+										[['', 'Choose a value'], ...entries],
 										String(condition.value),
 										'Search value',
 										/** Store the selected predefined condition value. */

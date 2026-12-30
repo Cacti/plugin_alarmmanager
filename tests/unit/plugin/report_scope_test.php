@@ -67,19 +67,6 @@ describe('Report scope', function (): void {
 		}
 	});
 
-	it('applies acknowledged filter to mirrored conditions', function () use ($unionQuery, $viewer): void {
-		alarmmanager_test_load('includes/reports.php');
-
-		foreach (['1' => 1, '0' => 0] as $acknowledged => $bound) {
-			[$sql, $params] = $unionQuery('conditions', $viewer(), ['acknowledged' => (string) $acknowledged]);
-			expect(explode(' UNION ALL ', $sql, 2)[1])->toContain(' AND 0 = ?');
-			expect($params[array_key_last($params)])->toBe($bound);
-			expect(count($params))->toBe(substr_count($sql, '?'));
-		}
-		[$sql] = $unionQuery('conditions', $viewer(), []);
-		expect($sql)->not->toContain(' AND 0 = ?');
-	});
-
 	it('keeps administrators unrestricted on mirrored rows', function () use ($marker, $unionQuery): void {
 		alarmmanager_test_load('includes/reports.php');
 		[$sql] = $unionQuery('events', ['admin' => true, 'device_sql' => '1 = 1'], []);
@@ -105,33 +92,27 @@ describe('Report scope', function (): void {
 		expect(count($params))->toBe(substr_count($sql, '?'));
 	});
 
-	it('submits inherited workflow filters on the dashboard', function (): void {
-		alarmmanager_test_load('includes/web_view.php');
-		$filters = alarmmanager_report_filters(['reason' => 'cooldown', 'collector_id' => 7, 'job' => 'attempt']);
-
-		ob_start();
-
-		try {
-			alarmmanager_dashboard_toolbar($filters, [], 0);
-			$markup = (string) ob_get_contents();
-		} finally {
-			ob_end_clean();
-		}
-
-		expect($markup)->toMatch('/name="reason"[^>]* value="cooldown"/');
-		expect($markup)->toMatch('/name="collector_id">.*?<option value="7" selected>/');
-		expect($markup)->toMatch('/name="job">.*?<option value="attempt" selected>/');
-	});
-
-	it('uses the same status and endpoint for workflow filters on both views', function (): void {
+	it('applies the dashboard search to local and mirrored rows', function (): void {
 		alarmmanager_test_load('includes/reports.php');
+		$query   = json_encode(['version' => 1, 'conditions' => [['field' => 'destination', 'operator' => '=', 'value' => '3']]]);
+		$filters = alarmmanager_report_filters(['query' => $query]);
 
-		foreach (['processing' => 'completed', 'attempt' => 'success'] as $job => $status) {
-			$filters            = alarmmanager_report_filters(['job' => $job, 'status' => $status, 'endpoint_id' => 3, 'collector_id' => 1]);
-			[$sql, $parameters] = alarmmanager_dashboard_events(['admin' => true, 'device_sql' => '1=1'], $filters, 'e.transition');
-			expect($sql)->toContain($job === 'attempt' ? 'delivery.endpoint_id = ?' : 'job.status = ?');
-			expect($parameters)->toContain($status);
-			expect($parameters)->toHaveCount($job === 'attempt' ? 5 : 4);
-		}
+		[$sql, $parameters] = alarmmanager_dashboard_events(['admin' => true, 'device_sql' => '1=1'], $filters, 'e.transition');
+		[$local, $mirror]   = explode(' UNION ALL ', $sql, 2);
+		expect($local)->toContain('wd.event_row_id = e.id AND (wd.endpoint_id = ?)');
+		expect($mirror)->toContain("wd.entity = 'delivery' AND wd.poller_id = e.collector_id");
+		expect(array_count_values(array_filter($parameters, is_string(...))))->toMatchArray(['3' => 2]);
+		expect(count($parameters))->toBe(substr_count($sql, '?'));
+
+		// Mirrored conditions carry the identity the workflow fields correlate on.
+		$GLOBALS['alarmmanager_test_query_handler'] = static function (string $query, array $params) use (&$sql, &$parameters): array {
+			[$sql, $parameters] = [$query, $params];
+
+			return [['active' => 0, 'acknowledged' => 0, 'total' => 0]];
+		};
+		alarmmanager_dashboard_conditions(['admin' => true, 'device_sql' => '1=1'], $filters);
+		unset($GLOBALS['alarmmanager_test_query_handler']);
+		expect($sql)->toContain('h.entity_id AS remote_entity_id, h.instance_uuid AS remote_instance_uuid')->toContain("wd.entity = 'delivery'");
+		expect(count($parameters))->toBe(substr_count($sql, '?'));
 	});
 });

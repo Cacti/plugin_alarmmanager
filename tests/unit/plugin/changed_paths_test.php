@@ -92,17 +92,20 @@ describe('Changed paths', function (): void {
 		};
 
 		foreach (['events', 'conditions'] as $kind) {
-			$filters = alarmmanager_report_filters(['collector_id' => 3]);
+			$query   = json_encode(['version' => 1, 'conditions' => [['field' => 'collector_id', 'operator' => '=', 'value' => '3'], ['join' => 'AND', 'field' => 'delivery_status', 'operator' => '=', 'value' => 'failed']]]);
+			$filters = alarmmanager_report_filters(['query' => $query, 'tab' => $kind]);
 
-			if ($kind === 'events') {
-				$filters['status'] = 'failed';
-			}
 			expect(alarmmanager_report_list($kind, ['device_sql' => 'e.device_id = 42'], $filters)['rows'])->toBe([]);
-			[$sql, $params] = $queries[array_key_last($queries)];
-			expect($sql)->toContain('UNION ALL');
-			expect($sql)->toContain('e.device_id = 42');
-			expect($sql)->toContain('h.poller_id = ?');
-			expect($params)->toContain(3);
+			[$sql, $params]   = $queries[array_key_last($queries)];
+			[$local, $mirror] = explode(' UNION ALL ', $sql, 2);
+
+			foreach ([$local, $mirror] as $half) {
+				expect($half)->toContain('e.device_id = 42')->toContain('(e.collector_id = ?)');
+			}
+			expect($local)->toContain('FROM plugin_alarmmanager_deliveries AS wd WHERE wd.event_row_id = e.id');
+			expect($mirror)->toContain("wd.entity = 'delivery' AND wd.poller_id = e.collector_id");
+			expect(array_count_values($params))->toMatchArray(['3' => 2, 'failed' => 2]);
+			expect(count($params))->toBe(substr_count($sql, '?'));
 		}
 	});
 

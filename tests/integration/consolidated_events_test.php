@@ -26,6 +26,7 @@ describe('ConsolidatedEvents', function (): void {
 			$id      = (int) $db->query('SELECT id FROM plugin_alarmmanager_events')->fetchColumn();
 			$filters = alarmmanager_report_filters(['until' => time() + 1]);
 			$scope   = ['device_sql' => 'e.device_id = 42'];
+			$search  = static fn (string $field, string $value): array => array_replace($filters, ['query' => json_encode(['version' => 1, 'conditions' => [['field' => $field, 'operator' => '=', 'value' => $value]]])]);
 			expect(alarmmanager_report_list('events', $scope, $filters)['rows'][0]['integration_status'])->toBe('Pending processing');
 
 			foreach ([1 => 'completed', 2 => 'failed'] as $endpoint => $status) {
@@ -34,8 +35,8 @@ describe('ConsolidatedEvents', function (): void {
 			$rows = alarmmanager_report_list('events', $scope, $filters)['rows'];
 			expect($rows)->toHaveCount(1);
 			expect($rows[0]['integration_status'])->toBe('1 Delivered · 1 Failed');
-			expect(alarmmanager_report_list('events', $scope, array_replace($filters, ['status' => 'failed']))['rows'])->toHaveCount(1);
-			expect(alarmmanager_report_list('events', $scope, array_replace($filters, ['status' => 'pending']))['rows'])->toBe([]);
+			expect(alarmmanager_report_list('events', $scope, $search('delivery_status', 'failed'))['rows'])->toHaveCount(1);
+			expect(alarmmanager_report_list('events', $scope, $search('delivery_status', 'pending'))['rows'])->toBe([]);
 			expect(alarmmanager_report_list('events', ['device_sql' => 'e.device_id = 43'], $filters)['rows'])->toBe([]);
 			$delivery = (int) $db->query('SELECT id FROM plugin_alarmmanager_deliveries LIMIT 1')->fetchColumn();
 			alarmmanager_db_write("INSERT INTO plugin_alarmmanager_attempts (delivery_id, attempt_number, lease_token, outcome, code, started_at) VALUES (?, 1, ?, 'success', 'http_200', UTC_TIMESTAMP(6))", [$delivery, str_repeat('b', 32)]);
@@ -45,11 +46,11 @@ describe('ConsolidatedEvents', function (): void {
 			expect($detail['_workflow']['attempts'])->toHaveCount(1);
 			expect($detail['_workflow']['deliveries'][0]['integration'])->toContain('Deleted endpoint #');
 			expect(alarmmanager_event_detail(['device_sql' => 'e.device_id = 43'], $selected))->toBeNull();
-			expect(alarmmanager_report_list('events', $scope, array_replace($filters, ['job' => 'attempt', 'status' => 'success']))['rows'])->toHaveCount(1);
+			expect(alarmmanager_report_list('events', $scope, $search('attempt_outcome', 'success'))['rows'])->toHaveCount(1);
 			$db->exec('DELETE FROM plugin_alarmmanager_deliveries');
 			$db->exec("UPDATE plugin_alarmmanager_jobs SET status = 'failed', last_error = 'fixture_failure'");
 			expect(alarmmanager_report_list('events', $scope, $filters)['rows'][0]['integration_status'])->toBe('Processing failed');
-			expect(alarmmanager_report_list('events', $scope, array_replace($filters, ['job' => 'processing', 'status' => 'failed']))['rows'])->toHaveCount(1);
+			expect(alarmmanager_report_list('events', $scope, $search('processing_status', 'failed'))['rows'])->toHaveCount(1);
 			$db->exec("UPDATE plugin_alarmmanager_jobs SET status = 'completed'");
 			expect(alarmmanager_report_list('events', $scope, $filters)['rows'][0]['integration_status'])->toBe('No matching integration');
 			alarmmanager_db_write("INSERT INTO plugin_alarmmanager_decisions (event_row_id, rule_id, endpoint_id, reason, created_at) VALUES (?, 0, 0, 'no_route', UTC_TIMESTAMP(6))", [$id]);

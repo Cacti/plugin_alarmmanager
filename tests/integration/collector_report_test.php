@@ -56,22 +56,23 @@ describe('CollectorReport', function (): void {
 				$insert->execute([7, str_repeat('c', 32), 'event', $id, json_encode($mirror, JSON_THROW_ON_ERROR), $device, 'remote_fixture']);
 			}
 			$totals = alarmmanager_dashboard_transition_totals(alarmmanager_dashboard_card_data('transitions', $scope, $filters));
+			$search = static fn (string $field, int|string $value): array => array_replace($filters, ['query' => json_encode(['version' => 1, 'conditions' => [['field' => $field, 'operator' => '=', 'value' => (string) $value]]])]);
 
 			foreach ($totals as $transition => $count) {
-				expect(alarmmanager_report_list('events', $scope, array_replace($filters, ['transition' => $transition]))['rows'])->toHaveCount($count);
+				expect(alarmmanager_report_list('events', $scope, $search('transition', $transition))['rows'])->toHaveCount($count);
 			}
 			expect($totals['raised'])->toBe(2 + (int) ($event['transition'] === 'raised'));
-			expect(alarmmanager_dashboard_transition_totals(alarmmanager_dashboard_card_data('transitions', $scope, array_replace($filters, ['collector_id' => 7])))['raised'])->toBe(2);
+			expect(alarmmanager_dashboard_transition_totals(alarmmanager_dashboard_card_data('transitions', $scope, $search('collector_id', 7)))['raised'])->toBe(2);
 
 			$dashboard = alarmmanager_dashboard_data($scope + ['admin' => false], $filters);
 			expect((int) $dashboard['historical']['events']['events'])->toBe(3);
 			expect((int) $dashboard['historical']['events']['raised'])->toBe($totals['raised']);
 			expect((int) array_column($dashboard['panels']['source'], 'count', 'label')['remote_fixture'])->toBe(2);
-			$collector = alarmmanager_dashboard_data($scope + ['admin' => false], array_replace($filters, ['collector_id' => 7]));
+			$collector = alarmmanager_dashboard_data($scope + ['admin' => false], $search('collector_id', 7));
 			expect((int) $collector['historical']['events']['events'])->toBe(2);
 			expect((int) array_column($collector['panels']['severity'], 'count', 'label')['major'])->toBe(2);
 			$db->exec("INSERT INTO plugin_alarmmanager_decisions (event_row_id, rule_id, endpoint_id, reason, created_at) VALUES (1, 0, 0, 'no_route', UTC_TIMESTAMP(6))");
-			$filtered  = array_replace($filters, ['reason' => 'no_route']);
+			$filtered  = $search('decision_reason', 'no_route');
 			$dashboard = alarmmanager_dashboard_data($scope + ['admin' => false], $filtered);
 			$events    = alarmmanager_report_list('events', $scope, $filtered);
 			expect((int) $dashboard['historical']['events']['events'])->toBe(1);
@@ -101,9 +102,11 @@ describe('CollectorReport', function (): void {
 			foreach ([11, 13, 14, 16, 17, 18] as $entity) {
 				$outcome->execute([str_repeat($entity === 18 ? 'b' : 'a', 32), 'processing', $entity, json_encode(['event_row_id' => $entity, 'status' => 'completed'])]);
 			}
-			$current = alarmmanager_report_filters(['collector_id' => 7, 'range' => 3600]);
+			$current                      = array_replace($search('collector_id', 7), ['range' => 3600]);
+			$acknowledged                 = json_decode($current['query'], true);
+			$acknowledged['conditions'][] = ['join' => 'AND', 'field' => 'acknowledged', 'operator' => '=', 'value' => '1'];
 			expect(alarmmanager_report_list('conditions', $scope, $current)['rows'])->toHaveCount(4);
-			expect(alarmmanager_report_list('conditions', $scope, array_replace($current, ['acknowledged' => '1']))['rows'])->toHaveCount(0);
+			expect(alarmmanager_report_list('conditions', $scope, array_replace($current, ['query' => json_encode($acknowledged)]))['rows'])->toHaveCount(0);
 			$dashboard = alarmmanager_dashboard_data($scope + ['admin' => false], $current);
 			expect($dashboard['current']['conditions']['active'])->toBe(4);
 			alarmmanager_purge_remote_history('UTC_TIMESTAMP(6) - INTERVAL 5 DAY', 100);
@@ -119,6 +122,10 @@ describe('CollectorReport', function (): void {
 			$outcome->execute([str_repeat('a', 32), 'delivery', 30, json_encode(['event_row_id' => 11, 'status' => 'pending'])]);
 			$outcome->execute([str_repeat('a', 32), 'delivery', 31, json_encode(['event_row_id' => 11, 'status' => 'sent'])]);
 			expect(alarmmanager_report_list('conditions', $scope, $current)['rows'])->toHaveCount(4);
+			$pending = array_replace($search('delivery_status', 'pending'), ['range' => 3600]);
+			// Only event 11 of the four still waits on a mirrored delivery.
+			expect(alarmmanager_report_list('conditions', $scope, $pending)['rows'])->toHaveCount(1);
+			expect(alarmmanager_dashboard_data($scope + ['admin' => false], $pending)['current']['conditions']['active'])->toBe(1);
 			alarmmanager_purge_remote_history('UTC_TIMESTAMP(6) - INTERVAL 5 DAY', 100);
 			expect($db->query("SELECT entity_id FROM plugin_alarmmanager_remote_history WHERE entity = 'delivery'")->fetchAll(PDO::FETCH_COLUMN))->toEqual([30]);
 			expect(alarmmanager_queue_collector_waiting())->toBe([['name' => 'Mirrored collector', 'waiting' => 1]]);

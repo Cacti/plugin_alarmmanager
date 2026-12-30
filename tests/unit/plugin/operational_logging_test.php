@@ -174,4 +174,39 @@ describe('Operational logging', function (): void {
 		expect($html)->toContain('Also waiting on collectors: remote 25');
 		expect($html)->toContain('waiting notifications on main and its collectors?');
 	});
+
+	it('links the test result and failed work to the Events searches', function (): void {
+		alarmmanager_test_load('includes/admin_view.php');
+		alarmmanager_test_load('includes/workers.php');
+		$GLOBALS['alarmmanager_test_query_handler'] = static fn (): array => [];
+		$GLOBALS['alarmmanager_test_cell_handler']  = static fn (): int => 0;
+		$render                                     = static function (string $section): string {
+			ob_start();
+
+			try {
+				alarmmanager_admin_markup(['revision' => 1, 'configuration' => ['version' => 1, 'endpoints' => [], 'rules' => []]], $section);
+
+				return (string) ob_get_contents();
+			} finally {
+				ob_end_clean();
+			}
+		};
+		$_SESSION['alarmmanager_test_result'] = 'Test sent.';
+
+		try {
+			expect($render('endpoints'))->toContain('<a href="alarmmanager.php?tab=events">View delivery results</a>');
+			preg_match_all('/<a href="(alarmmanager\.php\?tab=events&amp;query=[^"]+)">([^<]+)</', $render('health'), $links, PREG_SET_ORDER);
+		} finally {
+			unset($GLOBALS['alarmmanager_test_query_handler'], $GLOBALS['alarmmanager_test_cell_handler'], $_SESSION['alarmmanager_test_result']);
+		}
+
+		$search = static function (string $href): array {
+			parse_str((string) parse_url(html_entity_decode($href), PHP_URL_QUERY), $query);
+
+			return json_decode($query['query'], true)['conditions'];
+		};
+		expect(array_column($links, 2))->toBe(['Failed processing jobs and replay', 'Failed deliveries and replay']);
+		expect($search($links[0][1]))->toBe([['field' => 'processing_status', 'operator' => '=', 'value' => 'failed']]);
+		expect($search($links[1][1]))->toBe([['field' => 'delivery_status', 'operator' => '=', 'value' => 'failed']]);
+	});
 });

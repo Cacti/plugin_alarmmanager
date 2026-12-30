@@ -89,18 +89,15 @@ describe('Dashboard markup', function (): void {
 
 	it('submits every filter of a tab', function () use ($capture, $names): void {
 		$filters = alarmmanager_report_filters([]);
-		$common  = ['tab', 'current', 'query', 'range', 'source', 'severity', 'transition', 'status', 'endpoint_id'];
 		$forms   = [
-			'dashboard'  => [fn () => alarmmanager_dashboard_toolbar($filters, [], 0), ['job', 'reason', 'collector_id']],
-			'events'     => [fn () => alarmmanager_web_filters($filters, 'events'), ['job', 'event_id', 'collector_id']],
-			'conditions' => [fn () => alarmmanager_web_filters($filters, 'conditions'), ['reason', 'acknowledged']]
+			'dashboard'  => fn () => alarmmanager_dashboard_toolbar($filters, [], 0),
+			'events'     => fn () => alarmmanager_web_filters($filters, 'events'),
+			'conditions' => fn () => alarmmanager_web_filters($filters, 'conditions')
 		];
 
-		foreach ($forms as $tab => [$print, $extra]) {
-			$html     = $capture($print);
-			$expected = array_merge($common, $extra);
-			sort($expected);
-			expect($names($html))->toBe($expected);
+		foreach ($forms as $tab => $print) {
+			$html = $capture($print);
+			expect($names($html))->toBe(['current', 'query', 'range', 'severity', 'source', 'tab']);
 			expect($html)->toContain('<input type="hidden" name="tab" value="' . $tab . '">');
 			expect($html)->toContain('href="alarmmanager.php?tab=' . $tab . '&amp;clear=1"');
 			expect($html)->toContain('Historical window uses UTC.');
@@ -110,34 +107,46 @@ describe('Dashboard markup', function (): void {
 		}
 	});
 
-	it('opens the advanced section when one of its filters is set', function () use ($capture): void {
+	it('opens the advanced section when a search is applied', function () use ($capture): void {
 		$open = static fn (array $input, string $tab): bool => str_contains($capture(fn () => alarmmanager_web_advanced_filters(alarmmanager_report_filters($input), $tab)), '<details class="alarmmanagerAdvanced" open>');
 
 		expect($open(['source' => 'thold', 'severity' => 'major'], 'events'))->toBeFalse();
-		expect($open(['acknowledged' => '0'], 'conditions'))->toBeTrue();
-		expect($open(['acknowledged' => '0'], 'events'))->toBeFalse();
-		expect($open(['job' => 'attempt'], 'events'))->toBeTrue();
-		expect($open(['reason' => 'cooldown'], 'dashboard'))->toBeTrue();
 		expect($open(['query' => '{"version":1,"conditions":[{"field":"source","operator":"=","value":"thold"}]}'], 'dashboard'))->toBeTrue();
 	});
 
-	it('selects the submitted value, also one that is not offered', function (): void {
+	it('selects the submitted value', function (): void {
 		$field = static fn (string $key, array $input): string => alarmmanager_filter_field($key, alarmmanager_report_filters($input))[1];
 
-		expect($field('acknowledged', []))->toContain('<option value="" selected>')->toContain('<option value="0">');
-		expect($field('acknowledged', ['acknowledged' => '0']))->toContain('<option value="0" selected>')->toContain('<option value="">');
-		expect($field('collector_id', ['collector_id' => 7]))->toContain('<option value="0">')->toContain('<option value="7" selected>7</option>');
-		expect($field('range', ['range' => 3600]))->toContain('<option value="3600" selected>');
-		expect($field('event_id', ['event_id' => 12]))->toContain('value="12"');
+		expect($field('range', ['range' => 3600]))->toContain('<option value="3600" selected>')->toContain('<option value="86400">');
+		expect($field('severity', ['severity' => 'major']))->toContain('<option value="major" selected>')->toContain('<option value="">');
+		expect($field('source', ['source' => 'thold']))->toContain('value="thold"');
 		expect(static fn () => alarmmanager_filter_field('nosuch', []))->toThrow(InvalidArgumentException::class);
 	});
 
-	it('names mirrored collectors and explains their events', function () use ($capture): void {
-		$GLOBALS['alarmmanager_test_query_handler'] = static fn (string $sql): array => str_contains($sql, 'plugin_alarmmanager_remote_history') ? [['poller_id' => 2, 'name' => 'Branch'], ['poller_id' => 3, 'name' => '']] : [];
+	it('offers collectors and destinations by name in the search', function () use ($capture): void {
+		$GLOBALS['alarmmanager_test_query_handler'] = static fn (string $sql): array => match (true) {
+			str_contains($sql, 'FROM poller')                        => [['poller_id' => 1, 'name' => 'Main'], ['poller_id' => 2, 'name' => 'Branch']],
+			str_contains($sql, 'FROM plugin_alarmmanager_endpoints') => [['id' => 9, 'name' => 'Slack'], ['id' => 4, 'name' => 'Pager']],
+			default                                                  => []
+		};
+		$fields = static function (string $tab) use ($capture): array {
+			preg_match('/data-query-fields="([^"]*)"/', $capture(fn () => alarmmanager_web_advanced_filters(alarmmanager_report_filters([]), $tab)), $match);
+
+			return json_decode(html_entity_decode($match[1], ENT_QUOTES), true);
+		};
 
 		try {
-			expect(alarmmanager_filter_choices('collector_id'))->toBe([0 => 'Local and mirrored collectors', 2 => '2 - Branch (mirrored)', 3 => '3 - ']);
-			expect($capture(fn () => alarmmanager_web_filters(alarmmanager_report_filters(['collector_id' => 2]), 'events')))->toContain('Mirrored events carry no Record ID');
+			foreach (['dashboard', 'events', 'conditions'] as $tab) {
+				$found = $fields($tab);
+				expect($found['collector_id']['choices'])->toBe(['1' => 'Main', '2' => 'Branch']);
+				expect($found)->not->toHaveKey('event_row_id')->not->toHaveKey('destination_id');
+				expect($found['delivery_status']['choices'])->toBe(['pending' => 'Pending', 'leased' => 'Sending', 'completed' => 'Delivered', 'failed' => 'Failed']);
+				expect($found['destination']['choices'])->toBe(['9' => 'Slack', '4' => 'Pager']);
+				expect(array_column($found, 'column'))->toBe([]);
+			}
+
+			expect($fields('conditions')['acknowledged']['choices'])->toBe(['No', 'Yes']);
+			expect($fields('events'))->not->toHaveKey('acknowledged');
 		} finally {
 			unset($GLOBALS['alarmmanager_test_query_handler']);
 		}

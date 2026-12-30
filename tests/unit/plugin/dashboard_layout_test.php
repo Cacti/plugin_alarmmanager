@@ -120,10 +120,10 @@ describe('Dashboard layout', function (): void {
 	});
 
 	it('reads an emptied number field as no filter', function (): void {
-		$filters = alarmmanager_report_filters(['endpoint_id' => '', 'event_id' => '', 'collector_id' => '', 'page' => '']);
+		$filters = alarmmanager_report_filters(['event_id' => '', 'page' => '']);
 
-		expect([$filters['endpoint_id'], $filters['event_id'], $filters['collector_id'], $filters['page']])->toBe([0, 0, 0, 1]);
-		expect(fn () => alarmmanager_report_filters(['endpoint_id' => 'x']))->toThrow(InvalidArgumentException::class);
+		expect([$filters['event_id'], $filters['page']])->toBe([0, 1]);
+		expect(fn () => alarmmanager_report_filters(['event_id' => 'x']))->toThrow(InvalidArgumentException::class);
 	});
 
 	it('refuses GET, a bad CSRF token and an unknown action', function () use ($admin, $post): void {

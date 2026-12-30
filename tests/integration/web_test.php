@@ -305,7 +305,7 @@ describe('Web', function (): void {
 			$_POST = ['__csrf_magic' => 'bad'];
 			$wreject(fn () => alarmmanager_admin_action(['action' => 'credential_remove', 'id' => '1']), 'Bad CSRF denied');
 
-			foreach ([['range' => '999999'], ['page' => '201'], ['until' => '999999999999'], ['source' => "' OR 1=1"], ['endpoint_id' => ['42']]] as $bad) {
+			foreach ([['range' => '999999'], ['page' => '201'], ['until' => '999999999999'], ['source' => "' OR 1=1"], ['event_id' => ['42']], ['query' => '{"version":1,"conditions":[{"field":"event_row_id","operator":"=","value":"1"}]}', 'tab' => 'events']] as $bad) {
 				$wreject(fn () => alarmmanager_report_filters($bad), 'Invalid filter rejected');
 			}
 			$state   = alarmmanager_admin_configuration();
@@ -508,7 +508,7 @@ describe('Web', function (): void {
 			alarmmanager_db_write("UPDATE plugin_alarmmanager_deliveries SET status = 'failed' WHERE endpoint_id = ?", [$history_id]);
 			expect($waction(['action' => 'endpoint_delete', 'id' => $history_id, 'revision' => alarmmanager_admin_configuration()['revision'], 'confirmed' => 'yes']))->toBe('Endpoint deleted.');
 			expect((int) db_fetch_cell_prepared('SELECT COUNT(*) FROM plugin_alarmmanager_deliveries WHERE endpoint_id = ?', [$history_id]))->toBe(1);
-			$report = alarmmanager_report_list('deliveries', $admin, alarmmanager_report_filters(['endpoint_id' => $history_id, 'until' => time() + 60]));
+			$report = alarmmanager_report_list('deliveries', $admin, alarmmanager_report_filters(['tab' => 'deliveries', 'query' => json_encode(['version' => 1, 'conditions' => [['field' => 'endpoint_id', 'operator' => '=', 'value' => (string) $history_id]]]), 'until' => time() + 60]));
 			expect(array_column($report['rows'], 'endpoint'))->toContain('Deleted endpoint #' . $history_id);
 			$deleted_delivery = (int) db_fetch_cell_prepared('SELECT id FROM plugin_alarmmanager_deliveries WHERE endpoint_id = ?', [$history_id]);
 			$wreject(fn () => alarmmanager_admin_replay('delivery', $deleted_delivery), 'Deleted endpoint history cannot be requeued');
