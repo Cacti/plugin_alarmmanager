@@ -33,7 +33,7 @@ if ($path === '/__fixture/login') {
 	$user  = (int) ($_GET['user'] ?? 1);
 	$theme = $_GET['theme'] ?? 'modern';
 
-	if (!in_array($user, [1, 2, 3], true) || !in_array($theme, ['modern', 'dark', 'classic'], true)) {
+	if (!in_array($user, [1, 2, 3], true) || !preg_match('/\A[a-z0-9-]+\z/D', $theme) || !is_file(getenv('ALARMMANAGER_CACTI_ROOT') . '/include/themes/' . $theme . '/main.css')) {
 		http_response_code(400);
 		exit;
 	}
@@ -48,11 +48,11 @@ if (in_array($path, ['/plugins/alarmmanager/alarmmanager.php', '/plugins/alarmma
 	return true;
 }
 
-if ($path === '/plugins/alarmmanager/js/dashboard.js' || (is_string($path) && preg_match('~\A/plugins/alarmmanager/css/[a-z0-9_-]+\.css\z~D', $path))) {
+if (in_array($path, ['/plugins/alarmmanager/js/dashboard.js', '/plugins/alarmmanager/js/dashboard_cards.js', '/plugins/alarmmanager/js/cards.js'], true) || (is_string($path) && preg_match('~\A/plugins/alarmmanager/css/[a-z0-9_-]+\.css\z~D', $path))) {
 	return false;
 }
 
-if (is_string($path) && preg_match('~\A/include/(?:js/(?:jquery|jquery-ui|d3|billboard)\.js|themes/(?:modern|dark|classic)/(?:[A-Za-z0-9._/-]+))\z~D', $path) && !str_contains($path, '..')) {
+if (is_string($path) && preg_match('~\A/include/(?:js/(?:jquery|jquery-ui|d3|billboard|cards)\.js|css/[a-z-]+\.css|fa/[A-Za-z0-9._/-]+|themes/[a-z0-9-]+/(?:[A-Za-z0-9._/-]+))\z~D', $path) && !str_contains($path, '..')) {
 	$file = getenv('ALARMMANAGER_CACTI_ROOT') . $path;
 
 	if (!is_file($file) || str_ends_with($file, '.php')) {

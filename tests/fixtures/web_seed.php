@@ -115,13 +115,23 @@ foreach ($iterator as $file) {
 }
 mkdir($root . '/include', 0700);
 file_put_contents($root . '/include/auth.php', '<?php require_once ' . var_export(__DIR__ . '/web_bootstrap.php', true) . ';');
-symlink(getenv('ALARMMANAGER_CACTI_ROOT') . '/include/themes', $root . '/include/themes');
+
+// The plugin loads its bundled card library only when the core at base_path lacks it, so expose the core's own files.
+foreach (['themes', 'css', 'js'] as $directory) {
+	symlink(getenv('ALARMMANAGER_CACTI_ROOT') . '/include/' . $directory, $root . '/include/' . $directory);
+}
 file_put_contents($root . '/include/global_session.php', '<?php');
 file_put_contents($root . '/include/bottom_footer.php', '</div></body></html>');
 file_put_contents($root . '/include/top_header.php', <<<'HEADER'
-<?php $theme = get_selected_theme(); ?>
+<?php global $config; $theme = get_selected_theme(); ?>
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Alarm Manager fixture</title>
-<link rel="stylesheet" href="/include/themes/<?php print $theme; ?>/main.css"><link rel="stylesheet" href="/include/themes/<?php print $theme; ?>/billboard.css"><link rel="stylesheet" href="/include/themes/<?php print $theme; ?>/jquery-ui.css"><script src="/include/js/jquery.js"></script><script src="/include/js/jquery-ui.js"></script><script src="/include/js/d3.js"></script><script src="/include/js/billboard.js"></script><style>html,body{overflow:auto;height:auto}.cactiContent{padding:12px;min-width:0;box-sizing:border-box;max-width:100%}</style></head><body><div class="cactiContent">
+<link rel="stylesheet" href="/include/themes/<?php print $theme; ?>/main.css"><link rel="stylesheet" href="/include/themes/<?php print $theme; ?>/billboard.css"><link rel="stylesheet" href="/include/themes/<?php print $theme; ?>/jquery-ui.css"><script src="/include/js/jquery.js"></script><script src="/include/js/jquery-ui.js"></script><script src="/include/js/d3.js"></script><script src="/include/js/billboard.js"></script><link rel="stylesheet" href="/include/fa/css/all.css">
+<?php foreach (['css/cards.css', 'css/card-widgets.css', 'js/cards.js'] as $asset) {
+	if (is_file($config['base_path'] . '/include/' . $asset)) {
+		print str_ends_with($asset, '.css') ? '<link rel="stylesheet" href="/include/' . $asset . '">' : '<script src="/include/' . $asset . '"></script>';
+	}
+} ?>
+<style>html,body{overflow:auto;height:auto}.cactiContent{padding:12px;min-width:0;box-sizing:border-box;max-width:100%}</style></head><body><div class="cactiContent">
 HEADER
 );
 copy($root . '/include/top_header.php', $root . '/include/top_general_header.php');
