@@ -354,8 +354,8 @@ function alarmmanager_device_status_check(): int {
 /**
  * Close outages this poller raised for devices it no longer polls. Cacti deletes a device from a collector's database
  * when it moves to another poller: close once main, where the new poller reports, shows it up; the outage stays open
- * while the collector is offline or the device is still down. A device deleted from Cacti closes quietly: the recovery
- * is marked suppressed by its source, so it is kept in history and notifies no one.
+ * while the collector is offline or the device is still down. A device deleted from Cacti, or disabled while it was not
+ * up, closes quietly: the recovery is marked suppressed by its source, so it is kept in history and notifies no one.
  */
 function alarmmanager_device_departed_check(int $poller): int {
 	// shortcut: rules with a device query cannot match the closing event (the host row is gone here), so for them only
@@ -368,13 +368,13 @@ function alarmmanager_device_departed_check(int $poller): int {
 	}
 	$count = 0;
 
-	// On main, the status check above closes devices moved to a collector, so only deleted ones are left here.
+	// On main, the status check above closes devices moved to a collector, so only deleted and disabled ones are left here.
 	// Stay within 100 checks per cycle, but advance past devices still down on main.
 	// Keep progress local to this poller, outside the settings replicated from main.
 	$key     = 'alarmmanager_departed_after_' . $poller;
 	$after   = (int) (alarmmanager_db_row('SELECT value FROM settings_user WHERE user_id = 0 AND name = ?', [$key])['value'] ?? 0);
 	$devices = alarmmanager_db_rows("SELECT g.device_id FROM plugin_alarmmanager_device_owners AS g
-		LEFT JOIN host AS h ON h.id = g.device_id AND h.deleted = '' AND (h.poller_id = ? OR ? = 1)
+		LEFT JOIN host AS h ON h.id = g.device_id AND h.deleted = '' AND h.disabled = '' AND (h.poller_id = ? OR ? = 1)
 		WHERE g.poller_id = ? AND g.owner = 'core' AND g.last_transition IN ('raised', 'updated') AND h.id IS NULL
 			AND g.valid_from <= UTC_TIMESTAMP(6) AND g.valid_until > UTC_TIMESTAMP(6)
 			AND g.device_id > ? ORDER BY g.device_id LIMIT 101", [$poller, $poller, $poller, $after]);
@@ -388,19 +388,21 @@ function alarmmanager_device_departed_check(int $poller): int {
 		try {
 			$host    = alarmmanager_db_row('SELECT *, UNIX_TIMESTAMP() AS alarmmanager_observed_epoch FROM host WHERE id = ?', [$device['device_id']], $main);
 			$deleted = !$host || $host['deleted'] !== '';
+			// A device that came up before it was disabled has a real recovery to report.
+			$reason = $deleted ? 'deleted' : ($host['disabled'] !== '' && (int) $host['status'] !== 3 ? 'disabled' : '');
 
-			if (!$deleted && ((int) $host['poller_id'] === $poller || (int) $host['status'] !== 3)) {
+			if ($reason === '' && (((int) $host['poller_id'] === $poller && $host['disabled'] === '') || (int) $host['status'] !== 3)) {
 				continue;
 			}
-			$count += alarmmanager_transaction(static function () use ($device, $host, $deleted, $poller): int {
+			$count += alarmmanager_transaction(static function () use ($device, $host, $reason, $poller): int {
 				$grant = alarmmanager_device_grant((int) $device['device_id'], true);
 
 				if (($grant['owner'] ?? '') !== 'core' || !in_array($grant['last_transition'], ['raised', 'updated'], true) || !alarmmanager_device_live($grant)
-					|| alarmmanager_db_row("SELECT id FROM host WHERE id = ? AND poller_id = ? AND deleted = ''", [$device['device_id'], $poller])) {
+					|| alarmmanager_db_row("SELECT id FROM host WHERE id = ? AND poller_id = ? AND deleted = '' AND disabled = ''", [$device['device_id'], $poller])) {
 					return 0;
 				}
 
-				if ($deleted) {
+				if ($reason !== '') {
 					// Cacti may have purged the row: name the device as its last event, or the handoff seed, did.
 					$last = alarmmanager_db_row('SELECT e.payload FROM plugin_alarmmanager_device_receipts AS r INNER JOIN plugin_alarmmanager_events AS e ON e.id = r.event_row_id
 						WHERE r.device_id = ? AND r.epoch = ? ORDER BY r.sequence DESC LIMIT 1', [$device['device_id'], $grant['epoch']]);
@@ -414,7 +416,7 @@ function alarmmanager_device_departed_check(int $poller): int {
 						$host['status_rec_date'] = (int) $host['alarmmanager_observed_epoch'];
 					}
 				}
-				alarmmanager_device_persist($grant, $host, 'recovered', true, $deleted ? ['summary' => 'Device deleted', 'context' => ['source_suppressed' => true, 'suppression_reason' => 'device_deleted']] : []);
+				alarmmanager_device_persist($grant, $host, 'recovered', true, $reason !== '' ? ['summary' => 'Device ' . $reason, 'context' => ['source_suppressed' => true, 'suppression_reason' => 'device_' . $reason]] : []);
 				// A later move back starts from a clean comparison instead of this stale down snapshot.
 				alarmmanager_db_write('DELETE FROM plugin_alarmmanager_device_status WHERE device_id = ?', [$device['device_id']]);
 
