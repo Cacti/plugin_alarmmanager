@@ -237,7 +237,7 @@
 				refreshSelect(add);
 			}
 		});
-		app.on('change', '#alarmmanager_filters select[name=range], #alarmmanager_filters select[name=severity]', () => form[0].requestSubmit());
+		app.on('change', '#alarmmanager_filters select[name=range]', () => form[0].requestSubmit());
 		app.on('change', '#alarmmanager_refresh', function() {
 			schedule(Number(this.value));
 			post({ action: 'dashboard_refresh', refresh: this.value }, saveFailed).then(

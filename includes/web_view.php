@@ -52,29 +52,38 @@ function alarmmanager_web_assets(): void {
  * @return array<string, mixed>
  */
 function alarmmanager_view_filters(string $session = 'sess_am'): array {
-	$spec = [
-		'range'        => ['filter' => FILTER_VALIDATE_INT, 'pageset' => true, 'default' => 86400, 'options' => ['options' => ['min_range' => 0, 'max_range' => PHP_INT_MAX]]],
-		'severity'     => ['filter' => FILTER_CALLBACK, 'pageset' => true, 'default' => '', 'options' => ['options' => static fn ($value) => in_array($value, ['critical', 'major', 'minor', 'warning', 'info', 'clear'], true) ? $value : false]],
-		'source'       => ['filter' => FILTER_VALIDATE_REGEXP, 'pageset' => true, 'default' => '', 'options' => ['options' => ['regexp' => '/\A[A-Za-z0-9_.:@\/-]*\z/D']]],
-		'current'      => ['filter' => FILTER_CALLBACK, 'pageset' => true, 'default' => '0', 'options' => ['options' => static fn ($value) => in_array($value, ['0', '1'], true) ? $value : false]],
-	];
+	$tab    = alarmmanager_view_tab();
+	$prefix = $session === '' ? '' : $session . '_' . $tab;
+	$spec   = ['range' => ['filter' => FILTER_VALIDATE_INT, 'pageset' => true, 'default' => 86400, 'options' => ['options' => ['min_range' => 0, 'max_range' => PHP_INT_MAX]]]];
 
-	validate_store_request_vars($spec, $session);
-
-	$values = [];
-
-	foreach (array_keys($spec) as $key) {
-		$values[$key] = get_request_var($key, $spec[$key]['default']);
+	// The dashboard has no search. Each report page remembers its own, because their search fields differ.
+	if ($tab !== 'dashboard') {
+		$spec['query'] = ['filter' => FILTER_UNSAFE_RAW, 'pageset' => true, 'default' => ''];
 	}
 
-	$values['until']    = get_filter_request_var('until', FILTER_VALIDATE_INT, ['options' => ['min_range' => 946684800, 'max_range' => time() + 60], 'default' => time()]);
-	$values['page']     = get_filter_request_var('page', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 200], 'default' => 1]);
-	$values['query']    = get_nfilter_request_var('query') ?? '';
-	$values['tab']      = alarmmanager_view_tab();
-	$values['event_id'] = $values['tab'] === 'events'
-		? get_filter_request_var('event_id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => PHP_INT_MAX], 'default' => 0]) : 0;
+	$submitted = isset_request_var('query');
+	validate_store_request_vars($spec, $prefix);
 
-	return alarmmanager_report_filters($values);
+	$values = [
+		'range'    => get_request_var('range', 86400),
+		'until'    => get_filter_request_var('until', FILTER_VALIDATE_INT, ['options' => ['min_range' => 946684800, 'max_range' => time() + 60], 'default' => time()]),
+		'page'     => get_filter_request_var('page', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 200], 'default' => 1]),
+		'query'    => $tab === 'dashboard' ? '' : (string) get_request_var('query', ''),
+		'tab'      => $tab,
+		'event_id' => $tab === 'events' ? get_filter_request_var('event_id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => PHP_INT_MAX], 'default' => 0]) : 0
+	];
+
+	try {
+		return alarmmanager_report_filters($values);
+	} catch (InvalidArgumentException $error) {
+		// A remembered search stops validating when an upgrade renames a field; forget it instead of failing the page.
+		if ($submitted || $prefix === '' || $values['query'] === '') {
+			throw $error;
+		}
+		kill_session_var($prefix . '_query');
+
+		return alarmmanager_report_filters(['query' => ''] + $values);
+	}
 }
 /**
  * The report tab, validated as an enum by Cacti's own filter machinery.
@@ -154,58 +163,26 @@ function alarmmanager_web_open(array $scope, string $tab, bool $show_title = tru
 	print '</ul></nav></div>';
 }
 /**
- * Choices of a filter that is a select; an empty list means a text or number field.
+ * A select of the given choices with the current value selected.
  *
- * @return array<int|string, string>
+ * @param array<int|string, string> $choices
  */
-function alarmmanager_filter_choices(string $key): array {
-	$all  = ['' => __('All', 'alarmmanager')];
-	$same = static fn (string ...$values): array => $all + array_combine($values, $values);
-
-	return match ($key) {
-		'range'        => [3600 => __('Last hour', 'alarmmanager'), 21600 => __('Last 6 hours', 'alarmmanager'), 86400 => __('Last 24 hours', 'alarmmanager'), 604800 => __('Last 7 days', 'alarmmanager'), 2592000 => __('Last 30 days', 'alarmmanager')],
-		'severity'     => $same('critical', 'major', 'minor', 'warning', 'info', 'clear'),
-		default        => []
-	};
-}
-/**
- * Label and control of one report filter.
- *
- * @param array<string, mixed> $filters
- *
- * @return array{0: string, 1: string} The label and the control, for the page to place.
- */
-function alarmmanager_filter_field(string $key, array $filters): array {
-	$label = match ($key) {
-		'range'        => __('Time range', 'alarmmanager'),
-		'severity'     => __('Severity', 'alarmmanager'),
-		'source'       => __('Source', 'alarmmanager'),
-		default        => throw new InvalidArgumentException('invalid_filter')
-	};
-	$id      = 'alarmmanager_filter_' . $key;
-	$value   = (string) $filters[$key];
-	$choices = alarmmanager_filter_choices($key);
-	$label   = '<label class="ccToolbarLabel" for="' . $id . '">' . html_escape($label) . '</label>';
-
-	if (!$choices) {
-		return [$label, '<input id="' . $id . '" name="' . $key . '" type="text" size="16" maxlength="32" value="' . html_escape($value) . '">'];
-	}
-
-	$html = '<select id="' . $id . '" name="' . $key . '">';
+function alarmmanager_web_select(string $id, string $name, array $choices, string $value): string {
+	$html = '<select id="' . $id . '" name="' . $name . '">';
 
 	foreach ($choices as $choice => $text) {
 		$html .= '<option value="' . html_escape((string) $choice) . '"' . ((string) $choice === $value ? ' selected' : '') . '>' . html_escape($text) . '</option>';
 	}
 
-	return [$label, $html . '</select>'];
+	return $html . '</select>';
 }
 /**
- * Collapsed section with the search builder of a tab. It is open when a search is applied.
+ * The search of a report page, as Syslog's tab has it: the page's only filter, with Search and Clear beside it.
  * Destinations and collectors are offered by name; the field list itself stays free of lookups because every card compiles it.
  *
  * @param array<string, mixed> $filters
  */
-function alarmmanager_web_advanced_filters(array $filters, string $tab): void {
+function alarmmanager_web_search(array $filters, string $tab): void {
 	$fields = array_map(static fn (array $field): array => array_diff_key($field, ['column' => true, 'exists' => true]), alarmmanager_report_query_fields($tab));
 
 	$fields['collector_id']['choices'] = (object) array_column(alarmmanager_view_collectors(), 'name', 'poller_id');
@@ -214,70 +191,49 @@ function alarmmanager_web_advanced_filters(array $filters, string $tab): void {
 		$fields['destination']['choices'] = (object) array_column(alarmmanager_db_rows('SELECT id, name FROM plugin_alarmmanager_endpoints ORDER BY name, id LIMIT 500'), 'name', 'id');
 	}
 
-	print '<details class="alarmmanagerAdvanced"' . ($filters['query'] !== '' ? ' open' : '') . '><summary>' . __esc('Advanced', 'alarmmanager') . '</summary>';
-	print '<fieldset class="alarmmanagerQueryBuilder" data-query-fields="' . html_escape(json_encode($fields, JSON_THROW_ON_ERROR)) . '"><legend>' . __esc('Search conditions', 'alarmmanager') . '</legend><div class="alarmmanagerQueryRows"></div><details class="alarmmanagerQueryRaw"><summary>' . __esc('Advanced filter JSON', 'alarmmanager') . '</summary><label>' . __esc('Filter document', 'alarmmanager') . '<textarea name="query" maxlength="8192">' . html_escape($filters['query']) . '</textarea></label></details></fieldset>';
+	$hide = __esc('Collapse filters', 'alarmmanager');
+	print '<section class="alarmmanagerSearch" aria-labelledby="alarmmanager_search_title"><header><h3 id="alarmmanager_search_title"><i class="fa fa-search" aria-hidden="true"></i> ' . ($tab === 'events' ? __esc('Search events', 'alarmmanager') : __esc('Search active conditions', 'alarmmanager')) . '</h3>';
+	print '<button type="button" class="alarmmanagerSearchToggle ui-button ui-corner-all ui-widget" aria-expanded="true" aria-controls="alarmmanager_search_body" data-hide="' . $hide . '" data-show="' . __esc('Edit filters', 'alarmmanager') . '">' . $hide . '</button></header>';
+	print '<p class="alarmmanagerSearchSummary" hidden></p><div id="alarmmanager_search_body" class="alarmmanagerSearchBody">';
 
+	// Active conditions are current state, so only Events has a time window: the page's time range, shown as the first row.
 	if ($tab === 'events') {
-		print '<p class="alarmmanagerHint" role="note">' . __esc('Mirrored collector events are included; they carry no Record ID and no detail view.', 'alarmmanager') . '</p>';
+		print '<div class="alarmmanagerSearchTime"><label for="alarmmanager_search_range">' . __esc('Received', 'alarmmanager') . '</label>' . alarmmanager_web_select('alarmmanager_search_range', 'range', [3600 => __('in the last hour', 'alarmmanager'), 21600 => __('in the last 6 hours', 'alarmmanager'), 86400 => __('in the last 24 hours', 'alarmmanager'), 604800 => __('in the last 7 days', 'alarmmanager'), 2592000 => __('in the last 30 days', 'alarmmanager'), 0 => __('at any time', 'alarmmanager')], (string) $filters['range']) . '</div>';
 	}
 
-	print '</details>';
+	print '<div class="alarmmanagerSearchQuery"><fieldset class="alarmmanagerQueryBuilder" data-query-fields="' . html_escape(json_encode($fields, JSON_THROW_ON_ERROR)) . '"><legend>' . __esc('Search conditions', 'alarmmanager') . '</legend><div class="alarmmanagerQueryRows"></div><textarea name="query" maxlength="8192" hidden>' . html_escape($filters['query']) . '</textarea></fieldset>';
+	print '<span class="alarmmanagerSearchButtons"><button type="submit" class="ui-button ui-corner-all ui-widget">' . __esc('Search', 'alarmmanager') . '</button> <a class="ui-button ui-corner-all ui-widget" href="' . html_escape('alarmmanager.php?tab=' . $tab . '&clear=1') . '" title="' . __esc('Clear Filters', 'alarmmanager') . '">' . __esc('Clear', 'alarmmanager') . '</a></span></div>';
+	print '<details class="alarmmanagerSearchHelp"><summary>' . __esc('Search help', 'alarmmanager') . '</summary><p>' . __esc('Choose a field, an operator and a value. AND takes precedence over OR; use Group to combine conditions another way, and NOT to exclude one. Times are in UTC.', 'alarmmanager') . '</p>';
+
+	if ($tab === 'events') {
+		print '<p>' . __esc('Mirrored collector events are included; they carry no Record ID and no detail view.', 'alarmmanager') . '</p>';
+	}
+
+	print '</details></div></section>';
 }
 /**
- * Fields every filter form submits without showing them.
- *
- * @param array<string, mixed> $filters
- */
-function alarmmanager_web_hidden_filters(array $filters, string $tab): void {
-	print '<input type="hidden" name="tab" value="' . html_escape($tab) . '"><input type="hidden" name="current" value="' . ($filters['current'] ? '1' : '0') . '">';
-}
-/** Buttons that apply and clear the filters of a tab. */
-function alarmmanager_web_filter_buttons(string $tab): void {
-	print '<button type="submit" class="ui-button ui-corner-all ui-widget" title="' . __esc('Set/Refresh Filters', 'alarmmanager') . '">' . __esc('Go', 'alarmmanager') . '</button> ';
-	print '<a class="ui-button ui-corner-all ui-widget" href="' . html_escape('alarmmanager.php?tab=' . $tab . '&clear=1') . '" title="' . __esc('Clear Filters', 'alarmmanager') . '">' . __esc('Clear', 'alarmmanager') . '</a>';
-}
-function alarmmanager_web_filter_hint(): void {
-	print '<p class="alarmmanagerHint">' . __esc('Historical window uses UTC. Current conditions and queues ignore the time window.', 'alarmmanager') . '</p>';
-}
-/**
- * Filters of the Active conditions and Events reports, laid out like the filter of a Cacti list page.
+ * The filter of the Active conditions and Events reports: their search, in Cacti's filter box.
  *
  * @param array<string, mixed> $filters
  */
 function alarmmanager_web_filters(array $filters, string $tab): void {
 	html_start_box(__esc('Filters', 'alarmmanager'), '100%', false, 3, 'center', '');
-	print "<tr class='even noprint'><td class='noprint'><form id='alarmmanager_filters' method='get' action='alarmmanager.php'>";
-	alarmmanager_web_hidden_filters($filters, $tab);
-	print '<table class="filterTable"><tr>';
-
-	foreach (['range', 'source', 'severity'] as $key) {
-		print '<td>' . implode('</td><td>', alarmmanager_filter_field($key, $filters)) . '</td>';
-	}
-
-	print '<td><span>';
-	alarmmanager_web_filter_buttons($tab);
-	print '</span></td></tr></table>';
-	alarmmanager_web_advanced_filters($filters, $tab);
+	print "<tr class='even noprint'><td class='noprint'><form id='alarmmanager_filters' method='get' action='alarmmanager.php'><input type=\"hidden\" name=\"tab\" value=\"" . html_escape($tab) . '">';
+	alarmmanager_web_search($filters, $tab);
 	print '</form></td></tr>';
 	html_end_box(false);
-	alarmmanager_web_filter_hint();
 }
 /**
- * Dashboard toolbar: filters, the cards that can be added and the refresh controls.
+ * Dashboard toolbar: the time window, the cards that can be added and the refresh controls. A dashboard has no search.
  *
  * @param array<string, mixed>  $filters
  * @param array<string, string> $absent  Titles by key of the cards that are not on the dashboard.
  * @param int                   $refresh Automatic refresh interval in seconds; 0 is off.
  */
 function alarmmanager_dashboard_toolbar(array $filters, array $absent, int $refresh): void {
-	print '<form id="alarmmanager_filters" class="ccToolbar" method="get" action="alarmmanager.php">';
-	alarmmanager_web_hidden_filters($filters, 'dashboard');
-
-	foreach (['range', 'source', 'severity'] as $key) {
-		print implode('', alarmmanager_filter_field($key, $filters));
-	}
-
-	alarmmanager_web_filter_buttons('dashboard');
+	// The time range applies as soon as it changes, so the toolbar needs no Go button.
+	print '<form id="alarmmanager_filters" class="ccToolbar" method="get" action="alarmmanager.php"><input type="hidden" name="tab" value="dashboard">';
+	print '<label class="ccToolbarLabel" for="alarmmanager_filter_range">' . __esc('Time range', 'alarmmanager') . '</label>' . alarmmanager_web_select('alarmmanager_filter_range', 'range', [3600 => __('Last hour', 'alarmmanager'), 21600 => __('Last 6 hours', 'alarmmanager'), 86400 => __('Last 24 hours', 'alarmmanager'), 604800 => __('Last 7 days', 'alarmmanager'), 2592000 => __('Last 30 days', 'alarmmanager')], (string) $filters['range']);
 
 	// The next two controls have no name: they are not filters, so they stay out of the submitted URL.
 	print '<label class="ccToolbarLabel" for="alarmmanager_dashboard_add">' . __esc('Add card', 'alarmmanager') . '</label><select id="alarmmanager_dashboard_add" class="ccAdd"><option value="">' . __esc('Add a card…', 'alarmmanager') . '</option>';
@@ -293,9 +249,7 @@ function alarmmanager_dashboard_toolbar(array $filters, array $absent, int $refr
 	}
 
 	print '</select><button type="button" id="alarmmanager_refresh_now" class="ccTool" aria-label="' . __esc('Refresh', 'alarmmanager') . '" title="' . __esc('Refresh', 'alarmmanager') . '"><i class="fas fa-sync-alt" aria-hidden="true"></i></button></div>';
-	alarmmanager_web_advanced_filters($filters, 'dashboard');
-	print '</form>';
-	alarmmanager_web_filter_hint();
+	print '</form><p class="alarmmanagerHint">' . __esc('Historical window uses UTC. Current conditions and queues ignore the time window.', 'alarmmanager') . '</p>';
 }
 /**
  * This poller and the collectors with mirrored history.
@@ -306,7 +260,7 @@ function alarmmanager_view_collectors(): array {
 	return alarmmanager_db_rows("SELECT p.id AS poller_id, COALESCE(NULLIF(p.name, ''), CONCAT('Poller #', p.id)) AS name FROM poller AS p WHERE p.id = ? OR (p.id > 1 AND EXISTS (SELECT 1 FROM plugin_alarmmanager_remote_history AS h WHERE h.poller_id = p.id)) ORDER BY p.name, p.id LIMIT 20", [alarmmanager_local_poller()]);
 }
 function alarmmanager_report_url(array $filters, string $tab, array $extra = []): string {
-	$values = array_intersect_key($filters, array_flip(['range', 'until', 'source', 'severity', 'event_id', 'current', 'query']));
+	$values = array_intersect_key($filters, array_flip(['range', 'until', 'event_id', 'query']));
 
 	if ($tab === 'events' && isset($extra['event_id'])) {
 		unset($values['query']);

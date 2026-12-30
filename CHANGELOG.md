@@ -3,10 +3,11 @@
 --- 1.0.3 ---
 
 * feature: Rebuild the statistics dashboard on Cacti's shared card library: drag cards (or move them with the arrow keys), expand, enlarge, refresh, remove and add them, with the layout and refresh interval saved per user, equal card heights in each row, and charts drawn on the server
-* feature: Use Cacti's standard filter table on the dashboard, Active conditions and Events pages, with the search builder under "Advanced"
+* feature: Give the Events and Active conditions pages one search, as Syslog has: a "Search events" panel with the time window as its first row (including "at any time"), AND/OR/NOT/Group conditions, Search and Clear beside them and a "Search help" note, folded to a one-line summary until "Edit filters" is clicked; each page remembers its own search, and the raw filter JSON editor is gone
+* feature: The dashboard has no search: its toolbar keeps the time range, which applies as soon as it changes, Add card and Refresh
 * feature: Add an "Alarm overview" card, also published as an Intropage panel, and register every Intropage panel from the same card list as the dashboard
 * feature: Add palette stylesheets for the Canvas and Daybreak themes
-* feature: Replace the Device ID, Transition, Status type, Status, Reason, Endpoint ID, Collector ID and Acknowledged filters with search conditions under "Advanced": Destination and Collector are chosen by name, Delivery status, Attempt outcome, Processing status, Routing decision and Rule ID apply on the dashboard too, mirrored collector events are always listed, and each dashboard number opens its records with its condition added to the search
+* feature: Replace the Source, Severity, Device ID, Transition, Status type, Status, Reason, Endpoint ID, Collector ID and Acknowledged filters with search conditions: Destination and Collector are chosen by name, mirrored collector events are always listed, and each dashboard number opens its records with a search of its own condition (queue numbers at any time); old `source=` and `severity=` links are ignored
 * feature: Remove the Event row ID filter and search condition; an event's details open from its Record ID
 * issue: Emptying the Endpoint ID or Event row ID filter no longer makes every Alarm Manager page fail on Cacti 1.2.29 to 1.2.31 and develop; both filters are gone
 * feature: Match Alarm Rules on the alarm type (with the types of recent alarms suggested) and on the name of the source plugin's rule, label the `hmib` source "Host MIB", and list an enabled Host MIB, Syslog or Thold plugin as an alarm source before its first alarm

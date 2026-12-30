@@ -52,8 +52,8 @@ const assert=require('node:assert/strict');
   await Promise.all([page.waitForRequest(r=>(r.postData()||'').includes('action=dashboard_card')),card('queues').locator('[data-tool=refresh]').click()]);await card('queues').locator('[data-tool=refresh]').click();await page.waitForFunction(()=>document.querySelector('.ccCard[data-answer=newer]'));
   await Promise.all([page.waitForEvent('requestfinished',r=>(r.postData()||'').includes('action=dashboard_card')),release()]);await page.waitForTimeout(200);
   check(await card('queues').getAttribute('data-answer')==='newer','Late answer to an older refresh is dropped');await page.unroute('**/alarmmanager.php*');
-  // An edit that was not applied must not reach a refreshed card.
-  await page.locator('#alarmmanager_filters [name=source]').fill('nosuchsource');await card('transitions').evaluate(element=>{element.dataset.stale='1';});await card('transitions').locator('[data-tool=refresh]').click();await page.waitForFunction(()=>!document.querySelector('.ccCard[data-stale]'));check(await raised()===80,'Refreshed card keeps the applied filters');
+  // A refreshed card keeps the applied time range.
+  await card('transitions').evaluate(element=>{element.dataset.stale='1';});await card('transitions').locator('[data-tool=refresh]').click();await page.waitForFunction(()=>!document.querySelector('.ccCard[data-stale]'));check(await raised()===80,'Refreshed card keeps the applied filters');
   check(await page.evaluate(()=>window.ALARM_BAD===undefined),'Refreshed card text escaped');
   // A rejected save is reported.
   await page.locator('#alarmmanager_dashboard').evaluate(element=>{element.dataset.csrf='invalid';});await card('severity').locator('.ccDrag').focus();await page.keyboard.press('ArrowRight');

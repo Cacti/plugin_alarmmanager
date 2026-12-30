@@ -93,7 +93,8 @@ function alarmmanager_report_row(string $sql, array $params = []): array {
 function alarmmanager_report_filters(array $input): array {
 	$range = filter_var($input['range'] ?? 86400, FILTER_VALIDATE_INT);
 
-	if (!in_array($range, [3600, 21600, 86400, 604800, 2592000], true)) {
+	// 0 is "at any time", which only the Events and Active conditions pages offer.
+	if (!in_array($range, [3600, 21600, 86400, 604800, 2592000], true) && ($range !== 0 || !in_array($input['tab'] ?? '', ['events', 'conditions'], true))) {
 		throw new InvalidArgumentException('invalid_filter');
 	}
 	$until = filter_var($input['until'] ?? time(), FILTER_VALIDATE_INT, ['options' => ['min_range' => 946684800, 'max_range' => time() + 60]]);
@@ -101,23 +102,8 @@ function alarmmanager_report_filters(array $input): array {
 	if (!$until) {
 		throw new InvalidArgumentException('invalid_filter');
 	}
-	$result = ['range' => $range, 'until' => $until, 'from' => gmdate('Y-m-d H:i:s', $until - $range), 'to' => gmdate('Y-m-d H:i:s', $until), 'page' => 1, 'current' => (string) ($input['current'] ?? '0') === '1'];
-
-	if (!in_array((string) ($input['current'] ?? '0'), ['0', '1'], true)) {
-		throw new InvalidArgumentException('invalid_filter');
-	}
-
-	$result['severity'] = $input['severity'] ?? '';
-
-	if (!is_string($result['severity']) || ($result['severity'] !== '' && !in_array($result['severity'], ['critical', 'major', 'minor', 'warning', 'info', 'clear'], true))) {
-		throw new InvalidArgumentException('invalid_filter');
-	}
-
-	$result['source'] = $input['source'] ?? '';
-
-	if (!is_string($result['source']) || strlen($result['source']) > 32 || ($result['source'] !== '' && !preg_match('/\A[A-Za-z0-9_.:@\/-]+\z/D', $result['source']))) {
-		throw new InvalidArgumentException('invalid_filter');
-	}
+	// An open window starts at the epoch, so every query bounded by from and to, mirrored history too, is unbounded.
+	$result = ['range' => $range, 'until' => $until, 'from' => $range === 0 ? '1970-01-01 00:00:00' : gmdate('Y-m-d H:i:s', $until - $range), 'to' => gmdate('Y-m-d H:i:s', $until), 'page' => 1, 'current' => $range === 0];
 
 	foreach (['event_id', 'page'] as $key) {
 		// Some Cacti versions pass on, and remember, an emptied number field as ''.
@@ -152,11 +138,9 @@ function alarmmanager_report_where(array $scope, array $filters, ?string $time_c
 		$params[] = $filters['to'];
 	}
 
-	foreach (['source' => 'e.source', 'severity' => $severity_column, 'event_id' => 'e.id'] as $key => $column) {
-		if (($key !== 'event_id' || $kind === 'events') && $filters[$key] !== '' && $filters[$key] !== 0) {
-			$where[]  = "$column = ?";
-			$params[] = $filters[$key];
-		}
+	if ($kind === 'events' && $filters['event_id'] > 0) {
+		$where[]  = 'e.id = ?';
+		$params[] = $filters['event_id'];
 	}
 
 	if (($filters['query'] ?? '') !== '') {

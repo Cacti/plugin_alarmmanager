@@ -142,7 +142,6 @@ body:has(#alarmmanager_app :is(.select2-container--open, .ui-selectmenu-button-o
 .alarmmanagerQueryGroupRow { grid-template-columns:65px minmax(0,1fr) auto; }
 .alarmmanagerQueryGroup { border-left:3px solid var(--search-border); padding-left:12px; min-width:0; }
 .alarmmanagerQueryActions { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
-.alarmmanagerQueryRaw textarea { display:block; width:100%; }
 @media(max-width:900px) { .alarmmanagerQueryRow, .alarmmanagerQueryGroupRow { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } .alarmmanagerQueryGroup { grid-column:1 / -1; } }
 
 /* Keep endpoint fields and destructive actions out of the generic inline form layout. */
@@ -309,7 +308,7 @@ body:has(#alarmmanager_app :is(.select2-container--open, .ui-selectmenu-button-o
 	#alarmmanager_app .alarmmanagerSettingsCard .alarmmanagerPrimaryAction { width:100%; box-sizing:border-box; justify-content:center; }
 }
 
-/* Filters: the dashboard toolbar and the Events/Active conditions filterTable share one panel, so their
+/* Filters: the dashboard toolbar and the Events/Active conditions search share one panel, so their
    labels sit on the card surface whatever the page behind it looks like. */
 #alarmmanager_filters {
 	box-sizing: border-box;
@@ -354,63 +353,77 @@ body:has(#alarmmanager_app :is(.select2-container--open, .ui-selectmenu-button-o
 	text-decoration: none;
 }
 
-/* Midwinter stretches text inputs to the full row. */
-#alarmmanager_filters :is(.ccToolbarLabel + input, td > input) {
-	width: auto;
-}
-
-#alarmmanager_filters input[name="device_id"] {
-	width: 90px;
-}
-
 #alarmmanager_filters .ccAdd {
 	min-width: 180px;
 }
 
-#alarmmanager_filters .filterTable tr {
-	background: transparent;
+/* The search of Events and Active conditions, after Syslog's: a header with the fold toggle, the time row, the
+   conditions with Search and Clear beside them, then help. The filter panel is its frame, so the builder has none. */
+#alarmmanager_filters .alarmmanagerSearch > header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
 }
 
-#alarmmanager_filters .filterTable td {
-	background: transparent;
-	color: inherit;
-}
-
-/* A closed Advanced section is one line; an open one takes the whole row. */
-#alarmmanager_filters .alarmmanagerAdvanced {
-	flex: 1 0 100%;
-	min-width: 0;
-}
-
-#alarmmanager_filters .alarmmanagerAdvanced > summary {
-	width: fit-content;
-	padding: 4px 0;
-}
-
-#alarmmanager_filters .alarmmanagerAdvanced label {
-	display: inline-flex;
+#alarmmanager_filters .alarmmanagerSearch h3 {
 	margin: 0;
+	font-size: 13px;
 }
 
-#alarmmanager_filters .alarmmanagerAdvancedFields {
+#alarmmanager_filters .alarmmanagerSearchSummary {
+	margin: 6px 0 0;
+	overflow-wrap: anywhere;
+}
+
+/* Lined up with the field column of the condition rows, after their 65px AND/OR column. */
+#alarmmanager_filters .alarmmanagerSearchTime {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-top: 10px;
+	padding-left: 73px;
+}
+
+#alarmmanager_filters .alarmmanagerSearchQuery {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px 14px;
+	align-items: flex-end;
+	gap: 0 12px;
 }
 
-#alarmmanager_filters .alarmmanagerAdvancedFields > span {
+#alarmmanager_filters .alarmmanagerSearchQuery > .alarmmanagerQueryBuilder {
+	flex: 1 1 520px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+/* The panel's heading names the search; the legend stays for screen readers. */
+#alarmmanager_filters .alarmmanagerQueryBuilder > legend {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+#alarmmanager_filters .alarmmanagerSearchButtons {
 	display: inline-flex;
-	flex-wrap: wrap;
-	align-items: center;
 	gap: 6px;
-	max-width: 100%;
+	margin: 10px 0;
 }
 
-#alarmmanager_filters legend {
-	color: inherit;
-	font-family: inherit;
-	font-size: 13px;
-	font-weight: 600;
+#alarmmanager_filters .alarmmanagerSearchHelp > summary {
+	width: fit-content;
+	padding: 4px 0;
+	cursor: pointer;
+}
+
+#alarmmanager_filters .alarmmanagerSearchHelp p {
+	margin: 4px 0;
+	color: var(--search-muted);
 }
 
 #alarmmanager_dashboard_status:empty {
@@ -586,21 +599,9 @@ body:has(#alarmmanager_app :is(.select2-container--open, .ui-selectmenu-button-o
 		grid-column: span 4;
 	}
 
-	/* The filterTable is one long table row; let its cells wrap instead of widening the page. */
-	#alarmmanager_filters .filterTable,
-	#alarmmanager_filters .filterTable tbody {
-		display: block;
-	}
-
-	#alarmmanager_filters .filterTable tr {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-	}
-
-	#alarmmanager_filters .filterTable td:first-child {
-		width: auto;
-		min-width: 0;
+	/* The condition rows drop their AND/OR column here, so the time row has nothing to line up with. */
+	#alarmmanager_filters .alarmmanagerSearchTime {
+		padding-left: 0;
 	}
 }
 

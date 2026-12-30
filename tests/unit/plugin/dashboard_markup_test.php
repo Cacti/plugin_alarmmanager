@@ -24,8 +24,27 @@ if (!function_exists('csrf_get_tokens')) {
 }
 
 if (!function_exists('validate_store_request_vars')) {
+	/** Records the prefix and, like Cacti, fills an absent request value from the session. */
 	function validate_store_request_vars($filters, $sess_prefix = '') {
 		$GLOBALS['alarmmanager_test_session_prefix'] = $sess_prefix;
+
+		foreach (array_keys($filters) as $name) {
+			if ($sess_prefix !== '' && !isset($GLOBALS['alarmmanager_test_request'][$name]) && isset($_SESSION[$sess_prefix . '_' . $name])) {
+				$GLOBALS['alarmmanager_test_request'][$name] = $_SESSION[$sess_prefix . '_' . $name];
+			}
+		}
+	}
+}
+
+if (!function_exists('isset_request_var')) {
+	function isset_request_var($name) {
+		return isset($GLOBALS['alarmmanager_test_request'][$name]);
+	}
+}
+
+if (!function_exists('kill_session_var')) {
+	function kill_session_var($name) {
+		unset($_SESSION[$name]);
 	}
 }
 
@@ -90,37 +109,42 @@ describe('Dashboard markup', function (): void {
 	it('submits every filter of a tab', function () use ($capture, $names): void {
 		$filters = alarmmanager_report_filters([]);
 		$forms   = [
-			'dashboard'  => fn () => alarmmanager_dashboard_toolbar($filters, [], 0),
-			'events'     => fn () => alarmmanager_web_filters($filters, 'events'),
-			'conditions' => fn () => alarmmanager_web_filters($filters, 'conditions')
+			'dashboard'  => [fn () => alarmmanager_dashboard_toolbar($filters, [], 0), ['range', 'tab']],
+			'events'     => [fn () => alarmmanager_web_filters($filters, 'events'), ['query', 'range', 'tab']],
+			'conditions' => [fn () => alarmmanager_web_filters($filters, 'conditions'), ['query', 'tab']]
 		];
 
-		foreach ($forms as $tab => $print) {
+		foreach ($forms as $tab => [$print, $submitted]) {
 			$html = $capture($print);
-			expect($names($html))->toBe(['current', 'query', 'range', 'severity', 'source', 'tab']);
+			expect($names($html))->toBe($submitted);
 			expect($html)->toContain('<input type="hidden" name="tab" value="' . $tab . '">');
-			expect($html)->toContain('href="alarmmanager.php?tab=' . $tab . '&amp;clear=1"');
-			expect($html)->toContain('Historical window uses UTC.');
-			expect($html)->toContain('<details class="alarmmanagerAdvanced">');
-			expect(str_contains($html, '<table class="filterTable">'))->toBe($tab !== 'dashboard');
-			expect(substr_count($html, 'role="note"'))->toBe($tab === 'events' ? 1 : 0);
+			expect($html)->not->toContain('alarmmanagerAdvanced')->not->toContain('name="source"')->not->toContain('name="severity"');
+			expect(str_contains($html, 'alarmmanagerQueryBuilder'))->toBe($tab !== 'dashboard');
 		}
 	});
 
-	it('opens the advanced section when a search is applied', function () use ($capture): void {
-		$open = static fn (array $input, string $tab): bool => str_contains($capture(fn () => alarmmanager_web_advanced_filters(alarmmanager_report_filters($input), $tab)), '<details class="alarmmanagerAdvanced" open>');
+	it('makes the search the filter of the report pages', function () use ($capture): void {
+		$events     = $capture(fn () => alarmmanager_web_filters(alarmmanager_report_filters(['range' => 0, 'tab' => 'events']), 'events'));
+		$conditions = $capture(fn () => alarmmanager_web_filters(alarmmanager_report_filters([]), 'conditions'));
 
-		expect($open(['source' => 'thold', 'severity' => 'major'], 'events'))->toBeFalse();
-		expect($open(['query' => '{"version":1,"conditions":[{"field":"source","operator":"=","value":"thold"}]}'], 'dashboard'))->toBeTrue();
+		expect($events)->toContain('<section class="alarmmanagerSearch"')->toContain('Search events</h3>')
+			->toContain('aria-expanded="true"')->toContain('<p class="alarmmanagerSearchSummary" hidden></p>');
+		preg_match_all('/<option value="(\d+)"( selected)?>([^<]+)</', $events, $options, PREG_SET_ORDER);
+		expect(array_map(static fn (array $option): string => $option[1] . '=' . $option[3], $options))->toBe(['3600=in the last hour', '21600=in the last 6 hours', '86400=in the last 24 hours', '604800=in the last 7 days', '2592000=in the last 30 days', '0=at any time']);
+		expect($options[5][2])->toBe(' selected');
+		expect($events)->toContain('<textarea name="query" maxlength="8192" hidden>')->not->toContain('Advanced filter JSON');
+		expect($events)->toContain('<button type="submit"')->toContain('href="alarmmanager.php?tab=events&amp;clear=1"');
+		expect($events)->toContain('<details class="alarmmanagerSearchHelp">')->toContain('Mirrored collector events are included');
+
+		expect($conditions)->toContain('Search active conditions</h3>')->not->toContain('name="range"')->not->toContain('Mirrored collector events');
+		expect($conditions)->toContain('<details class="alarmmanagerSearchHelp">');
 	});
 
-	it('selects the submitted value', function (): void {
-		$field = static fn (string $key, array $input): string => alarmmanager_filter_field($key, alarmmanager_report_filters($input))[1];
+	it('gives the dashboard a time range and no search', function () use ($capture): void {
+		$html = $capture(fn () => alarmmanager_dashboard_toolbar(alarmmanager_report_filters(['range' => 3600]), [], 0));
 
-		expect($field('range', ['range' => 3600]))->toContain('<option value="3600" selected>')->toContain('<option value="86400">');
-		expect($field('severity', ['severity' => 'major']))->toContain('<option value="major" selected>')->toContain('<option value="">');
-		expect($field('source', ['source' => 'thold']))->toContain('value="thold"');
-		expect(static fn () => alarmmanager_filter_field('nosuch', []))->toThrow(InvalidArgumentException::class);
+		expect($html)->toContain('<option value="3600" selected>')->not->toContain('type="submit"')->not->toContain('clear=1');
+		expect($html)->not->toContain('alarmmanagerSearch')->toContain('Historical window uses UTC.');
 	});
 
 	it('offers collectors and destinations by name in the search', function () use ($capture): void {
@@ -130,7 +154,7 @@ describe('Dashboard markup', function (): void {
 			default                                                  => []
 		};
 		$fields = static function (string $tab) use ($capture): array {
-			preg_match('/data-query-fields="([^"]*)"/', $capture(fn () => alarmmanager_web_advanced_filters(alarmmanager_report_filters([]), $tab)), $match);
+			preg_match('/data-query-fields="([^"]*)"/', $capture(fn () => alarmmanager_web_search(alarmmanager_report_filters([]), $tab)), $match);
 
 			return json_decode(html_entity_decode($match[1], ENT_QUOTES), true);
 		};
@@ -156,7 +180,39 @@ describe('Dashboard markup', function (): void {
 		expect(alarmmanager_view_filters('')['range'])->toBe(86400);
 		expect($GLOBALS['alarmmanager_test_session_prefix'])->toBe('');
 		alarmmanager_view_filters();
-		expect($GLOBALS['alarmmanager_test_session_prefix'])->toBe('sess_am');
+		expect($GLOBALS['alarmmanager_test_session_prefix'])->toBe('sess_am_dashboard');
+	});
+
+	it('remembers each page its own search and drops one that no longer validates', function (): void {
+		$stale                                = json_encode(['version' => 1, 'conditions' => [['field' => 'event_row_id', 'operator' => '=', 'value' => '1']]]);
+		$valid                                = json_encode(['version' => 1, 'conditions' => [['field' => 'acknowledged', 'operator' => '=', 'value' => '1']]]);
+		$_REQUEST['tab']                      = 'conditions';
+		$_SESSION['sess_am_conditions_query'] = $valid;
+		$_SESSION['sess_am_events_query']     = $stale;
+
+		try {
+			$GLOBALS['alarmmanager_test_request'] = ['tab' => 'conditions'];
+			expect(alarmmanager_view_filters()['query'])->toBe($valid);
+			expect($GLOBALS['alarmmanager_test_session_prefix'])->toBe('sess_am_conditions');
+
+			// Events never sees the conditions search, and its own stale one is forgotten instead of failing the page.
+			$_REQUEST['tab']                      = 'events';
+			$GLOBALS['alarmmanager_test_request'] = ['tab' => 'events'];
+			expect(alarmmanager_view_filters()['query'])->toBe('');
+			expect($_SESSION)->not->toHaveKey('sess_am_events_query')->toHaveKey('sess_am_conditions_query');
+
+			// A stale search submitted again is still refused.
+			$GLOBALS['alarmmanager_test_request'] = ['tab' => 'events', 'query' => $stale];
+			expect(static fn () => alarmmanager_view_filters())->toThrow(InvalidArgumentException::class);
+
+			// The dashboard has no search, whatever its address says.
+			$_REQUEST['tab']                      = 'dashboard';
+			$GLOBALS['alarmmanager_test_request'] = ['tab' => 'dashboard', 'query' => $valid];
+			expect(alarmmanager_view_filters()['query'])->toBe('');
+		} finally {
+			unset($_REQUEST['tab'], $_SESSION['sess_am_conditions_query'], $_SESSION['sess_am_events_query']);
+			$GLOBALS['alarmmanager_test_request'] = [];
+		}
 	});
 
 	it('answers a failed dashboard action with JSON and a failed page with text', function () use ($capture): void {

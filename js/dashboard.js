@@ -1581,6 +1581,8 @@
 			/** Build an editor for one serialized query document. */
 			(builder) => {
 				const form = builder.closest('form'),
+					// The search of a report page folds to a summary; a rule editor's builder has no panel.
+					panel = builder.closest('.alarmmanagerSearch'),
 					raw = builder.querySelector('textarea'),
 					holder = builder.querySelector('.alarmmanagerQueryRows'),
 					fields = JSON.parse(builder.dataset.queryFields);
@@ -1596,6 +1598,44 @@
 						negative: false
 					});
 				let rows = raw.value ? JSON.parse(raw.value).conditions : [blank()];
+				const operatorLabels = {
+					'contains': 'contains',
+					'begins': 'begins with',
+					'ends': 'ends with',
+					'=': 'equals',
+					'!=': 'does not equal',
+					'has': 'has tag'
+				};
+				/** Describe conditions in words, as the folded search shows them; blank values are left out. */
+				function describe(conditions) {
+					let text = '';
+					conditions.forEach(
+						/** Append one condition or group, with its join and NOT. */
+						(condition) => {
+							const definition = fields[condition.field] || {},
+								choices = Array.isArray(definition.choices) ? {} : definition.choices || {},
+								inner = condition.rows ? describe(condition.rows) : '',
+								part = condition.rows
+									? inner && `(${inner})`
+									: condition.value === ''
+										? ''
+										: `${definition.label} ${operatorLabels[condition.operator] || condition.operator} ${choices[condition.value] ?? condition.value}`;
+							if (part)
+								text += (text ? ` ${condition.join} ` : '') + (condition.negative ? 'NOT ' : '') + part;
+						}
+					);
+					return text;
+				}
+				const summary = panel?.querySelector('.alarmmanagerSearchSummary'),
+					time = panel?.querySelector('.alarmmanagerSearchTime select');
+				/** Show the search's one-line summary: the time row ANDed with the conditions, as the server applies them. */
+				function summarize() {
+					if (!panel) return;
+					let conditions = describe(rows);
+					const window = time ? 'Received ' + time.selectedOptions[0].text : '';
+					if (window && conditions && rows.slice(1).some((row) => row.join === 'OR')) conditions = `(${conditions})`;
+					summary.textContent = [window, conditions].filter(Boolean).join(' AND ') || 'No search conditions';
+				}
 				const status = node('p');
 				status.setAttribute('role', 'status');
 				builder.append(status);
@@ -1620,6 +1660,7 @@
 						new TextEncoder().encode(raw.value).length > 8192
 							? 'The search exceeds 8192 bytes. Remove a condition or shorten a value.'
 							: '';
+					summarize();
 					return !status.textContent;
 				}
 				const onSelectChange = new WeakMap();
@@ -1838,21 +1879,49 @@
 					);
 					container.append(actions);
 				}
-				const clear = node('button', 'Clear conditions');
-				clear.type = 'button';
-				clear.addEventListener(
-					'click',
-					/** Reset the query to a single blank condition. */
-					() => {
-						rows = [blank()];
-						render(holder, rows);
-						sync();
-					}
-				);
-				builder.append(clear);
+				// The search's own Clear resets the whole page, so only a rule editor gets this one.
+				if (!panel) {
+					const clear = node('button', 'Clear conditions');
+					clear.type = 'button';
+					clear.addEventListener(
+						'click',
+						/** Reset the query to a single blank condition. */
+						() => {
+							rows = [blank()];
+							render(holder, rows);
+							sync();
+						}
+					);
+					builder.append(clear);
+				}
 				raw.hidden = true;
-				const rawGroup = builder.querySelector('.alarmmanagerQueryRaw');
-				if (rawGroup) rawGroup.hidden = true;
+				let open = () => {};
+				if (panel) {
+					const body = panel.querySelector('.alarmmanagerSearchBody'),
+						toggle = panel.querySelector('.alarmmanagerSearchToggle');
+					/** Show the search or its summary, as Syslog's search does, and remember which in this browser. */
+					open = (expanded) => {
+						body.hidden = !expanded;
+						summary.hidden = expanded;
+						toggle.setAttribute('aria-expanded', String(expanded));
+						toggle.textContent = expanded ? toggle.dataset.hide : toggle.dataset.show;
+						try {
+							localStorage.setItem('alarmmanager.search.open', expanded ? '1' : '0');
+						} catch (error) {
+							// Storage may be disabled; the search then opens folded each time.
+						}
+					};
+					toggle.addEventListener('click', () => open(body.hidden));
+					// Cacti may skin the select, which then announces changes through jQuery only.
+					if (time) jQuery(time).on('change', summarize);
+					let remembered = false;
+					try {
+						remembered = localStorage.getItem('alarmmanager.search.open') === '1';
+					} catch (error) {
+						// As above: without storage the search starts folded.
+					}
+					open(remembered);
+				}
 				form.addEventListener(
 					'submit',
 					/** Prevent form submission when the query exceeds its size limit. */
@@ -1867,8 +1936,11 @@
 				sync();
 				form.addEventListener(
 					'invalid',
-					/** Open a collapsed section holding a rejected field; the browser cannot focus it otherwise and silently drops the submit. */
-					(event) => $(event.target).closest('details').prop('open', true),
+					/** Open a collapsed section or folded search holding a rejected field; the browser cannot focus it otherwise and silently drops the submit. */
+					(event) => {
+						$(event.target).closest('details').prop('open', true);
+						if (panel?.contains(event.target)) open(true);
+					},
 					true
 				);
 			}

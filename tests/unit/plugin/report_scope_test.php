@@ -54,17 +54,30 @@ describe('Report scope', function (): void {
 		alarmmanager_test_load('includes/reports.php');
 
 		foreach (['events', 'conditions'] as $kind) {
-			[$sql, $params]   = $unionQuery($kind, $viewer(), ['severity' => 'critical', 'source' => 'thold']);
+			$query            = json_encode(['version' => 1, 'conditions' => [['field' => 'severity', 'operator' => '=', 'value' => 'critical'], ['join' => 'AND', 'field' => 'source', 'operator' => '=', 'value' => 'thold']]]);
+			[$sql, $params]   = $unionQuery($kind, $viewer(), ['query' => $query]);
 			[$local, $mirror] = explode(' UNION ALL ', $sql, 2);
 
 			expect(substr_count($local, $marker))->toBe(1);
 			expect(substr_count($mirror, $marker))->toBe(1);
 
-			foreach (['e.severity = ?', 'e.source = ?'] as $predicate) {
+			foreach (['(e.severity = ?)', '(e.source = ?)'] as $predicate) {
 				expect($mirror)->toContain($predicate);
 			}
 			expect(count($params))->toBe(substr_count($sql, '?'));
 		}
+	});
+
+	it('lists events of any time from both halves', function () use ($unionQuery, $viewer): void {
+		alarmmanager_test_load('includes/reports.php');
+		[$sql, $params]   = $unionQuery('events', $viewer(), ['range' => 0]);
+		[$local, $mirror] = explode(' UNION ALL ', $sql, 2);
+
+		expect($local)->not->toContain('e.received_at >=');
+		// The mirrored window opens at the epoch instead of collapsing to an empty one.
+		expect($mirror)->toContain('h.received_at >= ? AND h.received_at < ?');
+		expect($params)->toContain('1970-01-01 00:00:00');
+		expect(count($params))->toBe(substr_count($sql, '?'));
 	});
 
 	it('keeps administrators unrestricted on mirrored rows', function () use ($marker, $unionQuery): void {

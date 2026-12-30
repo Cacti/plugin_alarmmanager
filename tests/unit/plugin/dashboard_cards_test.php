@@ -128,8 +128,7 @@ describe('Dashboard cards', function (): void {
 			'AS total'          => [['total' => 1]],
 			'j.status AS label' => [['label' => 'pending', 'count' => 7, 'oldest_age_seconds' => 5], ['label' => 'failed', 'count' => 3, 'oldest_age_seconds' => 9]]
 		]);
-		$applied = [['field' => 'hostname', 'operator' => 'contains', 'value' => 'web']];
-		$filters = alarmmanager_report_filters(['source' => 'thold', 'query' => json_encode(['version' => 1, 'conditions' => $applied])]);
+		$filters = alarmmanager_report_filters([]);
 		$html    = alarmmanager_dashboard_render_card('overview', $admin, $filters);
 		$queries = $links($html);
 		$search  = static fn (array $link): array => json_decode($link['query'], true)['conditions'];
@@ -138,14 +137,15 @@ describe('Dashboard cards', function (): void {
 		expect($values[1])->toBe(['6', '2', '7', '3', 'Running']);
 		expect($html)->toContain('data-severity="down"');
 		expect($queries)->toHaveCount(5);
-		// Each number keeps the applied search and adds its own condition, which the list it opens shows.
-		expect([$queries[0]['tab'], $queries[0]['source'], $search($queries[0])])->toBe(['conditions', 'thold', $applied]);
-		expect([$queries[1]['tab'], $search($queries[1])])->toBe(['conditions', [['rows' => $applied], ['join' => 'AND', 'field' => 'acknowledged', 'operator' => '=', 'value' => '1']]]);
-		expect([$queries[2]['tab'], $queries[2]['current'], $search($queries[2])[1]])->toBe(['events', '1', ['join' => 'AND', 'field' => 'delivery_status', 'operator' => '=', 'value' => 'pending']]);
-		expect([$queries[3]['current'], $search($queries[3])[1]['value']])->toBe(['1', 'failed']);
+		// Each number opens a search of its own condition, which replaces whatever that page remembered.
+		expect([$queries[0]['tab'], $queries[0]['query']])->toBe(['conditions', '']);
+		expect([$queries[1]['tab'], $search($queries[1])])->toBe(['conditions', [['field' => 'acknowledged', 'operator' => '=', 'value' => '1']]]);
+		// Queued work can be older than any time window, so the queue numbers search all time.
+		expect([$queries[2]['tab'], $queries[2]['range'], $search($queries[2])])->toBe(['events', '0', [['field' => 'delivery_status', 'operator' => '=', 'value' => 'pending']]]);
+		expect([$queries[3]['range'], $search($queries[3])[0]['value']])->toBe(['0', 'failed']);
 
-		foreach (array_slice($queries, 0, 4) as $link) {
-			expect(AlarmManager\QueryBuilder::compile($link['query'], alarmmanager_report_query_fields($link['tab']))['sql'])->toContain('LIKE ?');
+		foreach (array_slice($queries, 1, 3) as $link) {
+			expect(alarmmanager_report_filters($link)['query'])->toBe($link['query']);
 		}
 		expect($html)->toContain('/cacti/plugins/alarmmanager/alarmmanager_admin.php?section=queue');
 
@@ -173,38 +173,29 @@ describe('Dashboard cards', function (): void {
 			'_jobs AS j'         => [['label' => 'leased', 'count' => 1, 'oldest_age_seconds' => 5]],
 			'_deliveries AS j'   => [['label' => 'pending', 'count' => 1, 'oldest_age_seconds' => 5]]
 		]);
-		$applied  = [['field' => 'hostname', 'operator' => 'contains', 'value' => 'web']];
-		$filters  = alarmmanager_report_filters(['range' => 3600, 'until' => 1700000000, 'query' => json_encode(['version' => 1, 'conditions' => $applied])]);
+		$filters  = alarmmanager_report_filters(['range' => 3600, 'until' => 1700000000]);
 		$expected = [
-			'transitions' => [[], ['transition', 'raised']],
-			'severity'    => [['severity' => 'critical'], null],
-			'source'      => [['source' => 'syslog'], null],
-			'deliveries'  => [[], ['delivery_status', 'failed']],
-			'attempts'    => [[], ['attempt_outcome', 'retry']],
-			'suppression' => [[], ['decision_reason', 'cooldown']],
-			'endpoints'   => [[], ['destination', '9']],
-			'queues'      => [['current' => '1'], ['processing_status', 'leased']]
+			'transitions' => ['3600', ['transition', 'raised']],
+			'severity'    => ['3600', ['severity', 'critical']],
+			'source'      => ['3600', ['source', 'syslog']],
+			'deliveries'  => ['3600', ['delivery_status', 'failed']],
+			'attempts'    => ['3600', ['attempt_outcome', 'retry']],
+			'suppression' => ['3600', ['decision_reason', 'cooldown']],
+			'endpoints'   => ['3600', ['destination', '9']],
+			'queues'      => ['0', ['processing_status', 'leased']]
 		];
 
-		foreach ($expected as $card => [$query, $condition]) {
-			$found  = $links(alarmmanager_dashboard_render_card($card, $admin, $filters));
-			$search = json_decode($found[0]['query'], true)['conditions'];
+		foreach ($expected as $card => [$range, $condition]) {
+			$found = $links(alarmmanager_dashboard_render_card($card, $admin, $filters));
 
 			expect($found)->toHaveCount(['transitions' => 5, 'queues' => 2][$card] ?? 1);
-			expect(array_intersect_key($found[0], $query))->toEqual($query);
-			expect([$found[0]['tab'], $found[0]['range'], $found[0]['until'], $found[0]['current']])->toBe(['events', '3600', '1700000000', $query['current'] ?? '0']);
-			expect(array_keys($found[0]))->toBe(['tab', 'range', 'until', 'severity', 'source', 'query', 'current', 'page']);
-			expect($search)->toBe($condition === null ? $applied : [['rows' => $applied], ['join' => 'AND', 'field' => $condition[0], 'operator' => '=', 'value' => $condition[1]]]);
-			expect(AlarmManager\QueryBuilder::compile($found[0]['query'], alarmmanager_report_query_fields('events'))['params'])->toContain('%web%');
+			expect($found[0])->toBe(['tab' => 'events', 'range' => $range, 'until' => '1700000000', 'query' => json_encode(['version' => 1, 'conditions' => [['field' => $condition[0], 'operator' => '=', 'value' => $condition[1]]]]), 'page' => '1']);
+			expect(alarmmanager_report_filters($found[0])['query'])->toBe($found[0]['query']);
 
 			if ($card === 'queues') {
-				expect([json_decode($found[1]['query'], true)['conditions'][1]['field'], $found[1]['current']])->toBe(['delivery_status', '1']);
+				expect([json_decode($found[1]['query'], true)['conditions'][0]['field'], $found[1]['range']])->toBe(['delivery_status', '0']);
 			}
 		}
-
-		// Without an applied search a link carries only its own condition.
-		$found = $links(alarmmanager_dashboard_render_card('deliveries', $admin, alarmmanager_report_filters([])));
-		expect(json_decode($found[0]['query'], true))->toBe(['version' => 1, 'conditions' => [['field' => 'delivery_status', 'operator' => '=', 'value' => 'failed']]]);
 	});
 
 	it('draws donuts with a linked legend', function () use ($admin, $answer): void {
@@ -223,7 +214,7 @@ describe('Dashboard cards', function (): void {
 		expect($html)->toContain('alarmmanagerSeverityLegend');
 		expect($html)->not->toContain('minor: 0');
 		expect($html)->toContain('aria-label="10"');
-		expect($html)->toMatch('~<span class="ccStackChip ccStackChip--s2"></span><a href="[^"]*&amp;severity=major&amp;[^"]*">major: 3</a>~');
+		expect($html)->toMatch('~<span class="ccStackChip ccStackChip--s2"></span><a href="[^"]*%22field%22%3A%22severity%22%2C%22operator%22%3A%22%3D%22%2C%22value%22%3A%22major%22[^"]*">major: 3</a>~');
 		expect($html)->not->toContain('ccDistRow');
 	});
 

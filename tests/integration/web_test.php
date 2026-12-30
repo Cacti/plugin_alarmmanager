@@ -305,7 +305,7 @@ describe('Web', function (): void {
 			$_POST = ['__csrf_magic' => 'bad'];
 			$wreject(fn () => alarmmanager_admin_action(['action' => 'credential_remove', 'id' => '1']), 'Bad CSRF denied');
 
-			foreach ([['range' => '999999'], ['page' => '201'], ['until' => '999999999999'], ['source' => "' OR 1=1"], ['event_id' => ['42']], ['query' => '{"version":1,"conditions":[{"field":"event_row_id","operator":"=","value":"1"}]}', 'tab' => 'events']] as $bad) {
+			foreach ([['range' => '999999'], ['page' => '201'], ['until' => '999999999999'], ['range' => '0'], ['range' => '0', 'tab' => 'dashboard'], ['event_id' => ['42']], ['query' => '{"version":1,"conditions":[{"field":"event_row_id","operator":"=","value":"1"}]}', 'tab' => 'events']] as $bad) {
 				$wreject(fn () => alarmmanager_report_filters($bad), 'Invalid filter rejected');
 			}
 			$state   = alarmmanager_admin_configuration();
@@ -658,9 +658,9 @@ describe('Web', function (): void {
 				expect(strpos($html, $first))->not->toBeFalse()->toBeLessThan(strpos($html, $second));
 			}
 
-			// A card refreshed with one tab's filters leaves the filters another tab stored in the session alone.
-			$request($page . '?tab=dashboard&source=cacti&range=3600');
-			$post = $request($page, ['action' => 'dashboard_card', 'card' => 'severity', 'expanded' => '0', 'tab' => 'dashboard', 'source' => 'thold', '__csrf_magic' => $token($html)]);
+			// A card refreshed with other filters leaves the ones the dashboard stored in the session alone.
+			$request($page . '?tab=dashboard&range=3600');
+			$post = $request($page, ['action' => 'dashboard_card', 'card' => 'severity', 'expanded' => '0', 'tab' => 'dashboard', 'range' => '86400', '__csrf_magic' => $token($html)]);
 			$card = json_decode($post['body'], true);
 			expect($post['status'])->toBe(200);
 			expect($post['headers'])->toContain('no-store')->toContain('application/json');
@@ -668,7 +668,7 @@ describe('Web', function (): void {
 			expect($cards($card['html']))->toBe(['severity']);
 			expect($card['csrf'])->not->toBe('');
 			$html = $request($page . '?tab=dashboard')['body'];
-			expect($html)->toContain('name="source" type="text" size="16" maxlength="32" value="cacti"')->toContain('<option value="3600" selected>');
+			expect($html)->toContain('<option value="3600" selected>')->not->toContain('alarmmanagerSearch');
 
 			// The saved layout and interval come back; a card that is not shown can be added.
 			$layout = ['order' => ['queues', 'overview'], 'expanded' => ['queues' => true]];
@@ -692,13 +692,16 @@ describe('Web', function (): void {
 			// The documented statistics endpoint still answers a GET.
 			expect(json_decode($request($page . '?action=dashboard_data')['body'], true))->toHaveKeys(['filters', 'panels', 'workers']);
 
-			// Both reports render their filters, and a mirrored collector stays selected although it has no name.
+			// Both reports render their search, and each remembers its own: a collector search stays on Events only.
 			foreach (['events', 'conditions'] as $tab) {
 				$report = $request($page . '?tab=' . $tab . '&clear=1');
 				expect($report['status'])->toBe(200);
-				expect($report['body'])->toContain('<table class="filterTable">')->not->toContain('dashboard_cards.js');
+				expect($report['body'])->toContain('<section class="alarmmanagerSearch"')->not->toContain('dashboard_cards.js');
 			}
-			expect($request($page . '?tab=events&collector_id=7')['body'])->toContain('<option value="7" selected>');
+			$collector = json_encode(['version' => 1, 'conditions' => [['field' => 'collector_id', 'operator' => '=', 'value' => '7']]]);
+			$request($page . '?tab=events&query=' . rawurlencode($collector));
+			expect($request($page . '?tab=events')['body'])->toContain('hidden>' . htmlspecialchars($collector, ENT_QUOTES) . '</textarea>');
+			expect($request($page . '?tab=conditions')['body'])->toContain('<textarea name="query" maxlength="8192" hidden></textarea>');
 
 			// A reader sees no worker card and cannot ask for one; a user without the realm gets nothing.
 			$login(2);
