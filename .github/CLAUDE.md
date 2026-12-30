@@ -17,7 +17,7 @@ edit that file; follow it.
 - Every database table is `plugin_alarmmanager_*`.
 - Supported platform: Cacti 1.2.x, PHP >= 8.2, MariaDB >= 10.11 / InnoDB
   (MySQL refused until a lane is qualified).
-- The repository is private by default. Do not change visibility or push
+- The repository is public. Do not change visibility or push
   anywhere without an explicit user instruction.
 - Keep keys, secrets, ciphertext and credentials out of logs, source, commit
   messages and API responses — including the Cacti log lines written by

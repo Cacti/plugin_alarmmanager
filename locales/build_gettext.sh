@@ -50,10 +50,10 @@ fi
 echo "Updating Alarm Manager gettext language file..."
 cd ${BASE_PATH}
 
-${XGETTEXT_BIN} --no-wrap --from-code=UTF-8 --copyright-holder="The Cacti Group" --package-name="Alarm Manager" --package-version=`grep -E '^version' INFO | cut -d= -f2 | tr -d ' '` --msgid-bugs-address="https://github.com/bmfmancini/plugin_alarmmanager/issues" -F -k__gettext -k__ -k__n:1,2 -k__x:1c,2 -k__xn:1c,2,3 -k__esc -k__esc_n:1,2 -k__esc_x:1c,2 -k__esc_xn:1c,2,3 -k__date -o locales/po/alarmmanager.pot `find . -maxdepth 2 -name \*.php ! -path './tests/*'`
+${XGETTEXT_BIN} --no-wrap --from-code=UTF-8 --copyright-holder="The Cacti Group" --package-name="Alarm Manager" --package-version=`grep -E '^version' INFO | cut -d= -f2 | tr -d ' '` --msgid-bugs-address="https://github.com/Cacti/plugin_alarmmanager/issues" -F -k__gettext -k__ -k__n:1,2 -k__x:1c,2 -k__xn:1c,2,3 -k__esc -k__esc_n:1,2 -k__esc_x:1c,2 -k__esc_xn:1c,2,3 -k__date -o locales/po/alarmmanager.pot `find . -maxdepth 2 -name \*.php ! -path './tests/*'`
 
-sed -i 's|FULL NAME <EMAIL@ADDRESS>|Alarm Manager Developers <https://github.com/bmfmancini/plugin_alarmmanager>|g' locales/po/alarmmanager.pot
-sed -i 's|LANGUAGE <LL@li.org>|Alarm Manager Developers <https://github.com/bmfmancini/plugin_alarmmanager>|g' locales/po/alarmmanager.pot
+sed -i 's|FULL NAME <EMAIL@ADDRESS>|Alarm Manager Developers <https://github.com/Cacti/plugin_alarmmanager>|g' locales/po/alarmmanager.pot
+sed -i 's|LANGUAGE <LL@li.org>|Alarm Manager Developers <https://github.com/Cacti/plugin_alarmmanager>|g' locales/po/alarmmanager.pot
 sed -i 's|CHARSET|UTF-8|g' locales/po/alarmmanager.pot
 
 # Merge any changes to POT file into language files

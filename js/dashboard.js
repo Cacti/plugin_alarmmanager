@@ -11,7 +11,7 @@
  | as published by the Free Software Foundation; either version 2          |
  | of the License, or (at your option) any later version.                  |
  |                                                                         |
- | https://github.com/bmfmancini/plugin_alarmmanager                       |
+ | https://github.com/Cacti/plugin_alarmmanager                            |
  +-------------------------------------------------------------------------+
 */
 /** Initialize Alarm Manager editors and report filters in an isolated scope. */
