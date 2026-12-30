@@ -512,6 +512,17 @@ body:has(#alarmmanager_app :is(.select2-container--open, .ui-selectmenu-button-o
 	flex: none;
 }
 
+/* One colour per severity, in the order alarmmanager_dashboard_page_body() draws them: critical, major, minor, warning, clear, info.
+   Orange and blue are fixed because each theme orders its series palette differently; both keep 3:1 on light and dark cards. */
+:is(.ccCardBody, .ccDialogBody):has(> .alarmmanagerSeverityLegend) {
+	--cc-series-1: var(--cc-sev-down);
+	--cc-series-2: #d9661f;
+	--cc-series-3: var(--cc-sev-warn);
+	--cc-series-4: color-mix(in srgb, var(--cc-sev-warn) 50%, var(--search-card));
+	--cc-series-5: var(--cc-sev-up);
+	--cc-series-6: #2f81d8;
+}
+
 /* Dashboard tiles that open the list behind their number. */
 #alarmmanager_app a.alarmmanagerDashTileLink,
 #alarmmanager_dashboard_dialog a.alarmmanagerDashTileLink {

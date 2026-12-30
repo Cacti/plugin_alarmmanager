@@ -198,16 +198,27 @@ describe('Dashboard cards', function (): void {
 		$answer(['e.severity AS label' => [['label' => 'info', 'count' => 5], ['label' => 'major', 'count' => 3], ['label' => 'warning', 'count' => 1], ['label' => 'critical', 'count' => 1]]]);
 		$html = alarmmanager_dashboard_render_card('severity', $admin, alarmmanager_report_filters([]));
 
-		// The worst come first, so segments of one colour touch.
+		// Every severity keeps its own slot, so its colour never depends on which others are present.
 		expect($GLOBALS['alarmmanager_test_charts'])->toEqual([[
-			['label' => 'major', 'percent' => 30, 'severity' => 'down'],
-			['label' => 'critical', 'percent' => 10, 'severity' => 'down'],
-			['label' => 'warning', 'percent' => 10, 'severity' => 'warn'],
-			['label' => 'info', 'percent' => 50, 'severity' => 'up']
+			['label' => 'critical', 'percent' => 10],
+			['label' => 'major', 'percent' => 30],
+			['label' => 'minor', 'percent' => 0],
+			['label' => 'warning', 'percent' => 10],
+			['label' => 'clear', 'percent' => 0],
+			['label' => 'info', 'percent' => 50]
 		]]);
+		expect($html)->toContain('alarmmanagerSeverityLegend');
+		expect($html)->not->toContain('minor: 0');
 		expect($html)->toContain('aria-label="10"');
-		expect($html)->toMatch('~<span class="ccStackChip ccStackChip--down"></span><a href="[^"]*&amp;severity=major&amp;[^"]*">major: 3</a>~');
+		expect($html)->toMatch('~<span class="ccStackChip ccStackChip--s2"></span><a href="[^"]*&amp;severity=major&amp;[^"]*">major: 3</a>~');
 		expect($html)->not->toContain('ccDistRow');
+	});
+
+	it('tells abandoned attempts apart from failures', function () use ($admin, $answer): void {
+		$answer(['a.outcome AS label' => [['label' => 'success', 'count' => 2], ['label' => 'abandoned', 'count' => 1], ['label' => 'failure', 'count' => 1]]]);
+		alarmmanager_dashboard_render_card('attempts', $admin, alarmmanager_report_filters([]));
+
+		expect(array_column($GLOBALS['alarmmanager_test_charts'][0], 'severity', 'label'))->toBe(['failure' => 'down', 'abandoned' => 'none', 'success' => 'up']);
 	});
 
 	it('draws the transitions trend over every bucket of the window', function () use ($admin, $answer): void {

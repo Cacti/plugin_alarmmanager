@@ -443,20 +443,33 @@ function alarmmanager_dashboard_page_body(string $card, array $data, array $filt
 		return alarmmanager_dashboard_card_body($card, $data, 0, $filters);
 	}
 
-	// Worst first, so segments sharing a colour touch and read as one share.
-	$rank     = array_flip(['down', 'warn', 'none', 'up']);
+	// Severities take the series colours in this fixed order (css/dashboard.css), so none share one; the rest go worst first by tone.
+	$levels   = $card === 'severity' ? ['critical', 'major', 'minor', 'warning', 'clear', 'info'] : [];
+	$rank     = array_flip(['down', 'none', 'warn', 'up']);
 	$total    = array_sum(array_map(intval(...), array_column($data, 'count')));
 	$segments = [];
 	$legend   = '';
-	usort($data, static fn (array $a, array $b): int => $rank[alarmmanager_dashboard_row_tone($card, $a)] <=> $rank[alarmmanager_dashboard_row_tone($card, $b)]);
 
-	foreach ($data as $row) {
-		$tone       = alarmmanager_dashboard_row_tone($card, $row);
-		$segments[] = ['label' => (string) $row['label'], 'percent' => 100 * (int) $row['count'] / max(1, $total), 'severity' => $tone];
-		$legend .= '<span><span class="ccStackChip ccStackChip--' . $tone . '"></span><a href="' . html_escape(alarmmanager_dashboard_row_link($card, $row, $filters)['href'] ?? '') . '">' . html_escape($row['label'] . ': ' . number_format((int) $row['count'])) . '</a></span>';
+	// An abandoned attempt has no known outcome, so it does not share the failure colour.
+	$tone_of = static fn (array $row): string => $row['label'] === 'abandoned' ? 'none' : alarmmanager_dashboard_row_tone($card, $row);
+
+	if ($levels) {
+		$counts = array_column($data, 'count', 'label');
+		$data   = array_map(static fn (string $level): array => ['label' => $level, 'count' => (int) ($counts[$level] ?? 0)], $levels);
+	} else {
+		usort($data, static fn (array $a, array $b): int => $rank[$tone_of($a)] <=> $rank[$tone_of($b)]);
 	}
 
-	return card_donut($segments, number_format($total)) . '<div class="ccStackLegend">' . $legend . '</div>';
+	foreach ($data as $index => $row) {
+		$tone       = $levels ? 's' . ($index + 1) : $tone_of($row);
+		$segments[] = ['label' => (string) $row['label'], 'percent' => 100 * (int) $row['count'] / max(1, $total)] + ($levels ? [] : ['severity' => $tone]);
+
+		if ((int) $row['count'] > 0) {
+			$legend .= '<span><span class="ccStackChip ccStackChip--' . $tone . '"></span><a href="' . html_escape(alarmmanager_dashboard_row_link($card, $row, $filters)['href'] ?? '') . '">' . html_escape($row['label'] . ': ' . number_format((int) $row['count'])) . '</a></span>';
+		}
+	}
+
+	return card_donut($segments, number_format($total)) . '<div class="ccStackLegend' . ($levels ? ' alarmmanagerSeverityLegend' : '') . '">' . $legend . '</div>';
 }
 /**
  * One complete dashboard card: Card API chrome, tools and body. A card that
