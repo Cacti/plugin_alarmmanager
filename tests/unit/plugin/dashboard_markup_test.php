@@ -47,10 +47,23 @@ describe('Dashboard markup', function (): void {
 	it('renders the saved cards and offers the others', function () use ($capture): void {
 		$GLOBALS['alarmmanager_test_user_settings'] = ['alarmmanager_dashboard_layout' => json_encode(['order' => ['queues', 'overview'], 'expanded' => ['queues' => true], 'hidden' => ['transitions', 'severity', 'source', 'deliveries', 'attempts', 'suppression', 'endpoints', 'workers']]), 'alarmmanager_dashboard_refresh' => '60'];
 
+		$queries                                    = [];
+		$GLOBALS['alarmmanager_test_query_handler'] = function (string $sql) use (&$queries): array {
+			$queries[] = $sql;
+
+			return [];
+		};
+
 		$html = $capture(fn () => alarmmanager_dashboard_markup(['user_id' => 1, 'admin' => false, 'device_sql' => '1 = 1'], alarmmanager_report_filters([])));
 
 		preg_match_all('/<section[^>]* data-card="([a-z]+)"/', $html, $cards);
 		expect($cards[1])->toBe(['queues', 'overview']);
+
+		// The page holds the session, so it queries no statistics: each card loads afterwards through dashboard_card.
+		preg_match_all('/<div class="ccCardBody">(.*?)<\/div><\/section>/', $html, $bodies);
+		expect(array_filter($queries, static fn (string $sql): bool => !str_starts_with($sql, 'SELECT p.id AS poller_id, p.name FROM poller')))->toBe([]);
+		expect($bodies[1])->toBe(array_fill(0, 2, '<p class="ccEmpty">Loading…</p>'));
+		expect(substr_count($html, 'data-severity="none"'))->toBe(2);
 		expect($html)->toMatch('/data-card="queues"[^>]* data-expanded="1"/')->toMatch('/data-card="overview"[^>]* data-expanded="0"/');
 		expect($html)->toContain('<span id="alarmmanager_dashboard_status" role="status" aria-live="polite"></span>');
 		expect($html)->toContain('id="alarmmanager_dashboard" class="ccGrid"')->toContain('id="alarmmanager_dashboard_dialog" hidden');

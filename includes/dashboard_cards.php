@@ -480,22 +480,27 @@ function alarmmanager_dashboard_page_body(string $card, array $data, array $filt
  *
  * @param array<string, mixed> $scope
  * @param array<string, mixed> $filters
+ * @param bool                 $load    False for the frame only, which the page fills in through dashboard_card.
  */
-function alarmmanager_dashboard_render_card(string $card, array $scope, array $filters, bool $expanded = false): string {
+function alarmmanager_dashboard_render_card(string $card, array $scope, array $filters, bool $expanded = false, bool $load = true): string {
 	if (!in_array($card, alarmmanager_dashboard_available_cards($scope), true)) {
 		return '';
 	}
 
 	$meta = alarmmanager_dashboard_card_meta()[$card];
 
-	try {
-		$data     = alarmmanager_dashboard_card_data($card, $scope, $filters);
-		$body     = alarmmanager_dashboard_page_body($card, $data, $filters);
-		$severity = ['crit' => 'down', 'warn' => 'warn', 'ok' => 'up'][alarmmanager_dashboard_card_severity($card, $data)] ?? 'none';
-	} catch (Throwable) {
-		alarmmanager_log('dashboard card ' . $card . ' failed: card_render_failed');
-		$body     = alarmmanager_dashboard_empty(__('Statistics unavailable.', 'alarmmanager'));
-		$severity = 'none';
+	$body     = alarmmanager_dashboard_empty(__('Loading…', 'alarmmanager'));
+	$severity = 'none';
+
+	if ($load) {
+		try {
+			$data     = alarmmanager_dashboard_card_data($card, $scope, $filters);
+			$body     = alarmmanager_dashboard_page_body($card, $data, $filters);
+			$severity = ['crit' => 'down', 'warn' => 'warn', 'ok' => 'up'][alarmmanager_dashboard_card_severity($card, $data)] ?? 'none';
+		} catch (Throwable) {
+			alarmmanager_log('dashboard card ' . $card . ' failed: card_render_failed');
+			$body = alarmmanager_dashboard_empty(__('Statistics unavailable.', 'alarmmanager'));
+		}
 	}
 
 	$expanded = $expanded && $meta['expandable'];

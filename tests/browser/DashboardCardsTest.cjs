@@ -9,7 +9,10 @@ const assert=require('node:assert/strict');
  const page=await browser.newPage({viewport:{width:1440,height:1100}}),errors=[];
  page.on('pageerror',error=>errors.push(error.message));
  let checks=0;const check=(condition,label)=>{assert(condition,label);checks++;};
- const login=async user=>{await page.goto(`${base}/__fixture/login?user=${user}&theme=modern`);await page.waitForFunction(()=>window.jQuery?.('#alarmmanager_dashboard').data('started'));};
+ // The page prints empty cards and fills them afterwards; wait until none still says it is loading.
+ const loaded=()=>page.waitForFunction(()=>window.jQuery?.('#alarmmanager_dashboard').data('started')&&![...document.querySelectorAll('#alarmmanager_dashboard .ccEmpty')].some(e=>e.textContent==='Loading…'));
+ const login=async user=>{const response=await page.goto(`${base}/__fixture/login?user=${user}&theme=modern`);await loaded();return response;};
+ const isCard=request=>(request.postData()||'').includes('action=dashboard_card');
  // Dashboard cards in the order they are shown, and the option values of the Add card list.
  const card=key=>page.locator(`#alarmmanager_dashboard > .ccCard[data-card="${key}"]`);
  const order=()=>page.locator('#alarmmanager_dashboard > .ccCard').evaluateAll(cards=>cards.map(c=>c.dataset.card));
@@ -17,9 +20,10 @@ const assert=require('node:assert/strict');
  const raised=async()=>Number(await card('transitions').locator('.ccTile').first().locator('.ccTileValue').innerText());
  // Run an action and wait for the server's answer to the layout save it causes.
  async function saved(action){const [response]=await Promise.all([page.waitForResponse(r=>r.request().method()==='POST'&&new URLSearchParams(r.request().postData()).get('action')==='dashboard_layout'),action()]);check((await response.json()).ok===true,'Layout saved');}
- async function reload(){await page.reload();await page.waitForFunction(()=>window.jQuery?.('#alarmmanager_dashboard').data('started'));}
+ async function reload(){await page.reload();await loaded();}
  try {
-  await login(1);
+  const first=await (await login(1)).text();
+  check(first.includes('<p class="ccEmpty">Loading…</p>')&&await raised()>0,'Cards load after the page');
   const defaults=['overview','transitions','severity','source','deliveries','attempts','suppression','endpoints','queues','workers'];
   // A second run on the same fixture starts from the same layout.
   await page.evaluate(layout=>$.post($('#alarmmanager_app').attr('data-url'),{action:'dashboard_layout',layout,__csrf_magic:$('#alarmmanager_dashboard').attr('data-csrf')}),JSON.stringify({order:defaults}));await reload();
@@ -35,6 +39,14 @@ const assert=require('node:assert/strict');
   await reload();assert.deepEqual(await order(),moved,'Order survives a reload');checks++;
   check(await card('source').getAttribute('data-expanded')==='1','Expanded state survives a reload');
   await saved(()=>card('source').locator('[data-tool=collapse]').click());check(await card('source').getAttribute('data-expanded')==='0','Card collapse');
+  // Layout saves go one at a time, so an older save cannot reach the server after a newer one.
+  let releaseSave;const saveGate=new Promise(resolve=>{releaseSave=resolve;}),layouts=[];
+  await page.route('**/alarmmanager.php*',async route=>{const data=new URLSearchParams(route.request().postData()||'');if(data.get('action')!=='dashboard_layout')return route.fallback();layouts.push(JSON.parse(data.get('layout')));if(layouts.length===1)await saveGate;return route.fallback();});
+  await card('source').locator('[data-tool=expand]').click();await page.waitForTimeout(600);await card('source').locator('[data-tool=collapse]').click();await page.waitForTimeout(600);
+  check(layouts.length===1,'A layout save waits for the one before it');
+  await Promise.all([page.waitForResponse(r=>new URLSearchParams(r.request().postData()||'').get('action')==='dashboard_layout'&&layouts.length===2),releaseSave()]);
+  check(layouts[0].expanded.source===true&&layouts[1].expanded.source===undefined,'Layout saves reach the server in the order they were made');await page.unroute('**/alarmmanager.php*');
+  await reload();check(await card('source').getAttribute('data-expanded')==='0','The newest layout is the one stored');
   // Remove and add.
   await saved(()=>card('attempts').locator('[data-tool=remove]').click());assert.deepEqual(await addable(),['attempts']);checks++;
   await reload();check(await card('attempts').count()===0,'Removed card stays removed');assert.deepEqual(await addable(),['attempts']);checks++;
@@ -52,6 +64,13 @@ const assert=require('node:assert/strict');
   await Promise.all([page.waitForRequest(r=>(r.postData()||'').includes('action=dashboard_card')),card('queues').locator('[data-tool=refresh]').click()]);await card('queues').locator('[data-tool=refresh]').click();await page.waitForFunction(()=>document.querySelector('.ccCard[data-answer=newer]'));
   await Promise.all([page.waitForEvent('requestfinished',r=>(r.postData()||'').includes('action=dashboard_card')),release()]);await page.waitForTimeout(200);
   check(await card('queues').getAttribute('data-answer')==='newer','Late answer to an older refresh is dropped');await page.unroute('**/alarmmanager.php*');
+  // A newer refresh that fails keeps its message when an older one finishes after it, and a later success clears it.
+  let reopen;const hold=new Promise(resolve=>{reopen=resolve;});held=0;const status=page.locator('#alarmmanager_dashboard_status');
+  await page.route('**/alarmmanager.php*',async route=>{if(!isCard(route.request()))return route.fallback();if(held++)return route.abort();const response=await route.fetch();await hold;await route.fulfill({response});});
+  await Promise.all([page.waitForRequest(isCard),card('queues').locator('[data-tool=refresh]').click()]);await card('queues').locator('[data-tool=refresh]').click();await page.waitForFunction(()=>document.querySelector('#alarmmanager_dashboard_status').textContent!=='');
+  await Promise.all([page.waitForEvent('requestfinished',isCard),reopen()]);await page.waitForTimeout(200);
+  check(await status.textContent()!=='','A failed newer refresh keeps its message after an older one finishes');await page.unroute('**/alarmmanager.php*');
+  await card('queues').locator('[data-tool=refresh]').click();await page.waitForFunction(()=>document.querySelector('#alarmmanager_dashboard_status').textContent==='');checks++;
   // An edit that was not applied must not reach a refreshed card.
   await page.locator('#alarmmanager_filters [name=source]').fill('nosuchsource');await card('transitions').evaluate(element=>{element.dataset.stale='1';});await card('transitions').locator('[data-tool=refresh]').click();await page.waitForFunction(()=>!document.querySelector('.ccCard[data-stale]'));check(await raised()===80,'Refreshed card keeps the applied filters');
   check(await page.evaluate(()=>window.ALARM_BAD===undefined),'Refreshed card text escaped');
