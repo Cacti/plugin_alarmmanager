@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-28 00:28+0000\n"
+"POT-Creation-Date: 2026-12-30 00:49+0000\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Amharic <developers@cacti.net>\n"
@@ -124,7 +124,7 @@ msgstr "የሰርተፊኬት እና የአስተናጋጅ ስም ማረጋገ�
 msgid "Other delivery options"
 msgstr "ሌሎች የማድረስ አማራጮች"
 
-#: includes/admin_view.php:189 includes/admin_view.php:464
+#: includes/admin_view.php:189 includes/admin_view.php:474
 msgid "Cancel"
 msgstr "ይቅር"
 
@@ -272,7 +272,7 @@ msgstr "የሰዓት ሰቅ"
 msgid "Times use the selected timezone and the alarm event time. An end time before the start runs overnight. Equal times cover the entire selected day."
 msgstr "ጊዜያት የተመረጠውን የሰዓት ሰቅ እና የማንቂያ ክስተት ጊዜ ይጠቀማሉ። ከመጀመሪያው በፊት ያለ የመጨረሻ ጊዜ በሌሊት ያልፋል። እኩል ጊዜያት የተመረጠውን ቀን ሙሉ ይሸፍናሉ።"
 
-#: includes/admin_view.php:332 includes/admin_view.php:527
+#: includes/admin_view.php:332 includes/admin_view.php:551
 msgid "Create a rule"
 msgstr "ደንብ ፍጠር"
 
@@ -354,6 +354,10 @@ msgid "Device Status"
 msgstr "የመሣሪያ ሁኔታ"
 
 #: includes/admin_view.php:387
+msgid "Host MIB"
+msgstr ""
+
+#: includes/admin_view.php:387
 msgid "Syslog"
 msgstr "Syslog"
 
@@ -361,422 +365,454 @@ msgstr "Syslog"
 msgid "Thold"
 msgstr "Thold"
 
-#: includes/admin_view.php:392
+#: includes/admin_view.php:394
 msgid "Build alarm conditions using AND, OR, NOT and groups. Alarms must also match the device conditions above."
 msgstr "AND፣ OR፣ NOT እና ቡድኖችን በመጠቀም የማንቂያ ሁኔታዎችን ይገንቡ። ማንቂያዎች ከላይ ካሉት የመሳሪያ ሁኔታዎች ጋርም መዛመድ አለባቸው።"
 
-#: includes/admin_view.php:392
+#: includes/admin_view.php:394
 msgid "Match alarms"
 msgstr "ማንቂያዎችን አዛምድ"
 
-#: includes/admin_view.php:395
+#: includes/admin_view.php:397
 msgid "No alarm sources detected yet. Sources appear after their first alarm."
 msgstr "እስካሁን ምንም የማንቂያ ምንጮች አልተገኙም። ምንጮች ከመጀመሪያው ማንቂያቸው በኋላ ይታያሉ።"
 
-#: includes/admin_view.php:397
+#: includes/admin_view.php:399
 msgid "By default, matching alarms can notify at any time. Turn on a schedule to limit when this rule matches."
 msgstr "በነባሪነት ተዛማጅ ማንቂያዎች በማንኛውም ጊዜ ማሳወቅ ይችላሉ። ይህ ደንብ መቼ እንደሚዛመድ ለመገደብ መርሐ ግብር ያብሩ።"
 
-#: includes/admin_view.php:397
+#: includes/admin_view.php:399
 msgid "Notification hours"
 msgstr "የማሳወቂያ ሰዓታት"
 
-#: includes/admin_view.php:399
+#: includes/admin_view.php:401
 msgid "Suppress notifications"
 msgstr "ማሳወቂያዎችን አፍን"
 
-#: includes/admin_view.php:399
+#: includes/admin_view.php:401
 msgid "Suppressed alarms remain in history. Recovery notifications bypass acknowledgment, cooldown and duplicate suppression, but still follow notification hours and maintenance windows."
 msgstr "የታፈኑ ማንቂያዎች በታሪክ ውስጥ ይቆያሉ። የማገገም ማሳወቂያዎች እውቅናን፣ የማቀዝቀዣ ጊዜን እና የድግግሞሽ ማፈንን ያልፋሉ፣ ነገር ግን አሁንም የማሳወቂያ ሰዓታትን እና የጥገና መስኮቶችን ይከተላሉ።"
 
-#: includes/admin_view.php:403
+#: includes/admin_view.php:405
 msgid "Set a duration to 0 to turn it off."
 msgstr "ለማጥፋት የቆይታ ጊዜውን ወደ 0 ያቀናብሩ።"
 
-#: includes/admin_view.php:405
+#: includes/admin_view.php:407
 msgid "Rule order"
 msgstr "የደንብ ቅደም ተከተል"
 
-#: includes/admin_view.php:408
+#: includes/admin_view.php:410
 msgid "Create rule"
 msgstr "ደንብ ፍጠር"
 
-#: includes/admin_view.php:408
+#: includes/admin_view.php:410
 msgid "Rules with equal priority run in ID order. Stopping also applies when this rule suppresses notifications."
 msgstr "እኩል ቅድሚያ ያላቸው ደንቦች በመታወቂያ ቅደም ተከተል ይሰራሉ። ይህ ደንብ ማሳወቂያዎችን ሲያፍን ማቆምም እንዲሁ ተፈጻሚ ይሆናል።"
 
-#: includes/admin_view.php:412
+#: includes/admin_view.php:414
 #, fuzzy
 #| msgid "Create rule"
 msgid "Delete rule"
 msgstr "ደንብ ፍጠር"
 
-#: includes/admin_view.php:412
+#: includes/admin_view.php:414
 #, fuzzy
 #| msgid "Create a rule"
 msgid "Delete this rule"
 msgstr "ደንብ ፍጠር"
 
-#: includes/admin_view.php:412
+#: includes/admin_view.php:414
 msgid "Deleting stops this rule from routing new alarms. Alarms already queued are still delivered, and routing history is preserved."
 msgstr ""
 
-#: includes/admin_view.php:423
+#: includes/admin_view.php:425
 msgid "Configuration Backup/Restore"
 msgstr "የውቅር ምትኬ/መመለስ"
 
-#: includes/admin_view.php:433
+#: includes/admin_view.php:439
 msgid "Paused"
 msgstr "ለጊዜው ቆሟል"
 
-#: includes/admin_view.php:433
+#: includes/admin_view.php:439
 msgid "Running"
 msgstr "በመካሄድ ላይ"
 
-#: includes/admin_view.php:434
+#: includes/admin_view.php:440
 msgid "everything has been delivered"
 msgstr "ሁሉም ነገር ደርሷል"
 
-#: includes/admin_view.php:434
+#: includes/admin_view.php:440
 #, php-format
 msgid "oldest queued %s UTC"
 msgstr "የቆየው ወረፋ ውስጥ የገባ %s UTC"
 
-#: includes/admin_view.php:434
+#: includes/admin_view.php:440
+msgid "on main"
+msgstr ""
+
+#: includes/admin_view.php:440
 msgid "waiting messages"
 msgstr "በመጠባበቅ ላይ ያሉ መልእክቶች"
 
-#: includes/admin_view.php:437
+#: includes/admin_view.php:443
 msgid "Hide messages"
 msgstr "መልእክቶችን ደብቅ"
 
-#: includes/admin_view.php:437
+#: includes/admin_view.php:443
 msgid "View messages"
 msgstr "መልእክቶችን ይመልከቱ"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:448
+#, fuzzy
+#| msgid "Local and mirrored collectors"
+msgid "Also waiting on collectors:"
+msgstr "አካባቢያዊ እና የተንጸባረቁ ሰብሳቢዎች"
+
+#: includes/admin_view.php:457
 msgid "Endpoint"
 msgstr "የመጨረሻ ነጥብ"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:457
 msgid "ID"
 msgstr "መለያ"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:457
 msgid "Message"
 msgstr "መልዕክት"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:457
 msgid "Next try"
 msgstr "ቀጣይ ሙከራ"
 
-#: includes/admin_view.php:447 includes/reports.php:523
+#: includes/admin_view.php:457 includes/reports.php:523
 msgid "Queued"
 msgstr "ወረፋ ውስጥ ገብቷል"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:457
 msgid "Tries"
 msgstr "ሙከራዎች"
 
-#: includes/admin_view.php:457
+#: includes/admin_view.php:467
 msgid "Times in UTC · first 100 shown"
 msgstr "ጊዜያት በUTC · የመጀመሪያዎቹ 100 ይታያሉ"
 
-#: includes/admin_view.php:461
+#: includes/admin_view.php:471
 msgid "Pause delivery"
 msgstr "ማድረስን ለጊዜው አቁም"
 
-#: includes/admin_view.php:461
+#: includes/admin_view.php:471
 msgid "Resume delivery"
 msgstr "ማድረስን ቀጥል"
 
-#: includes/admin_view.php:464
+#: includes/admin_view.php:474
 msgid "Clear queue"
 msgstr "ወረፋ አጽዳ"
 
-#: includes/admin_view.php:465
+#: includes/admin_view.php:475
+#, fuzzy, php-format
+#| msgid "Discard all %d waiting notifications on this poller?"
+msgid "Discard all %d waiting notifications on main and its collectors?"
+msgstr "በዚህ ፖለር ላይ ያሉት ሁሉም %d በመጠባበቅ ላይ ያሉ ማሳወቂያዎች ይወገዱ?"
+
+#: includes/admin_view.php:475
 #, php-format
 msgid "Discard all %d waiting notifications on this poller?"
 msgstr "በዚህ ፖለር ላይ ያሉት ሁሉም %d በመጠባበቅ ላይ ያሉ ማሳወቂያዎች ይወገዱ?"
 
-#: includes/admin_view.php:466
+#: includes/admin_view.php:476
 msgid "Includes retries. They stay in delivery history as failed, reason queue_cleared."
 msgstr "ድጋሚ ሙከራዎችን ያካትታል። በማድረስ ታሪክ ውስጥ እንደ ያልተሳካ በqueue_cleared ምክንያት ይቆያሉ።"
 
-#: includes/admin_view.php:467
+#: includes/admin_view.php:479
+msgid "Collectors discard what they queued before now at their next configuration sync, usually within a minute, or when they reconnect."
+msgstr ""
+
+#: includes/admin_view.php:481
 msgid "Messages already sending and alarm state are kept."
 msgstr "ቀድሞውኑ በመላክ ላይ ያሉ መልእክቶች እና የማንቂያ ሁኔታ ይጠበቃሉ።"
 
-#: includes/admin_view.php:468
+#: includes/admin_view.php:482
 msgid "Tip: pause delivery first during maintenance."
 msgstr "ጠቃሚ ምክር: በጥገና ወቅት መጀመሪያ ማድረስን ለጊዜው ያቁሙ።"
 
-#: includes/admin_view.php:469
+#: includes/admin_view.php:483
 msgid "Clear queue…"
 msgstr "ወረፋ በማጽዳት ላይ…"
 
-#: includes/admin_view.php:470
+#: includes/admin_view.php:484
 msgid "Controls apply to this poller. While paused, alarms are still received and queued; Resume sends them."
 msgstr "መቆጣጠሪያዎች በዚህ ፖለር ላይ ይተገበራሉ። በቆመበት ጊዜ ማንቂያዎች አሁንም ይቀበላሉ እና ወረፋ ይይዛሉ፤ ቀጥል ሲጫኑ ይላካሉ።"
 
-#: includes/admin_view.php:473
+#: includes/admin_view.php:484
+#, fuzzy
+#| msgid "Controls apply to this poller. While paused, alarms are still received and queued; Resume sends them."
+msgid "Pause and Clear also apply to every collector at its next configuration sync. While paused, alarms are still received and queued; Resume sends them."
+msgstr "መቆጣጠሪያዎች በዚህ ፖለር ላይ ይተገበራሉ። በቆመበት ጊዜ ማንቂያዎች አሁንም ይቀበላሉ እና ወረፋ ይይዛሉ፤ ቀጥል ሲጫኑ ይላካሉ።"
+
+#: includes/admin_view.php:487
 msgid "View delivery results"
 msgstr "የማድረስ ውጤቶችን ይመልከቱ"
 
-#: includes/admin_view.php:476
+#: includes/admin_view.php:490
 msgid "Create an integration, configure its destination and credentials, test a sample alarm here, then select it directly in a rule."
 msgstr "ውህደት ይፍጠሩ፣ መድረሻውን እና ምስክርነቶቹን ያዋቅሩ፣ የናሙና ማንቂያ እዚህ ይሞክሩ፣ ከዚያም በደንብ ውስጥ በቀጥታ ይምረጡት።"
 
-#: includes/admin_view.php:482
+#: includes/admin_view.php:496
 msgid "Configured integrations"
 msgstr "የተዋቀሩ ውህደቶች"
 
-#: includes/admin_view.php:485
+#: includes/admin_view.php:499
 msgid "No integrations yet. Choose a template above to create one."
 msgstr "እስካሁን ምንም ውህደቶች የሉም። አንድ ለመፍጠር ከላይ አብነት ይምረጡ።"
 
-#: includes/admin_view.php:496
+#: includes/admin_view.php:510
 msgid "Alarm Rules"
 msgstr "የማንቂያ ደንቦች"
 
-#: includes/admin_view.php:496
+#: includes/admin_view.php:510
 msgid "Choose which alarms should notify, where to send them and when to pause notifications. Rules run from lowest to highest priority."
 msgstr "የትኞቹ ማንቂያዎች ማሳወቅ እንዳለባቸው፣ የት እንደሚላኩ እና ማሳወቂያዎችን መቼ ማቆም እንዳለብዎ ይምረጡ። ደንቦች ከዝቅተኛ ወደ ከፍተኛ ቅድሚያ ይሰራሉ።"
 
-#: includes/admin_view.php:499
+#: includes/admin_view.php:513
 msgid "Create an integration before saving your first rule."
 msgstr "የመጀመሪያ ደንብዎን ከማስቀመጥዎ በፊት ውህደት ይፍጠሩ።"
 
-#: includes/admin_view.php:499
+#: includes/admin_view.php:513
 msgid "Create integration"
 msgstr "ውህደት ፍጠር"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Clear"
 msgstr "አጽዳ"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Critical"
 msgstr "ወሳኝ"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Information"
 msgstr "መረጃ"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Major"
 msgstr "ከፍተኛ"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Minor"
 msgstr "አነስተኛ"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Occurrence"
 msgstr "ክስተት ብዛት"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Raised"
 msgstr "ተነስቷል"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Recovered"
 msgstr "አገግሟል"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Reminder"
 msgstr "አስታዋሽ"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Updated"
 msgstr "ተዘምኗል"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Warning"
 msgstr "ማስጠንቀቂያ"
 
-#: includes/admin_view.php:526
+#: includes/admin_view.php:550
 msgid "Alarm notifications require an enabled matching Alarm Rule. Without one, alarms remain in history but no notifications are sent."
 msgstr "የማንቂያ ማሳወቂያዎች የነቃ ተዛማጅ የማንቂያ ደንብ ያስፈልጋቸዋል። ያለዚያ ማንቂያዎች በታሪክ ውስጥ ይቆያሉ ነገር ግን ምንም ማሳወቂያ አይላክም።"
 
-#: includes/admin_view.php:530
+#: includes/admin_view.php:554
 msgid "No rules yet. Create a rule below to start routing alarms to your notification destinations."
 msgstr "እስካሁን ምንም ደንቦች የሉም። ማንቂያዎችን ወደ ማሳወቂያ መድረሻዎችዎ መምራት ለመጀመር ከታች ደንብ ይፍጠሩ።"
 
-#: includes/admin_view.php:539
+#: includes/admin_view.php:563
 msgid "Credential values are never loaded into this page. Saving replaces the endpoint record; blank values do not preserve an old password. Use the CLI for protected backup/restore and poller provisioning."
 msgstr "የምስክርነት እሴቶች በጭራሽ ወደዚህ ገጽ አይጫኑም። ማስቀመጥ የመድረሻ ነጥብ መዝገቡን ይተካል፤ ባዶ እሴቶች የድሮውን የይለፍ ቃል አያቆዩም። ለተጠበቀ ምትኬ/መመለስ እና የፖለር ዝግጅት CLI ይጠቀሙ።"
 
-#: includes/admin_view.php:542
+#: includes/admin_view.php:566
 msgid "Create endpoint"
 msgstr "መድረሻ ነጥብ ፍጠር"
 
-#: includes/admin_view.php:542
+#: includes/admin_view.php:566
 msgid "No REST API or webhook endpoints have been saved. Create an endpoint to enter its bearer token, Basic authentication username and password, or API-key headers."
 msgstr "ምንም የREST API ወይም የWebhook መድረሻ ነጥቦች አልተቀመጡም። የBearer ቶከኑን፣ የBasic ማረጋገጫ የተጠቃሚ ስም እና የይለፍ ቃሉን ወይም የAPI-key ራስጌዎቹን ለማስገባት መድረሻ ነጥብ ይፍጠሩ።"
 
-#: includes/admin_view.php:546
+#: includes/admin_view.php:570
 msgid "Configured"
 msgstr "ተዋቅሯል"
 
-#: includes/admin_view.php:549
+#: includes/admin_view.php:573
 msgid "Replace credential"
 msgstr "ምስክርነትን ተካ"
 
-#: includes/admin_view.php:555
+#: includes/admin_view.php:574
+#, fuzzy
+#| msgid "Replace credential"
+msgid "Remove credential"
+msgstr "ምስክርነትን ተካ"
+
+#: includes/admin_view.php:579
 msgid "Rotate local key"
 msgstr "አካባቢያዊ ቁልፍን አዙር"
 
-#: includes/admin_view.php:559
+#: includes/admin_view.php:583
 msgid "Event log"
 msgstr "የክስተት መዝገብ"
 
-#: includes/admin_view.php:559
+#: includes/admin_view.php:583
 msgid "Writes every event as it is processed, independent of which rules match or whether any destination is notified — a complete audit trail for external analysis, for example with Splunk."
 msgstr "የትኞቹ ደንቦች እንደሚዛመዱ ወይም ማንኛውም መድረሻ እንደሚሳወቅ ሳይወሰን እያንዳንዱን ክስተት በሚሰራበት ጊዜ ይጽፋል፤ ለውጫዊ ትንተና (ለምሳሌ ከSplunk ጋር) ሙሉ የኦዲት መከታተያ ይሰጣል።"
 
-#: includes/admin_view.php:561
+#: includes/admin_view.php:585
 msgid "Cacti log"
 msgstr "የCacti መዝገብ"
 
-#: includes/admin_view.php:561
+#: includes/admin_view.php:585
 msgid "External file"
 msgstr "ውጫዊ ፋይል"
 
-#: includes/admin_view.php:561
+#: includes/admin_view.php:585
 msgid "Write to"
 msgstr "ወደዚህ ጻፍ"
 
-#: includes/admin_view.php:565
+#: includes/admin_view.php:589
 msgid "One JSON object per line (occurred_at, transition, severity, device, alarm key…). The path must already exist, outside the plugin directory and Cacti's web root. Past the size limit, the file rotates to one .1 backup."
 msgstr "በእያንዳንዱ መስመር አንድ የJSON ነገር (occurred_at፣ transition፣ severity፣ device፣ alarm key…)። መንገዱ ከተሰኪው ማውጫ እና ከCacti የድር ሥር ውጭ አስቀድሞ መኖር አለበት። ከመጠን ገደቡ ሲያልፍ ፋይሉ ወደ አንድ .1 ምትኬ ይዞራል።"
 
-#: includes/admin_view.php:565
+#: includes/admin_view.php:589
 msgid "Save event log settings"
 msgstr "የክስተት መዝገብ ቅንብሮችን አስቀምጥ"
 
-#: includes/admin_view.php:567
+#: includes/admin_view.php:591
 msgid "Backup and restore"
 msgstr "ምትኬ እና መመለስ"
 
-#: includes/admin_view.php:567
+#: includes/admin_view.php:591
 msgid "Export"
 msgstr "ወደ ውጭ ላክ"
 
-#: includes/admin_view.php:568
+#: includes/admin_view.php:592
 msgid "Endpoints, message templates, and rules as JSON. Credentials and settings are not included. Endpoint URLs can contain secrets, so keep the file private."
 msgstr "መድረሻ ነጥቦች፣ የመልእክት አብነቶች እና ደንቦች በJSON ቅርጸት። ምስክርነቶች እና ቅንብሮች አልተካተቱም። የመድረሻ ነጥብ URLዎች ሚስጥሮችን ሊይዙ ስለሚችሉ ፋይሉን በሚስጥር ያስቀምጡ።"
 
-#: includes/admin_view.php:569
+#: includes/admin_view.php:593
 msgid "Export configuration"
 msgstr "ውቅር ወደ ውጭ ላክ"
 
-#: includes/admin_view.php:569
+#: includes/admin_view.php:593
 msgid "Import"
 msgstr "አስመጣ"
 
-#: includes/admin_view.php:573
+#: includes/admin_view.php:597
 msgid "Replaces the routing configuration using the IDs in the file. Endpoints and rules missing from the file are disabled, not deleted. Saved credentials are kept."
 msgstr "በፋይሉ ውስጥ ያሉትን መታወቂያዎች በመጠቀም የማዞሪያ ውቅሩን ይተካል። በፋይሉ ውስጥ የሌሉ መድረሻ ነጥቦች እና ደንቦች ከመሰረዝ ይልቅ ይሰናከላሉ። የተቀመጡ ምስክርነቶች ይጠበቃሉ።"
 
-#: includes/admin_view.php:574
+#: includes/admin_view.php:598
 msgid "Import configuration"
 msgstr "ውቅር አስገባ"
 
-#: includes/admin_view.php:578
+#: includes/admin_view.php:602
 msgid "Local queue health"
 msgstr "የአካባቢያዊ ወረፋ ጤና"
 
-#: includes/admin_view.php:579
+#: includes/admin_view.php:603
 msgid "Jobs"
 msgstr "ስራዎች"
 
-#: includes/admin_view.php:579
+#: includes/admin_view.php:603
 msgid "Oldest job age (seconds)"
 msgstr "የቆየው ስራ ዕድሜ (ሰከንዶች)"
 
-#: includes/admin_view.php:579
+#: includes/admin_view.php:603
 msgid "Queue"
 msgstr "ወረፋ"
 
-#: includes/admin_view.php:579
+#: includes/admin_view.php:603
 msgid "Retries"
 msgstr "ድጋሚ ሙከራዎች"
 
-#: includes/admin_view.php:579 includes/admin_view.php:598
+#: includes/admin_view.php:603 includes/admin_view.php:622
 #: includes/web_view.php:192
 msgid "Status"
 msgstr "ሁኔታ"
 
-#: includes/admin_view.php:594
+#: includes/admin_view.php:618
 msgid "No queue activity recorded."
 msgstr "ምንም የወረፋ እንቅስቃሴ አልተመዘገበም።"
 
-#: includes/admin_view.php:597
+#: includes/admin_view.php:621
 msgid "Local worker health"
 msgstr "የአካባቢያዊ ሰራተኛ ጤና"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Current job"
 msgstr "የአሁኑ ስራ"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Heartbeat age (seconds)"
 msgstr "የልብ ምት ዕድሜ (ሰከንዶች)"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "PID"
 msgstr "PID"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Poller"
 msgstr "ፖለር"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Role"
 msgstr "ሚና"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Worker"
 msgstr "ሰራተኛ"
 
-#: includes/admin_view.php:613
+#: includes/admin_view.php:637
 msgid "No local worker heartbeats recorded."
 msgstr "ምንም የአካባቢያዊ ሰራተኛ የልብ ምቶች አልተመዘገቡም።"
 
-#: includes/admin_view.php:616
+#: includes/admin_view.php:640
 msgid "Completed delivery jobs in the last 300 seconds"
 msgstr "ባለፉት 300 ሰከንዶች ውስጥ የተጠናቀቁ የማድረስ ስራዎች"
 
-#: includes/admin_view.php:616
+#: includes/admin_view.php:640
 msgid "Completed processing jobs in the last 300 seconds"
 msgstr "ባለፉት 300 ሰከንዶች ውስጥ የተጠናቀቁ የማስኬድ ስራዎች"
 
-#: includes/admin_view.php:616
+#: includes/admin_view.php:640
 msgid "Processing streams blocked behind a failed predecessor"
 msgstr "ባልተሳካ ቀዳሚ ምክንያት የታገዱ የማስኬድ ፍሰቶች"
 
-#: includes/admin_view.php:619
+#: includes/admin_view.php:643
 msgid "Pending jobs for destination types without a qualified transport"
 msgstr "ብቁ የማጓጓዣ ዘዴ ለሌላቸው የመድረሻ አይነቶች በመጠባበቅ ላይ ያሉ ስራዎች"
 
-#: includes/admin_view.php:626
+#: includes/admin_view.php:650
 msgid "Failed deliveries and replay"
 msgstr "ያልተሳኩ ማድረሶች እና ድጋሚ ማስኬድ"
 
-#: includes/admin_view.php:626
+#: includes/admin_view.php:650
 msgid "Failed processing jobs and replay"
 msgstr "ያልተሳኩ የማስኬድ ስራዎች እና ድጋሚ ማስኬድ"
 
-#: includes/admin_view.php:631
+#: includes/admin_view.php:655
 msgid "Authentication"
 msgstr "ማረጋገጫ"
 
-#: includes/admin_view.php:631
+#: includes/admin_view.php:655
 msgid "Authentication type"
 msgstr "የማረጋገጫ አይነት"
 
-#: includes/admin_view.php:657
+#: includes/admin_view.php:681
 msgid "Saved credentials are encrypted and never displayed. New values replace the saved credential record."
 msgstr "የተቀመጡ ምስክርነቶች ተመስጥረዋል እና በጭራሽ አይታዩም። አዲስ እሴቶች የተቀመጠውን የምስክርነት መዝገብ ይተካሉ።"
 
@@ -1073,9 +1109,19 @@ msgstr "የማንቂያ ምንጭ"
 msgid "Alarm summary"
 msgstr "የማንቂያ ማጠቃለያ"
 
+#: includes/routing.php:121
+#, fuzzy
+#| msgid "Alarm Rules"
+msgid "Alarm type"
+msgstr "የማንቂያ ደንቦች"
+
 #: includes/routing.php:121 includes/web_view.php:172
 msgid "Severity"
 msgstr "አሳሳቢነት"
+
+#: includes/routing.php:121
+msgid "Source rule name"
+msgstr ""
 
 #: includes/routing.php:125
 msgid "Device"
@@ -1234,40 +1280,56 @@ msgstr "እርምጃ"
 msgid "Display"
 msgstr "ማሳያ"
 
-#: includes/web_view.php:366
+#: includes/web_view.php:354
+#, fuzzy
+#| msgid "Acknowledged"
+msgid "Acknowledge"
+msgstr "እውቅና የተሰጠው"
+
+#: includes/web_view.php:354
+#, fuzzy
+#| msgid "Acknowledged"
+msgid "Clear acknowledgment"
+msgstr "እውቅና የተሰጠው"
+
+#: includes/web_view.php:357
+msgid "Replay failed job"
+msgstr ""
+
+#: includes/web_view.php:371
 msgid "Latest 100 records for this event."
 msgstr "ለዚህ ክስተት የቅርብ ጊዜዎቹ 100 መዝገቦች።"
 
-#: includes/web_view.php:371
+#: includes/web_view.php:376
 msgid "Showing at most 50 records per page."
 msgstr "በገጽ ቢበዛ 50 መዝገቦችን በማሳየት ላይ።"
 
-#: includes/web_view.php:372
+#: includes/web_view.php:377
 msgid "Pages"
 msgstr "ገጾች"
 
-#: includes/web_view.php:375
+#: includes/web_view.php:380
 msgid "Previous"
 msgstr "ቀዳሚ"
 
-#: includes/web_view.php:378
+#: includes/web_view.php:383
 #, php-format
 msgid "Page %d"
 msgstr "ገጽ %d"
 
-#: includes/web_view.php:381
+#: includes/web_view.php:386
 msgid "Next"
 msgstr "ቀጣይ"
 
-#: includes/web_view.php:388
+#: includes/web_view.php:393
 msgid "Selected event details"
 msgstr "የተመረጠው ክስተት ዝርዝሮች"
 
-#: includes/web_view.php:395
+#: includes/web_view.php:400
 msgid "Show metadata"
 msgstr "ሜታዳታ አሳይ"
 
-#: includes/web_view.php:417
+#: includes/web_view.php:422
 msgid "Confirm replay may repeat an external effect"
 msgstr "እንደገና ማስኬድ ውጫዊ ተጽእኖን ሊደግም እንደሚችል ያረጋግጡ"
 
