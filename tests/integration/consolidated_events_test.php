@@ -20,11 +20,14 @@ describe('ConsolidatedEvents', function (): void {
 		try {
 			expect(alarmmanager_schema_install())->toBeTrue();
 			$db->exec('CREATE TABLE poller (id INT PRIMARY KEY, name VARCHAR(128))');
+			// Both inserts must precede the same exclusive cutoff, even across a second boundary.
+			$until = time();
+			$db->exec('SET timestamp = ' . ($until - 1));
 			$event                 = alarmmanager_validate_event(json_decode(file_get_contents(dirname(__DIR__, 2) . '/examples/event.json'), true));
 			$event['device']['id'] = 42;
 			alarmmanager_transaction(static fn () => alarmmanager_persist_event($event, 'centralized', 1));
 			$id      = (int) $db->query('SELECT id FROM plugin_alarmmanager_events')->fetchColumn();
-			$filters = alarmmanager_report_filters(['until' => time() + 1]);
+			$filters = alarmmanager_report_filters(['until' => $until]);
 			$scope   = ['device_sql' => 'e.device_id = 42'];
 			$search  = static fn (string $field, string $value): array => array_replace($filters, ['query' => json_encode(['version' => 1, 'conditions' => [['field' => $field, 'operator' => '=', 'value' => $value]]])]);
 			expect(alarmmanager_report_list('events', $scope, $filters)['rows'][0]['integration_status'])->toBe('Pending processing');
@@ -38,7 +41,7 @@ describe('ConsolidatedEvents', function (): void {
 			expect(alarmmanager_report_list('events', $scope, $search('delivery_status', 'failed'))['rows'])->toHaveCount(1);
 			expect(alarmmanager_report_list('events', $scope, $search('delivery_status', 'pending'))['rows'])->toBe([]);
 			expect(alarmmanager_report_list('events', ['device_sql' => 'e.device_id = 43'], $filters)['rows'])->toBe([]);
-			$delivery = (int) $db->query('SELECT id FROM plugin_alarmmanager_deliveries LIMIT 1')->fetchColumn();
+			$delivery = (int) $db->query('SELECT id FROM plugin_alarmmanager_deliveries WHERE endpoint_id = 1')->fetchColumn();
 			alarmmanager_db_write("INSERT INTO plugin_alarmmanager_attempts (delivery_id, attempt_number, lease_token, outcome, code, started_at) VALUES (?, 1, ?, 'success', 'http_200', UTC_TIMESTAMP(6))", [$delivery, str_repeat('b', 32)]);
 			$selected = array_replace($filters, ['event_id' => $id]);
 			$detail   = alarmmanager_event_detail($scope, $selected);
@@ -81,6 +84,7 @@ describe('ConsolidatedEvents', function (): void {
 			alarmmanager_db_write("INSERT INTO plugin_alarmmanager_decisions (event_row_id, rule_id, endpoint_id, reason, created_at) VALUES (?, 1, 1, 'maintenance', UTC_TIMESTAMP(6))", [$id]);
 			expect(alarmmanager_report_list('events', $scope, $filters)['rows'][0]['integration_status'])->toBe('Suppressed');
 		} finally {
+			$db->exec('SET timestamp = 0');
 			$db->exec("DROP DATABASE `$name`");
 		}
 	});
