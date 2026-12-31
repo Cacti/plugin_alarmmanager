@@ -5,8 +5,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
-"Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-30 00:49+0000\n"
+"Report-Msgid-Bugs-To: https://github.com/Cacti/plugin_alarmmanager/issues\n"
+"POT-Creation-Date: 2026-12-31 02:09+0000\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Spanish <https://translate.cacti.net/projects/cacti/core/es/>\n"
@@ -366,6 +366,10 @@ msgid "Thold"
 msgstr "Thold"
 
 #: includes/admin_view.php:394
+msgid "A recovery has the severity Clear. To also send recoveries, include Clear when you match on severity."
+msgstr ""
+
+#: includes/admin_view.php:394
 msgid "Build alarm conditions using AND, OR, NOT and groups. Alarms must also match the device conditions above."
 msgstr "Construya condiciones de alarma usando AND, OR, NOT y grupos. Las alarmas también deben cumplir las condiciones de dispositivo anteriores."
 
@@ -429,11 +433,11 @@ msgstr ""
 msgid "Configuration Backup/Restore"
 msgstr "Copia de seguridad y restauración de configuración"
 
-#: includes/admin_view.php:439
+#: includes/admin_view.php:439 includes/dashboard_cards.php:313
 msgid "Paused"
 msgstr "Pausado"
 
-#: includes/admin_view.php:439
+#: includes/admin_view.php:439 includes/dashboard_cards.php:313
 msgid "Running"
 msgstr "Ejecutando"
 
@@ -484,7 +488,7 @@ msgstr "Mensaje"
 msgid "Next try"
 msgstr "Siguiente intento"
 
-#: includes/admin_view.php:457 includes/reports.php:523
+#: includes/admin_view.php:457 includes/reports.php:383
 msgid "Queued"
 msgstr "En cola"
 
@@ -581,7 +585,7 @@ msgstr "Cree una integración antes de guardar su primera regla."
 msgid "Create integration"
 msgstr "Crear integración"
 
-#: includes/admin_view.php:515
+#: includes/admin_view.php:515 includes/web_view.php:207
 msgid "Clear"
 msgstr "Restablecer"
 
@@ -740,7 +744,6 @@ msgid "Retries"
 msgstr "Reintentos"
 
 #: includes/admin_view.php:603 includes/admin_view.php:622
-#: includes/web_view.php:192
 msgid "Status"
 msgstr "Estado"
 
@@ -796,175 +799,262 @@ msgstr "Flujos de procesamiento bloqueados tras un predecesor fallido"
 msgid "Pending jobs for destination types without a qualified transport"
 msgstr "Trabajos pendientes para tipos de destino sin transporte cualificado"
 
-#: includes/admin_view.php:650
+#: includes/admin_view.php:652
 msgid "Failed deliveries and replay"
 msgstr "Entregas fallidas y repetición"
 
-#: includes/admin_view.php:650
+#: includes/admin_view.php:652
 msgid "Failed processing jobs and replay"
 msgstr "Trabajos de procesamiento fallidos y repetición"
 
-#: includes/admin_view.php:655
+#: includes/admin_view.php:657
 msgid "Authentication"
 msgstr "Autenticación"
 
-#: includes/admin_view.php:655
+#: includes/admin_view.php:657
 msgid "Authentication type"
 msgstr "Tipo de autenticación"
 
-#: includes/admin_view.php:681
+#: includes/admin_view.php:683
 msgid "Saved credentials are encrypted and never displayed. New values replace the saved credential record."
 msgstr "Las credenciales guardadas están cifradas y nunca se muestran. Los nuevos valores sustituyen al registro de credencial guardado."
 
-#: includes/dashboard_cards.php:156
-#, php-format
-msgid "+%d more"
+#: includes/dashboard_cards.php:44
+msgid "Active and acknowledged conditions, queued and failed deliveries, and whether delivery is running."
 msgstr ""
 
-#: includes/dashboard_cards.php:231
-msgid "List these events"
-msgstr ""
-
-#: includes/dashboard_cards.php:238
+#: includes/dashboard_cards.php:44
 #, fuzzy
-#| msgid "Processing Workers"
-msgid "No recent workers."
-msgstr "Trabajadores de procesamiento"
+#| msgid "Alarm source"
+msgid "Alarm overview"
+msgstr "Origen de la alarma"
 
-#: includes/dashboard_cards.php:242
-#, php-format
-msgid "%s, poller %d, PID %d, heartbeat %ds ago"
-msgstr ""
-
-#: includes/dashboard_cards.php:253 includes/web_view.php:287
-msgid "No matching records."
-msgstr "No hay registros coincidentes."
-
-#: includes/dashboard_cards.php:257
-msgid "No attempts in this window."
-msgstr ""
-
-#: includes/dashboard_cards.php:261
-#, php-format
-msgid "%d/%d ok, %d ms"
-msgstr ""
-
-#: includes/dashboard_cards.php:264
-#, fuzzy
-#| msgid "Delivered"
-msgid "Delivery"
-msgstr "Entregado"
-
-#: includes/dashboard_cards.php:264 includes/reports.php:608
-#: includes/web_view.php:281
-msgid "Processing"
-msgstr "Procesando"
-
-#: includes/dashboard_cards.php:265
-msgid "Queues are empty."
-msgstr ""
-
-#: includes/dashboard_cards.php:269
-#, php-format
-msgid "%d, oldest %ds"
-msgstr ""
-
-#: includes/intropage.php:40
+#: includes/dashboard_cards.php:45
 msgid "Alarm transitions received in the last 24 hours, by kind."
 msgstr ""
 
-#: includes/intropage.php:40
+#: includes/dashboard_cards.php:45
 msgid "Transitions received"
 msgstr ""
 
-#: includes/intropage.php:41
+#: includes/dashboard_cards.php:46
 msgid "Alarm events received in the last 24 hours, by severity."
 msgstr ""
 
-#: includes/intropage.php:41
+#: includes/dashboard_cards.php:46
 #, fuzzy
 #| msgid "Severity"
 msgid "Severity breakdown"
 msgstr "Severidad"
 
-#: includes/intropage.php:42
+#: includes/dashboard_cards.php:47
 msgid "Source breakdown (top 10)"
 msgstr ""
 
-#: includes/intropage.php:42
+#: includes/dashboard_cards.php:47
 msgid "The ten alarm sources with the most events in the last 24 hours."
 msgstr ""
 
-#: includes/intropage.php:43
+#: includes/dashboard_cards.php:48
 #, fuzzy
 #| msgid "Delivery Workers"
 msgid "Delivery jobs created"
 msgstr "Trabajadores de entrega"
 
-#: includes/intropage.php:43
+#: includes/dashboard_cards.php:48
 msgid "Delivery jobs created in the last 24 hours, by status."
 msgstr ""
 
-#: includes/intropage.php:44
+#: includes/dashboard_cards.php:49
 msgid "Attempts started"
 msgstr ""
 
-#: includes/intropage.php:44
+#: includes/dashboard_cards.php:49
 msgid "Delivery attempts started in the last 24 hours, by outcome."
 msgstr ""
 
-#: includes/intropage.php:45
+#: includes/dashboard_cards.php:50
 #, fuzzy
 #| msgid "Routing decisions"
 msgid "Routing and suppression"
 msgstr "Decisiones de enrutamiento"
 
-#: includes/intropage.php:45
+#: includes/dashboard_cards.php:50
 msgid "Routing and suppression decisions made in the last 24 hours, by reason."
 msgstr ""
 
-#: includes/intropage.php:46
+#: includes/dashboard_cards.php:51
 msgid "Endpoint performance (top 10)"
 msgstr ""
 
-#: includes/intropage.php:46
+#: includes/dashboard_cards.php:51
 msgid "Successful attempts and average duration of the ten busiest endpoints in the last 24 hours."
 msgstr ""
 
-#: includes/intropage.php:47
+#: includes/dashboard_cards.php:52
 #, fuzzy
 #| msgid "Current job"
 msgid "Current queues"
 msgstr "Trabajo actual"
 
-#: includes/intropage.php:47
+#: includes/dashboard_cards.php:52
 msgid "Processing and delivery jobs that are pending, in progress or failed."
 msgstr ""
 
-#: includes/intropage.php:48
+#: includes/dashboard_cards.php:53
 msgid "Alarm Manager worker processes on the main poller and their heartbeats."
 msgstr ""
 
-#: includes/intropage.php:48
+#: includes/dashboard_cards.php:53
 #, fuzzy
 #| msgid "Local worker health"
 msgid "Current worker health"
 msgstr "Estado de los trabajadores locales"
 
-#: includes/intropage.php:234
+#: includes/dashboard_cards.php:209
+#, php-format
+msgid "+%d more"
+msgstr ""
+
+#: includes/dashboard_cards.php:304
+#, fuzzy
+#| msgid "conditions"
+msgid "Active conditions"
+msgstr "condiciones"
+
+#: includes/dashboard_cards.php:305 includes/reports.php:389
+msgid "Acknowledged"
+msgstr "Reconocida"
+
+#: includes/dashboard_cards.php:306
+#, fuzzy
+#| msgid "Resume delivery"
+msgid "Queued deliveries"
+msgstr "Reanudar entrega"
+
+#: includes/dashboard_cards.php:307
+#, fuzzy
+#| msgid "Failed deliveries and replay"
+msgid "Failed deliveries"
+msgstr "Entregas fallidas y repetición"
+
+#: includes/dashboard_cards.php:313 includes/dashboard_cards.php:371
+#, fuzzy
+#| msgid "Delivered"
+msgid "Delivery"
+msgstr "Entregado"
+
+#: includes/dashboard_cards.php:317
+#, fuzzy
+#| msgid "Clear queue"
+msgid "Manage queue"
+msgstr "Vaciar cola"
+
+#: includes/dashboard_cards.php:340
+msgid "List these events"
+msgstr ""
+
+#: includes/dashboard_cards.php:345
+#, fuzzy
+#| msgid "Processing Workers"
+msgid "No recent workers."
+msgstr "Trabajadores de procesamiento"
+
+#: includes/dashboard_cards.php:349
+#, php-format
+msgid "%s, poller %d, PID %d, heartbeat %ds ago"
+msgstr ""
+
+#: includes/dashboard_cards.php:360 includes/web_view.php:323
+msgid "No matching records."
+msgstr "No hay registros coincidentes."
+
+#: includes/dashboard_cards.php:364
+msgid "No attempts in this window."
+msgstr ""
+
+#: includes/dashboard_cards.php:368
+#, php-format
+msgid "%d/%d ok, %d ms"
+msgstr ""
+
+#: includes/dashboard_cards.php:371 includes/reports.php:468
+#: includes/web_view.php:317
+msgid "Processing"
+msgstr "Procesando"
+
+#: includes/dashboard_cards.php:372
+msgid "Queues are empty."
+msgstr ""
+
+#: includes/dashboard_cards.php:376
+#, php-format
+msgid "%d, oldest %ds"
+msgstr ""
+
+#: includes/dashboard_cards.php:426
+msgid "Transitions received over time"
+msgstr ""
+
+#: includes/dashboard_cards.php:480
+#, fuzzy
+#| msgid "Loading statistics…"
+msgid "Loading…"
+msgstr "Cargando estadísticas…"
+
+#: includes/dashboard_cards.php:490 includes/intropage.php:274
+msgid "Statistics unavailable."
+msgstr ""
+
+#: includes/dashboard_cards.php:496
+#, fuzzy
+#| msgid "Show metadata"
+msgid "Show more"
+msgstr "Mostrar metadatos"
+
+#: includes/dashboard_cards.php:497
+msgid "Show less"
+msgstr ""
+
+#: includes/dashboard_cards.php:499
+msgid "Open in a dialog"
+msgstr ""
+
+#: includes/dashboard_cards.php:500 includes/web_view.php:247
+#: includes/web_view.php:253
+msgid "Refresh"
+msgstr "Refrescar"
+
+#: includes/dashboard_cards.php:501
+msgid "Remove from page"
+msgstr ""
+
+#: includes/dashboard_cards.php:512
+msgid "Drag to reorder card"
+msgstr ""
+
+#: includes/dashboard_layout.php:94
+msgid "Invalid request. Please try again."
+msgstr ""
+
+#: includes/dashboard_layout.php:106 includes/dashboard_layout.php:122
+msgid "Unknown card."
+msgstr ""
+
+#: includes/dashboard_layout.php:140
+msgid "Invalid refresh interval."
+msgstr ""
+
+#: includes/intropage.php:226
 msgid "Too much data to show here; open the Alarm Manager dashboard."
 msgstr ""
 
-#: includes/intropage.php:271
+#: includes/intropage.php:263
 msgid "You do not have permission to view Alarm Manager statistics."
 msgstr ""
 
-#: includes/intropage.php:273
+#: includes/intropage.php:265
 msgid "Worker health is shown to Alarm Manager administrators only."
-msgstr ""
-
-#: includes/intropage.php:282
-msgid "Statistics unavailable."
 msgstr ""
 
 #: includes/polling.php:165
@@ -975,97 +1065,93 @@ msgstr "Inicie el servicio de Alarm Manager en este recolector antes de habilita
 msgid "Daemon settings could not be saved. Check the Cacti cache directory permissions."
 msgstr "No se pudo guardar la configuración del demonio. Compruebe los permisos del directorio de caché de Cacti."
 
-#: includes/reports.php:495
+#: includes/reports.php:355
 msgid "Remote history"
 msgstr "Historial remoto"
 
-#: includes/reports.php:524
+#: includes/reports.php:384
 msgid "Test send"
 msgstr "Envío de prueba"
 
-#: includes/reports.php:525
+#: includes/reports.php:385
 msgid "No matching rule"
 msgstr "Ninguna regla coincidente"
 
-#: includes/reports.php:526
+#: includes/reports.php:386
 msgid "Destination disabled"
 msgstr "Destino deshabilitado"
 
-#: includes/reports.php:527
+#: includes/reports.php:387
 msgid "Suppressed by source"
 msgstr "Suprimida por el origen"
 
-#: includes/reports.php:528
+#: includes/reports.php:388
 msgid "Maintenance window"
 msgstr "Ventana de mantenimiento"
 
-#: includes/reports.php:529
-msgid "Acknowledged"
-msgstr "Reconocida"
-
-#: includes/reports.php:530
+#: includes/reports.php:390
 msgid "Cooldown"
 msgstr "Tiempo de espera"
 
-#: includes/reports.php:531
+#: includes/reports.php:391
 msgid "Duplicate"
 msgstr "Duplicar"
 
-#: includes/reports.php:532
+#: includes/reports.php:392
 msgid "Already routed"
 msgstr "Ya enrutada"
 
-#: includes/reports.php:533
+#: includes/reports.php:393
 msgid "Out of order"
 msgstr "Fuera de orden"
 
-#: includes/reports.php:534
+#: includes/reports.php:394
 msgid "Ignored episode"
 msgstr "Episodio ignorado"
 
-#: includes/reports.php:535
+#: includes/reports.php:395
 msgid "History only"
 msgstr "Solo historial"
 
-#: includes/reports.php:583
+#: includes/reports.php:443
 #, php-format
 msgid "Deleted destination #%d"
 msgstr "Destino #%d eliminado"
 
-#: includes/reports.php:584
+#: includes/reports.php:444
 #, php-format
 msgid "%d destinations"
 msgstr "%d destinos"
 
-#: includes/reports.php:596
+#: includes/reports.php:456
 msgid "Delivered"
 msgstr "Entregado"
 
-#: includes/reports.php:596
+#: includes/reports.php:456
 msgid "Failed"
 msgstr "FALLO"
 
-#: includes/reports.php:596
+#: includes/reports.php:456
 msgid "Pending"
 msgstr "Pendiente"
 
-#: includes/reports.php:596
+#: includes/reports.php:456
 msgid "Sending"
 msgstr "Enviando"
 
-#: includes/reports.php:606
+#: includes/reports.php:466
 msgid "Processing failed"
 msgstr "Error de procesamiento"
 
-#: includes/reports.php:607
+#: includes/reports.php:467
 msgid "Pending processing"
 msgstr "Pendiente de procesamiento"
 
-#: includes/reports.php:609
+#: includes/reports.php:469
 msgid "No matching integration"
 msgstr "Ninguna integración coincidente"
 
-#: includes/reports.php:609
+#: includes/reports.php:469
 msgid "Suppressed"
 msgstr "Suprimida"
 
@@ -1115,7 +1201,7 @@ msgstr "Resumen de alarmas"
 msgid "Alarm type"
 msgstr "Reglas de alarma"
 
-#: includes/routing.php:121 includes/web_view.php:172
+#: includes/routing.php:121
 msgid "Severity"
 msgstr "Severidad"
 
@@ -1131,205 +1217,223 @@ msgstr "Dispositivo"
 msgid "Device tag"
 msgstr "Etiqueta del dispositivo"
 
-#: includes/web_view.php:101
+#: includes/web_view.php:113
 msgid "Report unavailable or permission denied."
 msgstr "Informe no disponible o permiso denegado."
 
-#: includes/web_view.php:127
+#: includes/web_view.php:139
 msgid "Statistics could not be rendered."
 msgstr "No se pudieron renderizar las estadísticas."
 
-#: includes/web_view.php:140 setup.php:136 setup.php:264 setup.php:270
+#: includes/web_view.php:152 setup.php:136 setup.php:264 setup.php:270
 #: setup.php:278 setup.php:294 setup.php:295
 msgid "Alarm Manager"
 msgstr "Gestor de alarmas"
 
-#: includes/web_view.php:147
+#: includes/web_view.php:159
 msgid "Alarm Manager pages"
 msgstr "Páginas de Alarm Manager"
 
-#: includes/web_view.php:160 includes/web_view.php:163
-msgid "Alarm statistics"
-msgstr "Estadísticas de alarmas"
+#: includes/web_view.php:201
+#, fuzzy
+#| msgid "Collapse"
+msgid "Collapse filters"
+msgstr "Contraer"
 
-#: includes/web_view.php:160
-msgid "Filters"
-msgstr "Filtros"
+#: includes/web_view.php:202
+#, fuzzy
+#| msgid "Search conditions"
+msgid "Search active conditions"
+msgstr "Condiciones de búsqueda"
 
-#: includes/web_view.php:163
-msgid "Time range"
-msgstr "Intervalo de tiempo"
+#: includes/web_view.php:202
+#, fuzzy
+#| msgid "Search conditions"
+msgid "Search events"
+msgstr "Condiciones de búsqueda"
 
-#: includes/web_view.php:169
-msgid "Off"
-msgstr "Desactivado"
-
-#: includes/web_view.php:169
-msgid "Refresh"
-msgstr "Refrescar"
-
-#: includes/web_view.php:171
-msgid "Advanced filter JSON"
-msgstr "JSON de filtro avanzado"
-
-#: includes/web_view.php:171
-msgid "Filter document"
-msgstr "Documento de filtro"
-
-#: includes/web_view.php:171
-msgid "Quick filters"
+#: includes/web_view.php:203
+#, fuzzy
+#| msgid "Quick filters"
+msgid "Edit filters"
 msgstr "Filtros rápidos"
 
-#: includes/web_view.php:171
+#: includes/web_view.php:206
 msgid "Search conditions"
 msgstr "Condiciones de búsqueda"
 
-#: includes/web_view.php:172 includes/web_view.php:192
-msgid "All"
-msgstr "Todos"
+#: includes/web_view.php:207
+#, fuzzy
+#| msgid "Filters"
+msgid "Clear Filters"
+msgstr "Filtros"
 
-#: includes/web_view.php:172
-msgid "Source"
-msgstr "Origen"
+#: includes/web_view.php:207
+msgid "Search"
+msgstr ""
 
-#: includes/web_view.php:179
-msgid "Device ID"
-msgstr "ID del dispositivo"
+#: includes/web_view.php:208
+msgid "Choose a field, an operator and a value. AND takes precedence over OR; use Group to combine conditions another way, and NOT to exclude one. Times are in UTC."
+msgstr ""
 
-#: includes/web_view.php:182
-msgid "Status type"
-msgstr "Tipo de estado"
+#: includes/web_view.php:208
+msgid "Search help"
+msgstr ""
 
-#: includes/web_view.php:201
-msgid "event_id"
-msgstr "event_id"
-
-#: includes/web_view.php:206
-msgid "Collector ID"
-msgstr "ID de recolector"
-
-#: includes/web_view.php:206
-msgid "Local and mirrored collectors"
-msgstr "Recolectores locales y replicados"
-
-#: includes/web_view.php:209
-msgid "mirrored"
-msgstr "replicado"
-
-#: includes/web_view.php:214
-msgid "Mirrored events carry no Record ID and no detail view."
+#: includes/web_view.php:211
+#, fuzzy
+#| msgid "Mirrored events carry no Record ID and no detail view."
+msgid "Mirrored collector events are included; they carry no Record ID and no detail view."
 msgstr "Los eventos replicados no tienen ID de registro ni vista de detalles."
 
-#: includes/web_view.php:216
-msgid "Mirrored collector events are always included here unless you narrow by a specific remote Collector ID."
-msgstr "Los eventos de recolectores replicados siempre se incluyen aquí salvo que filtre por un ID de recolector remoto concreto."
+#: includes/web_view.php:211
+msgid "Without a Received condition, Events searches all time."
+msgstr ""
 
-#: includes/web_view.php:228
-msgid "Apply"
-msgstr "Aplicar"
+#: includes/web_view.php:222
+msgid "Filters"
+msgstr "Filtros"
 
-#: includes/web_view.php:228
-msgid "Reset"
-msgstr "Restablecer"
+#: includes/web_view.php:238
+msgid "Last 24 hours"
+msgstr ""
 
-#: includes/web_view.php:230
+#: includes/web_view.php:238
+msgid "Last 30 days"
+msgstr ""
+
+#: includes/web_view.php:238
+msgid "Last 6 hours"
+msgstr ""
+
+#: includes/web_view.php:238
+msgid "Last 7 days"
+msgstr ""
+
+#: includes/web_view.php:238
+msgid "Last hour"
+msgstr ""
+
+#: includes/web_view.php:238
+msgid "Time range"
+msgstr "Intervalo de tiempo"
+
+#: includes/web_view.php:241
+msgid "Add a card…"
+msgstr ""
+
+#: includes/web_view.php:241
+msgid "Add card"
+msgstr ""
+
+#: includes/web_view.php:249
+msgid "1 Minute"
+msgstr ""
+
+#: includes/web_view.php:249
+msgid "30 Seconds"
+msgstr ""
+
+#: includes/web_view.php:249
+msgid "5 Minutes"
+msgstr ""
+
+#: includes/web_view.php:249
+#, fuzzy
+#| msgid "Refresh"
+msgid "No Refresh"
+msgstr "Refrescar"
+
+#: includes/web_view.php:254
 msgid "Historical window uses UTC. Current conditions and queues ignore the time window."
 msgstr "La ventana histórica utiliza UTC. Las condiciones actuales y las colas ignoran la ventana de tiempo."
 
-#: includes/web_view.php:252
-msgid "Loading statistics…"
-msgstr "Cargando estadísticas…"
-
-#: includes/web_view.php:265
-msgid "Collapse"
-msgstr "Contraer"
-
-#: includes/web_view.php:278
+#: includes/web_view.php:314
 msgid "Integration results"
 msgstr "Resultados de integración"
 
-#: includes/web_view.php:279
+#: includes/web_view.php:315
 msgid "Delivery attempts"
 msgstr "Intentos de entrega"
 
-#: includes/web_view.php:280
+#: includes/web_view.php:316
 msgid "Routing decisions"
 msgstr "Decisiones de enrutamiento"
 
-#: includes/web_view.php:282
+#: includes/web_view.php:318
 msgid "conditions"
 msgstr "condiciones"
 
-#: includes/web_view.php:307
+#: includes/web_view.php:343
 msgid "Integration status"
 msgstr "Estado de integración"
 
-#: includes/web_view.php:308
+#: includes/web_view.php:344
 msgid "Collector Name"
 msgstr "Nombre de la Sonda"
 
-#: includes/web_view.php:309
+#: includes/web_view.php:345
 msgid "Attempts in current retry cycle"
 msgstr "Intentos en el ciclo de reintentos actual"
 
-#: includes/web_view.php:315
+#: includes/web_view.php:351
 msgid "Action"
 msgstr "Acción"
 
-#: includes/web_view.php:331
+#: includes/web_view.php:367
 msgid "Display"
 msgstr "Mostrar"
 
-#: includes/web_view.php:354
+#: includes/web_view.php:390
 #, fuzzy
 #| msgid "Acknowledged"
 msgid "Acknowledge"
 msgstr "Reconocida"
 
-#: includes/web_view.php:354
+#: includes/web_view.php:390
 #, fuzzy
 #| msgid "Acknowledged"
 msgid "Clear acknowledgment"
 msgstr "Reconocida"
 
-#: includes/web_view.php:357
+#: includes/web_view.php:393
 msgid "Replay failed job"
 msgstr ""
 
-#: includes/web_view.php:371
+#: includes/web_view.php:407
 msgid "Latest 100 records for this event."
 msgstr "Últimos 100 registros de este evento."
 
-#: includes/web_view.php:376
+#: includes/web_view.php:412
 msgid "Showing at most 50 records per page."
 msgstr "Mostrando como máximo 50 registros por página."
 
-#: includes/web_view.php:377
+#: includes/web_view.php:413
 msgid "Pages"
 msgstr "Páginas"
 
-#: includes/web_view.php:380
+#: includes/web_view.php:416
 msgid "Previous"
 msgstr "Anterior"
 
-#: includes/web_view.php:383
+#: includes/web_view.php:419
 #, php-format
 msgid "Page %d"
 msgstr "Página %d"
 
-#: includes/web_view.php:386
+#: includes/web_view.php:422
 msgid "Next"
 msgstr "Siguiente"
 
-#: includes/web_view.php:393
+#: includes/web_view.php:429
 msgid "Selected event details"
 msgstr "Detalles del evento seleccionado"
 
-#: includes/web_view.php:400
+#: includes/web_view.php:436
 msgid "Show metadata"
 msgstr "Mostrar metadatos"
 
-#: includes/web_view.php:422
+#: includes/web_view.php:458
 msgid "Confirm replay may repeat an external effect"
 msgstr "Confirme que la repetición puede duplicar un efecto externo"
 
@@ -1445,6 +1549,51 @@ msgstr "Número de trabajadores del demonio que entregan notificaciones."
 #: setup.php:262
 msgid "Import/Export"
 msgstr "Importar/Exportar"
+
+#~ msgid "Alarm statistics"
+#~ msgstr "Estadísticas de alarmas"
+
+#~ msgid "Off"
+#~ msgstr "Desactivado"
+
+#~ msgid "Advanced filter JSON"
+#~ msgstr "JSON de filtro avanzado"
+
+#~ msgid "Filter document"
+#~ msgstr "Documento de filtro"
+
+#~ msgid "All"
+#~ msgstr "Todos"
+
+#~ msgid "Source"
+#~ msgstr "Origen"
+
+#~ msgid "Device ID"
+#~ msgstr "ID del dispositivo"
+
+#~ msgid "Status type"
+#~ msgstr "Tipo de estado"
+
+#~ msgid "event_id"
+#~ msgstr "event_id"
+
+#~ msgid "Collector ID"
+#~ msgstr "ID de recolector"
+
+#~ msgid "Local and mirrored collectors"
+#~ msgstr "Recolectores locales y replicados"
+
+#~ msgid "mirrored"
+#~ msgstr "replicado"
+
+#~ msgid "Mirrored collector events are always included here unless you narrow by a specific remote Collector ID."
+#~ msgstr "Los eventos de recolectores replicados siempre se incluyen aquí salvo que filtre por un ID de recolector remoto concreto."
+
+#~ msgid "Apply"
+#~ msgstr "Aplicar"
+
+#~ msgid "Reset"
+#~ msgstr "Restablecer"
 
 #~ msgid "Alarm Manager Settings"
 #~ msgstr "Configuración de Alarm Manager"
