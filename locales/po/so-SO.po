@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-28 00:28+0000\n"
+"POT-Creation-Date: 2026-12-30 00:49+0000\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Somali <developers@cacti.net>\n"
@@ -124,7 +124,7 @@ msgstr "Xaqiijinta shahaadada iyo magaca martigeliyaha way shidan tahay. Ku diya
 msgid "Other delivery options"
 msgstr "Ikhtiyaarrada kale ee gaarsiinta"
 
-#: includes/admin_view.php:189 includes/admin_view.php:464
+#: includes/admin_view.php:189 includes/admin_view.php:474
 msgid "Cancel"
 msgstr "Jooji"
 
@@ -272,7 +272,7 @@ msgstr "Aagga waqtiga"
 msgid "Times use the selected timezone and the alarm event time. An end time before the start runs overnight. Equal times cover the entire selected day."
 msgstr "Waqtiyadu waxay isticmaalaan aagga waqtiga la doortay iyo waqtiga dhacdada qaylo-dhaanta. Waqti dhammaad ka horreeya bilowga wuxuu socdaa habeenkii oo dhan. Waqtiyo siman waxay daboolaan maalinta la doortay oo dhan."
 
-#: includes/admin_view.php:332 includes/admin_view.php:527
+#: includes/admin_view.php:332 includes/admin_view.php:551
 msgid "Create a rule"
 msgstr "Samee xeer"
 
@@ -354,6 +354,10 @@ msgid "Device Status"
 msgstr "Xaaladda Aaladda"
 
 #: includes/admin_view.php:387
+msgid "Host MIB"
+msgstr ""
+
+#: includes/admin_view.php:387
 msgid "Syslog"
 msgstr "Syslog"
 
@@ -361,422 +365,454 @@ msgstr "Syslog"
 msgid "Thold"
 msgstr "Thold"
 
-#: includes/admin_view.php:392
+#: includes/admin_view.php:394
 msgid "Build alarm conditions using AND, OR, NOT and groups. Alarms must also match the device conditions above."
 msgstr "Ku dhis shuruudaha qaylo-dhaanta adigoo isticmaalaya AND, OR, NOT iyo kooxo. Qaylo-dhaannadu waa inay sidoo kale u dhigmaan shuruudaha qalabka ee kor ku xusan."
 
-#: includes/admin_view.php:392
+#: includes/admin_view.php:394
 msgid "Match alarms"
 msgstr "Isku-beeg qaylo-dhaannada"
 
-#: includes/admin_view.php:395
+#: includes/admin_view.php:397
 msgid "No alarm sources detected yet. Sources appear after their first alarm."
 msgstr "Weli lama ogaan ilo qaylo-dhaan. Iluhu waxay soo muuqdaan qaylo-dhaantooda ugu horreysa ka dib."
 
-#: includes/admin_view.php:397
+#: includes/admin_view.php:399
 msgid "By default, matching alarms can notify at any time. Turn on a schedule to limit when this rule matches."
 msgstr "Si caadi ah, qaylo-dhaannada u dhigma waxay ogeysiin karaan wakhti kasta. Daar jadwal si aad u xaddiddo marka xeerkani shaqeeyo."
 
-#: includes/admin_view.php:397
+#: includes/admin_view.php:399
 msgid "Notification hours"
 msgstr "Saacadaha ogeysiiska"
 
-#: includes/admin_view.php:399
+#: includes/admin_view.php:401
 msgid "Suppress notifications"
 msgstr "Xakamee ogeysiisyada"
 
-#: includes/admin_view.php:399
+#: includes/admin_view.php:401
 msgid "Suppressed alarms remain in history. Recovery notifications bypass acknowledgment, cooldown and duplicate suppression, but still follow notification hours and maintenance windows."
 msgstr "Qaylo-dhaannada la xakameeyay waxay ku sii jiraan taariikhda. Ogeysiisyada soo-kabashadu waxay ka gudbaan aqoonsashada, waqtiga qaboojinta iyo xakamaynta nuqullada, laakiin weli waxay raacaan saacadaha ogeysiiska iyo daaqadaha dayactirka."
 
-#: includes/admin_view.php:403
+#: includes/admin_view.php:405
 msgid "Set a duration to 0 to turn it off."
 msgstr "U deji muddada 0 si aad u damiso."
 
-#: includes/admin_view.php:405
+#: includes/admin_view.php:407
 msgid "Rule order"
 msgstr "Kala horreynta xeerarka"
 
-#: includes/admin_view.php:408
+#: includes/admin_view.php:410
 msgid "Create rule"
 msgstr "Samee xeer"
 
-#: includes/admin_view.php:408
+#: includes/admin_view.php:410
 msgid "Rules with equal priority run in ID order. Stopping also applies when this rule suppresses notifications."
 msgstr "Xeerarka leh mudnaan isku mid ah waxay u shaqeeyaan sida kala horreynta ID. Joojintu sidoo kale waxay khuseysaa marka xeerkani xakameeyo ogeysiisyada."
 
-#: includes/admin_view.php:412
+#: includes/admin_view.php:414
 #, fuzzy
 #| msgid "Create rule"
 msgid "Delete rule"
 msgstr "Samee xeer"
 
-#: includes/admin_view.php:412
+#: includes/admin_view.php:414
 #, fuzzy
 #| msgid "Create a rule"
 msgid "Delete this rule"
 msgstr "Samee xeer"
 
-#: includes/admin_view.php:412
+#: includes/admin_view.php:414
 msgid "Deleting stops this rule from routing new alarms. Alarms already queued are still delivered, and routing history is preserved."
 msgstr ""
 
-#: includes/admin_view.php:423
+#: includes/admin_view.php:425
 msgid "Configuration Backup/Restore"
 msgstr "Kayd-celinta/Soo-celinta Habaynta"
 
-#: includes/admin_view.php:433
+#: includes/admin_view.php:439
 msgid "Paused"
 msgstr "La hakiyay"
 
-#: includes/admin_view.php:433
+#: includes/admin_view.php:439
 msgid "Running"
 msgstr "Socda"
 
-#: includes/admin_view.php:434
+#: includes/admin_view.php:440
 msgid "everything has been delivered"
 msgstr "wax walba waa la gaarsiiyay"
 
-#: includes/admin_view.php:434
+#: includes/admin_view.php:440
 #, php-format
 msgid "oldest queued %s UTC"
 msgstr "kan ugu da'da weyn ee safka ku jira %s UTC"
 
-#: includes/admin_view.php:434
+#: includes/admin_view.php:440
+msgid "on main"
+msgstr ""
+
+#: includes/admin_view.php:440
 msgid "waiting messages"
 msgstr "fariimaha sugaya"
 
-#: includes/admin_view.php:437
+#: includes/admin_view.php:443
 msgid "Hide messages"
 msgstr "Qari fariimaha"
 
-#: includes/admin_view.php:437
+#: includes/admin_view.php:443
 msgid "View messages"
 msgstr "Eeg fariimaha"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:448
+#, fuzzy
+#| msgid "Local and mirrored collectors"
+msgid "Also waiting on collectors:"
+msgstr "Ururiyeyaasha maxalliga ah iyo kuwa nuqul-wadaagga ah"
+
+#: includes/admin_view.php:457
 msgid "Endpoint"
 msgstr "Barta Dhammaadka"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:457
 msgid "ID"
 msgstr "Aqoonsiga"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:457
 msgid "Message"
 msgstr "Fariin"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:457
 msgid "Next try"
 msgstr "Isku-dayga xiga"
 
-#: includes/admin_view.php:447 includes/reports.php:523
+#: includes/admin_view.php:457 includes/reports.php:523
 msgid "Queued"
 msgstr "Safka ku jira"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:457
 msgid "Tries"
 msgstr "Isku-dayo"
 
-#: includes/admin_view.php:457
+#: includes/admin_view.php:467
 msgid "Times in UTC · first 100 shown"
 msgstr "Waqtiyada ku jira UTC · 100-ka hore ayaa muuqda"
 
-#: includes/admin_view.php:461
+#: includes/admin_view.php:471
 msgid "Pause delivery"
 msgstr "Haki gaarsiinta"
 
-#: includes/admin_view.php:461
+#: includes/admin_view.php:471
 msgid "Resume delivery"
 msgstr "Sii wad gaarsiinta"
 
-#: includes/admin_view.php:464
+#: includes/admin_view.php:474
 msgid "Clear queue"
 msgstr "Nadiifi safka"
 
-#: includes/admin_view.php:465
+#: includes/admin_view.php:475
+#, fuzzy, php-format
+#| msgid "Discard all %d waiting notifications on this poller?"
+msgid "Discard all %d waiting notifications on main and its collectors?"
+msgstr "Ma iska tuurtaa dhammaan %d ogeysiisyada sugaya ee ku jira poller-kan?"
+
+#: includes/admin_view.php:475
 #, php-format
 msgid "Discard all %d waiting notifications on this poller?"
 msgstr "Ma iska tuurtaa dhammaan %d ogeysiisyada sugaya ee ku jira poller-kan?"
 
-#: includes/admin_view.php:466
+#: includes/admin_view.php:476
 msgid "Includes retries. They stay in delivery history as failed, reason queue_cleared."
 msgstr "Waxaa ku jira isku-dayada ku-celinta. Waxay ku sii jiraan taariikhda gaarsiinta sidii kuwo fashilmay, sababta queue_cleared."
 
-#: includes/admin_view.php:467
+#: includes/admin_view.php:479
+msgid "Collectors discard what they queued before now at their next configuration sync, usually within a minute, or when they reconnect."
+msgstr ""
+
+#: includes/admin_view.php:481
 msgid "Messages already sending and alarm state are kept."
 msgstr "Fariimaha horay u socda iyo xaaladda qaylo-dhaanta waa la hayaa."
 
-#: includes/admin_view.php:468
+#: includes/admin_view.php:482
 msgid "Tip: pause delivery first during maintenance."
 msgstr "Talo: marka hore haki gaarsiinta inta lagu jiro dayactirka."
 
-#: includes/admin_view.php:469
+#: includes/admin_view.php:483
 msgid "Clear queue…"
 msgstr "Nadiifinaya safka…"
 
-#: includes/admin_view.php:470
+#: includes/admin_view.php:484
 msgid "Controls apply to this poller. While paused, alarms are still received and queued; Resume sends them."
 msgstr "Xakamayntani waxay khuseysaa poller-kan. Inta la hakiyay, qaylo-dhaannada weli waa la helaa oo safka ayaa la geliyaa; Sii wad ayaa dirta."
 
-#: includes/admin_view.php:473
+#: includes/admin_view.php:484
+#, fuzzy
+#| msgid "Controls apply to this poller. While paused, alarms are still received and queued; Resume sends them."
+msgid "Pause and Clear also apply to every collector at its next configuration sync. While paused, alarms are still received and queued; Resume sends them."
+msgstr "Xakamayntani waxay khuseysaa poller-kan. Inta la hakiyay, qaylo-dhaannada weli waa la helaa oo safka ayaa la geliyaa; Sii wad ayaa dirta."
+
+#: includes/admin_view.php:487
 msgid "View delivery results"
 msgstr "Eeg natiijooyinka gaarsiinta"
 
-#: includes/admin_view.php:476
+#: includes/admin_view.php:490
 msgid "Create an integration, configure its destination and credentials, test a sample alarm here, then select it directly in a rule."
 msgstr "Samee isdhexgal, habee meesha loo dirayo iyo aqoonsiyada, halkan ku tijaabi qaylo-dhaan tusaale ah, ka dibna si toos ah uga dooro xeer."
 
-#: includes/admin_view.php:482
+#: includes/admin_view.php:496
 msgid "Configured integrations"
 msgstr "Isdhexgallada la habeeyay"
 
-#: includes/admin_view.php:485
+#: includes/admin_view.php:499
 msgid "No integrations yet. Choose a template above to create one."
 msgstr "Weli ma jiraan isdhexgallo. Dooro qaab-dhismeed kor ku yaal si aad u sameyso mid."
 
-#: includes/admin_view.php:496
+#: includes/admin_view.php:510
 msgid "Alarm Rules"
 msgstr "Xeerarka Qaylo-dhaanta"
 
-#: includes/admin_view.php:496
+#: includes/admin_view.php:510
 msgid "Choose which alarms should notify, where to send them and when to pause notifications. Rules run from lowest to highest priority."
 msgstr "Dooro qaylo-dhaannada ogeysiinaya, meesha loo dirayo iyo marka la hakinayo ogeysiisyada. Xeerarku waxay u shaqeeyaan laga bilaabo mudnaanta ugu hooseysa ilaa tan ugu sarreysa."
 
-#: includes/admin_view.php:499
+#: includes/admin_view.php:513
 msgid "Create an integration before saving your first rule."
 msgstr "Samee isdhexgal ka hor intaadan kaydin xeerkaaga ugu horreeya."
 
-#: includes/admin_view.php:499
+#: includes/admin_view.php:513
 msgid "Create integration"
 msgstr "Samee isdhexgal"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Clear"
 msgstr "Nadiifi"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Critical"
 msgstr "Halis ah"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Information"
 msgstr "Macluumaad"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Major"
 msgstr "Weyn"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Minor"
 msgstr "Yar"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Occurrence"
 msgstr "Dhicid"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Raised"
 msgstr "La kiciyay"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Recovered"
 msgstr "Soo kabtay"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Reminder"
 msgstr "Xasuusin"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Updated"
 msgstr "La cusboonaysiiyay"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Warning"
 msgstr "Digniin"
 
-#: includes/admin_view.php:526
+#: includes/admin_view.php:550
 msgid "Alarm notifications require an enabled matching Alarm Rule. Without one, alarms remain in history but no notifications are sent."
 msgstr "Ogeysiisyada qaylo-dhaantu waxay u baahan yihiin Xeer Qaylo-dhaan oo shidan oo u dhigma. La'aanteed, qaylo-dhaannadu waxay ku sii jiraan taariikhda laakiin wax ogeysiis ah lama diro."
 
-#: includes/admin_view.php:530
+#: includes/admin_view.php:554
 msgid "No rules yet. Create a rule below to start routing alarms to your notification destinations."
 msgstr "Weli ma jiraan xeerar. Hoose ka samee xeer si aad u bilowdo jiheynta qaylo-dhaannada meelahaaga ogeysiiska."
 
-#: includes/admin_view.php:539
+#: includes/admin_view.php:563
 msgid "Credential values are never loaded into this page. Saving replaces the endpoint record; blank values do not preserve an old password. Use the CLI for protected backup/restore and poller provisioning."
 msgstr "Qiimayaasha aqoonsiga marna laguma soo rogo boggan. Kaydintu waxay beddeshaa diiwaanka bar-dhammaadka; qiimayaasha madhan ma ilaaliyaan eray-sir hore. Isticmaal CLI kayd-celinta/soo-celinta la ilaaliyo iyo diyaarinta poller-ka."
 
-#: includes/admin_view.php:542
+#: includes/admin_view.php:566
 msgid "Create endpoint"
 msgstr "Samee bar-dhammaad"
 
-#: includes/admin_view.php:542
+#: includes/admin_view.php:566
 msgid "No REST API or webhook endpoints have been saved. Create an endpoint to enter its bearer token, Basic authentication username and password, or API-key headers."
 msgstr "Ma jiraan bar-dhammaadyo REST API ama webhook ah oo la kaydiyay. Samee bar-dhammaad si aad u geliso token-kiisa bearer, magac-isticmaale iyo eray-sir xaqiijinta Basic, ama madaxyada furaha API."
 
-#: includes/admin_view.php:546
+#: includes/admin_view.php:570
 msgid "Configured"
 msgstr "La habeeyay"
 
-#: includes/admin_view.php:549
+#: includes/admin_view.php:573
 msgid "Replace credential"
 msgstr "Beddel aqoonsiga"
 
-#: includes/admin_view.php:555
+#: includes/admin_view.php:574
+#, fuzzy
+#| msgid "Replace credential"
+msgid "Remove credential"
+msgstr "Beddel aqoonsiga"
+
+#: includes/admin_view.php:579
 msgid "Rotate local key"
 msgstr "Wareeji furaha maxalliga ah"
 
-#: includes/admin_view.php:559
+#: includes/admin_view.php:583
 msgid "Event log"
 msgstr "Diiwaanka dhacdooyinka"
 
-#: includes/admin_view.php:559
+#: includes/admin_view.php:583
 msgid "Writes every event as it is processed, independent of which rules match or whether any destination is notified — a complete audit trail for external analysis, for example with Splunk."
 msgstr "Waxay qortaa dhacdo kasta marka la farsameeyo, iyadoon loo eegin xeerarka u dhigma ama haddii meel loo dirayo la ogeysiiyay - diiwaan hanti-dhawr oo dhammaystiran oo loogu talagalay falanqaynta dibadda, tusaale ahaan Splunk."
 
-#: includes/admin_view.php:561
+#: includes/admin_view.php:585
 msgid "Cacti log"
 msgstr "Diiwaanka Cacti"
 
-#: includes/admin_view.php:561
+#: includes/admin_view.php:585
 msgid "External file"
 msgstr "Fayl dibadeed"
 
-#: includes/admin_view.php:561
+#: includes/admin_view.php:585
 msgid "Write to"
 msgstr "U qor"
 
-#: includes/admin_view.php:565
+#: includes/admin_view.php:589
 msgid "One JSON object per line (occurred_at, transition, severity, device, alarm key…). The path must already exist, outside the plugin directory and Cacti's web root. Past the size limit, the file rotates to one .1 backup."
 msgstr "Hal shay oo JSON ah xariiq kasta (occurred_at, transition, severity, device, furaha qaylo-dhaanta…). Waddadu waa inay horay u jirtaa, kana baxsan tahay galka ku-darka iyo xididka webka Cacti. Marka laga gudbo xadka cabbirka, faylku wuxuu u wareegaa hal kayd-celin .1 ah."
 
-#: includes/admin_view.php:565
+#: includes/admin_view.php:589
 msgid "Save event log settings"
 msgstr "Kaydi dejinta diiwaanka dhacdooyinka"
 
-#: includes/admin_view.php:567
+#: includes/admin_view.php:591
 msgid "Backup and restore"
 msgstr "Kayd-celinta iyo soo-celinta"
 
-#: includes/admin_view.php:567
+#: includes/admin_view.php:591
 msgid "Export"
 msgstr "Dhoofi"
 
-#: includes/admin_view.php:568
+#: includes/admin_view.php:592
 msgid "Endpoints, message templates, and rules as JSON. Credentials and settings are not included. Endpoint URLs can contain secrets, so keep the file private."
 msgstr "Bar-dhammaadyada, qaab-dhismeedyada fariimaha, iyo xeerarka oo ah JSON. Aqoonsiyada iyo dejinta kuma jiraan. URL-yada bar-dhammaadyadu waxay yeelan karaan siro, markaa faylka ka dhig mid gaar ah."
 
-#: includes/admin_view.php:569
+#: includes/admin_view.php:593
 msgid "Export configuration"
 msgstr "Dhoofi habaynta"
 
-#: includes/admin_view.php:569
+#: includes/admin_view.php:593
 msgid "Import"
 msgstr "Soo dhoofi"
 
-#: includes/admin_view.php:573
+#: includes/admin_view.php:597
 msgid "Replaces the routing configuration using the IDs in the file. Endpoints and rules missing from the file are disabled, not deleted. Saved credentials are kept."
 msgstr "Waxay ku beddeshaa habaynta jiheynta iyadoo isticmaalaysa aqoonsiyada faylka ku jira. Bar-dhammaadyada iyo xeerarka ka maqan faylka waa la damiyaa, lama tirtiro. Aqoonsiyada kaydsan waa la hayaa."
 
-#: includes/admin_view.php:574
+#: includes/admin_view.php:598
 msgid "Import configuration"
 msgstr "Soo dejiso habaynta"
 
-#: includes/admin_view.php:578
+#: includes/admin_view.php:602
 msgid "Local queue health"
 msgstr "Caafimaadka safka maxalliga ah"
 
-#: includes/admin_view.php:579
+#: includes/admin_view.php:603
 msgid "Jobs"
 msgstr "Shaqooyinka"
 
-#: includes/admin_view.php:579
+#: includes/admin_view.php:603
 msgid "Oldest job age (seconds)"
 msgstr "Da'da shaqada ugu da'da weyn (ilbiriqsiyo)"
 
-#: includes/admin_view.php:579
+#: includes/admin_view.php:603
 msgid "Queue"
 msgstr "Saf"
 
-#: includes/admin_view.php:579
+#: includes/admin_view.php:603
 msgid "Retries"
 msgstr "Ku-celisyada"
 
-#: includes/admin_view.php:579 includes/admin_view.php:598
+#: includes/admin_view.php:603 includes/admin_view.php:622
 #: includes/web_view.php:192
 msgid "Status"
 msgstr "Xaaladda"
 
-#: includes/admin_view.php:594
+#: includes/admin_view.php:618
 msgid "No queue activity recorded."
 msgstr "Ma jirto hawl saf ah oo la diiwaangeliyay."
 
-#: includes/admin_view.php:597
+#: includes/admin_view.php:621
 msgid "Local worker health"
 msgstr "Caafimaadka hawl-wadeenka maxalliga ah"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Current job"
 msgstr "Shaqada hadda"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Heartbeat age (seconds)"
 msgstr "Da'da garaaca wadnaha (ilbiriqsiyo)"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "PID"
 msgstr "PID"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Poller"
 msgstr "Xog-uruuriye"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Role"
 msgstr "Doorka"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Worker"
 msgstr "Hawl-wadeen"
 
-#: includes/admin_view.php:613
+#: includes/admin_view.php:637
 msgid "No local worker heartbeats recorded."
 msgstr "Ma jiraan garaacyo wadno oo hawl-wadeen maxalli ah oo la diiwaangeliyay."
 
-#: includes/admin_view.php:616
+#: includes/admin_view.php:640
 msgid "Completed delivery jobs in the last 300 seconds"
 msgstr "Shaqooyinka gaarsiinta ee dhammaaday 300-kii ilbiriqsi ee u dambeeyay"
 
-#: includes/admin_view.php:616
+#: includes/admin_view.php:640
 msgid "Completed processing jobs in the last 300 seconds"
 msgstr "Shaqooyinka farsamaynta ee dhammaaday 300-kii ilbiriqsi ee u dambeeyay"
 
-#: includes/admin_view.php:616
+#: includes/admin_view.php:640
 msgid "Processing streams blocked behind a failed predecessor"
 msgstr "Qulqulka farsamaynta ee ku xiran mid ka horreeyay oo fashilmay"
 
-#: includes/admin_view.php:619
+#: includes/admin_view.php:643
 msgid "Pending jobs for destination types without a qualified transport"
 msgstr "Shaqooyinka sugaya ee noocyada meelaha loo dirayo ee aan lahayn gaadiid u qalma"
 
-#: includes/admin_view.php:626
+#: includes/admin_view.php:650
 msgid "Failed deliveries and replay"
 msgstr "Gaarsiinta fashilantay iyo ku-celinta"
 
-#: includes/admin_view.php:626
+#: includes/admin_view.php:650
 msgid "Failed processing jobs and replay"
 msgstr "Shaqooyinka farsamaynta ee fashilmay iyo ku-celinta"
 
-#: includes/admin_view.php:631
+#: includes/admin_view.php:655
 msgid "Authentication"
 msgstr "Xaqiijinta Aqoonsiga"
 
-#: includes/admin_view.php:631
+#: includes/admin_view.php:655
 msgid "Authentication type"
 msgstr "Nooca xaqiijinta"
 
-#: includes/admin_view.php:657
+#: includes/admin_view.php:681
 msgid "Saved credentials are encrypted and never displayed. New values replace the saved credential record."
 msgstr "Aqoonsiyada kaydsan waa la sir-qariyay marna lama soo bandhigo. Qiimayaasha cusub waxay beddelaan diiwaanka aqoonsiga ee kaydsan."
 
@@ -1073,9 +1109,19 @@ msgstr "Isha qaylo-dhaanta"
 msgid "Alarm summary"
 msgstr "Soo-koobidda qaylo-dhaanta"
 
+#: includes/routing.php:121
+#, fuzzy
+#| msgid "Alarm Rules"
+msgid "Alarm type"
+msgstr "Xeerarka Qaylo-dhaanta"
+
 #: includes/routing.php:121 includes/web_view.php:172
 msgid "Severity"
 msgstr "Darnaanta"
+
+#: includes/routing.php:121
+msgid "Source rule name"
+msgstr ""
 
 #: includes/routing.php:125
 msgid "Device"
@@ -1234,40 +1280,56 @@ msgstr "Ficil"
 msgid "Display"
 msgstr "Muuqaal"
 
-#: includes/web_view.php:366
+#: includes/web_view.php:354
+#, fuzzy
+#| msgid "Acknowledged"
+msgid "Acknowledge"
+msgstr "La aqoonsaday"
+
+#: includes/web_view.php:354
+#, fuzzy
+#| msgid "Acknowledged"
+msgid "Clear acknowledgment"
+msgstr "La aqoonsaday"
+
+#: includes/web_view.php:357
+msgid "Replay failed job"
+msgstr ""
+
+#: includes/web_view.php:371
 msgid "Latest 100 records for this event."
 msgstr "100-kii diiwaan ee ugu dambeeyay ee dhacdadani."
 
-#: includes/web_view.php:371
+#: includes/web_view.php:376
 msgid "Showing at most 50 records per page."
 msgstr "Waxaa la muujinayaa ugu badnaan 50 diiwaan bog kasta."
 
-#: includes/web_view.php:372
+#: includes/web_view.php:377
 msgid "Pages"
 msgstr "Boggaga"
 
-#: includes/web_view.php:375
+#: includes/web_view.php:380
 msgid "Previous"
 msgstr "Kii hore"
 
-#: includes/web_view.php:378
+#: includes/web_view.php:383
 #, php-format
 msgid "Page %d"
 msgstr "Bogga %d"
 
-#: includes/web_view.php:381
+#: includes/web_view.php:386
 msgid "Next"
 msgstr "Xiga"
 
-#: includes/web_view.php:388
+#: includes/web_view.php:393
 msgid "Selected event details"
 msgstr "Faahfaahinta dhacdada la doortay"
 
-#: includes/web_view.php:395
+#: includes/web_view.php:400
 msgid "Show metadata"
 msgstr "Muuji metadata"
 
-#: includes/web_view.php:417
+#: includes/web_view.php:422
 msgid "Confirm replay may repeat an external effect"
 msgstr "Xaqiiji in ku-celintu soo celin karto saamayn dibadeed"
 

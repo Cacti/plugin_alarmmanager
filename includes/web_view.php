@@ -194,7 +194,8 @@ function alarmmanager_web_search(array $filters, string $tab): void {
 	$fields['collector_id']['choices'] = (object) array_column(alarmmanager_view_collectors(), 'name', 'poller_id');
 
 	if (isset($fields['destination'])) {
-		$fields['destination']['choices'] = (object) array_column(alarmmanager_db_rows('SELECT id, name FROM plugin_alarmmanager_endpoints ORDER BY name, id LIMIT 500'), 'name', 'id');
+		$destinations                     = (object) array_column(alarmmanager_db_rows('SELECT id, name FROM plugin_alarmmanager_endpoints ORDER BY name, id LIMIT 500'), 'name', 'id');
+		$fields['destination']['choices'] = $fields['attempt_destination']['choices'] = $destinations;
 	}
 
 	$hide = __esc('Collapse filters', 'alarmmanager');

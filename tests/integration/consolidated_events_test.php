@@ -47,6 +47,29 @@ describe('ConsolidatedEvents', function (): void {
 			expect($detail['_workflow']['deliveries'][0]['integration'])->toContain('Deleted endpoint #');
 			expect(alarmmanager_event_detail(['device_sql' => 'e.device_id = 43'], $selected))->toBeNull();
 			expect(alarmmanager_report_list('events', $scope, $search('attempt_outcome', 'success'))['rows'])->toHaveCount(1);
+
+			// A pending delivery to the same destination, even with an attempt elsewhere, is not endpoint performance.
+			$pending              = $event;
+			$pending['event_id']  = 'pending-destination';
+			$pending['alarm_key'] = 'pending-destination';
+			alarmmanager_transaction(static fn () => alarmmanager_persist_event($pending, 'centralized', 1));
+			$pending_id = (int) $db->query("SELECT id FROM plugin_alarmmanager_events WHERE event_id = 'pending-destination'")->fetchColumn();
+
+			foreach ([1, 2] as $endpoint) {
+				alarmmanager_db_write("INSERT INTO plugin_alarmmanager_deliveries (event_row_id, endpoint_id, stream_key, sequence, priority, status, available_at, created_at, updated_at, idempotency_key) VALUES (?, ?, ?, 2, 1, 'pending', UTC_TIMESTAMP(6), UTC_TIMESTAMP(6), UTC_TIMESTAMP(6), ?)", [$pending_id, $endpoint, str_repeat('a', 64), hash('sha256', 'pending-' . $endpoint)]);
+			}
+			alarmmanager_test_load('includes/dashboard_cards.php');
+			$link = alarmmanager_dashboard_row_link('endpoints', ['label' => 'Destination', 'endpoint_id' => 1], $filters);
+			parse_str(parse_url($link['href'], PHP_URL_QUERY), $linked);
+			$linked_filters = alarmmanager_report_filters($linked);
+			expect(alarmmanager_report_list('events', $scope, $search('destination', '1'))['rows'])->toHaveCount(2);
+			expect(array_column(alarmmanager_report_list('events', $scope, $linked_filters)['rows'], 'id'))->toBe([(string) $id]);
+			$other_delivery = (int) $db->query('SELECT id FROM plugin_alarmmanager_deliveries WHERE event_row_id = ' . $pending_id . ' AND endpoint_id = 2')->fetchColumn();
+			alarmmanager_db_write("INSERT INTO plugin_alarmmanager_attempts (delivery_id, attempt_number, lease_token, outcome, started_at) VALUES (?, 1, ?, 'success', UTC_TIMESTAMP(6))", [$other_delivery, str_repeat('c', 32)]);
+			expect(array_column(alarmmanager_report_list('events', $scope, $linked_filters)['rows'], 'id'))->toBe([(string) $id]);
+			expect(alarmmanager_report_list('events', ['device_sql' => 'e.device_id = 43'], $linked_filters)['rows'])->toBe([]);
+			$db->exec('DELETE FROM plugin_alarmmanager_jobs WHERE event_row_id = ' . $pending_id);
+			$db->exec('DELETE FROM plugin_alarmmanager_events WHERE id = ' . $pending_id);
 			$db->exec('DELETE FROM plugin_alarmmanager_deliveries');
 			$db->exec("UPDATE plugin_alarmmanager_jobs SET status = 'failed', last_error = 'fixture_failure'");
 			expect(alarmmanager_report_list('events', $scope, $filters)['rows'][0]['integration_status'])->toBe('Processing failed');

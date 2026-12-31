@@ -182,7 +182,7 @@ describe('Dashboard cards', function (): void {
 			'deliveries'  => [true, ['delivery_status', 'failed']],
 			'attempts'    => [true, ['attempt_outcome', 'retry']],
 			'suppression' => [true, ['decision_reason', 'cooldown']],
-			'endpoints'   => [true, ['destination', '9']],
+			'endpoints'   => [true, ['attempt_destination', '9']],
 			'queues'      => [false, ['processing_status', 'leased']]
 		];
 

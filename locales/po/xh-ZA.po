@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-28 00:28+0000\n"
+"POT-Creation-Date: 2026-12-30 00:49+0000\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Xhosa <developers@cacti.net>\n"
@@ -124,7 +124,7 @@ msgstr "Uqinisekiso lwesatifikethi negama lehosti luhlala luvuliwe. Bonelela nge
 msgid "Other delivery options"
 msgstr "Ezinye iinketho zokuhambisa"
 
-#: includes/admin_view.php:189 includes/admin_view.php:464
+#: includes/admin_view.php:189 includes/admin_view.php:474
 msgid "Cancel"
 msgstr "Rhoxisa"
 
@@ -272,7 +272,7 @@ msgstr "Ummandla wexesha"
 msgid "Times use the selected timezone and the alarm event time. An end time before the start runs overnight. Equal times cover the entire selected day."
 msgstr "Amaxesha asebenzisa ummandla wexesha okhethiweyo nexesha lesiganeko sesilumkiso. Ixesha lokuphela eliphambi kokuqala lisebenza ubusuku bonke. Amaxesha alinganayo agubungela usuku lonke olukhethiweyo."
 
-#: includes/admin_view.php:332 includes/admin_view.php:527
+#: includes/admin_view.php:332 includes/admin_view.php:551
 msgid "Create a rule"
 msgstr "Yenza umgaqo"
 
@@ -354,6 +354,10 @@ msgid "Device Status"
 msgstr "Ubume Besixhobo"
 
 #: includes/admin_view.php:387
+msgid "Host MIB"
+msgstr ""
+
+#: includes/admin_view.php:387
 msgid "Syslog"
 msgstr "Syslog"
 
@@ -361,422 +365,454 @@ msgstr "Syslog"
 msgid "Thold"
 msgstr "Thold"
 
-#: includes/admin_view.php:392
+#: includes/admin_view.php:394
 msgid "Build alarm conditions using AND, OR, NOT and groups. Alarms must also match the device conditions above."
 msgstr "Yakha iimeko zesilumkiso usebenzisa u-AND, OR, NOT kunye namaqela. Izilumkiso kufuneka kwakhona zihambelane neemeko zesixhobo eziselapha ngasentla."
 
-#: includes/admin_view.php:392
+#: includes/admin_view.php:394
 msgid "Match alarms"
 msgstr "Hambelanisa izilumkiso"
 
-#: includes/admin_view.php:395
+#: includes/admin_view.php:397
 msgid "No alarm sources detected yet. Sources appear after their first alarm."
 msgstr "Akukho mithombo yezilumkiso ifunyenweyo okwangoku. Imithombo ivela emva kwesilumkiso sayo sokuqala."
 
-#: includes/admin_view.php:397
+#: includes/admin_view.php:399
 msgid "By default, matching alarms can notify at any time. Turn on a schedule to limit when this rule matches."
 msgstr "Ngokungagqibekanga, izilumkiso ezihambelanayo zinokwazisa nanini na. Vula ishedyuli ukuze uthintele ixesha ahambelana ngalo lo mgaqo."
 
-#: includes/admin_view.php:397
+#: includes/admin_view.php:399
 msgid "Notification hours"
 msgstr "Iiyure zesaziso"
 
-#: includes/admin_view.php:399
+#: includes/admin_view.php:401
 msgid "Suppress notifications"
 msgstr "Thintela izaziso"
 
-#: includes/admin_view.php:399
+#: includes/admin_view.php:401
 msgid "Suppressed alarms remain in history. Recovery notifications bypass acknowledgment, cooldown and duplicate suppression, but still follow notification hours and maintenance windows."
 msgstr "Izilumkiso ezithintelweyo zihlala kwimbali. Izaziso zokuchacha ziyagqitha ekuvunyeni, kwixesha lokupholisa nakuthintelo lweekopi eziphindaphindiweyo, kodwa zisalandela iiyure zesaziso neefestile zokulungisa."
 
-#: includes/admin_view.php:403
+#: includes/admin_view.php:405
 msgid "Set a duration to 0 to turn it off."
 msgstr "Misela ixesha libe ngu-0 ukuze uyicime."
 
-#: includes/admin_view.php:405
+#: includes/admin_view.php:407
 msgid "Rule order"
 msgstr "Ulandelelwano lwemigaqo"
 
-#: includes/admin_view.php:408
+#: includes/admin_view.php:410
 msgid "Create rule"
 msgstr "Yenza umgaqo"
 
-#: includes/admin_view.php:408
+#: includes/admin_view.php:410
 msgid "Rules with equal priority run in ID order. Stopping also applies when this rule suppresses notifications."
 msgstr "Imigaqo enokuphambili okulinganayo isebenza ngokolandelelwano lwe-ID. Ukuma kusebenza naxa lo mgaqo uthintela izaziso."
 
-#: includes/admin_view.php:412
+#: includes/admin_view.php:414
 #, fuzzy
 #| msgid "Create rule"
 msgid "Delete rule"
 msgstr "Yenza umgaqo"
 
-#: includes/admin_view.php:412
+#: includes/admin_view.php:414
 #, fuzzy
 #| msgid "Create a rule"
 msgid "Delete this rule"
 msgstr "Yenza umgaqo"
 
-#: includes/admin_view.php:412
+#: includes/admin_view.php:414
 msgid "Deleting stops this rule from routing new alarms. Alarms already queued are still delivered, and routing history is preserved."
 msgstr ""
 
-#: includes/admin_view.php:423
+#: includes/admin_view.php:425
 msgid "Configuration Backup/Restore"
 msgstr "Ugcino-khopi/Ukubuyisela uQwalaselo"
 
-#: includes/admin_view.php:433
+#: includes/admin_view.php:439
 msgid "Paused"
 msgstr "Inqunyanyisiwe"
 
-#: includes/admin_view.php:433
+#: includes/admin_view.php:439
 msgid "Running"
 msgstr "Iyasebenza"
 
-#: includes/admin_view.php:434
+#: includes/admin_view.php:440
 msgid "everything has been delivered"
 msgstr "yonke into ihanjisiwe"
 
-#: includes/admin_view.php:434
+#: includes/admin_view.php:440
 #, php-format
 msgid "oldest queued %s UTC"
 msgstr "eyona indala emgceni wokulinda %s UTC"
 
-#: includes/admin_view.php:434
+#: includes/admin_view.php:440
+msgid "on main"
+msgstr ""
+
+#: includes/admin_view.php:440
 msgid "waiting messages"
 msgstr "imiyalezo elindileyo"
 
-#: includes/admin_view.php:437
+#: includes/admin_view.php:443
 msgid "Hide messages"
 msgstr "Fihla imiyalezo"
 
-#: includes/admin_view.php:437
+#: includes/admin_view.php:443
 msgid "View messages"
 msgstr "Jonga imiyalezo"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:448
+#, fuzzy
+#| msgid "Local and mirrored collectors"
+msgid "Also waiting on collectors:"
+msgstr "Abaqokeleli basekhaya nabaphindaphindiweyo"
+
+#: includes/admin_view.php:457
 msgid "Endpoint"
 msgstr "Indawo yokuGqibela"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:457
 msgid "ID"
 msgstr "ID"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:457
 msgid "Message"
 msgstr "Umyalezo"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:457
 msgid "Next try"
 msgstr "Umzamo olandelayo"
 
-#: includes/admin_view.php:447 includes/reports.php:523
+#: includes/admin_view.php:457 includes/reports.php:523
 msgid "Queued"
 msgstr "Isemgceni wokulinda"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:457
 msgid "Tries"
 msgstr "Imizamo"
 
-#: includes/admin_view.php:457
+#: includes/admin_view.php:467
 msgid "Times in UTC · first 100 shown"
 msgstr "Amaxesha kwi-UTC · ezokuqala ezili-100 zibonisiwe"
 
-#: includes/admin_view.php:461
+#: includes/admin_view.php:471
 msgid "Pause delivery"
 msgstr "Nqumamisa ukuhanjiswa"
 
-#: includes/admin_view.php:461
+#: includes/admin_view.php:471
 msgid "Resume delivery"
 msgstr "Qhubeka nokuhambisa"
 
-#: includes/admin_view.php:464
+#: includes/admin_view.php:474
 msgid "Clear queue"
 msgstr "Coca umgca wokulinda"
 
-#: includes/admin_view.php:465
+#: includes/admin_view.php:475
+#, fuzzy, php-format
+#| msgid "Discard all %d waiting notifications on this poller?"
+msgid "Discard all %d waiting notifications on main and its collectors?"
+msgstr "Lahla zonke izaziso ezilindileyo eziyi-%d kule poller?"
+
+#: includes/admin_view.php:475
 #, php-format
 msgid "Discard all %d waiting notifications on this poller?"
 msgstr "Lahla zonke izaziso ezilindileyo eziyi-%d kule poller?"
 
-#: includes/admin_view.php:466
+#: includes/admin_view.php:476
 msgid "Includes retries. They stay in delivery history as failed, reason queue_cleared."
 msgstr "Kubandakanya ukuphinda uzame. Zihlala kwimbali yokuhanjiswa njengezingaphumelelanga, isizathu queue_cleared."
 
-#: includes/admin_view.php:467
+#: includes/admin_view.php:479
+msgid "Collectors discard what they queued before now at their next configuration sync, usually within a minute, or when they reconnect."
+msgstr ""
+
+#: includes/admin_view.php:481
 msgid "Messages already sending and alarm state are kept."
 msgstr "Imiyalezo esele ithunyelwa kunye nobume besilumkiso ziyagcinwa."
 
-#: includes/admin_view.php:468
+#: includes/admin_view.php:482
 msgid "Tip: pause delivery first during maintenance."
 msgstr "Icebiso: nqumamisa ukuhanjiswa kuqala ngexesha lokulungisa."
 
-#: includes/admin_view.php:469
+#: includes/admin_view.php:483
 msgid "Clear queue…"
 msgstr "Coca umgca wokulinda…"
 
-#: includes/admin_view.php:470
+#: includes/admin_view.php:484
 msgid "Controls apply to this poller. While paused, alarms are still received and queued; Resume sends them."
 msgstr "Ulawulo lusebenza kule poller. Ngelixa inqunyanyisiwe, izilumkiso zisafunyanwa zize zibekwe emgceni wokulinda; uQhubeka uyazithumela."
 
-#: includes/admin_view.php:473
+#: includes/admin_view.php:484
+#, fuzzy
+#| msgid "Controls apply to this poller. While paused, alarms are still received and queued; Resume sends them."
+msgid "Pause and Clear also apply to every collector at its next configuration sync. While paused, alarms are still received and queued; Resume sends them."
+msgstr "Ulawulo lusebenza kule poller. Ngelixa inqunyanyisiwe, izilumkiso zisafunyanwa zize zibekwe emgceni wokulinda; uQhubeka uyazithumela."
+
+#: includes/admin_view.php:487
 msgid "View delivery results"
 msgstr "Jonga iziphumo zokuhambisa"
 
-#: includes/admin_view.php:476
+#: includes/admin_view.php:490
 msgid "Create an integration, configure its destination and credentials, test a sample alarm here, then select it directly in a rule."
 msgstr "Yenza udibaniso, qwalasela indawo ekujoliswe kuyo neziqinisekiso zayo, vavanya isilumkiso esingumzekelo apha, emva koko usikhethe ngqo kumgaqo."
 
-#: includes/admin_view.php:482
+#: includes/admin_view.php:496
 msgid "Configured integrations"
 msgstr "Iindibaniso eziqwalaselweyo"
 
-#: includes/admin_view.php:485
+#: includes/admin_view.php:499
 msgid "No integrations yet. Choose a template above to create one."
 msgstr "Akukho ndibaniso okwangoku. Khetha itempleyiti engasentla ukwenza enye."
 
-#: includes/admin_view.php:496
+#: includes/admin_view.php:510
 msgid "Alarm Rules"
 msgstr "Imigaqo yeZilumkiso"
 
-#: includes/admin_view.php:496
+#: includes/admin_view.php:510
 msgid "Choose which alarms should notify, where to send them and when to pause notifications. Rules run from lowest to highest priority."
 msgstr "Khetha ukuba zeziphi izilumkiso ekufuneka zazise, zithunyelwe phi kwaye zinqunyanyiswe nini izaziso. Imigaqo isebenza ukusuka kweyona iphantsi ukuya kweyona iphezulu."
 
-#: includes/admin_view.php:499
+#: includes/admin_view.php:513
 msgid "Create an integration before saving your first rule."
 msgstr "Yenza udibaniso phambi kokugcina umgaqo wakho wokuqala."
 
-#: includes/admin_view.php:499
+#: includes/admin_view.php:513
 msgid "Create integration"
 msgstr "Yenza udibaniso"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Clear"
 msgstr "Sula"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Critical"
 msgstr "Kubucayi"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Information"
 msgstr "Ulwazi"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Major"
 msgstr "Enkulu"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Minor"
 msgstr "Encinci"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Occurrence"
 msgstr "Ukwenzeka"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Raised"
 msgstr "Iphakanyisiwe"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Recovered"
 msgstr "Ichachile"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Reminder"
 msgstr "Isikhumbuzo"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Updated"
 msgstr "Ihlaziyiwe"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Warning"
 msgstr "Isilumkiso"
 
-#: includes/admin_view.php:526
+#: includes/admin_view.php:550
 msgid "Alarm notifications require an enabled matching Alarm Rule. Without one, alarms remain in history but no notifications are sent."
 msgstr "Izaziso zezilumkiso zifuna uMgaqo weSilumkiso ohambelanayo ovuliweyo. Ngaphandle kwawo, izilumkiso zihlala kwimbali kodwa akukho zaziso zithunyelwayo."
 
-#: includes/admin_view.php:530
+#: includes/admin_view.php:554
 msgid "No rules yet. Create a rule below to start routing alarms to your notification destinations."
 msgstr "Akukho migaqo okwangoku. Yenza umgaqo ngezantsi ukuze uqale ukuthumela izilumkiso kwiindawo ekujoliswe kuzo zezaziso."
 
-#: includes/admin_view.php:539
+#: includes/admin_view.php:563
 msgid "Credential values are never loaded into this page. Saving replaces the endpoint record; blank values do not preserve an old password. Use the CLI for protected backup/restore and poller provisioning."
 msgstr "Amaxabiso eziqinisekiso zokungena akaze alayishwe kweli phepha. Ukugcina kuthatha indawo yerekhodi yendawo yokugqibela; amaxabiso angenanto akagcini iphasiwedi endala. Sebenzisa i-CLI ukuze wenze ugcino-khopi/ukubuyisela okukhuselweyo kunye nokubonelela nge-poller."
 
-#: includes/admin_view.php:542
+#: includes/admin_view.php:566
 msgid "Create endpoint"
 msgstr "Yenza indawo yokugqibela"
 
-#: includes/admin_view.php:542
+#: includes/admin_view.php:566
 msgid "No REST API or webhook endpoints have been saved. Create an endpoint to enter its bearer token, Basic authentication username and password, or API-key headers."
 msgstr "Akukho ndawo zokugqibela ze-REST API okanye ze-webhook zigciniweyo. Yenza indawo yokugqibela ukuze ufake ithokheni yayo ye-bearer, igama lomsebenzisi nephasiwedi yoqinisekiso lwe-Basic, okanye imihlathi ephezulu yesitshixo se-API."
 
-#: includes/admin_view.php:546
+#: includes/admin_view.php:570
 msgid "Configured"
 msgstr "Iqwalaselwe"
 
-#: includes/admin_view.php:549
+#: includes/admin_view.php:573
 msgid "Replace credential"
 msgstr "Tshintsha isiqinisekiso sokungena"
 
-#: includes/admin_view.php:555
+#: includes/admin_view.php:574
+#, fuzzy
+#| msgid "Replace credential"
+msgid "Remove credential"
+msgstr "Tshintsha isiqinisekiso sokungena"
+
+#: includes/admin_view.php:579
 msgid "Rotate local key"
 msgstr "Jikelezisa isitshixo sasekhaya"
 
-#: includes/admin_view.php:559
+#: includes/admin_view.php:583
 msgid "Event log"
 msgstr "Ilogi yeziganeko"
 
-#: includes/admin_view.php:559
+#: includes/admin_view.php:583
 msgid "Writes every event as it is processed, independent of which rules match or whether any destination is notified — a complete audit trail for external analysis, for example with Splunk."
 msgstr "Ibhala sonke isiganeko njengoko sisetyenzwa, ngokuzimeleyo kokuba yeyiphi imigaqo ehambelanayo okanye nokuba ikhona na indawo ekujoliswe kuyo eyazisiweyo - umkhondo opheleleyo wophicotho lohlalutyo lwangaphandle, umzekelo nge-Splunk."
 
-#: includes/admin_view.php:561
+#: includes/admin_view.php:585
 msgid "Cacti log"
 msgstr "Ilogi ye-Cacti"
 
-#: includes/admin_view.php:561
+#: includes/admin_view.php:585
 msgid "External file"
 msgstr "Ifayile yangaphandle"
 
-#: includes/admin_view.php:561
+#: includes/admin_view.php:585
 msgid "Write to"
 msgstr "Bhala kwi"
 
-#: includes/admin_view.php:565
+#: includes/admin_view.php:589
 msgid "One JSON object per line (occurred_at, transition, severity, device, alarm key…). The path must already exist, outside the plugin directory and Cacti's web root. Past the size limit, the file rotates to one .1 backup."
 msgstr "Into enye ye-JSON kumgca ngamnye (occurred_at, transition, severity, device, alarm key…). Umendo kufuneka ubekho sele, ngaphandle kwedirekthri ye-plugin kunye nengcambu yewebhu ye-Cacti. Emva komda wobungakanani, ifayile iyajikeleza ibe lugcino-khopi olunye lwe-.1."
 
-#: includes/admin_view.php:565
+#: includes/admin_view.php:589
 msgid "Save event log settings"
 msgstr "Gcina iisetingi zelogi yeziganeko"
 
-#: includes/admin_view.php:567
+#: includes/admin_view.php:591
 msgid "Backup and restore"
 msgstr "Ugcino-khopi kunye nokubuyisela"
 
-#: includes/admin_view.php:567
+#: includes/admin_view.php:591
 msgid "Export"
 msgstr "Thumela ngaphandle"
 
-#: includes/admin_view.php:568
+#: includes/admin_view.php:592
 msgid "Endpoints, message templates, and rules as JSON. Credentials and settings are not included. Endpoint URLs can contain secrets, so keep the file private."
 msgstr "Iindawo zokugqibela, iitempleyiti zemiyalezo kunye nemigaqo njenge-JSON. Iziqinisekiso zokungena neesetingi azibandakanywanga. Ii-URL zendawo yokugqibela zinokuba neemfihlo, ngoko gcina ifayile iyimfihlo."
 
-#: includes/admin_view.php:569
+#: includes/admin_view.php:593
 msgid "Export configuration"
 msgstr "Thumela ngaphandle uqwalaselo"
 
-#: includes/admin_view.php:569
+#: includes/admin_view.php:593
 msgid "Import"
 msgstr "Ngenisa"
 
-#: includes/admin_view.php:573
+#: includes/admin_view.php:597
 msgid "Replaces the routing configuration using the IDs in the file. Endpoints and rules missing from the file are disabled, not deleted. Saved credentials are kept."
 msgstr "Ithatha indawo yoqwalaselo lokuthumela isebenzisa ii-ID kwifayile. Iindawo zokugqibela nemigaqo engekho kwifayile iyakhubazwa, ayicinywa. Iziqinisekiso zokungena ezigciniweyo ziyagcinwa."
 
-#: includes/admin_view.php:574
+#: includes/admin_view.php:598
 msgid "Import configuration"
 msgstr "Ngenisa uqwalaselo"
 
-#: includes/admin_view.php:578
+#: includes/admin_view.php:602
 msgid "Local queue health"
 msgstr "Impilo yomgca wokulinda wasekhaya"
 
-#: includes/admin_view.php:579
+#: includes/admin_view.php:603
 msgid "Jobs"
 msgstr "Imisebenzi"
 
-#: includes/admin_view.php:579
+#: includes/admin_view.php:603
 msgid "Oldest job age (seconds)"
 msgstr "Ubudala bomsebenzi omdala kunayo yonke (imizuzwana)"
 
-#: includes/admin_view.php:579
+#: includes/admin_view.php:603
 msgid "Queue"
 msgstr "Umgca wokulinda"
 
-#: includes/admin_view.php:579
+#: includes/admin_view.php:603
 msgid "Retries"
 msgstr "Ukuzama kwakhona"
 
-#: includes/admin_view.php:579 includes/admin_view.php:598
+#: includes/admin_view.php:603 includes/admin_view.php:622
 #: includes/web_view.php:192
 msgid "Status"
 msgstr "Ubume"
 
-#: includes/admin_view.php:594
+#: includes/admin_view.php:618
 msgid "No queue activity recorded."
 msgstr "Akukho msebenzi womgca wokulinda orekhodiweyo."
 
-#: includes/admin_view.php:597
+#: includes/admin_view.php:621
 msgid "Local worker health"
 msgstr "Impilo yomsebenzi wasekhaya"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Current job"
 msgstr "Umsebenzi wangoku"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Heartbeat age (seconds)"
 msgstr "Ubudala bokubetha kwentliziyo (imizuzwana)"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "PID"
 msgstr "PID"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Poller"
 msgstr "I-Poller"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Role"
 msgstr "Indima"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Worker"
 msgstr "Umsebenzi"
 
-#: includes/admin_view.php:613
+#: includes/admin_view.php:637
 msgid "No local worker heartbeats recorded."
 msgstr "Akukho kubetha kwentliziyo komsebenzi wasekhaya okurekhodiweyo."
 
-#: includes/admin_view.php:616
+#: includes/admin_view.php:640
 msgid "Completed delivery jobs in the last 300 seconds"
 msgstr "Imisebenzi yokuhambisa egqityiweyo kwimizuzwana engama-300 edlulileyo"
 
-#: includes/admin_view.php:616
+#: includes/admin_view.php:640
 msgid "Completed processing jobs in the last 300 seconds"
 msgstr "Imisebenzi yokusetyenzwa egqityiweyo kwimizuzwana engama-300 edlulileyo"
 
-#: includes/admin_view.php:616
+#: includes/admin_view.php:640
 msgid "Processing streams blocked behind a failed predecessor"
 msgstr "Imisinga yokusetyenzwa ivalekile emva kokusilela komanduleli"
 
-#: includes/admin_view.php:619
+#: includes/admin_view.php:643
 msgid "Pending jobs for destination types without a qualified transport"
 msgstr "Imisebenzi elindileyo yeentlobo zeendawo ekujoliswe kuzo ezingenaso isithuthi esifanelekileyo"
 
-#: includes/admin_view.php:626
+#: includes/admin_view.php:650
 msgid "Failed deliveries and replay"
 msgstr "Ukuhanjiswa okungaphumelelanga kunye nokuphinda udlale"
 
-#: includes/admin_view.php:626
+#: includes/admin_view.php:650
 msgid "Failed processing jobs and replay"
 msgstr "Imisebenzi yokusetyenzwa engaphumelelanga kunye nokuphinda udlale"
 
-#: includes/admin_view.php:631
+#: includes/admin_view.php:655
 msgid "Authentication"
 msgstr "Uqinisekiso"
 
-#: includes/admin_view.php:631
+#: includes/admin_view.php:655
 msgid "Authentication type"
 msgstr "Uhlobo loqinisekiso"
 
-#: includes/admin_view.php:657
+#: includes/admin_view.php:681
 msgid "Saved credentials are encrypted and never displayed. New values replace the saved credential record."
 msgstr "Iziqinisekiso zokungena ezigciniweyo zifihliwe kwaye azize ziboniswe. Amaxabiso amatsha athatha indawo yerekhodi yesiqinisekiso egciniweyo."
 
@@ -1073,9 +1109,19 @@ msgstr "Umthombo wesilumkiso"
 msgid "Alarm summary"
 msgstr "Isishwankathelo sezilumkiso"
 
+#: includes/routing.php:121
+#, fuzzy
+#| msgid "Alarm Rules"
+msgid "Alarm type"
+msgstr "Imigaqo yeZilumkiso"
+
 #: includes/routing.php:121 includes/web_view.php:172
 msgid "Severity"
 msgstr "Ubukhali"
+
+#: includes/routing.php:121
+msgid "Source rule name"
+msgstr ""
 
 #: includes/routing.php:125
 msgid "Device"
@@ -1234,40 +1280,56 @@ msgstr "Isenzo"
 msgid "Display"
 msgstr "Umboniso"
 
-#: includes/web_view.php:366
+#: includes/web_view.php:354
+#, fuzzy
+#| msgid "Acknowledged"
+msgid "Acknowledge"
+msgstr "Ivunyiwe"
+
+#: includes/web_view.php:354
+#, fuzzy
+#| msgid "Acknowledged"
+msgid "Clear acknowledgment"
+msgstr "Ivunyiwe"
+
+#: includes/web_view.php:357
+msgid "Replay failed job"
+msgstr ""
+
+#: includes/web_view.php:371
 msgid "Latest 100 records for this event."
 msgstr "Iirekhodi zamva nje ezili-100 zesi siganeko."
 
-#: includes/web_view.php:371
+#: includes/web_view.php:376
 msgid "Showing at most 50 records per page."
 msgstr "Ibonisa iirekhodi ezingama-50 ubuninzi kwiphepha ngalinye."
 
-#: includes/web_view.php:372
+#: includes/web_view.php:377
 msgid "Pages"
 msgstr "Amaphepha"
 
-#: includes/web_view.php:375
+#: includes/web_view.php:380
 msgid "Previous"
 msgstr "Ngaphambili"
 
-#: includes/web_view.php:378
+#: includes/web_view.php:383
 #, php-format
 msgid "Page %d"
 msgstr "Iphepha %d"
 
-#: includes/web_view.php:381
+#: includes/web_view.php:386
 msgid "Next"
 msgstr "Okulandelayo"
 
-#: includes/web_view.php:388
+#: includes/web_view.php:393
 msgid "Selected event details"
 msgstr "Iinkcukacha zesiganeko esikhethiweyo"
 
-#: includes/web_view.php:395
+#: includes/web_view.php:400
 msgid "Show metadata"
 msgstr "Bonisa i-metadata"
 
-#: includes/web_view.php:417
+#: includes/web_view.php:422
 msgid "Confirm replay may repeat an external effect"
 msgstr "Qinisekisa ukuba ukuphinda udlale kunokuphinda isiphumo sangaphandle"
 

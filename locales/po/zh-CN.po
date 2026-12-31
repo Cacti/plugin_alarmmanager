@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-28 00:28+0000\n"
+"POT-Creation-Date: 2026-12-30 00:49+0000\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.cacti.net/projects/cacti/core/zh_Hans/>\n"
@@ -124,7 +124,7 @@ msgstr "证书和主机名验证仍保持启用状态。请在每个轮询器上
 msgid "Other delivery options"
 msgstr "其他投递选项"
 
-#: includes/admin_view.php:189 includes/admin_view.php:464
+#: includes/admin_view.php:189 includes/admin_view.php:474
 msgid "Cancel"
 msgstr "取消"
 
@@ -272,7 +272,7 @@ msgstr "时区"
 msgid "Times use the selected timezone and the alarm event time. An end time before the start runs overnight. Equal times cover the entire selected day."
 msgstr "时间使用所选时区及告警事件时间。结束时间早于开始时间表示跨夜运行。开始与结束时间相同时覆盖整个选定日期。"
 
-#: includes/admin_view.php:332 includes/admin_view.php:527
+#: includes/admin_view.php:332 includes/admin_view.php:551
 msgid "Create a rule"
 msgstr "创建规则"
 
@@ -354,6 +354,10 @@ msgid "Device Status"
 msgstr "设备状态"
 
 #: includes/admin_view.php:387
+msgid "Host MIB"
+msgstr ""
+
+#: includes/admin_view.php:387
 msgid "Syslog"
 msgstr "系统日志"
 
@@ -361,422 +365,454 @@ msgstr "系统日志"
 msgid "Thold"
 msgstr "阈值"
 
-#: includes/admin_view.php:392
+#: includes/admin_view.php:394
 msgid "Build alarm conditions using AND, OR, NOT and groups. Alarms must also match the device conditions above."
 msgstr "使用 AND、OR、NOT 和分组构建告警条件。告警还必须匹配上方的设备条件。"
 
-#: includes/admin_view.php:392
+#: includes/admin_view.php:394
 msgid "Match alarms"
 msgstr "匹配告警"
 
-#: includes/admin_view.php:395
+#: includes/admin_view.php:397
 msgid "No alarm sources detected yet. Sources appear after their first alarm."
 msgstr "尚未检测到任何告警来源。来源将在首次产生告警后显示。"
 
-#: includes/admin_view.php:397
+#: includes/admin_view.php:399
 msgid "By default, matching alarms can notify at any time. Turn on a schedule to limit when this rule matches."
 msgstr "默认情况下，匹配的告警可在任意时间发送通知。启用时间计划可限制此规则的匹配时段。"
 
-#: includes/admin_view.php:397
+#: includes/admin_view.php:399
 msgid "Notification hours"
 msgstr "通知时段"
 
-#: includes/admin_view.php:399
+#: includes/admin_view.php:401
 msgid "Suppress notifications"
 msgstr "抑制通知"
 
-#: includes/admin_view.php:399
+#: includes/admin_view.php:401
 msgid "Suppressed alarms remain in history. Recovery notifications bypass acknowledgment, cooldown and duplicate suppression, but still follow notification hours and maintenance windows."
 msgstr "被抑制的告警仍保留在历史记录中。恢复通知不受确认状态、冷却时间和重复抑制影响，但仍遵循通知时段和维护窗口。"
 
-#: includes/admin_view.php:403
+#: includes/admin_view.php:405
 msgid "Set a duration to 0 to turn it off."
 msgstr "将时长设为 0 即可关闭。"
 
-#: includes/admin_view.php:405
+#: includes/admin_view.php:407
 msgid "Rule order"
 msgstr "规则顺序"
 
-#: includes/admin_view.php:408
+#: includes/admin_view.php:410
 msgid "Create rule"
 msgstr "创建规则"
 
-#: includes/admin_view.php:408
+#: includes/admin_view.php:410
 msgid "Rules with equal priority run in ID order. Stopping also applies when this rule suppresses notifications."
 msgstr "相同优先级的规则按 ID 顺序运行。当此规则抑制通知时，停止执行同样生效。"
 
-#: includes/admin_view.php:412
+#: includes/admin_view.php:414
 #, fuzzy
 #| msgid "Create rule"
 msgid "Delete rule"
 msgstr "创建规则"
 
-#: includes/admin_view.php:412
+#: includes/admin_view.php:414
 #, fuzzy
 #| msgid "Create a rule"
 msgid "Delete this rule"
 msgstr "创建规则"
 
-#: includes/admin_view.php:412
+#: includes/admin_view.php:414
 msgid "Deleting stops this rule from routing new alarms. Alarms already queued are still delivered, and routing history is preserved."
 msgstr ""
 
-#: includes/admin_view.php:423
+#: includes/admin_view.php:425
 msgid "Configuration Backup/Restore"
 msgstr "配置备份/恢复"
 
-#: includes/admin_view.php:433
+#: includes/admin_view.php:439
 msgid "Paused"
 msgstr "已暂停"
 
-#: includes/admin_view.php:433
+#: includes/admin_view.php:439
 msgid "Running"
 msgstr "运行中"
 
-#: includes/admin_view.php:434
+#: includes/admin_view.php:440
 msgid "everything has been delivered"
 msgstr "所有消息均已投递"
 
-#: includes/admin_view.php:434
+#: includes/admin_view.php:440
 #, php-format
 msgid "oldest queued %s UTC"
 msgstr "最早入队于 %s UTC"
 
-#: includes/admin_view.php:434
+#: includes/admin_view.php:440
+msgid "on main"
+msgstr ""
+
+#: includes/admin_view.php:440
 msgid "waiting messages"
 msgstr "条等待中的消息"
 
-#: includes/admin_view.php:437
+#: includes/admin_view.php:443
 msgid "Hide messages"
 msgstr "隐藏消息"
 
-#: includes/admin_view.php:437
+#: includes/admin_view.php:443
 msgid "View messages"
 msgstr "查看消息"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:448
+#, fuzzy
+#| msgid "Local and mirrored collectors"
+msgid "Also waiting on collectors:"
+msgstr "本地及镜像采集器"
+
+#: includes/admin_view.php:457
 msgid "Endpoint"
 msgstr "端点"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:457
 msgid "ID"
 msgstr "ID"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:457
 msgid "Message"
 msgstr "信息"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:457
 msgid "Next try"
 msgstr "下次尝试"
 
-#: includes/admin_view.php:447 includes/reports.php:523
+#: includes/admin_view.php:457 includes/reports.php:523
 msgid "Queued"
 msgstr "已入队"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:457
 msgid "Tries"
 msgstr "尝试次数"
 
-#: includes/admin_view.php:457
+#: includes/admin_view.php:467
 msgid "Times in UTC · first 100 shown"
 msgstr "时间采用 UTC · 显示前 100 条"
 
-#: includes/admin_view.php:461
+#: includes/admin_view.php:471
 msgid "Pause delivery"
 msgstr "暂停投递"
 
-#: includes/admin_view.php:461
+#: includes/admin_view.php:471
 msgid "Resume delivery"
 msgstr "恢复投递"
 
-#: includes/admin_view.php:464
+#: includes/admin_view.php:474
 msgid "Clear queue"
 msgstr "清空队列"
 
-#: includes/admin_view.php:465
+#: includes/admin_view.php:475
+#, fuzzy, php-format
+#| msgid "Discard all %d waiting notifications on this poller?"
+msgid "Discard all %d waiting notifications on main and its collectors?"
+msgstr "确定要丢弃此轮询器上全部 %d 条等待中的通知吗？"
+
+#: includes/admin_view.php:475
 #, php-format
 msgid "Discard all %d waiting notifications on this poller?"
 msgstr "确定要丢弃此轮询器上全部 %d 条等待中的通知吗？"
 
-#: includes/admin_view.php:466
+#: includes/admin_view.php:476
 msgid "Includes retries. They stay in delivery history as failed, reason queue_cleared."
 msgstr "包含重试任务。它们将以失败状态保留在投递历史中，原因为 queue_cleared。"
 
-#: includes/admin_view.php:467
+#: includes/admin_view.php:479
+msgid "Collectors discard what they queued before now at their next configuration sync, usually within a minute, or when they reconnect."
+msgstr ""
+
+#: includes/admin_view.php:481
 msgid "Messages already sending and alarm state are kept."
 msgstr "正在发送的消息和告警状态将被保留。"
 
-#: includes/admin_view.php:468
+#: includes/admin_view.php:482
 msgid "Tip: pause delivery first during maintenance."
 msgstr "提示：维护期间请先暂停投递。"
 
-#: includes/admin_view.php:469
+#: includes/admin_view.php:483
 msgid "Clear queue…"
 msgstr "清空队列…"
 
-#: includes/admin_view.php:470
+#: includes/admin_view.php:484
 msgid "Controls apply to this poller. While paused, alarms are still received and queued; Resume sends them."
 msgstr "控制操作仅应用于此轮询器。暂停期间，告警仍会继续接收并排队；点击“恢复”即可发送。"
 
-#: includes/admin_view.php:473
+#: includes/admin_view.php:484
+#, fuzzy
+#| msgid "Controls apply to this poller. While paused, alarms are still received and queued; Resume sends them."
+msgid "Pause and Clear also apply to every collector at its next configuration sync. While paused, alarms are still received and queued; Resume sends them."
+msgstr "控制操作仅应用于此轮询器。暂停期间，告警仍会继续接收并排队；点击“恢复”即可发送。"
+
+#: includes/admin_view.php:487
 msgid "View delivery results"
 msgstr "查看投递结果"
 
-#: includes/admin_view.php:476
+#: includes/admin_view.php:490
 msgid "Create an integration, configure its destination and credentials, test a sample alarm here, then select it directly in a rule."
 msgstr "创建一个集成，配置其目标和凭据，在此处测试示例告警，然后直接在规则中选择它。"
 
-#: includes/admin_view.php:482
+#: includes/admin_view.php:496
 msgid "Configured integrations"
 msgstr "已配置的集成"
 
-#: includes/admin_view.php:485
+#: includes/admin_view.php:499
 msgid "No integrations yet. Choose a template above to create one."
 msgstr "尚无集成。请从上方选择一个模板来创建。"
 
-#: includes/admin_view.php:496
+#: includes/admin_view.php:510
 msgid "Alarm Rules"
 msgstr "告警规则"
 
-#: includes/admin_view.php:496
+#: includes/admin_view.php:510
 msgid "Choose which alarms should notify, where to send them and when to pause notifications. Rules run from lowest to highest priority."
 msgstr "选择哪些告警应触发通知、发送到何处以及何时暂停通知。规则按优先级从低到高依次执行。"
 
-#: includes/admin_view.php:499
+#: includes/admin_view.php:513
 msgid "Create an integration before saving your first rule."
 msgstr "在保存第一条规则前，请先创建一个集成。"
 
-#: includes/admin_view.php:499
+#: includes/admin_view.php:513
 msgid "Create integration"
 msgstr "创建集成"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Clear"
 msgstr "清除"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Critical"
 msgstr "严重"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Information"
 msgstr "信息"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Major"
 msgstr "重要"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Minor"
 msgstr "次要"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Occurrence"
 msgstr "发生次数"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Raised"
 msgstr "已触发"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Recovered"
 msgstr "已恢复"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Reminder"
 msgstr "提醒"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Updated"
 msgstr "更新"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Warning"
 msgstr "警告"
 
-#: includes/admin_view.php:526
+#: includes/admin_view.php:550
 msgid "Alarm notifications require an enabled matching Alarm Rule. Without one, alarms remain in history but no notifications are sent."
 msgstr "告警通知需要存在已启用且匹配的告警规则。如果没有匹配规则，告警仍会保留在历史记录中，但不会发送通知。"
 
-#: includes/admin_view.php:530
+#: includes/admin_view.php:554
 msgid "No rules yet. Create a rule below to start routing alarms to your notification destinations."
 msgstr "尚无规则。请在下方创建规则，开始将告警路由至您的通知目标。"
 
-#: includes/admin_view.php:539
+#: includes/admin_view.php:563
 msgid "Credential values are never loaded into this page. Saving replaces the endpoint record; blank values do not preserve an old password. Use the CLI for protected backup/restore and poller provisioning."
 msgstr "此页面绝不会加载凭据值。保存将替换端点记录；留空不会保留旧密码。请使用 CLI 执行受保护的备份/恢复及轮询器配置分发。"
 
-#: includes/admin_view.php:542
+#: includes/admin_view.php:566
 msgid "Create endpoint"
 msgstr "创建端点"
 
-#: includes/admin_view.php:542
+#: includes/admin_view.php:566
 msgid "No REST API or webhook endpoints have been saved. Create an endpoint to enter its bearer token, Basic authentication username and password, or API-key headers."
 msgstr "尚未保存任何 REST API 或 Webhook 端点。请创建一个端点以输入其 Bearer 令牌、Basic 认证用户名和密码或 API 密钥请求头。"
 
-#: includes/admin_view.php:546
+#: includes/admin_view.php:570
 msgid "Configured"
 msgstr "已配置"
 
-#: includes/admin_view.php:549
+#: includes/admin_view.php:573
 msgid "Replace credential"
 msgstr "替换凭据"
 
-#: includes/admin_view.php:555
+#: includes/admin_view.php:574
+#, fuzzy
+#| msgid "Replace credential"
+msgid "Remove credential"
+msgstr "替换凭据"
+
+#: includes/admin_view.php:579
 msgid "Rotate local key"
 msgstr "轮换本地密钥"
 
-#: includes/admin_view.php:559
+#: includes/admin_view.php:583
 msgid "Event log"
 msgstr "事件日志"
 
-#: includes/admin_view.php:559
+#: includes/admin_view.php:583
 msgid "Writes every event as it is processed, independent of which rules match or whether any destination is notified — a complete audit trail for external analysis, for example with Splunk."
 msgstr "在处理每个事件时均将其写入，无论哪些规则匹配或是否通知了任何目标，从而为外部分析（例如使用 Splunk）提供完整的审计跟踪。"
 
-#: includes/admin_view.php:561
+#: includes/admin_view.php:585
 msgid "Cacti log"
 msgstr "Cacti 日志"
 
-#: includes/admin_view.php:561
+#: includes/admin_view.php:585
 msgid "External file"
 msgstr "外部文件"
 
-#: includes/admin_view.php:561
+#: includes/admin_view.php:585
 msgid "Write to"
 msgstr "写入到"
 
-#: includes/admin_view.php:565
+#: includes/admin_view.php:589
 msgid "One JSON object per line (occurred_at, transition, severity, device, alarm key…). The path must already exist, outside the plugin directory and Cacti's web root. Past the size limit, the file rotates to one .1 backup."
 msgstr "每行一个 JSON 对象（occurred_at、transition、severity、device、alarm key…）。该路径必须已存在，且位于插件目录和 Cacti Web 根目录之外。超过大小限制后，文件将轮转为单个 .1 备份。"
 
-#: includes/admin_view.php:565
+#: includes/admin_view.php:589
 msgid "Save event log settings"
 msgstr "保存事件日志设置"
 
-#: includes/admin_view.php:567
+#: includes/admin_view.php:591
 msgid "Backup and restore"
 msgstr "备份与恢复"
 
-#: includes/admin_view.php:567
+#: includes/admin_view.php:591
 msgid "Export"
 msgstr "导出"
 
-#: includes/admin_view.php:568
+#: includes/admin_view.php:592
 msgid "Endpoints, message templates, and rules as JSON. Credentials and settings are not included. Endpoint URLs can contain secrets, so keep the file private."
 msgstr "以 JSON 格式导出的端点、消息模板和规则。不包含凭据和设置。端点 URL 可能包含敏感信息，请妥善保管该文件。"
 
-#: includes/admin_view.php:569
+#: includes/admin_view.php:593
 msgid "Export configuration"
 msgstr "导出配置"
 
-#: includes/admin_view.php:569
+#: includes/admin_view.php:593
 msgid "Import"
 msgstr "导入"
 
-#: includes/admin_view.php:573
+#: includes/admin_view.php:597
 msgid "Replaces the routing configuration using the IDs in the file. Endpoints and rules missing from the file are disabled, not deleted. Saved credentials are kept."
 msgstr "使用文件中的 ID 替换路由配置。文件中缺失的端点和规则将被禁用，而不会被删除。已保存的凭据将被保留。"
 
-#: includes/admin_view.php:574
+#: includes/admin_view.php:598
 msgid "Import configuration"
 msgstr "导入配置"
 
-#: includes/admin_view.php:578
+#: includes/admin_view.php:602
 msgid "Local queue health"
 msgstr "本地队列健康状态"
 
-#: includes/admin_view.php:579
+#: includes/admin_view.php:603
 msgid "Jobs"
 msgstr "任务"
 
-#: includes/admin_view.php:579
+#: includes/admin_view.php:603
 msgid "Oldest job age (seconds)"
 msgstr "最旧作业停留时间（秒）"
 
-#: includes/admin_view.php:579
+#: includes/admin_view.php:603
 msgid "Queue"
 msgstr "队列"
 
-#: includes/admin_view.php:579
+#: includes/admin_view.php:603
 msgid "Retries"
 msgstr "重试"
 
-#: includes/admin_view.php:579 includes/admin_view.php:598
+#: includes/admin_view.php:603 includes/admin_view.php:622
 #: includes/web_view.php:192
 msgid "Status"
 msgstr "状态"
 
-#: includes/admin_view.php:594
+#: includes/admin_view.php:618
 msgid "No queue activity recorded."
 msgstr "未记录队列活动。"
 
-#: includes/admin_view.php:597
+#: includes/admin_view.php:621
 msgid "Local worker health"
 msgstr "本地工作进程健康状态"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Current job"
 msgstr "当前作业"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Heartbeat age (seconds)"
 msgstr "心跳间隔（秒）"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "PID"
 msgstr "PID"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Poller"
 msgstr "轮询器"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Role"
 msgstr "角色"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Worker"
 msgstr "工作进程"
 
-#: includes/admin_view.php:613
+#: includes/admin_view.php:637
 msgid "No local worker heartbeats recorded."
 msgstr "未记录本地工作进程心跳。"
 
-#: includes/admin_view.php:616
+#: includes/admin_view.php:640
 msgid "Completed delivery jobs in the last 300 seconds"
 msgstr "过去 300 秒内已完成的投递作业数"
 
-#: includes/admin_view.php:616
+#: includes/admin_view.php:640
 msgid "Completed processing jobs in the last 300 seconds"
 msgstr "过去 300 秒内已完成的处理作业数"
 
-#: includes/admin_view.php:616
+#: includes/admin_view.php:640
 msgid "Processing streams blocked behind a failed predecessor"
 msgstr "因前序任务失败而被阻塞的处理流"
 
-#: includes/admin_view.php:619
+#: includes/admin_view.php:643
 msgid "Pending jobs for destination types without a qualified transport"
 msgstr "目标类型缺少合格传输方式的待处理作业"
 
-#: includes/admin_view.php:626
+#: includes/admin_view.php:650
 msgid "Failed deliveries and replay"
 msgstr "失败的投递与重放"
 
-#: includes/admin_view.php:626
+#: includes/admin_view.php:650
 msgid "Failed processing jobs and replay"
 msgstr "失败的处理作业与重放"
 
-#: includes/admin_view.php:631
+#: includes/admin_view.php:655
 msgid "Authentication"
 msgstr "认证"
 
-#: includes/admin_view.php:631
+#: includes/admin_view.php:655
 msgid "Authentication type"
 msgstr "认证类型"
 
-#: includes/admin_view.php:657
+#: includes/admin_view.php:681
 msgid "Saved credentials are encrypted and never displayed. New values replace the saved credential record."
 msgstr "已保存的凭据均已加密，永不显示。输入的新值将替换已保存的凭据记录。"
 
@@ -1073,9 +1109,19 @@ msgstr "告警来源"
 msgid "Alarm summary"
 msgstr "告警摘要"
 
+#: includes/routing.php:121
+#, fuzzy
+#| msgid "Alarm Rules"
+msgid "Alarm type"
+msgstr "告警规则"
+
 #: includes/routing.php:121 includes/web_view.php:172
 msgid "Severity"
 msgstr "严重"
+
+#: includes/routing.php:121
+msgid "Source rule name"
+msgstr ""
 
 #: includes/routing.php:125
 msgid "Device"
@@ -1234,40 +1280,56 @@ msgstr "启动"
 msgid "Display"
 msgstr "显示"
 
-#: includes/web_view.php:366
+#: includes/web_view.php:354
+#, fuzzy
+#| msgid "Acknowledged"
+msgid "Acknowledge"
+msgstr "已确认"
+
+#: includes/web_view.php:354
+#, fuzzy
+#| msgid "Acknowledged"
+msgid "Clear acknowledgment"
+msgstr "已确认"
+
+#: includes/web_view.php:357
+msgid "Replay failed job"
+msgstr ""
+
+#: includes/web_view.php:371
 msgid "Latest 100 records for this event."
 msgstr "此事件的最新 100 条记录。"
 
-#: includes/web_view.php:371
+#: includes/web_view.php:376
 msgid "Showing at most 50 records per page."
 msgstr "每页最多显示 50 条记录。"
 
-#: includes/web_view.php:372
+#: includes/web_view.php:377
 msgid "Pages"
 msgstr "页数"
 
-#: includes/web_view.php:375
+#: includes/web_view.php:380
 msgid "Previous"
 msgstr "上一页"
 
-#: includes/web_view.php:378
+#: includes/web_view.php:383
 #, php-format
 msgid "Page %d"
 msgstr "第 %d 页"
 
-#: includes/web_view.php:381
+#: includes/web_view.php:386
 msgid "Next"
 msgstr "下一页"
 
-#: includes/web_view.php:388
+#: includes/web_view.php:393
 msgid "Selected event details"
 msgstr "所选事件详情"
 
-#: includes/web_view.php:395
+#: includes/web_view.php:400
 msgid "Show metadata"
 msgstr "显示元数据"
 
-#: includes/web_view.php:417
+#: includes/web_view.php:422
 msgid "Confirm replay may repeat an external effect"
 msgstr "确认重放可能会重复产生外部影响"
 

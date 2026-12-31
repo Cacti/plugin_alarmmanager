@@ -145,6 +145,11 @@ describe('Dashboard markup', function (): void {
 				expect($found)->not->toHaveKey('event_row_id')->not->toHaveKey('destination_id');
 				expect($found['delivery_status']['choices'])->toBe(['pending' => 'Pending', 'leased' => 'Sending', 'completed' => 'Delivered', 'failed' => 'Failed']);
 				expect($found['destination']['choices'])->toBe(['9' => 'Slack', '4' => 'Pager']);
+				expect($found['attempt_destination']['choices'])->toBe($found['destination']['choices']);
+
+				foreach (['collector_id', 'destination', 'attempt_destination'] as $field) {
+					expect($found[$field]['custom'])->toBeTrue();
+				}
 				expect(array_column($found, 'column'))->toBe([]);
 			}
 

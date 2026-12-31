@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-28 00:28+0000\n"
+"POT-Creation-Date: 2026-12-30 00:49+0000\n"
 "PO-Revision-Date: 2026-12-15 05:18+0000\n"
 "Last-Translator: Ekaterine papava <papava.e@gtu.ge>\n"
 "Language-Team: Georgian <https://translate.cacti.net/projects/cacti/alarmmanager/ka/>\n"
@@ -125,7 +125,7 @@ msgstr "სერტიფიკატისა და ჰოსტის სა
 msgid "Other delivery options"
 msgstr "მიწოდების სხვა პარამეტრები"
 
-#: includes/admin_view.php:189 includes/admin_view.php:464
+#: includes/admin_view.php:189 includes/admin_view.php:474
 msgid "Cancel"
 msgstr "გაუქმება"
 
@@ -273,7 +273,7 @@ msgstr "დროის სარტყელი"
 msgid "Times use the selected timezone and the alarm event time. An end time before the start runs overnight. Equal times cover the entire selected day."
 msgstr "დრო იყენებს არჩეულ დროის სარტყელს და განგაშის მოვლენის დროს. დაწყების დროზე ადრე მდგომი დასრულების დრო მოიცავს ღამეს. თანაბარი დროები ფარავს მთელ არჩეულ დღეს."
 
-#: includes/admin_view.php:332 includes/admin_view.php:527
+#: includes/admin_view.php:332 includes/admin_view.php:551
 msgid "Create a rule"
 msgstr "წესის შექმნა"
 
@@ -355,6 +355,10 @@ msgid "Device Status"
 msgstr "მოწყობილობის სტატუსი"
 
 #: includes/admin_view.php:387
+msgid "Host MIB"
+msgstr ""
+
+#: includes/admin_view.php:387
 msgid "Syslog"
 msgstr "სისტ. ჟურნალი"
 
@@ -362,422 +366,454 @@ msgstr "სისტ. ჟურნალი"
 msgid "Thold"
 msgstr "ზღვარი"
 
-#: includes/admin_view.php:392
+#: includes/admin_view.php:394
 msgid "Build alarm conditions using AND, OR, NOT and groups. Alarms must also match the device conditions above."
 msgstr "შექმენით განგაშის პირობები AND, OR, NOT და ჯგუფების გამოყენებით. განგაშები ასევე უნდა აკმაყოფილებდეს ზემოთ მითითებულ მოწყობილობის პირობებს."
 
-#: includes/admin_view.php:392
+#: includes/admin_view.php:394
 msgid "Match alarms"
 msgstr "განგაშების შესაბამისობა"
 
-#: includes/admin_view.php:395
+#: includes/admin_view.php:397
 msgid "No alarm sources detected yet. Sources appear after their first alarm."
 msgstr "განგაშის წყაროები ჯერ არ აღმოჩენილა. წყაროები პირველი განგაშის შემდეგ გამოჩნდება."
 
-#: includes/admin_view.php:397
+#: includes/admin_view.php:399
 msgid "By default, matching alarms can notify at any time. Turn on a schedule to limit when this rule matches."
 msgstr "ნაგულისხმევად, შესაბამისმა განგაშებმა შეიძლება ნებისმიერ დროს გამოაგზავნოს შეტყობინება. ჩართეთ განრიგი ამ წესის მოქმედების დროის შესაზღუდად."
 
-#: includes/admin_view.php:397
+#: includes/admin_view.php:399
 msgid "Notification hours"
 msgstr "შეტყობინების საათები"
 
-#: includes/admin_view.php:399
+#: includes/admin_view.php:401
 msgid "Suppress notifications"
 msgstr "შეტყობინებების დათრგუნვა"
 
-#: includes/admin_view.php:399
+#: includes/admin_view.php:401
 msgid "Suppressed alarms remain in history. Recovery notifications bypass acknowledgment, cooldown and duplicate suppression, but still follow notification hours and maintenance windows."
 msgstr "დათრგუნული განგაშები ისტორიაში რჩება. აღდგენის შეტყობინებები გვერდს უვლის დადასტურებას, მოცდის პერიოდს და დუბლიკატების დათრგუნვას, მაგრამ კვლავ იცავს შეტყობინების საათებსა და ტექნიკური მომსახურების ფანჯრებს."
 
-#: includes/admin_view.php:403
+#: includes/admin_view.php:405
 msgid "Set a duration to 0 to turn it off."
 msgstr "გამორთვისთვის მიუთითეთ ხანგრძლივობა 0."
 
-#: includes/admin_view.php:405
+#: includes/admin_view.php:407
 msgid "Rule order"
 msgstr "წესების თანმიმდევრობა"
 
-#: includes/admin_view.php:408
+#: includes/admin_view.php:410
 msgid "Create rule"
 msgstr "წესის შექმნა"
 
-#: includes/admin_view.php:408
+#: includes/admin_view.php:410
 msgid "Rules with equal priority run in ID order. Stopping also applies when this rule suppresses notifications."
 msgstr "თანაბარი პრიორიტეტის წესები სრულდება ID-ის თანმიმდევრობით. შეჩერება ასევე მოქმედებს, როდესაც ეს წესი თრგუნავს შეტყობინებებს."
 
-#: includes/admin_view.php:412
+#: includes/admin_view.php:414
 #, fuzzy
 #| msgid "Create rule"
 msgid "Delete rule"
 msgstr "წესის შექმნა"
 
-#: includes/admin_view.php:412
+#: includes/admin_view.php:414
 #, fuzzy
 #| msgid "Create a rule"
 msgid "Delete this rule"
 msgstr "წესის შექმნა"
 
-#: includes/admin_view.php:412
+#: includes/admin_view.php:414
 msgid "Deleting stops this rule from routing new alarms. Alarms already queued are still delivered, and routing history is preserved."
 msgstr ""
 
-#: includes/admin_view.php:423
+#: includes/admin_view.php:425
 msgid "Configuration Backup/Restore"
 msgstr "კონფიგურაციის სარეზერვო კოპირება/აღდგენა"
 
-#: includes/admin_view.php:433
+#: includes/admin_view.php:439
 msgid "Paused"
 msgstr "შეჩერებულია"
 
-#: includes/admin_view.php:433
+#: includes/admin_view.php:439
 msgid "Running"
 msgstr "გაშვებულია"
 
-#: includes/admin_view.php:434
+#: includes/admin_view.php:440
 msgid "everything has been delivered"
 msgstr "ყველაფერი მიწოდებულია"
 
-#: includes/admin_view.php:434
+#: includes/admin_view.php:440
 #, php-format
 msgid "oldest queued %s UTC"
 msgstr "უძველესი რიგში %s UTC"
 
-#: includes/admin_view.php:434
+#: includes/admin_view.php:440
+msgid "on main"
+msgstr ""
+
+#: includes/admin_view.php:440
 msgid "waiting messages"
 msgstr "მოლოდინში მყოფი შეტყობინებები"
 
-#: includes/admin_view.php:437
+#: includes/admin_view.php:443
 msgid "Hide messages"
 msgstr "შეტყობინებების დამალვა"
 
-#: includes/admin_view.php:437
+#: includes/admin_view.php:443
 msgid "View messages"
 msgstr "შეტყობინებების ნახვა"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:448
+#, fuzzy
+#| msgid "Local and mirrored collectors"
+msgid "Also waiting on collectors:"
+msgstr "ლოკალური და სარკული კოლექტორები"
+
+#: includes/admin_view.php:457
 msgid "Endpoint"
 msgstr "საბოლოო წერტილი"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:457
 msgid "ID"
 msgstr "ID"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:457
 msgid "Message"
 msgstr "შეტყობინება"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:457
 msgid "Next try"
 msgstr "შემდეგი მცდელობა"
 
-#: includes/admin_view.php:447 includes/reports.php:523
+#: includes/admin_view.php:457 includes/reports.php:523
 msgid "Queued"
 msgstr "რიგშია"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:457
 msgid "Tries"
 msgstr "მცდელობები"
 
-#: includes/admin_view.php:457
+#: includes/admin_view.php:467
 msgid "Times in UTC · first 100 shown"
 msgstr "დრო UTC-ში · ნაჩვენებია პირველი 100"
 
-#: includes/admin_view.php:461
+#: includes/admin_view.php:471
 msgid "Pause delivery"
 msgstr "მიწოდების შეჩერება"
 
-#: includes/admin_view.php:461
+#: includes/admin_view.php:471
 msgid "Resume delivery"
 msgstr "მიწოდების განახლება"
 
-#: includes/admin_view.php:464
+#: includes/admin_view.php:474
 msgid "Clear queue"
 msgstr "რიგის გასუფთავება"
 
-#: includes/admin_view.php:465
+#: includes/admin_view.php:475
+#, fuzzy, php-format
+#| msgid "Discard all %d waiting notifications on this poller?"
+msgid "Discard all %d waiting notifications on main and its collectors?"
+msgstr "გაუქმდეს ყველა %d მოლოდინში მყოფი შეტყობინება ამ პოლერზე?"
+
+#: includes/admin_view.php:475
 #, php-format
 msgid "Discard all %d waiting notifications on this poller?"
 msgstr "გაუქმდეს ყველა %d მოლოდინში მყოფი შეტყობინება ამ პოლერზე?"
 
-#: includes/admin_view.php:466
+#: includes/admin_view.php:476
 msgid "Includes retries. They stay in delivery history as failed, reason queue_cleared."
 msgstr "მოიცავს განმეორებით მცდელობებს. ისინი რჩება მიწოდების ისტორიაში როგორც წარუმატებელი, მიზეზით queue_cleared."
 
-#: includes/admin_view.php:467
+#: includes/admin_view.php:479
+msgid "Collectors discard what they queued before now at their next configuration sync, usually within a minute, or when they reconnect."
+msgstr ""
+
+#: includes/admin_view.php:481
 msgid "Messages already sending and alarm state are kept."
 msgstr "უკვე გაგზავნის პროცესში მყოფი შეტყობინებები და განგაშის მდგომარეობა შენარჩუნდება."
 
-#: includes/admin_view.php:468
+#: includes/admin_view.php:482
 msgid "Tip: pause delivery first during maintenance."
 msgstr "რჩევა: ტექნიკური მომსახურების დროს ჯერ შეაჩერეთ მიწოდება."
 
-#: includes/admin_view.php:469
+#: includes/admin_view.php:483
 msgid "Clear queue…"
 msgstr "რიგი სუფთავდება…"
 
-#: includes/admin_view.php:470
+#: includes/admin_view.php:484
 msgid "Controls apply to this poller. While paused, alarms are still received and queued; Resume sends them."
 msgstr "მართვის ელემენტები ეხება ამ პოლერს. პაუზის დროს განგაშები კვლავ მიიღება და რიგში დგება; განახლება მათ აგზავნის."
 
-#: includes/admin_view.php:473
+#: includes/admin_view.php:484
+#, fuzzy
+#| msgid "Controls apply to this poller. While paused, alarms are still received and queued; Resume sends them."
+msgid "Pause and Clear also apply to every collector at its next configuration sync. While paused, alarms are still received and queued; Resume sends them."
+msgstr "მართვის ელემენტები ეხება ამ პოლერს. პაუზის დროს განგაშები კვლავ მიიღება და რიგში დგება; განახლება მათ აგზავნის."
+
+#: includes/admin_view.php:487
 msgid "View delivery results"
 msgstr "მიწოდების შედეგების ნახვა"
 
-#: includes/admin_view.php:476
+#: includes/admin_view.php:490
 msgid "Create an integration, configure its destination and credentials, test a sample alarm here, then select it directly in a rule."
 msgstr "შექმენით ინტეგრაცია, დააკონფიგურირეთ მისი დანიშნულება და ავტორიზაციის მონაცემები, გამოსცადეთ სატესტო განგაში აქ და შემდეგ პირდაპირ აირჩიეთ წესში."
 
-#: includes/admin_view.php:482
+#: includes/admin_view.php:496
 msgid "Configured integrations"
 msgstr "კონფიგურირებული ინტეგრაციები"
 
-#: includes/admin_view.php:485
+#: includes/admin_view.php:499
 msgid "No integrations yet. Choose a template above to create one."
 msgstr "ინტეგრაციები ჯერ არ არის. აირჩიეთ შაბლონი ზემოთ ახლის შესაქმნელად."
 
-#: includes/admin_view.php:496
+#: includes/admin_view.php:510
 msgid "Alarm Rules"
 msgstr "განგაშის წესები"
 
-#: includes/admin_view.php:496
+#: includes/admin_view.php:510
 msgid "Choose which alarms should notify, where to send them and when to pause notifications. Rules run from lowest to highest priority."
 msgstr "აირჩიეთ, რომელი განგაშები გაგზავნიან შეტყობინებას, სად გაიგზავნოს ისინი და როდის შეჩერდეს შეტყობინებები. წესები სრულდება უდაბლესიდან უმაღლეს პრიორიტეტამდე."
 
-#: includes/admin_view.php:499
+#: includes/admin_view.php:513
 msgid "Create an integration before saving your first rule."
 msgstr "პირველი წესის შენახვამდე შექმენით ინტეგრაცია."
 
-#: includes/admin_view.php:499
+#: includes/admin_view.php:513
 msgid "Create integration"
 msgstr "ინტეგრაციის შექმნა"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Clear"
 msgstr "გასუფთავება"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Critical"
 msgstr "კრიტიკული"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Information"
 msgstr "ინფორმაცია"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Major"
 msgstr "მნიშვნელოვანი"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Minor"
 msgstr "უმნიშვნელო"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Occurrence"
 msgstr "შემთხვევა"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Raised"
 msgstr "აღძრულია"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Recovered"
 msgstr "აღდგენილია"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Reminder"
 msgstr "შეხსენება"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Updated"
 msgstr "განახლებულია"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Warning"
 msgstr "გაფრთხილება"
 
-#: includes/admin_view.php:526
+#: includes/admin_view.php:550
 msgid "Alarm notifications require an enabled matching Alarm Rule. Without one, alarms remain in history but no notifications are sent."
 msgstr "განგაშის შეტყობინებებისთვის საჭიროა ჩართული შესაბამისი განგაშის წესი. მის გარეშე განგაშები ისტორიაში რჩება, მაგრამ შეტყობინებები არ იგზავნება."
 
-#: includes/admin_view.php:530
+#: includes/admin_view.php:554
 msgid "No rules yet. Create a rule below to start routing alarms to your notification destinations."
 msgstr "წესები ჯერ არ არის. შექმენით წესი ქვემოთ, რათა დაიწყოთ განგაშების მარშრუტიზაცია თქვენს შეტყობინების დანიშნულებებზე."
 
-#: includes/admin_view.php:539
+#: includes/admin_view.php:563
 msgid "Credential values are never loaded into this page. Saving replaces the endpoint record; blank values do not preserve an old password. Use the CLI for protected backup/restore and poller provisioning."
 msgstr "ავტორიზაციის მონაცემის მნიშვნელობები ამ გვერდზე არასოდეს იტვირთება. შენახვა ანაცვლებს ბოლო წერტილის ჩანაწერს; ცარიელი მნიშვნელობები ძველ პაროლს არ ინახავს. დაცული სარეზერვო კოპირების/აღდგენისა და პოლერის მომზადებისთვის გამოიყენეთ CLI."
 
-#: includes/admin_view.php:542
+#: includes/admin_view.php:566
 msgid "Create endpoint"
 msgstr "ბოლო წერტილის შექმნა"
 
-#: includes/admin_view.php:542
+#: includes/admin_view.php:566
 msgid "No REST API or webhook endpoints have been saved. Create an endpoint to enter its bearer token, Basic authentication username and password, or API-key headers."
 msgstr "REST API ან webhook ბოლო წერტილები ჯერ არ შენახულა. შექმენით ბოლო წერტილი მისი bearer ტოკენის, Basic ავთენტიფიკაციის მომხმარებლის სახელისა და პაროლის ან API გასაღების სათაურების შესაყვანად."
 
-#: includes/admin_view.php:546
+#: includes/admin_view.php:570
 msgid "Configured"
 msgstr "მორგებულია"
 
-#: includes/admin_view.php:549
+#: includes/admin_view.php:573
 msgid "Replace credential"
 msgstr "ავტორიზაციის მონაცემის ჩანაცვლება"
 
-#: includes/admin_view.php:555
+#: includes/admin_view.php:574
+#, fuzzy
+#| msgid "Replace credential"
+msgid "Remove credential"
+msgstr "ავტორიზაციის მონაცემის ჩანაცვლება"
+
+#: includes/admin_view.php:579
 msgid "Rotate local key"
 msgstr "ლოკალური გასაღების როტაცია"
 
-#: includes/admin_view.php:559
+#: includes/admin_view.php:583
 msgid "Event log"
 msgstr "მოვლენების ჟურნალი"
 
-#: includes/admin_view.php:559
+#: includes/admin_view.php:583
 msgid "Writes every event as it is processed, independent of which rules match or whether any destination is notified — a complete audit trail for external analysis, for example with Splunk."
 msgstr "წერს თითოეულ მოვლენას მისი დამუშავებისას, მიუხედავად იმისა, რომელი წესები ემთხვევა ან ეცნობა თუ არა რომელიმე დანიშნულებას - სრული აუდიტის კვალი გარე ანალიზისთვის, მაგალითად Splunk-ით."
 
-#: includes/admin_view.php:561
+#: includes/admin_view.php:585
 msgid "Cacti log"
 msgstr "Cacti ჟურნალი"
 
-#: includes/admin_view.php:561
+#: includes/admin_view.php:585
 msgid "External file"
 msgstr "გარე ფაილი"
 
-#: includes/admin_view.php:561
+#: includes/admin_view.php:585
 msgid "Write to"
 msgstr "ჩაწერა აქ"
 
-#: includes/admin_view.php:565
+#: includes/admin_view.php:589
 msgid "One JSON object per line (occurred_at, transition, severity, device, alarm key…). The path must already exist, outside the plugin directory and Cacti's web root. Past the size limit, the file rotates to one .1 backup."
 msgstr "თითო JSON ობიექტი თითო ხაზზე (occurred_at, transition, severity, device, alarm key…). გზა უკვე უნდა არსებობდეს დანამატის დირექტორიისა და Cacti ვებ-ფესვის გარეთ. ზომის ლიმიტის გადაჭარბებისას ფაილი გადადის ერთ .1 სარეზერვო ასლში."
 
-#: includes/admin_view.php:565
+#: includes/admin_view.php:589
 msgid "Save event log settings"
 msgstr "მოვლენების ჟურნალის პარამეტრების შენახვა"
 
-#: includes/admin_view.php:567
+#: includes/admin_view.php:591
 msgid "Backup and restore"
 msgstr "სარეზერვო კოპირება და აღდგენა"
 
-#: includes/admin_view.php:567
+#: includes/admin_view.php:591
 msgid "Export"
 msgstr "გატანა"
 
-#: includes/admin_view.php:568
+#: includes/admin_view.php:592
 msgid "Endpoints, message templates, and rules as JSON. Credentials and settings are not included. Endpoint URLs can contain secrets, so keep the file private."
 msgstr "ბოლო წერტილები, შეტყობინების შაბლონები და წესები JSON ფორმატში. ავტორიზაციის მონაცემები და პარამეტრები არ შედის. ბოლო წერტილების URL-ები შეიძლება შეიცავდეს საიდუმლოებს, ამიტომ ფაილი კონფიდენციალურად შეინახეთ."
 
-#: includes/admin_view.php:569
+#: includes/admin_view.php:593
 msgid "Export configuration"
 msgstr "კონფიგურაციის ექსპორტი"
 
-#: includes/admin_view.php:569
+#: includes/admin_view.php:593
 msgid "Import"
 msgstr "შემოტანა"
 
-#: includes/admin_view.php:573
+#: includes/admin_view.php:597
 msgid "Replaces the routing configuration using the IDs in the file. Endpoints and rules missing from the file are disabled, not deleted. Saved credentials are kept."
 msgstr "ანაცვლებს მარშრუტიზაციის კონფიგურაციას ფაილში მოცემული ID-ების გამოყენებით. ბოლო წერტილები და წესები, რომლებიც ფაილში არ არის, გამოირთვება და არ წაიშლება. შენახული ავტორიზაციის მონაცემები შენარჩუნდება."
 
-#: includes/admin_view.php:574
+#: includes/admin_view.php:598
 msgid "Import configuration"
 msgstr "კონფიგურაციის იმპორტი"
 
-#: includes/admin_view.php:578
+#: includes/admin_view.php:602
 msgid "Local queue health"
 msgstr "ლოკალური რიგის მდგომარეობა"
 
-#: includes/admin_view.php:579
+#: includes/admin_view.php:603
 msgid "Jobs"
 msgstr "ამოცანები"
 
-#: includes/admin_view.php:579
+#: includes/admin_view.php:603
 msgid "Oldest job age (seconds)"
 msgstr "უძველესი დავალების ასაკი (წამები)"
 
-#: includes/admin_view.php:579
+#: includes/admin_view.php:603
 msgid "Queue"
 msgstr "რიგი"
 
-#: includes/admin_view.php:579
+#: includes/admin_view.php:603
 msgid "Retries"
 msgstr "თავიდან ცდები"
 
-#: includes/admin_view.php:579 includes/admin_view.php:598
+#: includes/admin_view.php:603 includes/admin_view.php:622
 #: includes/web_view.php:192
 msgid "Status"
 msgstr "სტატუსი"
 
-#: includes/admin_view.php:594
+#: includes/admin_view.php:618
 msgid "No queue activity recorded."
 msgstr "რიგის აქტივობა არ დაფიქსირებულა."
 
-#: includes/admin_view.php:597
+#: includes/admin_view.php:621
 msgid "Local worker health"
 msgstr "ლოკალური სამუშაო პროცესების მდგომარეობა"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Current job"
 msgstr "მიმდინარე დავალება"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Heartbeat age (seconds)"
 msgstr "პულსის სიგნალის ასაკი (წამები)"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "PID"
 msgstr "PID"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Poller"
 msgstr "გამომთხოვი"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Role"
 msgstr "როლი"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Worker"
 msgstr "სამუშაო პროცესი"
 
-#: includes/admin_view.php:613
+#: includes/admin_view.php:637
 msgid "No local worker heartbeats recorded."
 msgstr "ლოკალური სამუშაო პროცესების პულსის სიგნალები არ დაფიქსირებულა."
 
-#: includes/admin_view.php:616
+#: includes/admin_view.php:640
 msgid "Completed delivery jobs in the last 300 seconds"
 msgstr "ბოლო 300 წამში დასრულებული მიწოდების დავალებები"
 
-#: includes/admin_view.php:616
+#: includes/admin_view.php:640
 msgid "Completed processing jobs in the last 300 seconds"
 msgstr "ბოლო 300 წამში დასრულებული დამუშავების დავალებები"
 
-#: includes/admin_view.php:616
+#: includes/admin_view.php:640
 msgid "Processing streams blocked behind a failed predecessor"
 msgstr "დამუშავების ნაკადები დაბლოკილია წარუმატებელი წინამორბედის გამო"
 
-#: includes/admin_view.php:619
+#: includes/admin_view.php:643
 msgid "Pending jobs for destination types without a qualified transport"
 msgstr "მოლოდინში მყოფი დავალებები კვალიფიციური ტრანსპორტის არმქონე დანიშნულების ტიპებისთვის"
 
-#: includes/admin_view.php:626
+#: includes/admin_view.php:650
 msgid "Failed deliveries and replay"
 msgstr "წარუმატებელი მიწოდებები და განმეორება"
 
-#: includes/admin_view.php:626
+#: includes/admin_view.php:650
 msgid "Failed processing jobs and replay"
 msgstr "წარუმატებელი დამუშავების დავალებები და განმეორება"
 
-#: includes/admin_view.php:631
+#: includes/admin_view.php:655
 msgid "Authentication"
 msgstr "ავთენტიკაცია"
 
-#: includes/admin_view.php:631
+#: includes/admin_view.php:655
 msgid "Authentication type"
 msgstr "ავთენტიფიკაციის ტიპი"
 
-#: includes/admin_view.php:657
+#: includes/admin_view.php:681
 msgid "Saved credentials are encrypted and never displayed. New values replace the saved credential record."
 msgstr "შენახული ავტორიზაციის მონაცემები დაშიფრულია და არასოდეს ჩანს. ახალი მნიშვნელობები ანაცვლებს შენახულ ავტორიზაციის ჩანაწერს."
 
@@ -1060,9 +1096,19 @@ msgstr "განგაშის წყარო"
 msgid "Alarm summary"
 msgstr "განგაშის შეჯამება"
 
+#: includes/routing.php:121
+#, fuzzy
+#| msgid "Alarm Rules"
+msgid "Alarm type"
+msgstr "განგაშის წესები"
+
 #: includes/routing.php:121 includes/web_view.php:172
 msgid "Severity"
 msgstr "სიმძიმე"
+
+#: includes/routing.php:121
+msgid "Source rule name"
+msgstr ""
 
 #: includes/routing.php:125
 msgid "Device"
@@ -1221,40 +1267,56 @@ msgstr "ქმედება"
 msgid "Display"
 msgstr "ჩვენება"
 
-#: includes/web_view.php:366
+#: includes/web_view.php:354
+#, fuzzy
+#| msgid "Acknowledged"
+msgid "Acknowledge"
+msgstr "დადასტურებულია"
+
+#: includes/web_view.php:354
+#, fuzzy
+#| msgid "Acknowledged"
+msgid "Clear acknowledgment"
+msgstr "დადასტურებულია"
+
+#: includes/web_view.php:357
+msgid "Replay failed job"
+msgstr ""
+
+#: includes/web_view.php:371
 msgid "Latest 100 records for this event."
 msgstr "ბოლო 100 ჩანაწერი ამ მოვლენისთვის."
 
-#: includes/web_view.php:371
+#: includes/web_view.php:376
 msgid "Showing at most 50 records per page."
 msgstr "თითო გვერდზე ნაჩვენებია მაქსიმუმ 50 ჩანაწერი."
 
-#: includes/web_view.php:372
+#: includes/web_view.php:377
 msgid "Pages"
 msgstr "გვერდები"
 
-#: includes/web_view.php:375
+#: includes/web_view.php:380
 msgid "Previous"
 msgstr "წინა"
 
-#: includes/web_view.php:378
+#: includes/web_view.php:383
 #, php-format
 msgid "Page %d"
 msgstr "გვერდი %d"
 
-#: includes/web_view.php:381
+#: includes/web_view.php:386
 msgid "Next"
 msgstr "შემდეგი"
 
-#: includes/web_view.php:388
+#: includes/web_view.php:393
 msgid "Selected event details"
 msgstr "არჩეული მოვლენის დეტალები"
 
-#: includes/web_view.php:395
+#: includes/web_view.php:400
 msgid "Show metadata"
 msgstr "მეტამონაცემების ჩვენება"
 
-#: includes/web_view.php:417
+#: includes/web_view.php:422
 msgid "Confirm replay may repeat an external effect"
 msgstr "დაადასტურეთ, რომ განმეორებამ შეიძლება გაიმეოროს გარე ეფექტი"
 

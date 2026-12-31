@@ -51,12 +51,13 @@ describe('Event routing', function (): void {
 
 		$search   = static fn (string $field, string $value): string => json_encode(['version' => 1, 'conditions' => [['field' => $field, 'operator' => '=', 'value' => $value]]]);
 		$expected = [
-			'decision_reason'   => ['no_route', 'plugin_alarmmanager_decisions AS r WHERE r.event_row_id = e.id AND (r.reason = ?)'],
-			'rule_id'           => ['3', 'plugin_alarmmanager_decisions AS r WHERE r.event_row_id = e.id AND (r.rule_id = ?)'],
-			'destination'       => ['7', 'plugin_alarmmanager_deliveries AS wd WHERE wd.event_row_id = e.id AND (wd.endpoint_id = ?)'],
-			'delivery_status'   => ['failed', 'plugin_alarmmanager_deliveries AS wd WHERE wd.event_row_id = e.id AND (wd.status = ?)'],
-			'attempt_outcome'   => ['retry', 'plugin_alarmmanager_attempts AS wa INNER JOIN plugin_alarmmanager_deliveries AS wd ON wd.id = wa.delivery_id WHERE wd.event_row_id = e.id AND (wa.outcome = ?)'],
-			'processing_status' => ['pending', 'plugin_alarmmanager_jobs AS wj WHERE wj.event_row_id = e.id AND (wj.status = ?)']
+			'decision_reason'     => ['no_route', 'plugin_alarmmanager_decisions AS r WHERE r.event_row_id = e.id AND (r.reason = ?)'],
+			'rule_id'             => ['3', 'plugin_alarmmanager_decisions AS r WHERE r.event_row_id = e.id AND (r.rule_id = ?)'],
+			'destination'         => ['7', 'plugin_alarmmanager_deliveries AS wd WHERE wd.event_row_id = e.id AND (wd.endpoint_id = ?)'],
+			'attempt_destination' => ['7', 'plugin_alarmmanager_attempts AS wa INNER JOIN plugin_alarmmanager_deliveries AS wd ON wd.id = wa.delivery_id WHERE wd.event_row_id = e.id AND (wd.endpoint_id = ?)'],
+			'delivery_status'     => ['failed', 'plugin_alarmmanager_deliveries AS wd WHERE wd.event_row_id = e.id AND (wd.status = ?)'],
+			'attempt_outcome'     => ['retry', 'plugin_alarmmanager_attempts AS wa INNER JOIN plugin_alarmmanager_deliveries AS wd ON wd.id = wa.delivery_id WHERE wd.event_row_id = e.id AND (wa.outcome = ?)'],
+			'processing_status'   => ['pending', 'plugin_alarmmanager_jobs AS wj WHERE wj.event_row_id = e.id AND (wj.status = ?)']
 		];
 
 		foreach ($expected as $field => [$value, $sql]) {
@@ -76,7 +77,7 @@ describe('Event routing', function (): void {
 
 			return [];
 		};
-		$query   = json_encode(['version' => 1, 'conditions' => [['field' => 'decision_reason', 'operator' => '=', 'value' => 'cooldown'], ['join' => 'AND', 'field' => 'attempt_outcome', 'operator' => '=', 'value' => 'retry']]]);
+		$query   = json_encode(['version' => 1, 'conditions' => [['field' => 'decision_reason', 'operator' => '=', 'value' => 'cooldown'], ['join' => 'AND', 'field' => 'attempt_outcome', 'operator' => '=', 'value' => 'retry'], ['join' => 'AND', 'field' => 'attempt_destination', 'operator' => '=', 'value' => '501']]]);
 		$filters = alarmmanager_report_filters(['query' => $query, 'tab' => 'events']);
 
 		try {
@@ -92,12 +93,13 @@ describe('Event routing', function (): void {
 				->toContain("JSON_UNQUOTE(JSON_EXTRACT(r.definition, '\$.reason')) = ?")
 				->toContain("wa.entity = 'attempt'")
 				->toContain("wd.entity = 'delivery'");
+			expect($mirror)->toContain("JSON_UNQUOTE(JSON_EXTRACT(wd.definition, '\$.endpoint_id')) = ?");
 			expect(count($params))->toBe(substr_count($sql, '?'));
 		}
 
 		// Both halves of each list apply the search.
 		foreach ($captured as [, $params]) {
-			expect(array_count_values(array_filter($params, is_string(...))))->toMatchArray(['cooldown' => 2, 'retry' => 2]);
+			expect(array_count_values(array_filter($params, is_string(...))))->toMatchArray(['cooldown' => 2, 'retry' => 2, '501' => 2]);
 		}
 	});
 

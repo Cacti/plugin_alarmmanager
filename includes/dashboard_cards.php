@@ -257,7 +257,7 @@ function alarmmanager_dashboard_row_link(string $card, array $row, array $filter
 		'deliveries'  => ['delivery_status', $label],
 		'attempts'    => ['attempt_outcome', $label],
 		'suppression' => ['decision_reason', $label],
-		'endpoints'   => ['destination', (int) $row['endpoint_id']],
+		'endpoints'   => ['attempt_destination', (int) $row['endpoint_id']],
 		default       => [$queue === 'processing' ? 'processing_status' : 'delivery_status', $label]
 	};
 

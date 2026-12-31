@@ -1757,7 +1757,7 @@
 									)
 								);
 								let input;
-								if (definition.choices && !Array.isArray(definition.choices)) {
+								if (definition.choices && !Array.isArray(definition.choices) && !definition.custom) {
 									const choices = { ...definition.choices };
 									if (condition.value !== '' && !(condition.value in choices))
 										choices[condition.value] =
@@ -1801,11 +1801,15 @@
 										const list = node('datalist');
 										list.id =
 											'am-query-values-' + Math.random().toString(36).slice(2);
-										definition.choices.forEach(
+										const choices = Array.isArray(definition.choices)
+											? definition.choices.map(value => [value, value])
+											: Object.entries(definition.choices);
+										choices.forEach(
 											/** Add a suggested value to the condition's datalist. */
-											(value) => {
+											([value, label]) => {
 												const option = node('option');
 												option.value = value;
+												option.label = label;
 												list.append(option);
 											}
 										);

@@ -43,7 +43,7 @@ function alarmmanager_report_query_fields(string $kind = 'dashboard', string $se
 		'severity'        => ['label' => 'Severity', 'column' => $severity, 'operators' => ['=', '!='], 'choices' => ['critical', 'major', 'minor', 'warning', 'info', 'clear']],
 		'transition'      => ['label' => 'Alarm state', 'column' => 'e.transition', 'operators' => ['=', '!='], 'choices' => (object) array_combine($states, $states)],
 		'device_id'       => ['label' => 'Device ID', 'column' => 'e.device_id', 'operators' => $number, 'type' => 'integer'],
-		'collector_id'    => ['label' => 'Collector', 'column' => 'e.collector_id', 'operators' => ['=', '!='], 'type' => 'integer'],
+		'collector_id'    => ['label' => 'Collector', 'column' => 'e.collector_id', 'operators' => ['=', '!='], 'type' => 'integer', 'custom' => true],
 		'event_id'        => ['label' => 'Event identifier', 'column' => 'e.event_id', 'operators' => $text],
 		'alarm_key'       => ['label' => 'Alarm key', 'column' => 'e.alarm_key', 'operators' => $text],
 		'episode_id'      => ['label' => 'Episode ID', 'column' => 'e.episode_id', 'operators' => $text]
@@ -75,13 +75,15 @@ function alarmmanager_report_query_fields(string $kind = 'dashboard', string $se
 		// What happened to the event after it arrived: any of its routing decisions, deliveries, attempts or its processing job may match.
 		$decision = 'plugin_alarmmanager_decisions AS r WHERE r.event_row_id = e.id';
 		$delivery = 'plugin_alarmmanager_deliveries AS wd WHERE wd.event_row_id = e.id';
+		$attempt  = 'plugin_alarmmanager_attempts AS wa INNER JOIN plugin_alarmmanager_deliveries AS wd ON wd.id = wa.delivery_id WHERE wd.event_row_id = e.id';
 		$fields += [
-			'destination'       => ['label' => 'Destination', 'column' => 'wd.endpoint_id', 'exists' => $delivery, 'operators' => ['='], 'type' => 'integer'],
-			'delivery_status'   => ['label' => 'Delivery status', 'column' => 'wd.status', 'exists' => $delivery, 'operators' => ['='], 'choices' => (object) ['pending' => 'Pending', 'leased' => 'Sending', 'completed' => 'Delivered', 'failed' => 'Failed']],
-			'attempt_outcome'   => ['label' => 'Attempt outcome', 'column' => 'wa.outcome', 'exists' => 'plugin_alarmmanager_attempts AS wa INNER JOIN plugin_alarmmanager_deliveries AS wd ON wd.id = wa.delivery_id WHERE wd.event_row_id = e.id', 'operators' => ['='], 'choices' => (object) ['success' => 'Success', 'retry' => 'Retry', 'failure' => 'Failure', 'abandoned' => 'Abandoned', 'in_progress' => 'In progress']],
-			'processing_status' => ['label' => 'Processing status', 'column' => 'wj.status', 'exists' => 'plugin_alarmmanager_jobs AS wj WHERE wj.event_row_id = e.id', 'operators' => ['='], 'choices' => (object) ['pending' => 'Pending', 'leased' => 'Processing', 'completed' => 'Processed', 'failed' => 'Failed']],
-			'decision_reason'   => ['label' => 'Routing decision', 'column' => 'r.reason', 'exists' => $decision, 'operators' => ['='], 'choices' => array_keys(alarmmanager_decision_labels())],
-			'rule_id'           => ['label' => 'Rule ID', 'column' => 'r.rule_id', 'exists' => $decision, 'operators' => ['='], 'type' => 'integer']
+			'destination'         => ['label' => 'Destination', 'column' => 'wd.endpoint_id', 'exists' => $delivery, 'operators' => ['='], 'type' => 'integer', 'custom' => true],
+			'attempt_destination' => ['label' => 'Attempted destination', 'column' => 'wd.endpoint_id', 'exists' => $attempt, 'operators' => ['='], 'type' => 'integer', 'custom' => true],
+			'delivery_status'     => ['label' => 'Delivery status', 'column' => 'wd.status', 'exists' => $delivery, 'operators' => ['='], 'choices' => (object) ['pending' => 'Pending', 'leased' => 'Sending', 'completed' => 'Delivered', 'failed' => 'Failed']],
+			'attempt_outcome'     => ['label' => 'Attempt outcome', 'column' => 'wa.outcome', 'exists' => $attempt, 'operators' => ['='], 'choices' => (object) ['success' => 'Success', 'retry' => 'Retry', 'failure' => 'Failure', 'abandoned' => 'Abandoned', 'in_progress' => 'In progress']],
+			'processing_status'   => ['label' => 'Processing status', 'column' => 'wj.status', 'exists' => 'plugin_alarmmanager_jobs AS wj WHERE wj.event_row_id = e.id', 'operators' => ['='], 'choices' => (object) ['pending' => 'Pending', 'leased' => 'Processing', 'completed' => 'Processed', 'failed' => 'Failed']],
+			'decision_reason'     => ['label' => 'Routing decision', 'column' => 'r.reason', 'exists' => $decision, 'operators' => ['='], 'choices' => array_keys(alarmmanager_decision_labels())],
+			'rule_id'             => ['label' => 'Rule ID', 'column' => 'r.rule_id', 'exists' => $decision, 'operators' => ['='], 'type' => 'integer']
 		];
 	}
 
@@ -185,12 +187,13 @@ function alarmmanager_report_remote_fields(string $kind): array {
 			. " AND wd.entity_id = CAST({$member('wa', 'delivery_id')} AS UNSIGNED) WHERE wa.entity = 'attempt' AND {$event('wd')}";
 
 		foreach ([
-			'decision_reason'   => [$entity('r', 'decision'), $member('r', 'reason')],
-			'rule_id'           => [$entity('r', 'decision'), $member('r', 'rule_id')],
-			'destination'       => [$entity('wd', 'delivery'), $member('wd', 'endpoint_id')],
-			'delivery_status'   => [$entity('wd', 'delivery'), $member('wd', 'status')],
-			'attempt_outcome'   => [$attempt, $member('wa', 'outcome')],
-			'processing_status' => [$entity('wj', 'processing'), $member('wj', 'status')]
+			'decision_reason'     => [$entity('r', 'decision'), $member('r', 'reason')],
+			'rule_id'             => [$entity('r', 'decision'), $member('r', 'rule_id')],
+			'destination'         => [$entity('wd', 'delivery'), $member('wd', 'endpoint_id')],
+			'attempt_destination' => [$attempt, $member('wd', 'endpoint_id')],
+			'delivery_status'     => [$entity('wd', 'delivery'), $member('wd', 'status')],
+			'attempt_outcome'     => [$attempt, $member('wa', 'outcome')],
+			'processing_status'   => [$entity('wj', 'processing'), $member('wj', 'status')]
 		] as $key => [$exists, $column]) {
 			$fields[$key]['exists'] = $exists;
 			$fields[$key]['column'] = $column;

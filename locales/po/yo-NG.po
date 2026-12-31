@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-28 00:28+0000\n"
+"POT-Creation-Date: 2026-12-30 00:49+0000\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Yoruba <developers@cacti.net>\n"
@@ -124,7 +124,7 @@ msgstr "Ìfìdímúlẹ̀ ìwé-ẹ̀rí àti orúkọ olùgbàlejò ṣì wà n
 msgid "Other delivery options"
 msgstr "Àwọn àṣàyàn ìfijiṣẹ́ mìíràn"
 
-#: includes/admin_view.php:189 includes/admin_view.php:464
+#: includes/admin_view.php:189 includes/admin_view.php:474
 msgid "Cancel"
 msgstr "Fagilé"
 
@@ -272,7 +272,7 @@ msgstr "Agbègbè àkókò"
 msgid "Times use the selected timezone and the alarm event time. An end time before the start runs overnight. Equal times cover the entire selected day."
 msgstr "Àwọn àkókò ń lo agbègbè àkókò tí a yan àti àkókò ìṣẹ̀lẹ̀ ìtanijí. Àkókò ìparí ṣáájú ìbẹ̀rẹ̀ ń ṣiṣẹ́ mọ́jú. Àwọn àkókò dọ́gba bo gbogbo ọjọ́ tí a yan."
 
-#: includes/admin_view.php:332 includes/admin_view.php:527
+#: includes/admin_view.php:332 includes/admin_view.php:551
 msgid "Create a rule"
 msgstr "Ṣẹ̀dá òfin kan"
 
@@ -354,6 +354,10 @@ msgid "Device Status"
 msgstr "Ipò Ẹ̀rọ"
 
 #: includes/admin_view.php:387
+msgid "Host MIB"
+msgstr ""
+
+#: includes/admin_view.php:387
 msgid "Syslog"
 msgstr "Syslog"
 
@@ -361,422 +365,454 @@ msgstr "Syslog"
 msgid "Thold"
 msgstr "Thold"
 
-#: includes/admin_view.php:392
+#: includes/admin_view.php:394
 msgid "Build alarm conditions using AND, OR, NOT and groups. Alarms must also match the device conditions above."
 msgstr "Kọ àwọn ipò ìtanijí nípa lílo AND, OR, NOT àti àwọn ẹgbẹ́. Àwọn ìtanijí gbọ́dọ̀ bá àwọn ipò ẹ̀rọ tí ó wà lókè mu pẹ̀lú."
 
-#: includes/admin_view.php:392
+#: includes/admin_view.php:394
 msgid "Match alarms"
 msgstr "Bá àwọn ìtanijí mu"
 
-#: includes/admin_view.php:395
+#: includes/admin_view.php:397
 msgid "No alarm sources detected yet. Sources appear after their first alarm."
 msgstr "A kò tíì ṣàwárí orísun ìtanijí kankan. Àwọn orísun yóò hàn lẹ́yìn ìtanijí àkọ́kọ́ wọn."
 
-#: includes/admin_view.php:397
+#: includes/admin_view.php:399
 msgid "By default, matching alarms can notify at any time. Turn on a schedule to limit when this rule matches."
 msgstr "Ní àìyípadà, àwọn ìtanijí tí ó báramu lè fi ìfitónilétí ránṣẹ́ nígbàkígbà. Tan ìṣètò àkókò láti ṣe ààlà nígbà tí òfin yìí yóò báramu."
 
-#: includes/admin_view.php:397
+#: includes/admin_view.php:399
 msgid "Notification hours"
 msgstr "Àwọn wákàtí ìfitónilétí"
 
-#: includes/admin_view.php:399
+#: includes/admin_view.php:401
 msgid "Suppress notifications"
 msgstr "Tẹ àwọn ìfitónilétí mọ́lẹ̀"
 
-#: includes/admin_view.php:399
+#: includes/admin_view.php:401
 msgid "Suppressed alarms remain in history. Recovery notifications bypass acknowledgment, cooldown and duplicate suppression, but still follow notification hours and maintenance windows."
 msgstr "Àwọn ìtanijí tí a tẹ̀ mọ́lẹ̀ yóò wà nínú ìtàn. Àwọn ìfitónilétí ìpadàbọ̀sípò máa ń fo ìgbàwọlé, àkókò ìsinmi àti ìtẹ̀mọ́lẹ̀ ẹ̀dà-méjì, ṣùgbọ́n wọ́n ṣì ń tẹ̀lé àwọn wákàtí ìfitónilétí àti àkókò ìtọ́jú."
 
-#: includes/admin_view.php:403
+#: includes/admin_view.php:405
 msgid "Set a duration to 0 to turn it off."
 msgstr "Ṣètò àkókò sí 0 láti pa á."
 
-#: includes/admin_view.php:405
+#: includes/admin_view.php:407
 msgid "Rule order"
 msgstr "Ìtòlẹ́sẹẹsẹ òfin"
 
-#: includes/admin_view.php:408
+#: includes/admin_view.php:410
 msgid "Create rule"
 msgstr "Ṣẹ̀dá òfin"
 
-#: includes/admin_view.php:408
+#: includes/admin_view.php:410
 msgid "Rules with equal priority run in ID order. Stopping also applies when this rule suppresses notifications."
 msgstr "Àwọn òfin tí ó ní ìṣàájú dọ́gba ń ṣiṣẹ́ ní ìtòlẹ́sẹẹsẹ ID. Dídádúró tún ń ṣiṣẹ́ nígbà tí òfin yìí bá tẹ àwọn ìfitónilétí mọ́lẹ̀."
 
-#: includes/admin_view.php:412
+#: includes/admin_view.php:414
 #, fuzzy
 #| msgid "Create rule"
 msgid "Delete rule"
 msgstr "Ṣẹ̀dá òfin"
 
-#: includes/admin_view.php:412
+#: includes/admin_view.php:414
 #, fuzzy
 #| msgid "Create a rule"
 msgid "Delete this rule"
 msgstr "Ṣẹ̀dá òfin kan"
 
-#: includes/admin_view.php:412
+#: includes/admin_view.php:414
 msgid "Deleting stops this rule from routing new alarms. Alarms already queued are still delivered, and routing history is preserved."
 msgstr ""
 
-#: includes/admin_view.php:423
+#: includes/admin_view.php:425
 msgid "Configuration Backup/Restore"
 msgstr "Ìfipamọ́ Àtìlẹ́yìn/Ìmúpadàbọ̀sípò Ìṣètò"
 
-#: includes/admin_view.php:433
+#: includes/admin_view.php:439
 msgid "Paused"
 msgstr "Ti dá dúró"
 
-#: includes/admin_view.php:433
+#: includes/admin_view.php:439
 msgid "Running"
 msgstr "Ń ṣiṣẹ́"
 
-#: includes/admin_view.php:434
+#: includes/admin_view.php:440
 msgid "everything has been delivered"
 msgstr "a ti fi ohun gbogbo ránṣẹ́"
 
-#: includes/admin_view.php:434
+#: includes/admin_view.php:440
 #, php-format
 msgid "oldest queued %s UTC"
 msgstr "àtijọ́ jùlọ lórí ìlà %s UTC"
 
-#: includes/admin_view.php:434
+#: includes/admin_view.php:440
+msgid "on main"
+msgstr ""
+
+#: includes/admin_view.php:440
 msgid "waiting messages"
 msgstr "àwọn ìfiránṣẹ́ tí ó ń dúró"
 
-#: includes/admin_view.php:437
+#: includes/admin_view.php:443
 msgid "Hide messages"
 msgstr "Fi àwọn ìfiránṣẹ́ pamọ́"
 
-#: includes/admin_view.php:437
+#: includes/admin_view.php:443
 msgid "View messages"
 msgstr "Wo àwọn ìfiránṣẹ́"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:448
+#, fuzzy
+#| msgid "Local and mirrored collectors"
+msgid "Also waiting on collectors:"
+msgstr "Àwọn olùkójọ abẹ́lé àti tí a ṣe àwòkọ rẹ̀"
+
+#: includes/admin_view.php:457
 msgid "Endpoint"
 msgstr "Ojú-ìbásọ̀rọ̀"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:457
 msgid "ID"
 msgstr "ID"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:457
 msgid "Message"
 msgstr "Ìfiranṣẹ́"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:457
 msgid "Next try"
 msgstr "Ìgbìyànjú tókàn"
 
-#: includes/admin_view.php:447 includes/reports.php:523
+#: includes/admin_view.php:457 includes/reports.php:523
 msgid "Queued"
 msgstr "Wà lórí ìlà ìdúró"
 
-#: includes/admin_view.php:447
+#: includes/admin_view.php:457
 msgid "Tries"
 msgstr "Àwọn ìgbìyànjú"
 
-#: includes/admin_view.php:457
+#: includes/admin_view.php:467
 msgid "Times in UTC · first 100 shown"
 msgstr "Àwọn àkókò ní UTC · àkọ́kọ́ 100 ni a fi hàn"
 
-#: includes/admin_view.php:461
+#: includes/admin_view.php:471
 msgid "Pause delivery"
 msgstr "Dá ìfijiṣẹ́ dúró"
 
-#: includes/admin_view.php:461
+#: includes/admin_view.php:471
 msgid "Resume delivery"
 msgstr "Tẹ̀síwájú ìfijiṣẹ́"
 
-#: includes/admin_view.php:464
+#: includes/admin_view.php:474
 msgid "Clear queue"
 msgstr "Nu ìlà ìdúró kúrò"
 
-#: includes/admin_view.php:465
+#: includes/admin_view.php:475
+#, fuzzy, php-format
+#| msgid "Discard all %d waiting notifications on this poller?"
+msgid "Discard all %d waiting notifications on main and its collectors?"
+msgstr "Ṣé kí a sọ gbogbo ìfitónilétí %d tí ó ń dúró lórí olùkójọpọ̀ yìí nù?"
+
+#: includes/admin_view.php:475
 #, php-format
 msgid "Discard all %d waiting notifications on this poller?"
 msgstr "Ṣé kí a sọ gbogbo ìfitónilétí %d tí ó ń dúró lórí olùkójọpọ̀ yìí nù?"
 
-#: includes/admin_view.php:466
+#: includes/admin_view.php:476
 msgid "Includes retries. They stay in delivery history as failed, reason queue_cleared."
 msgstr "Ó ní àwọn ìtúngbìyànjú nínú. Wọ́n ń wà nínú ìtàn ìfijiṣẹ́ gẹ́gẹ́ bí èyí tí ó kùnà, ìdí rẹ̀ jẹ́ queue_cleared."
 
-#: includes/admin_view.php:467
+#: includes/admin_view.php:479
+msgid "Collectors discard what they queued before now at their next configuration sync, usually within a minute, or when they reconnect."
+msgstr ""
+
+#: includes/admin_view.php:481
 msgid "Messages already sending and alarm state are kept."
 msgstr "A ó pa àwọn ìfiránṣẹ́ tí a ti ń fi ránṣẹ́ àti ipò ìtanijí mọ́."
 
-#: includes/admin_view.php:468
+#: includes/admin_view.php:482
 msgid "Tip: pause delivery first during maintenance."
 msgstr "Ìmọ̀ràn: dá ìfijiṣẹ́ dúró ná nígbà ìtọ́jú."
 
-#: includes/admin_view.php:469
+#: includes/admin_view.php:483
 msgid "Clear queue…"
 msgstr "Nu ìlà ìdúró kúrò…"
 
-#: includes/admin_view.php:470
+#: includes/admin_view.php:484
 msgid "Controls apply to this poller. While paused, alarms are still received and queued; Resume sends them."
 msgstr "Àwọn ìṣàkóso ń ṣiṣẹ́ lórí olùkójọpọ̀ yìí. Nígbà tí a bá dá a dúró, a ṣì ń gba àwọn ìtanijí a sì ń tò wọ́n sí ìlà ìdúró; Tẹ̀síwájú yóò fi wọ́n ránṣẹ́."
 
-#: includes/admin_view.php:473
+#: includes/admin_view.php:484
+#, fuzzy
+#| msgid "Controls apply to this poller. While paused, alarms are still received and queued; Resume sends them."
+msgid "Pause and Clear also apply to every collector at its next configuration sync. While paused, alarms are still received and queued; Resume sends them."
+msgstr "Àwọn ìṣàkóso ń ṣiṣẹ́ lórí olùkójọpọ̀ yìí. Nígbà tí a bá dá a dúró, a ṣì ń gba àwọn ìtanijí a sì ń tò wọ́n sí ìlà ìdúró; Tẹ̀síwájú yóò fi wọ́n ránṣẹ́."
+
+#: includes/admin_view.php:487
 msgid "View delivery results"
 msgstr "Wo àwọn èsì ìfijiṣẹ́"
 
-#: includes/admin_view.php:476
+#: includes/admin_view.php:490
 msgid "Create an integration, configure its destination and credentials, test a sample alarm here, then select it directly in a rule."
 msgstr "Ṣẹ̀dá ìsopọ̀mọ́ra kan, ṣètò ibùdó ìfijiṣẹ́ àti àwọn ìwé-ẹ̀rí ìwọlé rẹ̀, dán ìtanijí àpẹẹrẹ wò níbí, lẹ́yìn náà yàn án tààrà nínú òfin kan."
 
-#: includes/admin_view.php:482
+#: includes/admin_view.php:496
 msgid "Configured integrations"
 msgstr "Àwọn ìsopọ̀mọ́ra tí a ṣètò"
 
-#: includes/admin_view.php:485
+#: includes/admin_view.php:499
 msgid "No integrations yet. Choose a template above to create one."
 msgstr "Kò sí ìsopọ̀mọ́ra síbẹ̀. Yan àwòkọ́ṣe kan lókè láti ṣẹ̀dá ọ̀kan."
 
-#: includes/admin_view.php:496
+#: includes/admin_view.php:510
 msgid "Alarm Rules"
 msgstr "Àwọn Òfin Ìtanijí"
 
-#: includes/admin_view.php:496
+#: includes/admin_view.php:510
 msgid "Choose which alarms should notify, where to send them and when to pause notifications. Rules run from lowest to highest priority."
 msgstr "Yan irú àwọn ìtanijí tí yóò fi ìfitónilétí ránṣẹ́, ibi tí a ó fi wọ́n ránṣẹ́ àti ìgbà tí a ó dá ìfitónilétí dúró. Àwọn òfin ń ṣiṣẹ́ láti ìṣàájú tí ó kéré jùlọ sí èyí tí ó ga jùlọ."
 
-#: includes/admin_view.php:499
+#: includes/admin_view.php:513
 msgid "Create an integration before saving your first rule."
 msgstr "Ṣẹ̀dá ìsopọ̀mọ́ra kan kí o tó fi òfin àkọ́kọ́ rẹ pamọ́."
 
-#: includes/admin_view.php:499
+#: includes/admin_view.php:513
 msgid "Create integration"
 msgstr "Ṣẹ̀dá ìsopọ̀mọ́ra"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Clear"
 msgstr "Nu Kúrò"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Critical"
 msgstr "Pàtàkì"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Information"
 msgstr "Ìfitónilétí"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Major"
 msgstr "Ńlá"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Minor"
 msgstr "Kékeré"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Occurrence"
 msgstr "Ìṣẹ̀lẹ̀"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Raised"
 msgstr "Ti gbé dìde"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Recovered"
 msgstr "Ti padà bọ̀ sípò"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Reminder"
 msgstr "Ìránnilétí"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Updated"
 msgstr "Ti ṣe ìmúdójúìwọ̀n"
 
-#: includes/admin_view.php:501
+#: includes/admin_view.php:515
 msgid "Warning"
 msgstr "Ìkìlọ̀"
 
-#: includes/admin_view.php:526
+#: includes/admin_view.php:550
 msgid "Alarm notifications require an enabled matching Alarm Rule. Without one, alarms remain in history but no notifications are sent."
 msgstr "Àwọn ìfitónilétí ìtanijí nílò Òfin Ìtanijí tí ó báramu tí a tan. Láìsí rẹ̀, àwọn ìtanijí yóò wà nínú ìtàn ṣùgbọ́n a kò ní fi ìfitónilétí kankan ránṣẹ́."
 
-#: includes/admin_view.php:530
+#: includes/admin_view.php:554
 msgid "No rules yet. Create a rule below to start routing alarms to your notification destinations."
 msgstr "Kò sí òfin síbẹ̀. Ṣẹ̀dá òfin kan nísàlẹ̀ láti bẹ̀rẹ̀ sí í darí àwọn ìtanijí sí àwọn ibùdó ìfitónilétí rẹ."
 
-#: includes/admin_view.php:539
+#: includes/admin_view.php:563
 msgid "Credential values are never loaded into this page. Saving replaces the endpoint record; blank values do not preserve an old password. Use the CLI for protected backup/restore and poller provisioning."
 msgstr "A kì í gbé àwọn iye ìwé-ẹ̀rí ìwọlé sínú ojú-ìwé yìí rí. Fífipamọ́ ń rọ́pò àkọsílẹ̀ ibùdó ìsopọ̀ náà; àwọn iye òfo kì í pa ọ̀rọ̀ìpamọ́ àtijọ́ mọ́. Lo CLI fún ìfipamọ́ àtìlẹ́yìn/ìmúpadàbọ̀sípò tí a dáàbòbò àti ìpèsè olùkójọpọ̀."
 
-#: includes/admin_view.php:542
+#: includes/admin_view.php:566
 msgid "Create endpoint"
 msgstr "Ṣẹ̀dá ibùdó ìsopọ̀"
 
-#: includes/admin_view.php:542
+#: includes/admin_view.php:566
 msgid "No REST API or webhook endpoints have been saved. Create an endpoint to enter its bearer token, Basic authentication username and password, or API-key headers."
 msgstr "A kò tíì fi ibùdó ìsopọ̀ REST API tàbí webhook kankan pamọ́. Ṣẹ̀dá ibùdó ìsopọ̀ láti tẹ àmì bearer rẹ̀, orúkọ oníṣe àti ọ̀rọ̀ìpamọ́ ìfìdímúlẹ̀ Basic, tàbí àwọn àkọlé kọ́kọ́rọ́ API."
 
-#: includes/admin_view.php:546
+#: includes/admin_view.php:570
 msgid "Configured"
 msgstr "Ti a ṣètò"
 
-#: includes/admin_view.php:549
+#: includes/admin_view.php:573
 msgid "Replace credential"
 msgstr "Rọ́pò ìwé-ẹ̀rí ìwọlé"
 
-#: includes/admin_view.php:555
+#: includes/admin_view.php:574
+#, fuzzy
+#| msgid "Replace credential"
+msgid "Remove credential"
+msgstr "Rọ́pò ìwé-ẹ̀rí ìwọlé"
+
+#: includes/admin_view.php:579
 msgid "Rotate local key"
 msgstr "Yí kọ́kọ́rọ́ abẹ́lé padà"
 
-#: includes/admin_view.php:559
+#: includes/admin_view.php:583
 msgid "Event log"
 msgstr "Ìwé-àkọsílẹ̀ ìṣẹ̀lẹ̀"
 
-#: includes/admin_view.php:559
+#: includes/admin_view.php:583
 msgid "Writes every event as it is processed, independent of which rules match or whether any destination is notified — a complete audit trail for external analysis, for example with Splunk."
 msgstr "Ó ń kọ gbogbo ìṣẹ̀lẹ̀ bí a ṣe ń ṣiṣẹ́ rẹ̀, láìka irú òfin tí ó báramu tàbí bóyá a fi tó ibùdó ìfijiṣẹ́ kankan létí: àkọsílẹ̀ àyẹ̀wò pípé fún ìtúpalẹ̀ ìta, fún àpẹẹrẹ pẹ̀lú Splunk."
 
-#: includes/admin_view.php:561
+#: includes/admin_view.php:585
 msgid "Cacti log"
 msgstr "Ìwé-àkọsílẹ̀ Cacti"
 
-#: includes/admin_view.php:561
+#: includes/admin_view.php:585
 msgid "External file"
 msgstr "Fáìlì ìta"
 
-#: includes/admin_view.php:561
+#: includes/admin_view.php:585
 msgid "Write to"
 msgstr "Kọ sí"
 
-#: includes/admin_view.php:565
+#: includes/admin_view.php:589
 msgid "One JSON object per line (occurred_at, transition, severity, device, alarm key…). The path must already exist, outside the plugin directory and Cacti's web root. Past the size limit, the file rotates to one .1 backup."
 msgstr "Ohun JSON kan fún ìlà kọ̀ọ̀kan (occurred_at, transition, severity, device, alarm key…). Ipa-ọ̀nà náà gbọ́dọ̀ ti wà tẹ́lẹ̀, lóde àpò àfikún àti gbòǹgbò wẹ́ẹ̀bù Cacti. Lẹ́yìn tí ó bá kọjá ààlà ìwọ̀n, fáìlì náà yóò yí padà sí ìfipamọ́ àtìlẹ́yìn .1 kan ṣoṣo."
 
-#: includes/admin_view.php:565
+#: includes/admin_view.php:589
 msgid "Save event log settings"
 msgstr "Fi àwọn ètò ìwé-àkọsílẹ̀ ìṣẹ̀lẹ̀ pamọ́"
 
-#: includes/admin_view.php:567
+#: includes/admin_view.php:591
 msgid "Backup and restore"
 msgstr "Ìfipamọ́ àtìlẹ́yìn àti ìmúpadàbọ̀sípò"
 
-#: includes/admin_view.php:567
+#: includes/admin_view.php:591
 msgid "Export"
 msgstr "Kó Jáde"
 
-#: includes/admin_view.php:568
+#: includes/admin_view.php:592
 msgid "Endpoints, message templates, and rules as JSON. Credentials and settings are not included. Endpoint URLs can contain secrets, so keep the file private."
 msgstr "Àwọn ibùdó ìsopọ̀, àwòkọ́ṣe ìfiránṣẹ́, àti òfin gẹ́gẹ́ bí JSON. Àwọn ìwé-ẹ̀rí ìwọlé àti ètò kò sí nínú rẹ̀. Àwọn URL ibùdó ìsopọ̀ lè ní àṣírí nínú, nítorí náà pa fáìlì náà mọ́ ní ìkọ̀kọ̀."
 
-#: includes/admin_view.php:569
+#: includes/admin_view.php:593
 msgid "Export configuration"
 msgstr "Kó ìṣètò jáde"
 
-#: includes/admin_view.php:569
+#: includes/admin_view.php:593
 msgid "Import"
 msgstr "Kó Wọlé"
 
-#: includes/admin_view.php:573
+#: includes/admin_view.php:597
 msgid "Replaces the routing configuration using the IDs in the file. Endpoints and rules missing from the file are disabled, not deleted. Saved credentials are kept."
 msgstr "Ó ń rọ́pò ìṣètò ìdarí nípa lílo àwọn ìdánimọ̀ ID nínú fáìlì náà. A ó pa àwọn ibùdó ìsopọ̀ àti òfin tí kò sí nínú fáìlì náà, a kò ní pa wọ́n rẹ́. A ó pa àwọn ìwé-ẹ̀rí ìwọlé tí a fi pamọ́ mọ́."
 
-#: includes/admin_view.php:574
+#: includes/admin_view.php:598
 msgid "Import configuration"
 msgstr "Kó ìṣètò wọlé"
 
-#: includes/admin_view.php:578
+#: includes/admin_view.php:602
 msgid "Local queue health"
 msgstr "Ìlera ìlà ìdúró abẹ́lé"
 
-#: includes/admin_view.php:579
+#: includes/admin_view.php:603
 msgid "Jobs"
 msgstr "Àwọn Iṣẹ́"
 
-#: includes/admin_view.php:579
+#: includes/admin_view.php:603
 msgid "Oldest job age (seconds)"
 msgstr "Ọjọ́-orí iṣẹ́ àtijọ́ jùlọ (ìṣẹ́jú-àáyá)"
 
-#: includes/admin_view.php:579
+#: includes/admin_view.php:603
 msgid "Queue"
 msgstr "Ìlà ìdúró"
 
-#: includes/admin_view.php:579
+#: includes/admin_view.php:603
 msgid "Retries"
 msgstr "Àwọn Àtúngbìyànjú"
 
-#: includes/admin_view.php:579 includes/admin_view.php:598
+#: includes/admin_view.php:603 includes/admin_view.php:622
 #: includes/web_view.php:192
 msgid "Status"
 msgstr "Ipò"
 
-#: includes/admin_view.php:594
+#: includes/admin_view.php:618
 msgid "No queue activity recorded."
 msgstr "A kò tíì kọ iṣẹ́ ìlà ìdúró kankan sílẹ̀."
 
-#: includes/admin_view.php:597
+#: includes/admin_view.php:621
 msgid "Local worker health"
 msgstr "Ìlera òṣìṣẹ́ abẹ́lé"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Current job"
 msgstr "Iṣẹ́ lọ́wọ́lọ́wọ́"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Heartbeat age (seconds)"
 msgstr "Ọjọ́-orí ìlù-ọkàn (ìṣẹ́jú-àáyá)"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "PID"
 msgstr "PID"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Poller"
 msgstr "Olùṣàyẹ̀wò"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Role"
 msgstr "Ipa"
 
-#: includes/admin_view.php:598
+#: includes/admin_view.php:622
 msgid "Worker"
 msgstr "Òṣìṣẹ́"
 
-#: includes/admin_view.php:613
+#: includes/admin_view.php:637
 msgid "No local worker heartbeats recorded."
 msgstr "A kò tíì kọ ìlù-ọkàn òṣìṣẹ́ abẹ́lé kankan sílẹ̀."
 
-#: includes/admin_view.php:616
+#: includes/admin_view.php:640
 msgid "Completed delivery jobs in the last 300 seconds"
 msgstr "Àwọn iṣẹ́ ìfijiṣẹ́ tí a parí ní ìṣẹ́jú-àáyá 300 sẹ́yìn"
 
-#: includes/admin_view.php:616
+#: includes/admin_view.php:640
 msgid "Completed processing jobs in the last 300 seconds"
 msgstr "Àwọn iṣẹ́ ìṣiṣẹ́ tí a parí ní ìṣẹ́jú-àáyá 300 sẹ́yìn"
 
-#: includes/admin_view.php:616
+#: includes/admin_view.php:640
 msgid "Processing streams blocked behind a failed predecessor"
 msgstr "Àwọn ṣíṣàn ìṣiṣẹ́ tí a dí lẹ́yìn aṣáájú tí ó kùnà"
 
-#: includes/admin_view.php:619
+#: includes/admin_view.php:643
 msgid "Pending jobs for destination types without a qualified transport"
 msgstr "Àwọn iṣẹ́ tí ó ń dúró fún àwọn irú ibùdó ìfijiṣẹ́ láìsí ọ̀nà ìgbérù tí ó yẹ"
 
-#: includes/admin_view.php:626
+#: includes/admin_view.php:650
 msgid "Failed deliveries and replay"
 msgstr "Àwọn ìfijiṣẹ́ tí ó kùnà àti àtúnṣiṣẹ́"
 
-#: includes/admin_view.php:626
+#: includes/admin_view.php:650
 msgid "Failed processing jobs and replay"
 msgstr "Àwọn iṣẹ́ ìṣiṣẹ́ tí ó kùnà àti àtúnṣiṣẹ́"
 
-#: includes/admin_view.php:631
+#: includes/admin_view.php:655
 msgid "Authentication"
 msgstr "Ìjẹ́rìísí"
 
-#: includes/admin_view.php:631
+#: includes/admin_view.php:655
 msgid "Authentication type"
 msgstr "Irú ìfìdímúlẹ̀"
 
-#: includes/admin_view.php:657
+#: includes/admin_view.php:681
 msgid "Saved credentials are encrypted and never displayed. New values replace the saved credential record."
 msgstr "Àwọn ìwé-ẹ̀rí ìwọlé tí a fi pamọ́ wà ní ìkọ̀kọ̀ a kì í sì í fi wọ́n hàn rí. Àwọn iye tuntun rọ́pò àkọsílẹ̀ ìwé-ẹ̀rí ìwọlé tí a fi pamọ́."
 
@@ -1073,9 +1109,19 @@ msgstr "Orísun ìtanijí"
 msgid "Alarm summary"
 msgstr "Àkópọ̀ ìtanijí"
 
+#: includes/routing.php:121
+#, fuzzy
+#| msgid "Alarm Rules"
+msgid "Alarm type"
+msgstr "Àwọn Òfin Ìtanijí"
+
 #: includes/routing.php:121 includes/web_view.php:172
 msgid "Severity"
 msgstr "Ìwọ̀n Ìṣòro"
+
+#: includes/routing.php:121
+msgid "Source rule name"
+msgstr ""
 
 #: includes/routing.php:125
 msgid "Device"
@@ -1234,40 +1280,56 @@ msgstr "Ìṣe"
 msgid "Display"
 msgstr "Ìfihàn"
 
-#: includes/web_view.php:366
+#: includes/web_view.php:354
+#, fuzzy
+#| msgid "Acknowledged"
+msgid "Acknowledge"
+msgstr "Ti gbà á wọlé"
+
+#: includes/web_view.php:354
+#, fuzzy
+#| msgid "Acknowledged"
+msgid "Clear acknowledgment"
+msgstr "Ti gbà á wọlé"
+
+#: includes/web_view.php:357
+msgid "Replay failed job"
+msgstr ""
+
+#: includes/web_view.php:371
 msgid "Latest 100 records for this event."
 msgstr "Àwọn àkọsílẹ̀ 100 tuntun jùlọ fún ìṣẹ̀lẹ̀ yìí."
 
-#: includes/web_view.php:371
+#: includes/web_view.php:376
 msgid "Showing at most 50 records per page."
 msgstr "Ń fi àkọsílẹ̀ 50 pọ̀ jùlọ hàn ní ojú-ìwé kọ̀ọ̀kan."
 
-#: includes/web_view.php:372
+#: includes/web_view.php:377
 msgid "Pages"
 msgstr "Àwọn Ojú-ìwé"
 
-#: includes/web_view.php:375
+#: includes/web_view.php:380
 msgid "Previous"
 msgstr "Tẹ́lẹ̀"
 
-#: includes/web_view.php:378
+#: includes/web_view.php:383
 #, php-format
 msgid "Page %d"
 msgstr "Ojú-ìwé %d"
 
-#: includes/web_view.php:381
+#: includes/web_view.php:386
 msgid "Next"
 msgstr "Tókàn"
 
-#: includes/web_view.php:388
+#: includes/web_view.php:393
 msgid "Selected event details"
 msgstr "Àlàyé kíkún ti ìṣẹ̀lẹ̀ tí a yan"
 
-#: includes/web_view.php:395
+#: includes/web_view.php:400
 msgid "Show metadata"
 msgstr "Fi metadata hàn"
 
-#: includes/web_view.php:417
+#: includes/web_view.php:422
 msgid "Confirm replay may repeat an external effect"
 msgstr "Fìdímúlẹ̀ pé àtúnṣiṣẹ́ lè tún ipa ìta ṣe"
 
