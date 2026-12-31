@@ -2,7 +2,7 @@
 
 --- 1.0.3 ---
 
-* issue#90: Prune the whole backlog of the history sync outbox in one poller run, for at most 10 seconds, so the table stops growing on systems with many alarms
+* issue#90: Prune the backlog of the history sync outbox in repeated batches per poller run, for at most 10 seconds, instead of 1000 rows per run
 * issue#91: Return to Alarm Rules after deleting a rule, instead of opening Destinations
 * feature: Rebuild the statistics dashboard on Cacti's shared card library: drag cards (or move them with the arrow keys), expand, enlarge, refresh, remove and add them, with the layout and refresh interval saved per user, equal card heights in each row, and charts drawn on the server
 * feature: Give the Events and Active conditions pages one search, as Syslog has: a "Search events" panel with AND/OR/NOT/Group conditions, Search and Clear beside them and a "Search help" note, folded to a one-line summary until "Edit filters" is clicked; each page remembers its own search, and the raw filter JSON editor is gone
