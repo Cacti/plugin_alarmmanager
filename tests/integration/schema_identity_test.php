@@ -160,4 +160,31 @@ describe('SchemaIdentity', function (): void {
 			$db->exec("DROP DATABASE `$name`");
 		}
 	});
+
+	it('prunes an outbox backlog larger than one batch in the same poller cycle', function (): void {
+		requireAlarmManagerTestDb();
+
+		if (getenv('ALARMMANAGER_TEST_ALLOW_CREATE') !== '1') {
+			$this->markTestSkipped('Disposable database creation must be enabled.');
+		}
+		alarmmanager_test_load('includes/schema.php');
+		alarmmanager_test_load('includes/queue.php');
+		$db   = $GLOBALS['alarmmanager_test_db'] = alarmmanager_test_connect();
+		$name = 'alarmmanager_test_' . bin2hex(random_bytes(6));
+		$db->exec("CREATE DATABASE `$name`");
+		$db->exec("USE `$name`");
+		$before = $GLOBALS['config'];
+
+		try {
+			expect(alarmmanager_schema_install())->toBeTrue();
+			$db->exec("INSERT INTO plugin_alarmmanager_sync_outbox (entity,entity_id,created_at)
+				SELECT 'event', seq, UTC_TIMESTAMP(6) FROM seq_1_to_2500");
+			$GLOBALS['config']['poller_id'] = 1;
+			alarmmanager_prune_sync_outbox();
+			expect((int) $db->query('SELECT COUNT(*) FROM plugin_alarmmanager_sync_outbox')->fetchColumn())->toBe(0);
+		} finally {
+			$GLOBALS['config'] = $before;
+			$db->exec("DROP DATABASE `$name`");
+		}
+	});
 })->group('db');

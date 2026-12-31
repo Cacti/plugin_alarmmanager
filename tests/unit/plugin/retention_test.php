@@ -63,6 +63,35 @@ describe('Retention', function (): void {
 		}
 	});
 
+	it('repeats full outbox batches until none is left or the time budget is spent', function (): void {
+		alarmmanager_test_load('includes/queue.php');
+		$writes  = 0;
+		$batches = [];
+
+		$GLOBALS['alarmmanager_test_query_handler'] = static function () use (&$batches): array {
+			return array_shift($batches) ?? [];
+		};
+		$GLOBALS['alarmmanager_test_execute_handler'] = static function () use (&$writes): bool {
+			$writes++;
+
+			return true;
+		};
+		$full = array_map(static fn (int $id): array => ['id' => (string) $id], range(1, 1000));
+
+		try {
+			$batches = [$full, [['id' => '1001']], $full];
+			alarmmanager_prune_sync_outbox();
+			expect($writes)->toBe(2)->and($batches)->toHaveCount(1);
+
+			$writes  = 0;
+			$batches = [$full, $full];
+			alarmmanager_prune_sync_outbox(0);
+			expect($writes)->toBe(1)->and($batches)->toHaveCount(1);
+		} finally {
+			unset($GLOBALS['alarmmanager_test_query_handler'], $GLOBALS['alarmmanager_test_execute_handler']);
+		}
+	});
+
 	it('defaults retention to indefinite', function () use ($withOptions): void {
 		alarmmanager_test_load('includes/routing.php');
 
