@@ -128,19 +128,26 @@ describe('Dashboard cards', function (): void {
 			'AS total'          => [['total' => 1]],
 			'j.status AS label' => [['label' => 'pending', 'count' => 7, 'oldest_age_seconds' => 5], ['label' => 'failed', 'count' => 3, 'oldest_age_seconds' => 9]]
 		]);
-		// Filters remembered from another report must not narrow the lists behind the numbers.
-		$filters = alarmmanager_report_filters(['source' => 'thold', 'status' => 'success', 'reason' => 'cooldown', 'endpoint_id' => 8, 'acknowledged' => '0']);
+		$filters = alarmmanager_report_filters([]);
 		$html    = alarmmanager_dashboard_render_card('overview', $admin, $filters);
 		$queries = $links($html);
+		$search  = static fn (array $link): array => json_decode($link['query'], true)['conditions'];
 
 		preg_match_all('/ccTileValue">([^<]*)</', $html, $values);
 		expect($values[1])->toBe(['6', '2', '7', '3', 'Running']);
 		expect($html)->toContain('data-severity="down"');
 		expect($queries)->toHaveCount(5);
-		expect([$queries[0]['tab'], $queries[0]['acknowledged'], $queries[0]['source']])->toBe(['conditions', '', 'thold']);
-		expect([$queries[1]['tab'], $queries[1]['acknowledged']])->toBe(['conditions', '1']);
-		expect([$queries[2]['tab'], $queries[2]['job'], $queries[2]['status'], $queries[2]['current'], $queries[2]['reason'], $queries[2]['endpoint_id']])->toBe(['events', 'delivery', 'pending', '1', '', '0']);
-		expect([$queries[3]['status'], $queries[3]['current']])->toBe(['failed', '1']);
+		// Each number opens a search of its own condition, which replaces whatever that page remembered.
+		expect([$queries[0]['tab'], $queries[0]['query']])->toBe(['conditions', '']);
+		expect([$queries[1]['tab'], $search($queries[1])])->toBe(['conditions', [['field' => 'acknowledged', 'operator' => '=', 'value' => '1']]]);
+		// Queued work can be older than any time window, so the queue numbers carry no Received condition.
+		expect([$queries[2]['tab'], $search($queries[2])])->toBe(['events', [['field' => 'delivery_status', 'operator' => '=', 'value' => 'pending']]]);
+		expect($search($queries[3]))->toBe([['field' => 'delivery_status', 'operator' => '=', 'value' => 'failed']]);
+		expect(array_keys($queries[2]))->toBe(['tab', 'until', 'query', 'page']);
+
+		foreach (array_slice($queries, 1, 3) as $link) {
+			expect(alarmmanager_report_filters($link)['query'])->toBe($link['query']);
+		}
 		expect($html)->toContain('/cacti/plugins/alarmmanager/alarmmanager_admin.php?section=queue');
 
 		foreach ($GLOBALS['alarmmanager_test_queries'] as $sql) {
@@ -167,30 +174,30 @@ describe('Dashboard cards', function (): void {
 			'_jobs AS j'         => [['label' => 'leased', 'count' => 1, 'oldest_age_seconds' => 5]],
 			'_deliveries AS j'   => [['label' => 'pending', 'count' => 1, 'oldest_age_seconds' => 5]]
 		]);
-		$filters  = alarmmanager_report_filters(['range' => 3600, 'until' => 1700000000, 'collector_id' => 1, 'job' => 'attempt', 'status' => 'success', 'reason' => 'duplicate', 'endpoint_id' => 8]);
-		$inherit  = ['job' => 'attempt', 'status' => 'success', 'reason' => 'duplicate', 'endpoint_id' => '8', 'current' => '0'];
+		$filters  = alarmmanager_report_filters(['range' => 3600, 'until' => 1700000000]);
 		$expected = [
-			'transitions' => ['transition' => 'raised'] + $inherit,
-			'severity'    => ['severity' => 'critical'] + $inherit,
-			'source'      => ['source' => 'syslog'] + $inherit,
-			// These counts ignore the status, reason and destination filters, so their lists do too.
-			'deliveries'  => ['job' => 'delivery', 'status' => 'failed', 'reason' => '', 'endpoint_id' => '0', 'current' => '0'],
-			'attempts'    => ['job' => 'attempt', 'status' => 'retry', 'reason' => '', 'endpoint_id' => '0', 'current' => '0'],
-			'suppression' => ['status' => '', 'reason' => 'cooldown', 'endpoint_id' => '0', 'current' => '0'],
-			'endpoints'   => ['job' => 'attempt', 'status' => '', 'reason' => '', 'endpoint_id' => '9', 'current' => '0'],
-			'queues'      => ['job' => 'processing', 'status' => 'leased', 'reason' => '', 'endpoint_id' => '0', 'current' => '1']
+			'transitions' => [true, ['transition', 'raised']],
+			'severity'    => [true, ['severity', 'critical']],
+			'source'      => [true, ['source', 'syslog']],
+			'deliveries'  => [true, ['delivery_status', 'failed']],
+			'attempts'    => [true, ['attempt_outcome', 'retry']],
+			'suppression' => [true, ['decision_reason', 'cooldown']],
+			'endpoints'   => [true, ['attempt_destination', '9']],
+			'queues'      => [false, ['processing_status', 'leased']]
 		];
 
-		foreach ($expected as $card => $query) {
+		foreach ($expected as $card => [$window, $condition]) {
 			$found = $links(alarmmanager_dashboard_render_card($card, $admin, $filters));
+			$own   = ['field' => $condition[0], 'operator' => '=', 'value' => $condition[1]];
+			// A historical number searches the dashboard's window; queued work searches all time.
+			$rows = $window ? [['field' => 'received', 'operator' => 'last', 'value' => '3600'], ['join' => 'AND'] + $own] : [$own];
 
 			expect($found)->toHaveCount(['transitions' => 5, 'queues' => 2][$card] ?? 1);
-			expect(array_intersect_key($found[0], $query))->toEqual($query);
-			expect([$found[0]['tab'], $found[0]['range'], $found[0]['until'], $found[0]['collector_id']])->toBe(['events', '3600', '1700000000', '1']);
-			expect($found[0])->not->toHaveKey('device_id');
+			expect($found[0])->toBe(['tab' => 'events', 'until' => '1700000000', 'query' => json_encode(['version' => 1, 'conditions' => $rows]), 'page' => '1']);
+			expect(alarmmanager_report_filters($found[0])['query'])->toBe($found[0]['query']);
 
 			if ($card === 'queues') {
-				expect([$found[1]['job'], $found[1]['status'], $found[1]['current']])->toBe(['delivery', 'pending', '1']);
+				expect(json_decode($found[1]['query'], true)['conditions'])->toBe([['field' => 'delivery_status', 'operator' => '=', 'value' => 'pending']]);
 			}
 		}
 	});
@@ -211,7 +218,7 @@ describe('Dashboard cards', function (): void {
 		expect($html)->toContain('alarmmanagerSeverityLegend');
 		expect($html)->not->toContain('minor: 0');
 		expect($html)->toContain('aria-label="10"');
-		expect($html)->toMatch('~<span class="ccStackChip ccStackChip--s2"></span><a href="[^"]*&amp;severity=major&amp;[^"]*">major: 3</a>~');
+		expect($html)->toMatch('~<span class="ccStackChip ccStackChip--s2"></span><a href="[^"]*%22field%22%3A%22severity%22%2C%22operator%22%3A%22%3D%22%2C%22value%22%3A%22major%22[^"]*">major: 3</a>~');
 		expect($html)->not->toContain('ccDistRow');
 	});
 

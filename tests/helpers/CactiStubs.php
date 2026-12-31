@@ -320,9 +320,27 @@ if (!function_exists('get_request_var')) {
 }
 
 if (!function_exists('validate_store_request_vars')) {
-	/** Records the session prefix a page remembers its filters under. */
+	/** Records the session prefix and, like Cacti, fills an absent request value from the session. */
 	function validate_store_request_vars($filters, $sess_prefix = '') {
 		$GLOBALS['alarmmanager_test_session_prefix'] = $sess_prefix;
+
+		foreach (array_keys($filters) as $name) {
+			if ($sess_prefix !== '' && !isset($GLOBALS['alarmmanager_test_request'][$name]) && isset($_SESSION[$sess_prefix . '_' . $name])) {
+				$GLOBALS['alarmmanager_test_request'][$name] = $_SESSION[$sess_prefix . '_' . $name];
+			}
+		}
+	}
+}
+
+if (!function_exists('isset_request_var')) {
+	function isset_request_var($name) {
+		return isset($GLOBALS['alarmmanager_test_request'][$name]);
+	}
+}
+
+if (!function_exists('kill_session_var')) {
+	function kill_session_var($name) {
+		unset($_SESSION[$name]);
 	}
 }
 

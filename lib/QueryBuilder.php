@@ -146,7 +146,16 @@ class QueryBuilder {
 			throw new InvalidArgumentException('The selected field requires a nonnegative integer.');
 		}
 
-		$sql = self::compileComparison($definition['column'], $operator, $value, $params);
+		if ($operator === 'last') {
+			// "In the last N seconds", counted back from the definition's reference time so every half of a report agrees.
+			if (!ctype_digit($value) || !is_int($definition['until'] ?? null)) {
+				throw new InvalidArgumentException('The selected field requires a nonnegative integer.');
+			}
+			$params[] = gmdate('Y-m-d H:i:s', max(0, $definition['until'] - (int) $value));
+			$sql      = "({$definition['column']} >= ?)";
+		} else {
+			$sql = self::compileComparison($definition['column'], $operator, $value, $params);
+		}
 
 		// A related-row field ("FROM … WHERE correlation") matches when any related row satisfies the comparison.
 		return isset($definition['exists']) ? "EXISTS (SELECT 1 FROM {$definition['exists']} AND $sql)" : $sql;

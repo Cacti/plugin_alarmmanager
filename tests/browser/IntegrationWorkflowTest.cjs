@@ -74,7 +74,7 @@ const assert=require('node:assert/strict');
   await currentForm.getByRole('button',{name:'Test destination',exact:true}).click();
   await page.waitForURL(admin);
   check((await page.locator('#alarmmanager_app [role=status]').innerText()).includes('Test queued for delivery workers; event row'),'Inline test queues through delivery workers');
-  check(await page.getByRole('link',{name:'View delivery results',exact:true}).getAttribute('href')==='alarmmanager.php?tab=events&job=delivery','Test links to existing delivery history');
+  check(await page.getByRole('link',{name:'View delivery results',exact:true}).getAttribute('href')==='alarmmanager.php?tab=events','Test links to existing delivery history');
   await page.getByRole('link',{name:'View delivery results',exact:true}).click();
   await page.waitForURL(u=>u.searchParams.get('tab')==='events');
   check(await page.getByRole('cell',{name:'1 Pending',exact:true}).count()>0,'Queued test is visible in delivery history');

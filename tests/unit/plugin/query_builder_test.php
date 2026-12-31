@@ -21,6 +21,16 @@ describe('Query builder', function (): void {
 		expect($params)->toBe([$filters['from'], $filters['to'], "x' OR 1=1 --", '%50!%!_!!%', '42']);
 	});
 
+	it('counts in the last back from the reference time', function () use ($document): void {
+		$fields = ['received' => ['column' => 'e.received_at', 'operators' => ['last'], 'until' => 1700000000]];
+		$last   = static fn (string $value): array => AlarmManager\QueryBuilder::compile($document([['field' => 'received', 'operator' => 'last', 'value' => $value]]), $fields);
+
+		expect($last('3600'))->toBe(['sql' => '(e.received_at >= ?)', 'params' => ['2023-11-14 21:13:20']]);
+		// A span longer than the clock has run reaches back to the epoch instead of an impossible date.
+		expect($last(str_repeat('9', 20))['params'])->toBe(['1970-01-01 00:00:00']);
+		expect(static fn () => $last('1h'))->toThrow(InvalidArgumentException::class);
+	});
+
 	it('uses the report aliases and current severity for fields', function () use ($document): void {
 		alarmmanager_test_load('includes/reports.php');
 

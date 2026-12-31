@@ -449,12 +449,12 @@ describe('Intropage', function (): void {
 
 	/** Each transitions tile opens the Events report filtered to exactly the events it counts. */
 	it('links transition tiles to their events', function () use ($installIntropage, $answer, $grant): void {
-		$filters = alarmmanager_report_filters(['range' => 3600, 'until' => 1700000000, 'source' => 'thold']);
+		$filters = alarmmanager_report_filters(['range' => 3600, 'until' => 1700000000]);
 		$html    = alarmmanager_dashboard_card_body('transitions', [['bucket' => 0, 'label' => 'raised', 'count' => 3]], 0, $filters);
 
 		expect(substr_count($html, '<a class="ccTile '))->toBe(5);
-		expect($html)->toContain('<a class="ccTile ccTile--down alarmmanagerDashTileLink" href="/cacti/plugins/alarmmanager/alarmmanager.php?tab=events&amp;range=3600&amp;until=1700000000&amp;transition=raised&amp;severity=&amp;source=thold&amp;collector_id=0&amp;query=&amp;job=delivery&amp;status=&amp;reason=&amp;endpoint_id=0&amp;event_id=0&amp;current=0&amp;acknowledged=&amp;page=1" title="List these events" style="color:inherit;text-decoration:none"><span class="ccTileValue">3</span><span class="ccTileLabel">raised</span></a>');
-		expect($html)->toContain('transition=reminder');
+		expect($html)->toContain('<a class="ccTile ccTile--down alarmmanagerDashTileLink" href="/cacti/plugins/alarmmanager/alarmmanager.php?tab=events&amp;until=1700000000&amp;query=%7B%22version%22%3A1%2C%22conditions%22%3A%5B%7B%22field%22%3A%22received%22%2C%22operator%22%3A%22last%22%2C%22value%22%3A%223600%22%7D%2C%7B%22join%22%3A%22AND%22%2C%22field%22%3A%22transition%22%2C%22operator%22%3A%22%3D%22%2C%22value%22%3A%22raised%22%7D%5D%7D&amp;page=1" title="List these events" style="color:inherit;text-decoration:none"><span class="ccTileValue">3</span><span class="ccTileLabel">raised</span></a>');
+		expect($html)->toContain(rawurlencode('"value":"reminder"'));
 		expect(alarmmanager_dashboard_card_body('transitions', [], 0))->not->toContain('<a ');
 		expect(alarmmanager_dashboard_card_body('workers', [['role' => 'delivery', 'status' => 'running', 'pid' => 1, 'poller_id' => 1, 'age_seconds' => 1]], 0, $filters))->not->toContain('<a ');
 
@@ -462,8 +462,8 @@ describe('Intropage', function (): void {
 		$answer(['AS bucket' => [['bucket' => 0, 'label' => 'recovered', 'count' => 2]]]);
 		$grant(1, true);
 		alarmmanager_intropage_update(['id' => 5, 'panel_id' => 'alarmmanager_fleet_transitions'], 1);
-		expect($GLOBALS['alarmmanager_test_intropage']['saved'][0][0]['data'])->toContain('alarmmanager.php?tab=events&amp;range=86400&amp;until=');
-		expect($GLOBALS['alarmmanager_test_intropage']['saved'][0][0]['data'])->toContain('&amp;transition=recovered&amp;');
+		expect($GLOBALS['alarmmanager_test_intropage']['saved'][0][0]['data'])->toContain('alarmmanager.php?tab=events&amp;until=')->toContain(rawurlencode('{"field":"received","operator":"last","value":"86400"}'));
+		expect($GLOBALS['alarmmanager_test_intropage']['saved'][0][0]['data'])->toContain(rawurlencode('"value":"recovered"'));
 	});
 
 	/** The transitions card counts mirrored collector events too, as the Events report lists them. */
@@ -471,22 +471,12 @@ describe('Intropage', function (): void {
 		$admin = ['user_id' => 1, 'admin' => true, 'device_sql' => '1 = 1'];
 
 		$answer(['AS bucket' => []]);
-		alarmmanager_dashboard_card_data('transitions', $admin, alarmmanager_report_filters(['range' => 3600, 'until' => 1700000000, 'source' => 'thold']));
+		alarmmanager_dashboard_card_data('transitions', $admin, alarmmanager_report_filters(['range' => 3600, 'until' => 1700000000]));
 		[[$sql, $params]] = $GLOBALS['alarmmanager_test_queries'];
 		expect($sql)->toContain('FROM plugin_alarmmanager_events AS e WHERE');
 		expect($sql)->toContain('UNION ALL SELECT e.received_at, e.transition FROM (SELECT NULL AS id, h.received_at');
 		expect($sql)->not->toContain('h.poller_id = ?');
-		expect($params)->toBe(['2023-11-14 21:13:20', '2023-11-14 22:13:20', 'thold', '2023-11-14 21:13:20', '2023-11-14 22:13:20', 'thold']);
-
-		$answer(['AS bucket' => []]);
-		alarmmanager_dashboard_card_data('transitions', $admin, alarmmanager_report_filters(['range' => 3600, 'until' => 1700000000, 'collector_id' => 3]));
-		[[$sql, $params]] = $GLOBALS['alarmmanager_test_queries'];
-		expect($sql)->toContain("WHERE h.entity = 'event' AND h.poller_id = ? AND");
-		expect($params)->toBe(['2023-11-14 21:13:20', '2023-11-14 22:13:20', 3, 3, '2023-11-14 21:13:20', '2023-11-14 22:13:20', 3]);
-
-		$answer(['AS bucket' => []]);
-		alarmmanager_dashboard_card_data('transitions', $admin, alarmmanager_report_filters(['range' => 3600, 'until' => 1700000000, 'collector_id' => 1]));
-		expect($GLOBALS['alarmmanager_test_queries'][0][0])->not->toContain('remote_history');
+		expect($params)->toBe(['2023-11-14 21:13:20', '2023-11-14 22:13:20', '2023-11-14 21:13:20', '2023-11-14 22:13:20']);
 	});
 
 	it('renders the row budget of the panel height on update', function () use ($installIntropage, $answer, $grant): void {

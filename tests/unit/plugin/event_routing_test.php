@@ -36,69 +36,71 @@ describe('Event routing', function (): void {
 		expect(alarmmanager_report_routing([['id' => null]], []))->toBe(['—']);
 	});
 
-	it('filters events on routing decisions', function (): void {
+	it('searches events by what happened to them', function (): void {
 		alarmmanager_test_load('includes/reports.php');
 		$fields = alarmmanager_report_query_fields('events');
 		expect($fields['decision_reason']['exists'])->toBe('plugin_alarmmanager_decisions AS r WHERE r.event_row_id = e.id');
 		expect($fields['decision_reason']['choices'])->toContain('cooldown');
-		expect(alarmmanager_report_query_fields('dashboard'))->not->toHaveKey('decision_reason');
+		expect($fields)->not->toHaveKey('event_row_id')->not->toHaveKey('destination_id');
 
-		$compiled = AlarmManager\QueryBuilder::compile(json_encode(['version' => 1, 'conditions' => [['field' => 'decision_reason', 'operator' => '=', 'value' => 'no_route'], ['join' => 'AND', 'field' => 'destination_id', 'operator' => '=', 'value' => '7']]]), $fields);
-		expect($compiled['sql'])->toContain('EXISTS (SELECT 1 FROM plugin_alarmmanager_decisions AS r WHERE r.event_row_id = e.id AND (r.reason = ?))');
-		expect($compiled['sql'])->toContain('EXISTS (SELECT 1 FROM plugin_alarmmanager_decisions AS r WHERE r.event_row_id = e.id AND (r.endpoint_id = ?))');
-		expect($compiled['params'])->toBe(['no_route', '7']);
+		// A dashboard link carries the dashboard search to Events and Active conditions, so both accept all of it.
+		foreach (['events', 'conditions'] as $kind) {
+			expect(array_diff_key(alarmmanager_report_query_fields('dashboard'), alarmmanager_report_query_fields($kind)))->toBe([]);
+			expect(array_diff_key(alarmmanager_report_query_fields($kind), alarmmanager_report_remote_fields($kind)))->toBe([]);
+		}
 
-		$sql                                        = '';
-		$GLOBALS['alarmmanager_test_query_handler'] = static function ($query, $params) use (&$sql) {
-			if ($sql === '') {
-				$sql = $query;
-				expect($params)->toContain('cooldown');
-			}
+		$search   = static fn (string $field, string $value): string => json_encode(['version' => 1, 'conditions' => [['field' => $field, 'operator' => '=', 'value' => $value]]]);
+		$expected = [
+			'decision_reason'     => ['no_route', 'plugin_alarmmanager_decisions AS r WHERE r.event_row_id = e.id AND (r.reason = ?)'],
+			'rule_id'             => ['3', 'plugin_alarmmanager_decisions AS r WHERE r.event_row_id = e.id AND (r.rule_id = ?)'],
+			'destination'         => ['7', 'plugin_alarmmanager_deliveries AS wd WHERE wd.event_row_id = e.id AND (wd.endpoint_id = ?)'],
+			'attempt_destination' => ['7', 'plugin_alarmmanager_attempts AS wa INNER JOIN plugin_alarmmanager_deliveries AS wd ON wd.id = wa.delivery_id WHERE wd.event_row_id = e.id AND (wd.endpoint_id = ?)'],
+			'delivery_status'     => ['failed', 'plugin_alarmmanager_deliveries AS wd WHERE wd.event_row_id = e.id AND (wd.status = ?)'],
+			'attempt_outcome'     => ['retry', 'plugin_alarmmanager_attempts AS wa INNER JOIN plugin_alarmmanager_deliveries AS wd ON wd.id = wa.delivery_id WHERE wd.event_row_id = e.id AND (wa.outcome = ?)'],
+			'processing_status'   => ['pending', 'plugin_alarmmanager_jobs AS wj WHERE wj.event_row_id = e.id AND (wj.status = ?)']
+		];
 
-			return [];
-		};
-		alarmmanager_report_list('events', ['device_sql' => '1 = 1'], alarmmanager_report_filters(['reason' => 'cooldown', 'collector_id' => 1]));
-		expect($sql)->toContain('EXISTS (SELECT 1 FROM plugin_alarmmanager_decisions AS r WHERE r.event_row_id = e.id AND r.reason = ?)');
+		foreach ($expected as $field => [$value, $sql]) {
+			$compiled = AlarmManager\QueryBuilder::compile($search($field, $value), $fields);
+			expect($compiled['sql'])->toBe("EXISTS (SELECT 1 FROM $sql)");
+			expect($compiled['params'])->toBe([$value]);
+		}
+
+		expect(AlarmManager\QueryBuilder::compile($search('acknowledged', '1'), alarmmanager_report_query_fields('conditions'))['sql'])->toBe('(s.acknowledged = ?)');
 	});
 
-	it('applies routing filters to mirrored events', function (): void {
+	it('searches mirrored events by their mirrored workflow rows', function (): void {
 		alarmmanager_test_load('includes/reports.php');
-		expect(alarmmanager_report_remote_routing(alarmmanager_report_filters([])))->toBe(['', []]);
-
-		$filters       = alarmmanager_report_filters(['reason' => 'cooldown']);
-		[$sql, $bound] = alarmmanager_report_remote_routing($filters);
-		expect($sql)->toContain("x.entity = 'decision'");
-		expect($bound)->toBe([$filters['from'], 'cooldown']);
-
-		$filters       = alarmmanager_report_filters(['status' => 'failed', 'endpoint_id' => 7]);
-		[$sql, $bound] = alarmmanager_report_remote_routing($filters);
-		expect($sql)->toContain("x.entity = 'delivery'");
-		expect($bound)->toBe([$filters['from'], 'failed', 7]);
-
-		$filters       = alarmmanager_report_filters(['job' => 'attempt', 'status' => 'retry', 'endpoint_id' => 7]);
-		[$sql, $bound] = alarmmanager_report_remote_routing($filters);
-		expect($sql)->toContain("x.entity = 'attempt'");
-		expect($sql)->toContain("d.entity = 'delivery'");
-		expect($bound)->toBe([$filters['from'], 'retry', 7]);
-
-		$filters       = alarmmanager_report_filters(['job' => 'processing', 'status' => 'pending', 'endpoint_id' => 7]);
-		[$sql, $bound] = alarmmanager_report_remote_routing($filters);
-		expect($sql)->toContain("x.entity = 'processing'");
-		expect($bound)->toBe([$filters['from'], 'pending']);
-
 		$captured                                   = [];
 		$GLOBALS['alarmmanager_test_query_handler'] = static function (string $query, array $params) use (&$captured): array {
 			$captured[] = [$query, $params];
 
 			return [];
 		};
-		$filters = alarmmanager_report_filters(['reason' => 'cooldown', 'status' => 'failed']);
-		alarmmanager_report_list('events', ['device_sql' => '1 = 1'], $filters);
-		unset($GLOBALS['alarmmanager_test_query_handler']);
-		[$query, $params] = current(array_filter($captured, static fn (array $call): bool => str_contains($call[0], 'UNION ALL')));
-		expect($query)->toContain("x.entity = 'decision'");
-		expect(count($params))->toBe(substr_count($query, '?'));
-		expect(array_slice($params, -4))->toBe([$filters['from'], 'cooldown', $filters['from'], 'failed']);
+		$query   = json_encode(['version' => 1, 'conditions' => [['field' => 'decision_reason', 'operator' => '=', 'value' => 'cooldown'], ['join' => 'AND', 'field' => 'attempt_outcome', 'operator' => '=', 'value' => 'retry'], ['join' => 'AND', 'field' => 'attempt_destination', 'operator' => '=', 'value' => '501']]]);
+		$filters = alarmmanager_report_filters(['query' => $query, 'tab' => 'events']);
+
+		try {
+			alarmmanager_report_list('events', ['device_sql' => '1 = 1'], $filters);
+			alarmmanager_report_list('conditions', ['device_sql' => '1 = 1'], alarmmanager_report_filters(['query' => $query, 'tab' => 'conditions']));
+		} finally {
+			unset($GLOBALS['alarmmanager_test_query_handler']);
+		}
+
+		foreach ($captured as [$sql, $params]) {
+			[, $mirror] = explode(' UNION ALL ', $sql, 2);
+			expect($mirror)->toContain("r.entity = 'decision' AND r.poller_id = e.collector_id AND r.instance_uuid = e.remote_instance_uuid")
+				->toContain("JSON_UNQUOTE(JSON_EXTRACT(r.definition, '\$.reason')) = ?")
+				->toContain("wa.entity = 'attempt'")
+				->toContain("wd.entity = 'delivery'");
+			expect($mirror)->toContain("JSON_UNQUOTE(JSON_EXTRACT(wd.definition, '\$.endpoint_id')) = ?");
+			expect(count($params))->toBe(substr_count($sql, '?'));
+		}
+
+		// Both halves of each list apply the search.
+		foreach ($captured as [, $params]) {
+			expect(array_count_values(array_filter($params, is_string(...))))->toMatchArray(['cooldown' => 2, 'retry' => 2, '501' => 2]);
+		}
 	});
 
 	it('requires configuration version to be one', function (): void {

@@ -3,11 +3,15 @@
 --- 1.0.3 ---
 
 * feature: Rebuild the statistics dashboard on Cacti's shared card library: drag cards (or move them with the arrow keys), expand, enlarge, refresh, remove and add them, with the layout and refresh interval saved per user, equal card heights in each row, and charts drawn on the server
-* feature: Use Cacti's standard filter table on the dashboard, Active conditions and Events pages, with the less common filters and the search builder under "Advanced"
+* feature: Give the Events and Active conditions pages one search, as Syslog has: a "Search events" panel with AND/OR/NOT/Group conditions, Search and Clear beside them and a "Search help" note, folded to a one-line summary until "Edit filters" is clicked; each page remembers its own search, and the raw filter JSON editor is gone
+* feature: Limit Events by time with a "Received in the last" search condition (1 hour to 30 days) instead of a time range; a fresh search, and Clear, starts with "Received in the last 24 hours", and a search without it covers all time
+* feature: The dashboard has no search: its toolbar keeps the time range, which applies as soon as it changes, Add card and Refresh
 * feature: Add an "Alarm overview" card, also published as an Intropage panel, and register every Intropage panel from the same card list as the dashboard
 * feature: Add palette stylesheets for the Canvas and Daybreak themes
-* feature: Remove the Device ID filter from the dashboard, Active conditions and Events pages; filter by device with the Device ID search condition under "Advanced"
-* issue: Treat an emptied Endpoint ID or Event row ID filter as no filter; on Cacti 1.2.29 to 1.2.31 and develop it made every Alarm Manager page fail until the filters were cleared
+* feature: Replace the Source, Severity, Device ID, Transition, Status type, Status, Reason, Endpoint ID, Collector ID and Acknowledged filters with search conditions: Destination and Collector accept numeric IDs with names suggested, mirrored collector events are always listed, and each dashboard number opens its records with a search of its own condition and, except for queued work, a Received condition for the dashboard's window; old `source=`, `severity=` and Events `range=` links are ignored
+* issue: Endpoint performance links require an attempt on the selected destination, excluding pending deliveries that have never been attempted there
+* feature: Remove the Event row ID filter and search condition; an event's details open from its Record ID
+* issue: Emptying the Endpoint ID or Event row ID filter no longer makes every Alarm Manager page fail on Cacti 1.2.29 to 1.2.31 and develop; both filters are gone
 * feature: Match Alarm Rules on the alarm type (with the types of recent alarms suggested) and on the name of the source plugin's rule, label the `hmib` source "Host MIB", and list an enabled Host MIB, Syslog or Thold plugin as an alarm source before its first alarm
 * issue#49: Load the dashboard statistics on the first visit from another Cacti page; Cacti runs the page's scripts before it updates the address, so the relative data request went to `/cacti/alarmmanager.php` and failed until the tab was clicked again or the page refreshed
 

@@ -209,42 +209,34 @@ function alarmmanager_dashboard_more(int $hidden): string {
 	return '<p class="ccEmpty"><a href="' . html_escape(($config['url_path'] ?? '') . 'plugins/alarmmanager/alarmmanager.php?tab=dashboard') . '">' . html_escape(__('+%d more', $hidden, 'alarmmanager')) . '</a></p>';
 }
 /**
- * Report URL listing the events behind one number: the card's window, scope and
- * filters, every one set explicitly so a filter remembered in the session cannot
- * hide rows, with the number's own filters on top. The list shows events by the
- * time they were received, so a number that counts jobs or attempts can differ.
+ * Link to the records behind a number: its own conditions and, for a number of the dashboard's time window, a
+ * Received condition for that window, which the page it opens shows as its search.
  *
- * @param array<string, mixed>      $filters The alarmmanager_report_filters() the card was counted with.
- * @param array<string, int|string> $extra   Filters selecting the number's own rows.
+ * @param array<string, mixed>                  $filters    The applied filters.
+ * @param array<string, int|string>             $extra      Request values of the link: its tab.
+ * @param list<array{0: string, 1: int|string}> $conditions Search field and value pairs the number's records match.
+ * @param bool                                  $window     Whether the number counts the dashboard's time window.
  */
-function alarmmanager_dashboard_events_url(array $filters, array $extra): string {
+function alarmmanager_dashboard_events_url(array $filters, array $extra, array $conditions = [], bool $window = true): string {
 	global $config;
 
-	$query = array_replace([
-		'tab'          => 'events',
-		'range'        => (int) $filters['range'],
-		'until'        => (int) $filters['until'],
-		'transition'   => (string) $filters['transition'],
-		'severity'     => (string) $filters['severity'],
-		'source'       => (string) $filters['source'],
-		'collector_id' => (int) $filters['collector_id'],
-		'query'        => (string) $filters['query'],
-		'job'          => (string) $filters['job'],
-		'status'       => (string) $filters['status'],
-		'reason'       => (string) $filters['reason'],
-		'endpoint_id'  => (int) $filters['endpoint_id'],
-		'event_id'     => 0,
-		'current'      => '0',
-		'acknowledged' => '',
-		'page'         => 1
-	], $extra);
+	$values = array_replace(['tab' => 'events', 'until' => (int) $filters['until'], 'query' => '', 'page' => 1], $extra);
+	$rows   = array_map(static fn (array $condition): array => ['join' => 'AND', 'field' => $condition[0], 'operator' => '=', 'value' => (string) $condition[1]], $conditions);
 
-	return ($config['url_path'] ?? '') . 'plugins/alarmmanager/alarmmanager.php?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
+	if ($window && $values['tab'] === 'events') {
+		array_unshift($rows, ['field' => 'received', 'operator' => 'last', 'value' => (string) $filters['range']]);
+	}
+
+	// An empty query is still sent: it replaces the search the page remembers, so the list shows what the number counts.
+	if ($rows) {
+		unset($rows[0]['join']);
+		$values['query'] = json_encode(['version' => 1, 'conditions' => $rows], JSON_THROW_ON_ERROR);
+	}
+
+	return ($config['url_path'] ?? '') . 'plugins/alarmmanager/alarmmanager.php?' . http_build_query($values, '', '&', PHP_QUERY_RFC3986);
 }
 /**
  * The href of one row of a card, or nothing for a viewer without filters.
- * Event counts obey every filter. Delivery, attempt, decision and queue counts
- * ignore the status, reason and destination filters, so their lists clear them.
  *
  * @param array<string, mixed> $row
  * @param array<string, mixed> $filters
@@ -257,23 +249,20 @@ function alarmmanager_dashboard_row_link(string $card, array $row, array $filter
 		return [];
 	}
 
-	$label = (string) $row['label'];
-	$extra = match ($card) {
-		'transitions' => ['transition' => $label],
-		'severity'    => ['severity' => $label],
-		'source'      => ['source' => $label],
-		'deliveries'  => ['job' => 'delivery', 'status' => $label],
-		'attempts'    => ['job' => 'attempt', 'status' => $label],
-		'suppression' => ['reason' => $label],
-		'endpoints'   => ['job' => 'attempt', 'endpoint_id' => (int) $row['endpoint_id']],
-		default       => ['job' => $queue, 'status' => $label, 'current' => '1']
+	$label     = (string) $row['label'];
+	$condition = match ($card) {
+		'transitions' => ['transition', $label],
+		'severity'    => ['severity', $label],
+		'source'      => ['source', $label],
+		'deliveries'  => ['delivery_status', $label],
+		'attempts'    => ['attempt_outcome', $label],
+		'suppression' => ['decision_reason', $label],
+		'endpoints'   => ['attempt_destination', (int) $row['endpoint_id']],
+		default       => [$queue === 'processing' ? 'processing_status' : 'delivery_status', $label]
 	};
 
-	if (!in_array($card, ['transitions', 'severity', 'source'], true)) {
-		$extra += ['status' => '', 'reason' => '', 'endpoint_id' => 0];
-	}
-
-	return ['href' => alarmmanager_dashboard_events_url($filters, $extra)];
+	// Queued work can be older than any time window, so a queue number searches all time.
+	return ['href' => alarmmanager_dashboard_events_url($filters, [], [$condition], $card !== 'queues')];
 }
 /**
  * Card API tile grid. A tile with an href opens the list behind its number.
@@ -309,17 +298,16 @@ function alarmmanager_dashboard_tiles(array $tiles): string {
 function alarmmanager_dashboard_overview_tiles(array $data, array $filters): array {
 	global $config;
 
-	$job   = ['job' => 'delivery', 'current' => '1', 'reason' => '', 'endpoint_id' => 0];
 	$tiles = [];
 
 	foreach ([
-		'active'       => [__('Active conditions', 'alarmmanager'), 'warn', ['tab' => 'conditions']],
-		'acknowledged' => [__('Acknowledged', 'alarmmanager'), 'none', ['tab' => 'conditions', 'acknowledged' => '1']],
-		'queued'       => [__('Queued deliveries', 'alarmmanager'), 'none', ['status' => 'pending'] + $job],
-		'failed'       => [__('Failed deliveries', 'alarmmanager'), 'down', ['status' => 'failed'] + $job]
-	] as $key => [$label, $tone, $extra]) {
+		'active'       => [__('Active conditions', 'alarmmanager'), 'warn', ['tab' => 'conditions'], []],
+		'acknowledged' => [__('Acknowledged', 'alarmmanager'), 'none', ['tab' => 'conditions'], [['acknowledged', 1]]],
+		'queued'       => [__('Queued deliveries', 'alarmmanager'), 'none', [], [['delivery_status', 'pending']]],
+		'failed'       => [__('Failed deliveries', 'alarmmanager'), 'down', [], [['delivery_status', 'failed']]]
+	] as $key => [$label, $tone, $extra, $conditions]) {
 		$tiles[] = ['value' => number_format($data[$key]), 'label' => $label, 'tone' => $data[$key] > 0 ? $tone : 'none']
-			+ ($filters ? ['href' => alarmmanager_dashboard_events_url($filters, $extra)] : []);
+			+ ($filters ? ['href' => alarmmanager_dashboard_events_url($filters, $extra, $conditions, false)] : []);
 	}
 
 	$delivery = ['value' => $data['paused'] ? __('Paused', 'alarmmanager') : __('Running', 'alarmmanager'), 'label' => __('Delivery', 'alarmmanager'), 'tone' => $data['paused'] ? 'warn' : 'up'];

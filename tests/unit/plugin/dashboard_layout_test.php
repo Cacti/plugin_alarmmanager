@@ -119,11 +119,27 @@ describe('Dashboard layout', function (): void {
 		expect(alarmmanager_dashboard_refresh_seconds())->toBe(0);
 	});
 
-	it('reads an emptied number field as no filter', function (): void {
-		$filters = alarmmanager_report_filters(['endpoint_id' => '', 'event_id' => '', 'collector_id' => '', 'page' => '']);
+	it('leaves the report pages without a time window of their own', function (): void {
+		// A Received condition bounds Events; an old time range in the address is ignored.
+		foreach (['events', 'conditions'] as $tab) {
+			$filters = alarmmanager_report_filters(['range' => '999999', 'tab' => $tab, 'until' => 1700000000]);
+			expect([$filters['current'], $filters['from'], $filters['to']])->toBe([true, '1970-01-01 00:00:00', '2023-11-14 22:13:20']);
+		}
+		expect(alarmmanager_report_filters(['range' => 86400])['current'])->toBeFalse();
+		expect(fn () => alarmmanager_report_filters(['range' => 0, 'tab' => 'dashboard']))->toThrow(InvalidArgumentException::class);
+		expect(fn () => alarmmanager_report_filters(['range' => 0]))->toThrow(InvalidArgumentException::class);
 
-		expect([$filters['endpoint_id'], $filters['event_id'], $filters['collector_id'], $filters['page']])->toBe([0, 0, 0, 1]);
-		expect(fn () => alarmmanager_report_filters(['endpoint_id' => 'x']))->toThrow(InvalidArgumentException::class);
+		// Source and Severity are search conditions now; the old request values and the current flag are ignored.
+		$filters = alarmmanager_report_filters(['source' => 'thold', 'severity' => 'major', 'current' => '1']);
+		expect($filters)->not->toHaveKey('source')->not->toHaveKey('severity');
+		expect($filters['current'])->toBeFalse();
+	});
+
+	it('reads an emptied number field as no filter', function (): void {
+		$filters = alarmmanager_report_filters(['event_id' => '', 'page' => '']);
+
+		expect([$filters['event_id'], $filters['page']])->toBe([0, 1]);
+		expect(fn () => alarmmanager_report_filters(['event_id' => 'x']))->toThrow(InvalidArgumentException::class);
 	});
 
 	it('refuses GET, a bad CSRF token and an unknown action', function () use ($admin, $post): void {

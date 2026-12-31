@@ -1581,6 +1581,8 @@
 			/** Build an editor for one serialized query document. */
 			(builder) => {
 				const form = builder.closest('form'),
+					// The search of a report page folds to a summary; a rule editor's builder has no panel.
+					panel = builder.closest('.alarmmanagerSearch'),
 					raw = builder.querySelector('textarea'),
 					holder = builder.querySelector('.alarmmanagerQueryRows'),
 					fields = JSON.parse(builder.dataset.queryFields);
@@ -1596,6 +1598,40 @@
 						negative: false
 					});
 				let rows = raw.value ? JSON.parse(raw.value).conditions : [blank()];
+				const operatorLabels = {
+					'contains': 'contains',
+					'begins': 'begins with',
+					'ends': 'ends with',
+					'=': 'equals',
+					'!=': 'does not equal',
+					'has': 'has tag',
+					'last': 'in the last'
+				};
+				/** Describe conditions in words, as the folded search shows them; blank values are left out. */
+				function describe(conditions) {
+					let text = '';
+					conditions.forEach(
+						/** Append one condition or group, with its join and NOT. */
+						(condition) => {
+							const definition = fields[condition.field] || {},
+								choices = Array.isArray(definition.choices) ? {} : definition.choices || {},
+								inner = condition.rows ? describe(condition.rows) : '',
+								part = condition.rows
+									? inner && `(${inner})`
+									: condition.value === ''
+										? ''
+										: `${definition.label} ${operatorLabels[condition.operator] || condition.operator} ${choices[condition.value] ?? condition.value}`;
+							if (part)
+								text += (text ? ` ${condition.join} ` : '') + (condition.negative ? 'NOT ' : '') + part;
+						}
+					);
+					return text;
+				}
+				const summary = panel?.querySelector('.alarmmanagerSearchSummary');
+				/** Show the search's one-line summary. */
+				function summarize() {
+					if (panel) summary.textContent = describe(rows) || 'No search conditions';
+				}
 				const status = node('p');
 				status.setAttribute('role', 'status');
 				builder.append(status);
@@ -1620,6 +1656,7 @@
 						new TextEncoder().encode(raw.value).length > 8192
 							? 'The search exceeds 8192 bytes. Remove a condition or shorten a value.'
 							: '';
+					summarize();
 					return !status.textContent;
 				}
 				const onSelectChange = new WeakMap();
@@ -1708,14 +1745,7 @@
 											/** Convert a query operator into its display label. */
 											(op) => [
 												op,
-												{
-													'contains': 'contains',
-													'begins': 'begins with',
-													'ends': 'ends with',
-													'=': 'equals',
-													'!=': 'does not equal',
-													'has': 'has tag'
-												}[op] || op
+												operatorLabels[op] || op
 											]
 										),
 										condition.operator,
@@ -1727,13 +1757,17 @@
 									)
 								);
 								let input;
-								if (definition.choices && !Array.isArray(definition.choices)) {
+								if (definition.choices && !Array.isArray(definition.choices) && !definition.custom) {
 									const choices = { ...definition.choices };
 									if (condition.value !== '' && !(condition.value in choices))
 										choices[condition.value] =
 											`#${condition.value} (not listed)`;
+									const entries = Object.entries(choices);
+									// Number keys such as destination IDs come back in key order, so their names are sorted here.
+									if (definition.type === 'integer')
+										entries.sort((a, b) => a[1].localeCompare(b[1]));
 									input = select(
-										[['', 'Choose a value'], ...Object.entries(choices)],
+										[['', 'Choose a value'], ...entries],
 										String(condition.value),
 										'Search value',
 										/** Store the selected predefined condition value. */
@@ -1767,11 +1801,15 @@
 										const list = node('datalist');
 										list.id =
 											'am-query-values-' + Math.random().toString(36).slice(2);
-										definition.choices.forEach(
+										const choices = Array.isArray(definition.choices)
+											? definition.choices.map(value => [value, value])
+											: Object.entries(definition.choices);
+										choices.forEach(
 											/** Add a suggested value to the condition's datalist. */
-											(value) => {
+											([value, label]) => {
 												const option = node('option');
 												option.value = value;
+												option.label = label;
 												list.append(option);
 											}
 										);
@@ -1834,21 +1872,47 @@
 					);
 					container.append(actions);
 				}
-				const clear = node('button', 'Clear conditions');
-				clear.type = 'button';
-				clear.addEventListener(
-					'click',
-					/** Reset the query to a single blank condition. */
-					() => {
-						rows = [blank()];
-						render(holder, rows);
-						sync();
-					}
-				);
-				builder.append(clear);
+				// The search's own Clear resets the whole page, so only a rule editor gets this one.
+				if (!panel) {
+					const clear = node('button', 'Clear conditions');
+					clear.type = 'button';
+					clear.addEventListener(
+						'click',
+						/** Reset the query to a single blank condition. */
+						() => {
+							rows = [blank()];
+							render(holder, rows);
+							sync();
+						}
+					);
+					builder.append(clear);
+				}
 				raw.hidden = true;
-				const rawGroup = builder.querySelector('.alarmmanagerQueryRaw');
-				if (rawGroup) rawGroup.hidden = true;
+				let open = () => {};
+				if (panel) {
+					const body = panel.querySelector('.alarmmanagerSearchBody'),
+						toggle = panel.querySelector('.alarmmanagerSearchToggle');
+					/** Show the search or its summary, as Syslog's search does, and remember which in this browser. */
+					open = (expanded) => {
+						body.hidden = !expanded;
+						summary.hidden = expanded;
+						toggle.setAttribute('aria-expanded', String(expanded));
+						toggle.textContent = expanded ? toggle.dataset.hide : toggle.dataset.show;
+						try {
+							localStorage.setItem('alarmmanager.search.open', expanded ? '1' : '0');
+						} catch (error) {
+							// Storage may be disabled; the search then opens folded each time.
+						}
+					};
+					toggle.addEventListener('click', () => open(body.hidden));
+					let remembered = false;
+					try {
+						remembered = localStorage.getItem('alarmmanager.search.open') === '1';
+					} catch (error) {
+						// As above: without storage the search starts folded.
+					}
+					open(remembered);
+				}
 				form.addEventListener(
 					'submit',
 					/** Prevent form submission when the query exceeds its size limit. */
@@ -1863,8 +1927,11 @@
 				sync();
 				form.addEventListener(
 					'invalid',
-					/** Open a collapsed section holding a rejected field; the browser cannot focus it otherwise and silently drops the submit. */
-					(event) => $(event.target).closest('details').prop('open', true),
+					/** Open a collapsed section or folded search holding a rejected field; the browser cannot focus it otherwise and silently drops the submit. */
+					(event) => {
+						$(event.target).closest('details').prop('open', true);
+						if (panel?.contains(event.target)) open(true);
+					},
 					true
 				);
 			}
