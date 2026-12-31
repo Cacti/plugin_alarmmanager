@@ -55,7 +55,7 @@ describe('Device departed check', function (): void {
 			return match (true) {
 				str_contains($sql, 'SELECT g.device_id')                       => array_map(static fn (int $id): array => ['device_id' => $id], $devices),
 				str_contains($sql, 'alarmmanager_observed_epoch')              => $on_main[$params[0]] ? [$on_main[$params[0]]] : [],
-				str_contains($sql, 'SELECT status, status_rec_date')           => $params === [56, 2] ? [['status' => 3, 'status_rec_date' => 1500]] : [],
+				str_contains($sql, 'SELECT status, status_rec_date')           => $params    === [56, 2] ? [['status' => 3, 'status_rec_date' => 1500]] : [],
 				str_contains($sql, 'FROM plugin_alarmmanager_device_owners')   => $params[0] === 53 ? throw new RuntimeException('fixture_failure') : [$grant($params[0], $params[0] === 52 ? 'recovered' : 'raised')],
 				str_contains($sql, 'FROM plugin_alarmmanager_device_receipts') => $params[0] === 55 ? [] : [['payload' => json_encode(['device' => ['hostname' => 'gone.test', 'description' => 'Gone']])]],
 				str_contains($sql, 'SELECT id, payload_hash, ingestion_token') => [['id' => 9, 'payload_hash' => hash('sha256', end($payloads)), 'ingestion_token' => '']],
