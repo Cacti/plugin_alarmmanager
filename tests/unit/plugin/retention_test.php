@@ -44,7 +44,7 @@ describe('Retention', function (): void {
 			if (str_contains($sql, 'SELECT acked')) {
 				return [['acked' => '12']];
 			}
-			expect($params)->toBe([12, 0]);
+			expect($params)->toBe([0, 12, 0]);
 
 			return [['id' => '3'], ['id' => '9']];
 		};
@@ -67,8 +67,13 @@ describe('Retention', function (): void {
 		alarmmanager_test_load('includes/queue.php');
 		$writes  = 0;
 		$batches = [];
+		$after   = [];
 
-		$GLOBALS['alarmmanager_test_query_handler'] = static function () use (&$batches): array {
+		$GLOBALS['alarmmanager_test_query_handler'] = static function (string $sql, array $params = []) use (&$batches, &$after): array {
+			if (str_contains($sql, 'SELECT o.id')) {
+				$after[] = $params[0];
+			}
+
 			return array_shift($batches) ?? [];
 		};
 		$GLOBALS['alarmmanager_test_execute_handler'] = static function () use (&$writes): bool {
@@ -81,7 +86,7 @@ describe('Retention', function (): void {
 		try {
 			$batches = [$full, [['id' => '1001']], $full];
 			alarmmanager_prune_sync_outbox();
-			expect($writes)->toBe(2)->and($batches)->toHaveCount(1);
+			expect($writes)->toBe(2)->and($batches)->toHaveCount(1)->and($after)->toBe([0, 1000]);
 
 			$writes  = 0;
 			$batches = [$full, $full];

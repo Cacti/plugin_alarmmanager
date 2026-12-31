@@ -209,10 +209,14 @@ function alarmmanager_prune_sync_outbox(int $max_seconds = 10): void {
 	$main    = alarmmanager_local_poller() === 1;
 	$ack     = $main ? PHP_INT_MAX : (int) (alarmmanager_db_row('SELECT acked FROM plugin_alarmmanager_sync_sender WHERE id = 1')['acked'] ?? 0);
 	$started = microtime(true);
+	$after   = 0;
 
+	// Each batch starts after the last id removed, so retained rows are not read again. Deleting rows cannot
+	// make a row skipped here removable: it adds no newer version and removes no source record. A row that
+	// a concurrent write makes removable is picked up by the next call, which starts from the beginning.
 	do {
 		$ids = array_map(intval(...), array_column(alarmmanager_db_rows("SELECT o.id FROM plugin_alarmmanager_sync_outbox AS o
-			WHERE o.id <= ? AND (? = 1 OR EXISTS (
+			WHERE o.id > ? AND o.id <= ? AND (? = 1 OR EXISTS (
 				SELECT 1 FROM plugin_alarmmanager_sync_outbox AS newer
 				WHERE newer.entity = o.entity AND newer.entity_id = o.entity_id AND newer.id > o.id
 			) AND o.seed IS NULL OR NOT (
@@ -221,10 +225,11 @@ function alarmmanager_prune_sync_outbox(int $max_seconds = 10): void {
 				OR (o.entity = 'decision' AND EXISTS (SELECT 1 FROM plugin_alarmmanager_decisions WHERE id = o.entity_id))
 				OR (o.entity = 'delivery' AND EXISTS (SELECT 1 FROM plugin_alarmmanager_deliveries WHERE id = o.entity_id))
 				OR (o.entity = 'attempt' AND EXISTS (SELECT 1 FROM plugin_alarmmanager_attempts WHERE id = o.entity_id))
-			)) ORDER BY o.id LIMIT 1000", [$ack, (int) $main]), 'id'));
+			)) ORDER BY o.id LIMIT 1000", [$after, $ack, (int) $main]), 'id'));
 
 		if ($ids) {
 			alarmmanager_db_write('DELETE FROM plugin_alarmmanager_sync_outbox WHERE id IN (' . implode(',', $ids) . ')');
+			$after = end($ids);
 		}
 	} while (count($ids) === 1000 && microtime(true) - $started < $max_seconds);
 }
