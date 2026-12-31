@@ -703,11 +703,17 @@ describe('Web', function (): void {
 			expect($request($page . '?tab=events')['body'])->toContain('hidden>' . htmlspecialchars($collector, ENT_QUOTES) . '</textarea>');
 			expect($request($page . '?tab=conditions')['body'])->toContain('<textarea name="query" maxlength="8192" hidden></textarea>');
 
-			// Deleting a rule returns to the Alarm Rules section, not to Destinations.
-			$admin   = '/plugins/alarmmanager/alarmmanager_admin.php';
-			$deleted = $request($admin, ['action' => 'rule_delete', 'id' => '1', '__csrf_magic' => $token($html)]);
+			// Deleting a rule removes it and returns to the Alarm Rules section, not to Destinations.
+			$admin = '/plugins/alarmmanager/alarmmanager_admin.php';
+			$db    = alarmmanager_test_connect();
+			$db->exec('USE `' . trim((string) file_get_contents($root . '/database.txt')) . '`');
+			$rules    = 'SELECT id FROM plugin_alarmmanager_rules ORDER BY id';
+			$ids      = $db->query($rules)->fetchAll(PDO::FETCH_COLUMN);
+			$revision = $db->query('SELECT config_revision FROM plugin_alarmmanager_schema')->fetchColumn();
+			$deleted  = $request($admin, ['action' => 'rule_delete', 'id' => $ids[0], 'revision' => $revision, 'confirmed' => 'yes', '__csrf_magic' => $token($html)]);
 			expect($deleted['status'])->toBe(302);
 			expect($deleted['headers'])->toContain('alarmmanager_admin.php?section=rules');
+			expect($db->query($rules)->fetchAll(PDO::FETCH_COLUMN))->toBe(array_slice($ids, 1));
 
 			// A reader sees no worker card and cannot ask for one; a user without the realm gets nothing.
 			$login(2);
