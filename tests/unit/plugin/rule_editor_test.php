@@ -222,6 +222,34 @@ describe('Rule Editor', function (): void {
 		expect(alarmmanager_admin_rule_policy(['rule_fields' => 'yes', 'filter_severities' => 'yes'])['match'])->toBe(['severities' => []]);
 	});
 
+	it('sends a recovery through a severity rule only when the rule includes Clear, and says so', function (): void {
+		alarmmanager_test_load('includes/admin_view.php');
+		alarmmanager_test_load('includes/routing.php');
+		$raised    = ['source' => 'cacti_device', 'severity' => 'major', 'transition' => 'raised', 'collector_id' => 1, 'device' => ['id' => 42, 'tags' => []], 'occurred_at' => '2026-10-13T12:00:00Z'];
+		$recovered = ['severity' => 'clear', 'transition' => 'recovered'] + $raised;
+
+		foreach ([[['critical', 'major'], false], [['critical', 'major', 'clear'], true]] as [$severities, $sent]) {
+			$rule = alarmmanager_validate_rule_definition(['match' => ['severities' => $severities]]);
+			expect(alarmmanager_rule_matches($rule, $raised))->toBeTrue();
+			expect(alarmmanager_rule_matches($rule, $recovered))->toBe($sent);
+		}
+
+		if (!function_exists('csrf_get_tokens')) {
+			function csrf_get_tokens(): string {
+				return 'test-token';
+			}
+		}
+		ob_start();
+
+		try {
+			alarmmanager_rule_editor(['id' => 0, 'name' => '', 'enabled' => true, 'policy' => []], 1, ['endpoints' => []], ['sources' => ['thold' => 'thold']]);
+			$html = ob_get_contents();
+		} finally {
+			ob_end_clean();
+		}
+		expect($html)->toContain('A recovery has the severity Clear. To also send recoveries, include Clear when you match on severity.');
+	});
+
 	it('handles alarm query and all alarm types', function (): void {
 		alarmmanager_test_load('includes/admin_view.php');
 		$query = json_encode(['version' => 1, 'conditions' => [['field' => 'severity', 'operator' => '=', 'value' => 'major'], ['join' => 'AND', 'negative' => true, 'field' => 'summary', 'operator' => 'contains', 'value' => 'maintenance']]], JSON_THROW_ON_ERROR);
