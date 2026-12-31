@@ -195,7 +195,11 @@ describe('Operational logging', function (): void {
 
 		try {
 			expect($render('endpoints'))->toContain('<a href="alarmmanager.php?tab=events">View delivery results</a>');
-			preg_match_all('/<a href="(alarmmanager\.php\?tab=events&amp;query=[^"]+)">([^<]+)</', $render('health'), $links, PREG_SET_ORDER);
+			$health = $render('health');
+			preg_match_all('/<a href="(alarmmanager\.php\?tab=events&amp;query=[^"]+)">([^<]+)</', $health, $links, PREG_SET_ORDER);
+			expect(substr_count($health, 'class="alarmmanagerTableScroll"'))->toBe(2);
+			expect($health)->toContain('tabindex="0" role="region" aria-label="Local queue health"')
+				->toContain('tabindex="0" role="region" aria-label="Local worker health"');
 		} finally {
 			unset($GLOBALS['alarmmanager_test_query_handler'], $GLOBALS['alarmmanager_test_cell_handler'], $_SESSION['alarmmanager_test_result']);
 		}

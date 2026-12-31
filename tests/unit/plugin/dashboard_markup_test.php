@@ -126,6 +126,27 @@ describe('Dashboard markup', function (): void {
 		expect($html)->not->toContain('alarmmanagerSearch')->toContain('Historical window uses UTC.');
 	});
 
+	it('uses the core box header that shows the remote connection state', function () use ($capture): void {
+		$GLOBALS['alarmmanager_test_boxes'] = [];
+		$capture(fn () => alarmmanager_dashboard_toolbar(alarmmanager_report_filters([]), [], 0));
+
+		expect($GLOBALS['alarmmanager_test_boxes'][0])->toBe(['html_start_box', ['Alarm statistics', '100%', false, 3, 'center', '']]);
+		expect($GLOBALS['alarmmanager_test_boxes'][1])->toBe(['html_end_box', [false]]);
+	});
+
+	it('rejects an invalid dashboard range before core validation can emit HTML or remember it', function (mixed $range): void {
+		$GLOBALS['alarmmanager_test_request'] = ['range' => $range];
+		$_SESSION['sess_am_dashboard_range']  = 86400;
+
+		try {
+			expect(static fn () => alarmmanager_view_filters())->toThrow(InvalidArgumentException::class, 'invalid_filter');
+			expect($GLOBALS)->not->toHaveKey('alarmmanager_test_session_prefix');
+			expect($_SESSION['sess_am_dashboard_range'])->toBe(86400);
+		} finally {
+			unset($_SESSION['sess_am_dashboard_range']);
+		}
+	})->with(['text' => '1h', 'negative' => -1, 'unsupported span' => '60', 'array' => [['3600']], 'integer overflow' => '999999999999999999999999999']);
+
 	it('offers collectors and destinations by name in the search', function () use ($capture): void {
 		$GLOBALS['alarmmanager_test_query_handler'] = static fn (string $sql): array => match (true) {
 			str_contains($sql, 'FROM poller')                        => [['poller_id' => 1, 'name' => 'Main'], ['poller_id' => 2, 'name' => 'Branch']],
