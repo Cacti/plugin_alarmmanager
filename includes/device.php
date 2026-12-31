@@ -388,6 +388,17 @@ function alarmmanager_device_departed_check(int $poller): int {
 		try {
 			$host    = alarmmanager_db_row('SELECT *, UNIX_TIMESTAMP() AS alarmmanager_observed_epoch FROM host WHERE id = ?', [$device['device_id']], $main);
 			$deleted = !$host || $host['deleted'] !== '';
+			// Main can clear the status when disabling a device before the collector sends its recovery.
+			if ($poller > 1 && !$deleted && (int) $host['poller_id'] === $poller && $host['disabled'] !== '' && (int) $host['status'] !== 3) {
+				$local = alarmmanager_db_row("SELECT status, status_rec_date FROM host
+					WHERE id = ? AND poller_id = ? AND deleted = '' AND disabled <> '' AND status = 3", [$device['device_id'], $poller]);
+
+				if ($local) {
+					$host['status']          = $local['status'];
+					$host['status_rec_date'] = $local['status_rec_date'];
+				}
+			}
+
 			// A device that came up before it was disabled has a real recovery to report.
 			$reason = $deleted ? 'deleted' : ($host['disabled'] !== '' && (int) $host['status'] !== 3 ? 'disabled' : '');
 

@@ -380,6 +380,28 @@ describe('DeviceStatus', function (): void {
 		});
 	});
 
+	it('keeps the recovery observed by an assigned collector before disabling', function () use ($withPollers): void {
+		requireAlarmManagerTestDb();
+
+		if (getenv('ALARMMANAGER_TEST_ALLOW_CREATE') !== '1') {
+			$this->markTestSkipped('Disposable database creation must be enabled.');
+		}
+		$withPollers(static function (PDO $db, PDO $main): void {
+			$GLOBALS['config']['poller_id'] = 2;
+			$recovered                      = time() - 30;
+			$db->exec('INSERT INTO host (id,poller_id,status,status_fail_date) VALUES (74,2,1,FROM_UNIXTIME(' . ($recovered - 60) . '))');
+			expect(alarmmanager_device_status_check())->toBe(1);
+
+			$db->exec("UPDATE host SET status=3,status_rec_date=FROM_UNIXTIME($recovered),disabled='on' WHERE id=74");
+			$main->exec("INSERT INTO host (id,poller_id,status,disabled) VALUES (74,2,0,'on')");
+			$GLOBALS['remote_db_cnn_id'] = $main;
+			expect(alarmmanager_device_status_check())->toBe(1);
+			expect(alarmmanager_device_status_check())->toBe(0);
+			$event = json_decode($db->query("SELECT payload FROM plugin_alarmmanager_events WHERE transition = 'recovered'")->fetchColumn(), true);
+			expect([$event['summary'], $event['occurred_at']])->toBe(['Device Online', gmdate('Y-m-d\TH:i:s.000000\Z', $recovered)]);
+		});
+	});
+
 	it('closes the outage of a device deleted from Cacti without notifying', function () use ($withPollers): void {
 		requireAlarmManagerTestDb();
 
