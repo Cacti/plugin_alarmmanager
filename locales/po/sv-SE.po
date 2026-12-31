@@ -3,7 +3,19 @@
 # This file is distributed under the same license as the Alarm Manager package.
 #
 msgid ""
-msgstr "Project-Id-Version: Alarm Manager 0.12.2\nReport-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\nPOT-Creation-Date: 2026-12-30 00:49+0000\nPO-Revision-Date: 2026-12-30 16:23+0000\nLast-Translator: Daniel Nylander <daniel@danielnylander.se>\nLanguage-Team: Swedish <https://translate.cacti.net/projects/cacti/alarmmanager/sv/>\nLanguage: sv-SE\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=n != 1;\nX-Generator: Weblate 5.11.4\n"
+msgstr ""
+"Project-Id-Version: Alarm Manager 0.12.2\n"
+"Report-Msgid-Bugs-To: https://github.com/Cacti/plugin_alarmmanager/issues\n"
+"POT-Creation-Date: 2026-12-31 02:09+0000\n"
+"PO-Revision-Date: 2026-12-31 05:03+0000\n"
+"Last-Translator: Daniel Nylander <daniel@danielnylander.se>\n"
+"Language-Team: Swedish <https://translate.cacti.net/projects/cacti/alarmmanager/sv/>\n"
+"Language: sv-SE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 5.11.4\n"
 
 #: alarmmanager_admin.php:50
 msgid "The administration action succeeded."
@@ -344,7 +356,7 @@ msgstr "Enhetsstatus"
 
 #: includes/admin_view.php:387
 msgid "Host MIB"
-msgstr ""
+msgstr "Värd-MIB"
 
 #: includes/admin_view.php:387
 msgid "Syslog"
@@ -353,6 +365,10 @@ msgstr "Syslog"
 #: includes/admin_view.php:387
 msgid "Thold"
 msgstr "THOLD"
+
+#: includes/admin_view.php:394
+msgid "A recovery has the severity Clear. To also send recoveries, include Clear when you match on severity."
+msgstr ""
 
 #: includes/admin_view.php:394
 msgid "Build alarm conditions using AND, OR, NOT and groups. Alarms must also match the device conditions above."
@@ -399,30 +415,26 @@ msgid "Rules with equal priority run in ID order. Stopping also applies when thi
 msgstr "Regler med samma prioritet körs i ID-ordning. Stopp gäller även när denna regel undertrycker aviseringar."
 
 #: includes/admin_view.php:414
-#, fuzzy
-#| msgid "Create rule"
 msgid "Delete rule"
-msgstr "Skapa regel"
+msgstr "Ta bort regel"
 
 #: includes/admin_view.php:414
-#, fuzzy
-#| msgid "Create a rule"
 msgid "Delete this rule"
-msgstr "Skapa en regel"
+msgstr "Ta bort den här regeln"
 
 #: includes/admin_view.php:414
 msgid "Deleting stops this rule from routing new alarms. Alarms already queued are still delivered, and routing history is preserved."
-msgstr ""
+msgstr "När regeln tas bort vidarebefordrar den inga nya larm. Larm som redan ligger i kön levereras fortfarande, och dirigeringshistoriken bevaras."
 
 #: includes/admin_view.php:425
 msgid "Configuration Backup/Restore"
 msgstr "Säkerhetskopiering/återställning av konfiguration"
 
-#: includes/admin_view.php:439
+#: includes/admin_view.php:439 includes/dashboard_cards.php:313
 msgid "Paused"
 msgstr "Pausad"
 
-#: includes/admin_view.php:439
+#: includes/admin_view.php:439 includes/dashboard_cards.php:313
 msgid "Running"
 msgstr "Pågår"
 
@@ -437,7 +449,7 @@ msgstr "äldsta köade %s UTC"
 
 #: includes/admin_view.php:440
 msgid "on main"
-msgstr ""
+msgstr "på huvudservern"
 
 #: includes/admin_view.php:440
 msgid "waiting messages"
@@ -471,7 +483,7 @@ msgstr "Meddelande"
 msgid "Next try"
 msgstr "Nästa försök"
 
-#: includes/admin_view.php:457 includes/reports.php:523
+#: includes/admin_view.php:457 includes/reports.php:383
 msgid "Queued"
 msgstr "I kö"
 
@@ -496,10 +508,9 @@ msgid "Clear queue"
 msgstr "Rensa kö"
 
 #: includes/admin_view.php:475
-#, fuzzy, php-format
-#| msgid "Discard all %d waiting notifications on this poller?"
+#, php-format
 msgid "Discard all %d waiting notifications on main and its collectors?"
-msgstr "Kassera alla %d väntande aviseringar på denna poller?"
+msgstr "Kassera alla %d väntande aviseringar på huvudservern och dess datainsamlare?"
 
 #: includes/admin_view.php:475
 #, php-format
@@ -512,7 +523,7 @@ msgstr "Inkluderar återförsök. De finns kvar i leveranshistoriken som misslyc
 
 #: includes/admin_view.php:479
 msgid "Collectors discard what they queued before now at their next configuration sync, usually within a minute, or when they reconnect."
-msgstr ""
+msgstr "Datainsamlarna kasserar det som redan ligger i kön vid nästa konfigurationssynkronisering, vanligtvis inom en minut eller när de återansluter."
 
 #: includes/admin_view.php:481
 msgid "Messages already sending and alarm state are kept."
@@ -531,10 +542,8 @@ msgid "Controls apply to this poller. While paused, alarms are still received an
 msgstr "Kontrollerna gäller denna poller. Under paus tas larm fortfarande emot och köas; Återuppta skickar dem."
 
 #: includes/admin_view.php:484
-#, fuzzy
-#| msgid "Controls apply to this poller. While paused, alarms are still received and queued; Resume sends them."
 msgid "Pause and Clear also apply to every collector at its next configuration sync. While paused, alarms are still received and queued; Resume sends them."
-msgstr "Kontrollerna gäller denna poller. Under paus tas larm fortfarande emot och köas; Återuppta skickar dem."
+msgstr "Pausa och Töm gäller också varje datainsamlare vid nästa konfigurationssynkronisering. Under pausen tas larm fortfarande emot och läggs i kö. Återuppta skickar dem."
 
 #: includes/admin_view.php:487
 msgid "View delivery results"
@@ -568,7 +577,7 @@ msgstr "Skapa en integration innan du sparar din första regel."
 msgid "Create integration"
 msgstr "Skapa integration"
 
-#: includes/admin_view.php:515
+#: includes/admin_view.php:515 includes/web_view.php:207
 msgid "Clear"
 msgstr "Rensa"
 
@@ -641,10 +650,8 @@ msgid "Replace credential"
 msgstr "Ersätt inloggningsuppgift"
 
 #: includes/admin_view.php:574
-#, fuzzy
-#| msgid "Replace credential"
 msgid "Remove credential"
-msgstr "Ersätt inloggningsuppgift"
+msgstr "Ta bort autentiseringsuppgift"
 
 #: includes/admin_view.php:579
 msgid "Rotate local key"
@@ -727,7 +734,6 @@ msgid "Retries"
 msgstr "Försök"
 
 #: includes/admin_view.php:603 includes/admin_view.php:622
-#: includes/web_view.php:192
 msgid "Status"
 msgstr "Status"
 
@@ -783,162 +789,251 @@ msgstr "Bearbetningsströmmar blockerade bakom en misslyckad föregångare"
 msgid "Pending jobs for destination types without a qualified transport"
 msgstr "Väntande jobb för destinationstyper utan kvalificerad transport"
 
-#: includes/admin_view.php:650
+#: includes/admin_view.php:652
 msgid "Failed deliveries and replay"
 msgstr "Misslyckade leveranser och återuppspelning"
 
-#: includes/admin_view.php:650
+#: includes/admin_view.php:652
 msgid "Failed processing jobs and replay"
 msgstr "Misslyckade bearbetningsjobb och återuppspelning"
 
-#: includes/admin_view.php:655
+#: includes/admin_view.php:657
 msgid "Authentication"
 msgstr "Autentisering"
 
-#: includes/admin_view.php:655
+#: includes/admin_view.php:657
 msgid "Authentication type"
 msgstr "Autentiseringstyp"
 
-#: includes/admin_view.php:681
+#: includes/admin_view.php:683
 msgid "Saved credentials are encrypted and never displayed. New values replace the saved credential record."
 msgstr "Sparade inloggningsuppgifter krypteras och visas aldrig. Nya värden ersätter den sparade posten för inloggningsuppgifter."
 
-#: includes/dashboard_cards.php:156
+#: includes/dashboard_cards.php:44
+msgid "Active and acknowledged conditions, queued and failed deliveries, and whether delivery is running."
+msgstr ""
+
+#: includes/dashboard_cards.php:44
+#, fuzzy
+#| msgid "Alarm source"
+msgid "Alarm overview"
+msgstr "Larmkälla"
+
+#: includes/dashboard_cards.php:45
+msgid "Alarm transitions received in the last 24 hours, by kind."
+msgstr "Larmövergångar mottagna under de senaste 24 timmarna, efter typ"
+
+#: includes/dashboard_cards.php:45
+msgid "Transitions received"
+msgstr "Mottagna övergångar"
+
+#: includes/dashboard_cards.php:46
+msgid "Alarm events received in the last 24 hours, by severity."
+msgstr "Larmhändelser mottagna under de senaste 24 timmarna, efter allvarlighet"
+
+#: includes/dashboard_cards.php:46
+msgid "Severity breakdown"
+msgstr "Allvarlighetsfördelning"
+
+#: includes/dashboard_cards.php:47
+msgid "Source breakdown (top 10)"
+msgstr "Källbrytning (top 10)"
+
+#: includes/dashboard_cards.php:47
+msgid "The ten alarm sources with the most events in the last 24 hours."
+msgstr "De tio larmkällorna med flest händelser under de senaste 24 timmarna."
+
+#: includes/dashboard_cards.php:48
+msgid "Delivery jobs created"
+msgstr "Skapade leveransarbeten"
+
+#: includes/dashboard_cards.php:48
+msgid "Delivery jobs created in the last 24 hours, by status."
+msgstr "Leveransjobb som skapats under de senaste 24 timmarna, efter status."
+
+#: includes/dashboard_cards.php:49
+msgid "Attempts started"
+msgstr "Försök som startats"
+
+#: includes/dashboard_cards.php:49
+msgid "Delivery attempts started in the last 24 hours, by outcome."
+msgstr "Påbörjade leveransförsök under de senaste 24 timmarna, efter resultat."
+
+#: includes/dashboard_cards.php:50
+msgid "Routing and suppression"
+msgstr "Dirigeringsbeslut och förhindring"
+
+#: includes/dashboard_cards.php:50
+msgid "Routing and suppression decisions made in the last 24 hours, by reason."
+msgstr "Beslut om dirigering och undertryckning under de senaste 24 timmarna, efter orsak."
+
+#: includes/dashboard_cards.php:51
+msgid "Endpoint performance (top 10)"
+msgstr "Prestanda vid slutpunkter (top 10)"
+
+#: includes/dashboard_cards.php:51
+msgid "Successful attempts and average duration of the ten busiest endpoints in the last 24 hours."
+msgstr "Lyckade försök och genomsnittlig varaktighet för de tio mest använda slutpunkterna under de senaste 24 timmarna."
+
+#: includes/dashboard_cards.php:52
+msgid "Current queues"
+msgstr "Aktuella köer"
+
+#: includes/dashboard_cards.php:52
+msgid "Processing and delivery jobs that are pending, in progress or failed."
+msgstr "Bearbetning och leverans av jobb som väntar, är i gång eller har misslyckats."
+
+#: includes/dashboard_cards.php:53
+msgid "Alarm Manager worker processes on the main poller and their heartbeats."
+msgstr "Arbetsprocesser i Alarm Manager på huvuddatainsamlaren och deras hjärtslag."
+
+#: includes/dashboard_cards.php:53
+msgid "Current worker health"
+msgstr "Nuvarande arbetsprocesshälsa"
+
+#: includes/dashboard_cards.php:209
 #, php-format
 msgid "+%d more"
 msgstr "+%d mer"
 
-#: includes/dashboard_cards.php:231
+#: includes/dashboard_cards.php:304
+#, fuzzy
+#| msgid "conditions"
+msgid "Active conditions"
+msgstr "villkor"
+
+#: includes/dashboard_cards.php:305 includes/reports.php:389
+msgid "Acknowledged"
+msgstr "Bekräftad"
+
+#: includes/dashboard_cards.php:306
+#, fuzzy
+#| msgid "Resume delivery"
+msgid "Queued deliveries"
+msgstr "Återuppta leverans"
+
+#: includes/dashboard_cards.php:307
+#, fuzzy
+#| msgid "Failed deliveries and replay"
+msgid "Failed deliveries"
+msgstr "Misslyckade leveranser och återuppspelning"
+
+#: includes/dashboard_cards.php:313 includes/dashboard_cards.php:371
+msgid "Delivery"
+msgstr "Leverans"
+
+#: includes/dashboard_cards.php:317
+#, fuzzy
+#| msgid "Clear queue"
+msgid "Manage queue"
+msgstr "Rensa kö"
+
+#: includes/dashboard_cards.php:340
 msgid "List these events"
 msgstr "Visa dessa händelser"
 
-#: includes/dashboard_cards.php:238
+#: includes/dashboard_cards.php:345
 msgid "No recent workers."
 msgstr "Inga arbetsprocesser har varit aktiva nyligen."
 
-#: includes/dashboard_cards.php:242
+#: includes/dashboard_cards.php:349
 #, php-format
 msgid "%s, poller %d, PID %d, heartbeat %ds ago"
 msgstr "%s, datainsamlare %d, PID %d, senaste livstecken för %ds sedan"
 
-#: includes/dashboard_cards.php:253 includes/web_view.php:287
+#: includes/dashboard_cards.php:360 includes/web_view.php:323
 msgid "No matching records."
 msgstr "Inga matchande poster."
 
-#: includes/dashboard_cards.php:257
+#: includes/dashboard_cards.php:364
 msgid "No attempts in this window."
 msgstr "Inga försök i detta fönster"
 
-#: includes/dashboard_cards.php:261
+#: includes/dashboard_cards.php:368
 #, php-format
 msgid "%d/%d ok, %d ms"
 msgstr "%d/%d ok, %d ms"
 
-#: includes/dashboard_cards.php:264
-msgid "Delivery"
-msgstr "Leverans"
-
-#: includes/dashboard_cards.php:264 includes/reports.php:608
-#: includes/web_view.php:281
+#: includes/dashboard_cards.php:371 includes/reports.php:468
+#: includes/web_view.php:317
 msgid "Processing"
 msgstr "Bearbetning"
 
-#: includes/dashboard_cards.php:265
+#: includes/dashboard_cards.php:372
 msgid "Queues are empty."
 msgstr "Köerna är tomma"
 
-#: includes/dashboard_cards.php:269
+#: includes/dashboard_cards.php:376
 #, php-format
 msgid "%d, oldest %ds"
 msgstr "%d, äldst %ds"
 
-#: includes/intropage.php:40
-msgid "Alarm transitions received in the last 24 hours, by kind."
-msgstr "Larmövergångar mottagna under de senaste 24 timmarna, efter typ"
-
-#: includes/intropage.php:40
-msgid "Transitions received"
+#: includes/dashboard_cards.php:426
+#, fuzzy
+#| msgid "Transitions received"
+msgid "Transitions received over time"
 msgstr "Mottagna övergångar"
 
-#: includes/intropage.php:41
-msgid "Alarm events received in the last 24 hours, by severity."
-msgstr "Larmhändelser mottagna under de senaste 24 timmarna, efter allvarlighet"
+#: includes/dashboard_cards.php:480
+#, fuzzy
+#| msgid "Loading statistics…"
+msgid "Loading…"
+msgstr "Läser in statistik…"
 
-#: includes/intropage.php:41
-msgid "Severity breakdown"
-msgstr "Allvarlighetsfördelning"
+#: includes/dashboard_cards.php:490 includes/intropage.php:274
+msgid "Statistics unavailable."
+msgstr "Statistik är inte tillgänglig."
 
-#: includes/intropage.php:42
-msgid "Source breakdown (top 10)"
-msgstr "Källbrytning (top 10)"
+#: includes/dashboard_cards.php:496
+#, fuzzy
+#| msgid "Show metadata"
+msgid "Show more"
+msgstr "Visa metadata"
 
-#: includes/intropage.php:42
-msgid "The ten alarm sources with the most events in the last 24 hours."
-msgstr "De tio larmkällorna med flest händelser under de senaste 24 timmarna."
+#: includes/dashboard_cards.php:497
+msgid "Show less"
+msgstr ""
 
-#: includes/intropage.php:43
-msgid "Delivery jobs created"
-msgstr "Skapade leveransarbeten"
+#: includes/dashboard_cards.php:499
+msgid "Open in a dialog"
+msgstr ""
 
-#: includes/intropage.php:43
-msgid "Delivery jobs created in the last 24 hours, by status."
-msgstr "Leveransjobb som skapats under de senaste 24 timmarna, efter status."
+#: includes/dashboard_cards.php:500 includes/web_view.php:247
+#: includes/web_view.php:253
+msgid "Refresh"
+msgstr "Uppdatera"
 
-#: includes/intropage.php:44
-msgid "Attempts started"
-msgstr "Försök som startats"
+#: includes/dashboard_cards.php:501
+msgid "Remove from page"
+msgstr ""
 
-#: includes/intropage.php:44
-msgid "Delivery attempts started in the last 24 hours, by outcome."
-msgstr "Påbörjade leveransförsök under de senaste 24 timmarna, efter resultat."
+#: includes/dashboard_cards.php:512
+msgid "Drag to reorder card"
+msgstr ""
 
-#: includes/intropage.php:45
-msgid "Routing and suppression"
-msgstr "Dirigeringsbeslut och förhindring"
+#: includes/dashboard_layout.php:94
+msgid "Invalid request. Please try again."
+msgstr ""
 
-#: includes/intropage.php:45
-msgid "Routing and suppression decisions made in the last 24 hours, by reason."
-msgstr "Beslut om dirigering och undertryckning under de senaste 24 timmarna, efter orsak."
+#: includes/dashboard_layout.php:106 includes/dashboard_layout.php:122
+msgid "Unknown card."
+msgstr ""
 
-#: includes/intropage.php:46
-msgid "Endpoint performance (top 10)"
-msgstr "Prestanda vid slutpunkter (top 10)"
+#: includes/dashboard_layout.php:140
+msgid "Invalid refresh interval."
+msgstr ""
 
-#: includes/intropage.php:46
-msgid "Successful attempts and average duration of the ten busiest endpoints in the last 24 hours."
-msgstr "Lyckade försök och genomsnittlig varaktighet för de tio mest använda slutpunkterna under de senaste 24 timmarna."
-
-#: includes/intropage.php:47
-msgid "Current queues"
-msgstr "Aktuella köer"
-
-#: includes/intropage.php:47
-msgid "Processing and delivery jobs that are pending, in progress or failed."
-msgstr "Bearbetning och leverans av jobb som väntar, är i gång eller har misslyckats."
-
-#: includes/intropage.php:48
-msgid "Alarm Manager worker processes on the main poller and their heartbeats."
-msgstr "Arbetsprocesser i Alarm Manager på huvuddatainsamlaren och deras hjärtslag."
-
-#: includes/intropage.php:48
-msgid "Current worker health"
-msgstr "Nuvarande arbetsprocesshälsa"
-
-#: includes/intropage.php:234
+#: includes/intropage.php:226
 msgid "Too much data to show here; open the Alarm Manager dashboard."
 msgstr "För mycket data att visa här; öppna Alarm Manager-dashbordet."
 
-#: includes/intropage.php:271
+#: includes/intropage.php:263
 msgid "You do not have permission to view Alarm Manager statistics."
 msgstr "Du har inte behörighet att visa statistik för Alarm Manager."
 
-#: includes/intropage.php:273
+#: includes/intropage.php:265
 msgid "Worker health is shown to Alarm Manager administrators only."
 msgstr "Arbetsprocessens hälsa visas endast för administratörer av Alarm Manager."
-
-#: includes/intropage.php:282
-msgid "Statistics unavailable."
-msgstr "Statistik är inte tillgänglig."
 
 #: includes/polling.php:165
 msgid "Start the Alarm Manager service on this collector before enabling daemon workers."
@@ -948,97 +1043,93 @@ msgstr "Starta larmhanterartjänsten på denna insamlare innan du aktiverar demo
 msgid "Daemon settings could not be saved. Check the Cacti cache directory permissions."
 msgstr "Demoninställningarna kunde inte sparas. Kontrollera behörigheterna för Cactis cachekatalog."
 
-#: includes/reports.php:495
+#: includes/reports.php:355
 msgid "Remote history"
 msgstr "Fjärrhistorik"
 
-#: includes/reports.php:524
+#: includes/reports.php:384
 msgid "Test send"
 msgstr "Testskicka"
 
-#: includes/reports.php:525
+#: includes/reports.php:385
 msgid "No matching rule"
 msgstr "Ingen matchande regel"
 
-#: includes/reports.php:526
+#: includes/reports.php:386
 msgid "Destination disabled"
 msgstr "Destination inaktiverad"
 
-#: includes/reports.php:527
+#: includes/reports.php:387
 msgid "Suppressed by source"
 msgstr "Undertryckt av källa"
 
-#: includes/reports.php:528
+#: includes/reports.php:388
 msgid "Maintenance window"
 msgstr "Underhållsfönster"
 
-#: includes/reports.php:529
-msgid "Acknowledged"
-msgstr "Bekräftad"
-
-#: includes/reports.php:530
+#: includes/reports.php:390
 msgid "Cooldown"
 msgstr "Avkylningstid"
 
-#: includes/reports.php:531
+#: includes/reports.php:391
 msgid "Duplicate"
 msgstr "Duplicera"
 
-#: includes/reports.php:532
+#: includes/reports.php:392
 msgid "Already routed"
 msgstr "Redan dirigerad"
 
-#: includes/reports.php:533
+#: includes/reports.php:393
 msgid "Out of order"
 msgstr "Ur ordning"
 
-#: includes/reports.php:534
+#: includes/reports.php:394
 msgid "Ignored episode"
 msgstr "Ignorerad episod"
 
-#: includes/reports.php:535
+#: includes/reports.php:395
 msgid "History only"
 msgstr "Endast historik"
 
-#: includes/reports.php:583
+#: includes/reports.php:443
 #, php-format
 msgid "Deleted destination #%d"
 msgstr "Tog bort destination #%d"
 
-#: includes/reports.php:584
+#: includes/reports.php:444
 #, php-format
 msgid "%d destinations"
 msgstr "%d destinationer"
 
-#: includes/reports.php:596
+#: includes/reports.php:456
 msgid "Delivered"
 msgstr "Levererad"
 
-#: includes/reports.php:596
+#: includes/reports.php:456
 msgid "Failed"
 msgstr "Misslyckades"
 
-#: includes/reports.php:596
+#: includes/reports.php:456
 msgid "Pending"
-msgstr "Väntande"
+msgstr "Väntar"
 
-#: includes/reports.php:596
+#: includes/reports.php:456
 msgid "Sending"
 msgstr "Skickar"
 
-#: includes/reports.php:606
+#: includes/reports.php:466
 msgid "Processing failed"
 msgstr "Bearbetning misslyckades"
 
-#: includes/reports.php:607
+#: includes/reports.php:467
 msgid "Pending processing"
 msgstr "Väntar på bearbetning"
 
-#: includes/reports.php:609
+#: includes/reports.php:469
 msgid "No matching integration"
 msgstr "Ingen matchande integration"
 
-#: includes/reports.php:609
+#: includes/reports.php:469
 msgid "Suppressed"
 msgstr "Undertryckt"
 
@@ -1083,18 +1174,16 @@ msgid "Alarm summary"
 msgstr "Larmsammanfattning"
 
 #: includes/routing.php:121
-#, fuzzy
-#| msgid "Alarm Rules"
 msgid "Alarm type"
-msgstr "Larmregler"
+msgstr "Larmtyp"
 
-#: includes/routing.php:121 includes/web_view.php:172
+#: includes/routing.php:121
 msgid "Severity"
 msgstr "Allvarlighetsgrad"
 
 #: includes/routing.php:121
 msgid "Source rule name"
-msgstr ""
+msgstr "Källregelns namn"
 
 #: includes/routing.php:125
 msgid "Device"
@@ -1104,205 +1193,219 @@ msgstr "Enhet"
 msgid "Device tag"
 msgstr "Enhetstagg"
 
-#: includes/web_view.php:101
+#: includes/web_view.php:113
 msgid "Report unavailable or permission denied."
 msgstr "Rapporten är otillgänglig eller behörighet saknas."
 
-#: includes/web_view.php:127
+#: includes/web_view.php:139
 msgid "Statistics could not be rendered."
 msgstr "Statistiken kunde inte återges."
 
-#: includes/web_view.php:140 setup.php:136 setup.php:264 setup.php:270
+#: includes/web_view.php:152 setup.php:136 setup.php:264 setup.php:270
 #: setup.php:278 setup.php:294 setup.php:295
 msgid "Alarm Manager"
 msgstr "Larmhanteraren"
 
-#: includes/web_view.php:147
+#: includes/web_view.php:159
 msgid "Alarm Manager pages"
 msgstr "Sidor i larmhanteraren"
 
-#: includes/web_view.php:160 includes/web_view.php:163
-msgid "Alarm statistics"
-msgstr "Larmstatistik"
+#: includes/web_view.php:201
+#, fuzzy
+#| msgid "Collapse"
+msgid "Collapse filters"
+msgstr "Fäll ihop"
 
-#: includes/web_view.php:160
-msgid "Filters"
-msgstr "Filter"
+#: includes/web_view.php:202
+#, fuzzy
+#| msgid "Search conditions"
+msgid "Search active conditions"
+msgstr "Sökvillkor"
 
-#: includes/web_view.php:163
-msgid "Time range"
-msgstr "Tidsintervall"
+#: includes/web_view.php:202
+#, fuzzy
+#| msgid "Search conditions"
+msgid "Search events"
+msgstr "Sökvillkor"
 
-#: includes/web_view.php:169
-msgid "Off"
-msgstr "Av"
-
-#: includes/web_view.php:169
-msgid "Refresh"
-msgstr "Uppdatera"
-
-#: includes/web_view.php:171
-msgid "Advanced filter JSON"
-msgstr "Avancerat JSON-filter"
-
-#: includes/web_view.php:171
-msgid "Filter document"
-msgstr "Filterdokument"
-
-#: includes/web_view.php:171
-msgid "Quick filters"
+#: includes/web_view.php:203
+#, fuzzy
+#| msgid "Quick filters"
+msgid "Edit filters"
 msgstr "Snabbfilter"
 
-#: includes/web_view.php:171
+#: includes/web_view.php:206
 msgid "Search conditions"
 msgstr "Sökvillkor"
 
-#: includes/web_view.php:172 includes/web_view.php:192
-msgid "All"
-msgstr "Alla"
+#: includes/web_view.php:207
+#, fuzzy
+#| msgid "Filters"
+msgid "Clear Filters"
+msgstr "Filter"
 
-#: includes/web_view.php:172
-msgid "Source"
-msgstr "Källa"
+#: includes/web_view.php:207
+msgid "Search"
+msgstr ""
 
-#: includes/web_view.php:179
-msgid "Device ID"
-msgstr "Enhets-ID"
+#: includes/web_view.php:208
+msgid "Choose a field, an operator and a value. AND takes precedence over OR; use Group to combine conditions another way, and NOT to exclude one. Times are in UTC."
+msgstr ""
 
-#: includes/web_view.php:182
-msgid "Status type"
-msgstr "Statustyp"
+#: includes/web_view.php:208
+msgid "Search help"
+msgstr ""
 
-#: includes/web_view.php:201
-msgid "event_id"
-msgstr "event_id"
-
-#: includes/web_view.php:206
-msgid "Collector ID"
-msgstr "Insamlare-ID"
-
-#: includes/web_view.php:206
-msgid "Local and mirrored collectors"
-msgstr "Lokala och speglade insamlare"
-
-#: includes/web_view.php:209
-msgid "mirrored"
-msgstr "speglad"
-
-#: includes/web_view.php:214
-msgid "Mirrored events carry no Record ID and no detail view."
+#: includes/web_view.php:211
+#, fuzzy
+#| msgid "Mirrored events carry no Record ID and no detail view."
+msgid "Mirrored collector events are included; they carry no Record ID and no detail view."
 msgstr "Speglade händelser har inget post-ID och ingen detaljvy."
 
-#: includes/web_view.php:216
-msgid "Mirrored collector events are always included here unless you narrow by a specific remote Collector ID."
-msgstr "Speglade insamlarhändelser inkluderas alltid här om du inte filtrerar på ett specifikt fjärrinsamlare-ID."
+#: includes/web_view.php:211
+msgid "Without a Received condition, Events searches all time."
+msgstr ""
 
-#: includes/web_view.php:228
-msgid "Apply"
-msgstr "Verkställ"
+#: includes/web_view.php:222
+msgid "Filters"
+msgstr "Filter"
 
-#: includes/web_view.php:228
-msgid "Reset"
-msgstr "Återställ"
+#: includes/web_view.php:238
+msgid "Last 24 hours"
+msgstr ""
 
-#: includes/web_view.php:230
+#: includes/web_view.php:238
+msgid "Last 30 days"
+msgstr ""
+
+#: includes/web_view.php:238
+msgid "Last 6 hours"
+msgstr ""
+
+#: includes/web_view.php:238
+msgid "Last 7 days"
+msgstr ""
+
+#: includes/web_view.php:238
+msgid "Last hour"
+msgstr ""
+
+#: includes/web_view.php:238
+msgid "Time range"
+msgstr "Tidsintervall"
+
+#: includes/web_view.php:241
+msgid "Add a card…"
+msgstr ""
+
+#: includes/web_view.php:241
+msgid "Add card"
+msgstr ""
+
+#: includes/web_view.php:249
+msgid "1 Minute"
+msgstr ""
+
+#: includes/web_view.php:249
+msgid "30 Seconds"
+msgstr ""
+
+#: includes/web_view.php:249
+msgid "5 Minutes"
+msgstr ""
+
+#: includes/web_view.php:249
+#, fuzzy
+#| msgid "Refresh"
+msgid "No Refresh"
+msgstr "Uppdatera"
+
+#: includes/web_view.php:254
 msgid "Historical window uses UTC. Current conditions and queues ignore the time window."
 msgstr "Historiskt tidsfönster använder UTC. Aktuella tillstånd och köer ignorerar tidsfönstret."
 
-#: includes/web_view.php:252
-msgid "Loading statistics…"
-msgstr "Läser in statistik…"
-
-#: includes/web_view.php:265
-msgid "Collapse"
-msgstr "Fäll ihop"
-
-#: includes/web_view.php:278
+#: includes/web_view.php:314
 msgid "Integration results"
 msgstr "Integrationsresultat"
 
-#: includes/web_view.php:279
+#: includes/web_view.php:315
 msgid "Delivery attempts"
 msgstr "Leveransförsök"
 
-#: includes/web_view.php:280
+#: includes/web_view.php:316
 msgid "Routing decisions"
 msgstr "Dirigeringsbeslut"
 
-#: includes/web_view.php:282
+#: includes/web_view.php:318
 msgid "conditions"
 msgstr "villkor"
 
-#: includes/web_view.php:307
+#: includes/web_view.php:343
 msgid "Integration status"
 msgstr "Integrationsstatus"
 
-#: includes/web_view.php:308
+#: includes/web_view.php:344
 msgid "Collector Name"
 msgstr "Datainsamlarens namn"
 
-#: includes/web_view.php:309
+#: includes/web_view.php:345
 msgid "Attempts in current retry cycle"
 msgstr "Försök i aktuell återförsökscykel"
 
-#: includes/web_view.php:315
+#: includes/web_view.php:351
 msgid "Action"
 msgstr "Åtgärd"
 
-#: includes/web_view.php:331
+#: includes/web_view.php:367
 msgid "Display"
 msgstr "Visa"
 
-#: includes/web_view.php:354
-#, fuzzy
-#| msgid "Acknowledged"
+#: includes/web_view.php:390
 msgid "Acknowledge"
-msgstr "Bekräftad"
+msgstr "Kvittera"
 
-#: includes/web_view.php:354
-#, fuzzy
-#| msgid "Acknowledged"
+#: includes/web_view.php:390
 msgid "Clear acknowledgment"
-msgstr "Bekräftad"
+msgstr "Rensa kvittering"
 
-#: includes/web_view.php:357
+#: includes/web_view.php:393
 msgid "Replay failed job"
-msgstr ""
+msgstr "Kör om det misslyckade jobbet"
 
-#: includes/web_view.php:371
+#: includes/web_view.php:407
 msgid "Latest 100 records for this event."
 msgstr "Senaste 100 posterna för denna händelse."
 
-#: includes/web_view.php:376
+#: includes/web_view.php:412
 msgid "Showing at most 50 records per page."
 msgstr "Visar högst 50 poster per sida."
 
-#: includes/web_view.php:377
+#: includes/web_view.php:413
 msgid "Pages"
 msgstr "Sidor"
 
-#: includes/web_view.php:380
+#: includes/web_view.php:416
 msgid "Previous"
 msgstr "Föregående"
 
-#: includes/web_view.php:383
+#: includes/web_view.php:419
 #, php-format
 msgid "Page %d"
 msgstr "Sida %d"
 
-#: includes/web_view.php:386
+#: includes/web_view.php:422
 msgid "Next"
 msgstr "Nästa"
 
-#: includes/web_view.php:393
+#: includes/web_view.php:429
 msgid "Selected event details"
 msgstr "Detaljer för vald händelse"
 
-#: includes/web_view.php:400
+#: includes/web_view.php:436
 msgid "Show metadata"
 msgstr "Visa metadata"
 
-#: includes/web_view.php:422
+#: includes/web_view.php:458
 msgid "Confirm replay may repeat an external effect"
 msgstr "Bekräfta att återuppspelning kan upprepa en extern effekt"
 
@@ -1418,6 +1521,51 @@ msgstr "Antal demonarbetare som levererar aviseringar."
 #: setup.php:262
 msgid "Import/Export"
 msgstr "Import/export"
+
+#~ msgid "Alarm statistics"
+#~ msgstr "Larmstatistik"
+
+#~ msgid "Off"
+#~ msgstr "Av"
+
+#~ msgid "Advanced filter JSON"
+#~ msgstr "Avancerat JSON-filter"
+
+#~ msgid "Filter document"
+#~ msgstr "Filterdokument"
+
+#~ msgid "All"
+#~ msgstr "Alla"
+
+#~ msgid "Source"
+#~ msgstr "Källa"
+
+#~ msgid "Device ID"
+#~ msgstr "Enhets-ID"
+
+#~ msgid "Status type"
+#~ msgstr "Statustyp"
+
+#~ msgid "event_id"
+#~ msgstr "event_id"
+
+#~ msgid "Collector ID"
+#~ msgstr "Insamlare-ID"
+
+#~ msgid "Local and mirrored collectors"
+#~ msgstr "Lokala och speglade insamlare"
+
+#~ msgid "mirrored"
+#~ msgstr "speglad"
+
+#~ msgid "Mirrored collector events are always included here unless you narrow by a specific remote Collector ID."
+#~ msgstr "Speglade insamlarhändelser inkluderas alltid här om du inte filtrerar på ett specifikt fjärrinsamlare-ID."
+
+#~ msgid "Apply"
+#~ msgstr "Verkställ"
+
+#~ msgid "Reset"
+#~ msgstr "Återställ"
 
 #~ msgid "Alarm Manager Settings"
 #~ msgstr "Inställningar för larmhanterare"
