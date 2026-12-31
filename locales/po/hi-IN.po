@@ -5,8 +5,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
-"Report-Msgid-Bugs-To: https://github.com/bmfmancini/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-30 00:49+0000\n"
+"Report-Msgid-Bugs-To: https://github.com/Cacti/plugin_alarmmanager/issues\n"
+"POT-Creation-Date: 2026-12-31 02:09+0000\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Hindi <https://translate.cacti.net/projects/cacti/core/hi/>\n"
@@ -366,6 +366,10 @@ msgid "Thold"
 msgstr "Thold"
 
 #: includes/admin_view.php:394
+msgid "A recovery has the severity Clear. To also send recoveries, include Clear when you match on severity."
+msgstr ""
+
+#: includes/admin_view.php:394
 msgid "Build alarm conditions using AND, OR, NOT and groups. Alarms must also match the device conditions above."
 msgstr "AND, OR, NOT और समूहों का उपयोग करके अलार्म शर्तें बनाएं। अलार्म को ऊपर दी गई डिवाइस शर्तों से भी मेल खाना होगा।"
 
@@ -429,11 +433,11 @@ msgstr ""
 msgid "Configuration Backup/Restore"
 msgstr "कॉन्फ़िगरेशन बैकअप/पुनर्स्थापना"
 
-#: includes/admin_view.php:439
+#: includes/admin_view.php:439 includes/dashboard_cards.php:313
 msgid "Paused"
 msgstr "रोका गया"
 
-#: includes/admin_view.php:439
+#: includes/admin_view.php:439 includes/dashboard_cards.php:313
 msgid "Running"
 msgstr "चल रहा है"
 
@@ -484,7 +488,7 @@ msgstr "संदेश"
 msgid "Next try"
 msgstr "अगला प्रयास"
 
-#: includes/admin_view.php:457 includes/reports.php:523
+#: includes/admin_view.php:457 includes/reports.php:383
 msgid "Queued"
 msgstr "कतारबद्ध"
 
@@ -581,7 +585,7 @@ msgstr "अपना पहला नियम सहेजने से पह�
 msgid "Create integration"
 msgstr "एकीकरण बनाएं"
 
-#: includes/admin_view.php:515
+#: includes/admin_view.php:515 includes/web_view.php:207
 msgid "Clear"
 msgstr "साफ़ करें"
 
@@ -740,7 +744,6 @@ msgid "Retries"
 msgstr "पुनर्प्रयास"
 
 #: includes/admin_view.php:603 includes/admin_view.php:622
-#: includes/web_view.php:192
 msgid "Status"
 msgstr "स्थिति"
 
@@ -796,175 +799,262 @@ msgstr "विफल पूर्ववर्ती के पीछे अव�
 msgid "Pending jobs for destination types without a qualified transport"
 msgstr "योग्य ट्रांसपोर्ट के बिना गंतव्य प्रकारों के लिए लंबित जॉब"
 
-#: includes/admin_view.php:650
+#: includes/admin_view.php:652
 msgid "Failed deliveries and replay"
 msgstr "विफल डिलीवरी और पुनः प्रेषण"
 
-#: includes/admin_view.php:650
+#: includes/admin_view.php:652
 msgid "Failed processing jobs and replay"
 msgstr "विफल प्रोसेसिंग जॉब और पुनः संचालन"
 
-#: includes/admin_view.php:655
+#: includes/admin_view.php:657
 msgid "Authentication"
 msgstr "प्रमाणीकरण"
 
-#: includes/admin_view.php:655
+#: includes/admin_view.php:657
 msgid "Authentication type"
 msgstr "प्रमाणीकरण प्रकार"
 
-#: includes/admin_view.php:681
+#: includes/admin_view.php:683
 msgid "Saved credentials are encrypted and never displayed. New values replace the saved credential record."
 msgstr "सहेजे गए क्रेडेंशियल एन्क्रिप्टेड होते हैं और कभी प्रदर्शित नहीं किए जाते। नए मान सहेजे गए क्रेडेंशियल रिकॉर्ड को बदल देते हैं।"
 
-#: includes/dashboard_cards.php:156
-#, php-format
-msgid "+%d more"
+#: includes/dashboard_cards.php:44
+msgid "Active and acknowledged conditions, queued and failed deliveries, and whether delivery is running."
 msgstr ""
 
-#: includes/dashboard_cards.php:231
-msgid "List these events"
-msgstr ""
-
-#: includes/dashboard_cards.php:238
+#: includes/dashboard_cards.php:44
 #, fuzzy
-#| msgid "Processing Workers"
-msgid "No recent workers."
-msgstr "प्रोसेसिंग वर्कर"
+#| msgid "Alarm source"
+msgid "Alarm overview"
+msgstr "अलार्म स्रोत"
 
-#: includes/dashboard_cards.php:242
-#, php-format
-msgid "%s, poller %d, PID %d, heartbeat %ds ago"
-msgstr ""
-
-#: includes/dashboard_cards.php:253 includes/web_view.php:287
-msgid "No matching records."
-msgstr "कोई मेल खाता रिकॉर्ड नहीं।"
-
-#: includes/dashboard_cards.php:257
-msgid "No attempts in this window."
-msgstr ""
-
-#: includes/dashboard_cards.php:261
-#, php-format
-msgid "%d/%d ok, %d ms"
-msgstr ""
-
-#: includes/dashboard_cards.php:264
-#, fuzzy
-#| msgid "Delivered"
-msgid "Delivery"
-msgstr "डिलीवर किया गया"
-
-#: includes/dashboard_cards.php:264 includes/reports.php:608
-#: includes/web_view.php:281
-msgid "Processing"
-msgstr "प्रोसेसिंग"
-
-#: includes/dashboard_cards.php:265
-msgid "Queues are empty."
-msgstr ""
-
-#: includes/dashboard_cards.php:269
-#, php-format
-msgid "%d, oldest %ds"
-msgstr ""
-
-#: includes/intropage.php:40
+#: includes/dashboard_cards.php:45
 msgid "Alarm transitions received in the last 24 hours, by kind."
 msgstr ""
 
-#: includes/intropage.php:40
+#: includes/dashboard_cards.php:45
 msgid "Transitions received"
 msgstr ""
 
-#: includes/intropage.php:41
+#: includes/dashboard_cards.php:46
 msgid "Alarm events received in the last 24 hours, by severity."
 msgstr ""
 
-#: includes/intropage.php:41
+#: includes/dashboard_cards.php:46
 #, fuzzy
 #| msgid "Severity"
 msgid "Severity breakdown"
 msgstr "तीव्रता"
 
-#: includes/intropage.php:42
+#: includes/dashboard_cards.php:47
 msgid "Source breakdown (top 10)"
 msgstr ""
 
-#: includes/intropage.php:42
+#: includes/dashboard_cards.php:47
 msgid "The ten alarm sources with the most events in the last 24 hours."
 msgstr ""
 
-#: includes/intropage.php:43
+#: includes/dashboard_cards.php:48
 #, fuzzy
 #| msgid "Delivery Workers"
 msgid "Delivery jobs created"
 msgstr "डिलीवरी वर्कर"
 
-#: includes/intropage.php:43
+#: includes/dashboard_cards.php:48
 msgid "Delivery jobs created in the last 24 hours, by status."
 msgstr ""
 
-#: includes/intropage.php:44
+#: includes/dashboard_cards.php:49
 msgid "Attempts started"
 msgstr ""
 
-#: includes/intropage.php:44
+#: includes/dashboard_cards.php:49
 msgid "Delivery attempts started in the last 24 hours, by outcome."
 msgstr ""
 
-#: includes/intropage.php:45
+#: includes/dashboard_cards.php:50
 #, fuzzy
 #| msgid "Routing decisions"
 msgid "Routing and suppression"
 msgstr "रूटिंग निर्णय"
 
-#: includes/intropage.php:45
+#: includes/dashboard_cards.php:50
 msgid "Routing and suppression decisions made in the last 24 hours, by reason."
 msgstr ""
 
-#: includes/intropage.php:46
+#: includes/dashboard_cards.php:51
 msgid "Endpoint performance (top 10)"
 msgstr ""
 
-#: includes/intropage.php:46
+#: includes/dashboard_cards.php:51
 msgid "Successful attempts and average duration of the ten busiest endpoints in the last 24 hours."
 msgstr ""
 
-#: includes/intropage.php:47
+#: includes/dashboard_cards.php:52
 #, fuzzy
 #| msgid "Current job"
 msgid "Current queues"
 msgstr "वर्तमान जॉब"
 
-#: includes/intropage.php:47
+#: includes/dashboard_cards.php:52
 msgid "Processing and delivery jobs that are pending, in progress or failed."
 msgstr ""
 
-#: includes/intropage.php:48
+#: includes/dashboard_cards.php:53
 msgid "Alarm Manager worker processes on the main poller and their heartbeats."
 msgstr ""
 
-#: includes/intropage.php:48
+#: includes/dashboard_cards.php:53
 #, fuzzy
 #| msgid "Local worker health"
 msgid "Current worker health"
 msgstr "स्थानीय वर्कर स्वास्थ्य"
 
-#: includes/intropage.php:234
+#: includes/dashboard_cards.php:209
+#, php-format
+msgid "+%d more"
+msgstr ""
+
+#: includes/dashboard_cards.php:304
+#, fuzzy
+#| msgid "conditions"
+msgid "Active conditions"
+msgstr "शर्तें"
+
+#: includes/dashboard_cards.php:305 includes/reports.php:389
+msgid "Acknowledged"
+msgstr "स्वीकृत"
+
+#: includes/dashboard_cards.php:306
+#, fuzzy
+#| msgid "Resume delivery"
+msgid "Queued deliveries"
+msgstr "डिलीवरी फिर से शुरू करें"
+
+#: includes/dashboard_cards.php:307
+#, fuzzy
+#| msgid "Failed deliveries and replay"
+msgid "Failed deliveries"
+msgstr "विफल डिलीवरी और पुनः प्रेषण"
+
+#: includes/dashboard_cards.php:313 includes/dashboard_cards.php:371
+#, fuzzy
+#| msgid "Delivered"
+msgid "Delivery"
+msgstr "डिलीवर किया गया"
+
+#: includes/dashboard_cards.php:317
+#, fuzzy
+#| msgid "Clear queue"
+msgid "Manage queue"
+msgstr "कतार साफ़ करें"
+
+#: includes/dashboard_cards.php:340
+msgid "List these events"
+msgstr ""
+
+#: includes/dashboard_cards.php:345
+#, fuzzy
+#| msgid "Processing Workers"
+msgid "No recent workers."
+msgstr "प्रोसेसिंग वर्कर"
+
+#: includes/dashboard_cards.php:349
+#, php-format
+msgid "%s, poller %d, PID %d, heartbeat %ds ago"
+msgstr ""
+
+#: includes/dashboard_cards.php:360 includes/web_view.php:323
+msgid "No matching records."
+msgstr "कोई मेल खाता रिकॉर्ड नहीं।"
+
+#: includes/dashboard_cards.php:364
+msgid "No attempts in this window."
+msgstr ""
+
+#: includes/dashboard_cards.php:368
+#, php-format
+msgid "%d/%d ok, %d ms"
+msgstr ""
+
+#: includes/dashboard_cards.php:371 includes/reports.php:468
+#: includes/web_view.php:317
+msgid "Processing"
+msgstr "प्रोसेसिंग"
+
+#: includes/dashboard_cards.php:372
+msgid "Queues are empty."
+msgstr ""
+
+#: includes/dashboard_cards.php:376
+#, php-format
+msgid "%d, oldest %ds"
+msgstr ""
+
+#: includes/dashboard_cards.php:426
+msgid "Transitions received over time"
+msgstr ""
+
+#: includes/dashboard_cards.php:480
+#, fuzzy
+#| msgid "Loading statistics…"
+msgid "Loading…"
+msgstr "आंकड़े लोड हो रहे हैं…"
+
+#: includes/dashboard_cards.php:490 includes/intropage.php:274
+msgid "Statistics unavailable."
+msgstr ""
+
+#: includes/dashboard_cards.php:496
+#, fuzzy
+#| msgid "Show metadata"
+msgid "Show more"
+msgstr "मेटाडेटा दिखाएं"
+
+#: includes/dashboard_cards.php:497
+msgid "Show less"
+msgstr ""
+
+#: includes/dashboard_cards.php:499
+msgid "Open in a dialog"
+msgstr ""
+
+#: includes/dashboard_cards.php:500 includes/web_view.php:247
+#: includes/web_view.php:253
+msgid "Refresh"
+msgstr "रीफ्रैश करो"
+
+#: includes/dashboard_cards.php:501
+msgid "Remove from page"
+msgstr ""
+
+#: includes/dashboard_cards.php:512
+msgid "Drag to reorder card"
+msgstr ""
+
+#: includes/dashboard_layout.php:94
+msgid "Invalid request. Please try again."
+msgstr ""
+
+#: includes/dashboard_layout.php:106 includes/dashboard_layout.php:122
+msgid "Unknown card."
+msgstr ""
+
+#: includes/dashboard_layout.php:140
+msgid "Invalid refresh interval."
+msgstr ""
+
+#: includes/intropage.php:226
 msgid "Too much data to show here; open the Alarm Manager dashboard."
 msgstr ""
 
-#: includes/intropage.php:271
+#: includes/intropage.php:263
 msgid "You do not have permission to view Alarm Manager statistics."
 msgstr ""
 
-#: includes/intropage.php:273
+#: includes/intropage.php:265
 msgid "Worker health is shown to Alarm Manager administrators only."
-msgstr ""
-
-#: includes/intropage.php:282
-msgid "Statistics unavailable."
 msgstr ""
 
 #: includes/polling.php:165
@@ -975,97 +1065,93 @@ msgstr "डेमन वर्कर सक्षम करने से पह�
 msgid "Daemon settings could not be saved. Check the Cacti cache directory permissions."
 msgstr "डेमन सेटिंग्स सहेजी नहीं जा सकीं। Cacti कैश निर्देशिका की अनुमतियां जांचें।"
 
-#: includes/reports.php:495
+#: includes/reports.php:355
 msgid "Remote history"
 msgstr "दूरस्थ इतिहास"
 
-#: includes/reports.php:524
+#: includes/reports.php:384
 msgid "Test send"
 msgstr "परीक्षण भेजें"
 
-#: includes/reports.php:525
+#: includes/reports.php:385
 msgid "No matching rule"
 msgstr "कोई मेल खाता नियम नहीं"
 
-#: includes/reports.php:526
+#: includes/reports.php:386
 msgid "Destination disabled"
 msgstr "गंतव्य अक्षम है"
 
-#: includes/reports.php:527
+#: includes/reports.php:387
 msgid "Suppressed by source"
 msgstr "स्रोत द्वारा रोका गया"
 
-#: includes/reports.php:528
+#: includes/reports.php:388
 msgid "Maintenance window"
 msgstr "रखरखाव विंडो"
 
-#: includes/reports.php:529
-msgid "Acknowledged"
-msgstr "स्वीकृत"
-
-#: includes/reports.php:530
+#: includes/reports.php:390
 msgid "Cooldown"
 msgstr "कूलडाउन"
 
-#: includes/reports.php:531
+#: includes/reports.php:391
 msgid "Duplicate"
 msgstr "डुप्लीकेट"
 
-#: includes/reports.php:532
+#: includes/reports.php:392
 msgid "Already routed"
 msgstr "पहले से रूट किया गया"
 
-#: includes/reports.php:533
+#: includes/reports.php:393
 msgid "Out of order"
 msgstr "क्रम से बाहर"
 
-#: includes/reports.php:534
+#: includes/reports.php:394
 msgid "Ignored episode"
 msgstr "अनदेखा किया गया एपिसोड"
 
-#: includes/reports.php:535
+#: includes/reports.php:395
 msgid "History only"
 msgstr "केवल इतिहास"
 
-#: includes/reports.php:583
+#: includes/reports.php:443
 #, php-format
 msgid "Deleted destination #%d"
 msgstr "गंतव्य #%d हटाया गया"
 
-#: includes/reports.php:584
+#: includes/reports.php:444
 #, php-format
 msgid "%d destinations"
 msgstr "%d गंतव्य"
 
-#: includes/reports.php:596
+#: includes/reports.php:456
 msgid "Delivered"
 msgstr "डिलीवर किया गया"
 
-#: includes/reports.php:596
+#: includes/reports.php:456
 msgid "Failed"
 msgstr "असफल"
 
-#: includes/reports.php:596
+#: includes/reports.php:456
 msgid "Pending"
 msgstr "लंबित"
 
-#: includes/reports.php:596
+#: includes/reports.php:456
 msgid "Sending"
 msgstr "भेजा जा रहा है"
 
-#: includes/reports.php:606
+#: includes/reports.php:466
 msgid "Processing failed"
 msgstr "प्रोसेसिंग विफल"
 
-#: includes/reports.php:607
+#: includes/reports.php:467
 msgid "Pending processing"
 msgstr "प्रोसेसिंग लंबित"
 
-#: includes/reports.php:609
+#: includes/reports.php:469
 msgid "No matching integration"
 msgstr "कोई मेल खाता एकीकरण नहीं"
 
-#: includes/reports.php:609
+#: includes/reports.php:469
 msgid "Suppressed"
 msgstr "रोका गया"
 
@@ -1115,7 +1201,7 @@ msgstr "अलार्म सारांश"
 msgid "Alarm type"
 msgstr "अलार्म नियम"
 
-#: includes/routing.php:121 includes/web_view.php:172
+#: includes/routing.php:121
 msgid "Severity"
 msgstr "तीव्रता"
 
@@ -1131,205 +1217,223 @@ msgstr "डिवाइस"
 msgid "Device tag"
 msgstr "डिवाइस टैग"
 
-#: includes/web_view.php:101
+#: includes/web_view.php:113
 msgid "Report unavailable or permission denied."
 msgstr "रिपोर्ट अनुपलब्ध है या अनुमति अस्वीकृत है।"
 
-#: includes/web_view.php:127
+#: includes/web_view.php:139
 msgid "Statistics could not be rendered."
 msgstr "आंकड़े प्रदर्शित नहीं किए जा सके।"
 
-#: includes/web_view.php:140 setup.php:136 setup.php:264 setup.php:270
+#: includes/web_view.php:152 setup.php:136 setup.php:264 setup.php:270
 #: setup.php:278 setup.php:294 setup.php:295
 msgid "Alarm Manager"
 msgstr "अलार्म प्रबंधक (Alarm Manager)"
 
-#: includes/web_view.php:147
+#: includes/web_view.php:159
 msgid "Alarm Manager pages"
 msgstr "अलार्म प्रबंधक पृष्ठ"
 
-#: includes/web_view.php:160 includes/web_view.php:163
-msgid "Alarm statistics"
-msgstr "अलार्म आंकड़े"
+#: includes/web_view.php:201
+#, fuzzy
+#| msgid "Collapse"
+msgid "Collapse filters"
+msgstr "संक्षिप्त करें"
 
-#: includes/web_view.php:160
-msgid "Filters"
-msgstr "फिल्टर"
+#: includes/web_view.php:202
+#, fuzzy
+#| msgid "Search conditions"
+msgid "Search active conditions"
+msgstr "खोज शर्तें"
 
-#: includes/web_view.php:163
-msgid "Time range"
-msgstr "समय सीमा"
+#: includes/web_view.php:202
+#, fuzzy
+#| msgid "Search conditions"
+msgid "Search events"
+msgstr "खोज शर्तें"
 
-#: includes/web_view.php:169
-msgid "Off"
-msgstr "बंद"
-
-#: includes/web_view.php:169
-msgid "Refresh"
-msgstr "रीफ्रैश करो"
-
-#: includes/web_view.php:171
-msgid "Advanced filter JSON"
-msgstr "उन्नत फ़िल्टर JSON"
-
-#: includes/web_view.php:171
-msgid "Filter document"
-msgstr "फ़िल्टर दस्तावेज़"
-
-#: includes/web_view.php:171
-msgid "Quick filters"
+#: includes/web_view.php:203
+#, fuzzy
+#| msgid "Quick filters"
+msgid "Edit filters"
 msgstr "त्वरित फ़िल्टर"
 
-#: includes/web_view.php:171
+#: includes/web_view.php:206
 msgid "Search conditions"
 msgstr "खोज शर्तें"
 
-#: includes/web_view.php:172 includes/web_view.php:192
-msgid "All"
-msgstr "सभी"
+#: includes/web_view.php:207
+#, fuzzy
+#| msgid "Filters"
+msgid "Clear Filters"
+msgstr "फिल्टर"
 
-#: includes/web_view.php:172
-msgid "Source"
-msgstr "डाटा स्रोत"
+#: includes/web_view.php:207
+msgid "Search"
+msgstr ""
 
-#: includes/web_view.php:179
-msgid "Device ID"
-msgstr "डिवाइस"
+#: includes/web_view.php:208
+msgid "Choose a field, an operator and a value. AND takes precedence over OR; use Group to combine conditions another way, and NOT to exclude one. Times are in UTC."
+msgstr ""
 
-#: includes/web_view.php:182
-msgid "Status type"
-msgstr "स्थिति प्रकार"
+#: includes/web_view.php:208
+msgid "Search help"
+msgstr ""
 
-#: includes/web_view.php:201
-msgid "event_id"
-msgstr "इवेंट आईडी"
-
-#: includes/web_view.php:206
-msgid "Collector ID"
-msgstr "कलेक्टर आईडी"
-
-#: includes/web_view.php:206
-msgid "Local and mirrored collectors"
-msgstr "स्थानीय और मिरर किए गए कलेक्टर"
-
-#: includes/web_view.php:209
-msgid "mirrored"
-msgstr "मिरर किया गया"
-
-#: includes/web_view.php:214
-msgid "Mirrored events carry no Record ID and no detail view."
+#: includes/web_view.php:211
+#, fuzzy
+#| msgid "Mirrored events carry no Record ID and no detail view."
+msgid "Mirrored collector events are included; they carry no Record ID and no detail view."
 msgstr "मिरर किए गए इवेंट में कोई रिकॉर्ड आईडी और कोई विवरण दृश्य नहीं होता।"
 
-#: includes/web_view.php:216
-msgid "Mirrored collector events are always included here unless you narrow by a specific remote Collector ID."
-msgstr "जब तक आप किसी विशिष्ट दूरस्थ कलेक्टर आईडी द्वारा सीमित न करें, मिरर किए गए कलेक्टर इवेंट यहां हमेशा शामिल होते हैं।"
+#: includes/web_view.php:211
+msgid "Without a Received condition, Events searches all time."
+msgstr ""
 
-#: includes/web_view.php:228
-msgid "Apply"
-msgstr "लागू करें"
+#: includes/web_view.php:222
+msgid "Filters"
+msgstr "फिल्टर"
 
-#: includes/web_view.php:228
-msgid "Reset"
-msgstr "पुनः सेट करें"
+#: includes/web_view.php:238
+msgid "Last 24 hours"
+msgstr ""
 
-#: includes/web_view.php:230
+#: includes/web_view.php:238
+msgid "Last 30 days"
+msgstr ""
+
+#: includes/web_view.php:238
+msgid "Last 6 hours"
+msgstr ""
+
+#: includes/web_view.php:238
+msgid "Last 7 days"
+msgstr ""
+
+#: includes/web_view.php:238
+msgid "Last hour"
+msgstr ""
+
+#: includes/web_view.php:238
+msgid "Time range"
+msgstr "समय सीमा"
+
+#: includes/web_view.php:241
+msgid "Add a card…"
+msgstr ""
+
+#: includes/web_view.php:241
+msgid "Add card"
+msgstr ""
+
+#: includes/web_view.php:249
+msgid "1 Minute"
+msgstr ""
+
+#: includes/web_view.php:249
+msgid "30 Seconds"
+msgstr ""
+
+#: includes/web_view.php:249
+msgid "5 Minutes"
+msgstr ""
+
+#: includes/web_view.php:249
+#, fuzzy
+#| msgid "Refresh"
+msgid "No Refresh"
+msgstr "रीफ्रैश करो"
+
+#: includes/web_view.php:254
 msgid "Historical window uses UTC. Current conditions and queues ignore the time window."
 msgstr "ऐतिहासिक विंडो UTC का उपयोग करती है। वर्तमान स्थितियां और कतारें समय विंडो को अनदेखा करती हैं।"
 
-#: includes/web_view.php:252
-msgid "Loading statistics…"
-msgstr "आंकड़े लोड हो रहे हैं…"
-
-#: includes/web_view.php:265
-msgid "Collapse"
-msgstr "संक्षिप्त करें"
-
-#: includes/web_view.php:278
+#: includes/web_view.php:314
 msgid "Integration results"
 msgstr "एकीकरण परिणाम"
 
-#: includes/web_view.php:279
+#: includes/web_view.php:315
 msgid "Delivery attempts"
 msgstr "डिलीवरी प्रयास"
 
-#: includes/web_view.php:280
+#: includes/web_view.php:316
 msgid "Routing decisions"
 msgstr "रूटिंग निर्णय"
 
-#: includes/web_view.php:282
+#: includes/web_view.php:318
 msgid "conditions"
 msgstr "शर्तें"
 
-#: includes/web_view.php:307
+#: includes/web_view.php:343
 msgid "Integration status"
 msgstr "एकीकरण स्थिति"
 
-#: includes/web_view.php:308
+#: includes/web_view.php:344
 msgid "Collector Name"
 msgstr "कलेक्टर का नाम"
 
-#: includes/web_view.php:309
+#: includes/web_view.php:345
 msgid "Attempts in current retry cycle"
 msgstr "वर्तमान पुनः प्रयास चक्र में प्रयास"
 
-#: includes/web_view.php:315
+#: includes/web_view.php:351
 msgid "Action"
 msgstr "कार्रवाई"
 
-#: includes/web_view.php:331
+#: includes/web_view.php:367
 msgid "Display"
 msgstr "डिस्प्ले"
 
-#: includes/web_view.php:354
+#: includes/web_view.php:390
 #, fuzzy
 #| msgid "Acknowledged"
 msgid "Acknowledge"
 msgstr "स्वीकृत"
 
-#: includes/web_view.php:354
+#: includes/web_view.php:390
 #, fuzzy
 #| msgid "Acknowledged"
 msgid "Clear acknowledgment"
 msgstr "स्वीकृत"
 
-#: includes/web_view.php:357
+#: includes/web_view.php:393
 msgid "Replay failed job"
 msgstr ""
 
-#: includes/web_view.php:371
+#: includes/web_view.php:407
 msgid "Latest 100 records for this event."
 msgstr "इस इवेंट के लिए नवीनतम 100 रिकॉर्ड।"
 
-#: includes/web_view.php:376
+#: includes/web_view.php:412
 msgid "Showing at most 50 records per page."
 msgstr "प्रति पृष्ठ अधिकतम 50 रिकॉर्ड दिखाए जा रहे हैं।"
 
-#: includes/web_view.php:377
+#: includes/web_view.php:413
 msgid "Pages"
 msgstr "पृष्ठ"
 
-#: includes/web_view.php:380
+#: includes/web_view.php:416
 msgid "Previous"
 msgstr "पिछला"
 
-#: includes/web_view.php:383
+#: includes/web_view.php:419
 #, php-format
 msgid "Page %d"
 msgstr "पृष्ठ %d"
 
-#: includes/web_view.php:386
+#: includes/web_view.php:422
 msgid "Next"
 msgstr "अगला"
 
-#: includes/web_view.php:393
+#: includes/web_view.php:429
 msgid "Selected event details"
 msgstr "चयनित इवेंट विवरण"
 
-#: includes/web_view.php:400
+#: includes/web_view.php:436
 msgid "Show metadata"
 msgstr "मेटाडेटा दिखाएं"
 
-#: includes/web_view.php:422
+#: includes/web_view.php:458
 msgid "Confirm replay may repeat an external effect"
 msgstr "पुष्टि करें कि पुनः चलाने से बाहरी प्रभाव दोहराया जा सकता है"
 
@@ -1445,6 +1549,51 @@ msgstr "सूचनाएं डिलीवर करने वाले ड�
 #: setup.php:262
 msgid "Import/Export"
 msgstr "आयात/निर्यात"
+
+#~ msgid "Alarm statistics"
+#~ msgstr "अलार्म आंकड़े"
+
+#~ msgid "Off"
+#~ msgstr "बंद"
+
+#~ msgid "Advanced filter JSON"
+#~ msgstr "उन्नत फ़िल्टर JSON"
+
+#~ msgid "Filter document"
+#~ msgstr "फ़िल्टर दस्तावेज़"
+
+#~ msgid "All"
+#~ msgstr "सभी"
+
+#~ msgid "Source"
+#~ msgstr "डाटा स्रोत"
+
+#~ msgid "Device ID"
+#~ msgstr "डिवाइस"
+
+#~ msgid "Status type"
+#~ msgstr "स्थिति प्रकार"
+
+#~ msgid "event_id"
+#~ msgstr "इवेंट आईडी"
+
+#~ msgid "Collector ID"
+#~ msgstr "कलेक्टर आईडी"
+
+#~ msgid "Local and mirrored collectors"
+#~ msgstr "स्थानीय और मिरर किए गए कलेक्टर"
+
+#~ msgid "mirrored"
+#~ msgstr "मिरर किया गया"
+
+#~ msgid "Mirrored collector events are always included here unless you narrow by a specific remote Collector ID."
+#~ msgstr "जब तक आप किसी विशिष्ट दूरस्थ कलेक्टर आईडी द्वारा सीमित न करें, मिरर किए गए कलेक्टर इवेंट यहां हमेशा शामिल होते हैं।"
+
+#~ msgid "Apply"
+#~ msgstr "लागू करें"
+
+#~ msgid "Reset"
+#~ msgstr "पुनः सेट करें"
 
 #~ msgid "Alarm Manager Settings"
 #~ msgstr "अलार्म प्रबंधक सेटिंग्स"
