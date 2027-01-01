@@ -44,7 +44,7 @@ describe('Retention', function (): void {
 			if (str_contains($sql, 'SELECT acked')) {
 				return [['acked' => '12']];
 			}
-			expect($params)->toBe([12, 0]);
+			expect($params)->toBe([0, 12, 0]);
 
 			return [['id' => '3'], ['id' => '9']];
 		};
@@ -59,6 +59,40 @@ describe('Retention', function (): void {
 			expect($writes)->toBe(['DELETE FROM plugin_alarmmanager_sync_outbox WHERE id IN (3,9)']);
 		} finally {
 			$GLOBALS['config'] = $before;
+			unset($GLOBALS['alarmmanager_test_query_handler'], $GLOBALS['alarmmanager_test_execute_handler']);
+		}
+	});
+
+	it('repeats full outbox batches until none is left or the time budget is spent', function (): void {
+		alarmmanager_test_load('includes/queue.php');
+		$writes  = 0;
+		$batches = [];
+		$after   = [];
+
+		$GLOBALS['alarmmanager_test_query_handler'] = static function (string $sql, array $params = []) use (&$batches, &$after): array {
+			if (str_contains($sql, 'SELECT o.id')) {
+				$after[] = $params[0];
+			}
+
+			return array_shift($batches) ?? [];
+		};
+		$GLOBALS['alarmmanager_test_execute_handler'] = static function () use (&$writes): bool {
+			$writes++;
+
+			return true;
+		};
+		$full = array_map(static fn (int $id): array => ['id' => (string) $id], range(1, 1000));
+
+		try {
+			$batches = [$full, [['id' => '1001']], $full];
+			alarmmanager_prune_sync_outbox();
+			expect($writes)->toBe(2)->and($batches)->toHaveCount(1)->and($after)->toBe([0, 1000]);
+
+			$writes  = 0;
+			$batches = [$full, $full];
+			alarmmanager_prune_sync_outbox(0);
+			expect($writes)->toBe(1)->and($batches)->toHaveCount(1);
+		} finally {
 			unset($GLOBALS['alarmmanager_test_query_handler'], $GLOBALS['alarmmanager_test_execute_handler']);
 		}
 	});

@@ -23,6 +23,30 @@
 */
 
 describe('SchemaIdentity', function (): void {
+	/** Run a case against a freshly installed schema in its own database, dropped afterwards. */
+	$onDisposableSchema = static function (callable $case): void {
+		requireAlarmManagerTestDb();
+
+		if (getenv('ALARMMANAGER_TEST_ALLOW_CREATE') !== '1') {
+			test()->markTestSkipped('Disposable database creation must be enabled.');
+		}
+		alarmmanager_test_load('includes/schema.php');
+		alarmmanager_test_load('includes/queue.php');
+		$db     = $GLOBALS['alarmmanager_test_db'] = alarmmanager_test_connect();
+		$name   = 'alarmmanager_test_' . bin2hex(random_bytes(6));
+		$before = $GLOBALS['config'];
+		$db->exec("CREATE DATABASE `$name`");
+		$db->exec("USE `$name`");
+
+		try {
+			expect(alarmmanager_schema_install())->toBeTrue();
+			$case($db);
+		} finally {
+			$GLOBALS['config'] = $before;
+			$db->exec("DROP DATABASE `$name`");
+		}
+	};
+
 	it('preserves record identities on upgrade and allocates new ids', function (): void {
 		requireAlarmManagerTestDb();
 
@@ -128,22 +152,8 @@ describe('SchemaIdentity', function (): void {
 		}
 	});
 
-	it('preserves unacknowledged rows and revision anchors when pruning outbox', function (): void {
-		requireAlarmManagerTestDb();
-
-		if (getenv('ALARMMANAGER_TEST_ALLOW_CREATE') !== '1') {
-			$this->markTestSkipped('Disposable database creation must be enabled.');
-		}
-		alarmmanager_test_load('includes/schema.php');
-		alarmmanager_test_load('includes/queue.php');
-		$db   = $GLOBALS['alarmmanager_test_db'] = alarmmanager_test_connect();
-		$name = 'alarmmanager_test_' . bin2hex(random_bytes(6));
-		$db->exec("CREATE DATABASE `$name`");
-		$db->exec("USE `$name`");
-		$before = $GLOBALS['config'];
-
-		try {
-			expect(alarmmanager_schema_install())->toBeTrue();
+	it('preserves unacknowledged rows and revision anchors when pruning outbox', function () use ($onDisposableSchema): void {
+		$onDisposableSchema(static function (PDO $db): void {
 			$db->exec("INSERT INTO plugin_alarmmanager_decisions (id,event_row_id,rule_id,endpoint_id,reason,created_at)
 				VALUES (1,1,0,0,'fixture',UTC_TIMESTAMP(6)), (2,2,0,0,'fixture',UTC_TIMESTAMP(6))");
 			$db->exec("INSERT INTO plugin_alarmmanager_sync_outbox (entity,entity_id,created_at)
@@ -155,9 +165,55 @@ describe('SchemaIdentity', function (): void {
 			$db->exec('UPDATE plugin_alarmmanager_sync_sender SET acked = 4, pending_end = 0 WHERE id = 1');
 			alarmmanager_prune_sync_outbox();
 			expect(array_map(intval(...), $db->query('SELECT id FROM plugin_alarmmanager_sync_outbox ORDER BY id')->fetchAll(PDO::FETCH_COLUMN)))->toBe([2, 3]);
-		} finally {
-			$GLOBALS['config'] = $before;
-			$db->exec("DROP DATABASE `$name`");
-		}
+		});
+	});
+
+	it('prunes an outbox backlog larger than one batch in the same poller cycle', function () use ($onDisposableSchema): void {
+		$onDisposableSchema(static function (PDO $db): void {
+			$db->exec("INSERT INTO plugin_alarmmanager_sync_outbox (entity,entity_id,created_at)
+				SELECT 'event', seq, UTC_TIMESTAMP(6) FROM seq_1_to_2500");
+			$GLOBALS['config']['poller_id'] = 1;
+			alarmmanager_prune_sync_outbox();
+			expect((int) $db->query('SELECT COUNT(*) FROM plugin_alarmmanager_sync_outbox')->fetchColumn())->toBe(0);
+		});
+	});
+
+	it('starts each later batch after the last one on a collector and keeps the same rows', function () use ($onDisposableSchema): void {
+		$onDisposableSchema(static function (PDO $db): void {
+			// Odd ids have no source record. Even ids do, but every tenth from 4 is an older
+			// version of the decision two ids later; every other one of those is a seed.
+			$db->exec("INSERT INTO plugin_alarmmanager_decisions (id,event_row_id,rule_id,endpoint_id,reason,created_at)
+				SELECT seq, seq, 0, 0, 'fixture', UTC_TIMESTAMP(6) FROM seq_2_to_3000_step_2");
+			// The insert triggers queued those rows; replace them with the layout under test.
+			$db->exec('DELETE FROM plugin_alarmmanager_sync_outbox');
+			$db->exec("INSERT INTO plugin_alarmmanager_sync_outbox (id,entity,entity_id,seed,created_at)
+				SELECT seq, 'decision', IF(seq % 10 = 4, seq + 2, seq), IF(seq % 20 = 4, 1, NULL), UTC_TIMESTAMP(6) FROM seq_1_to_3000");
+			$db->exec('UPDATE plugin_alarmmanager_sync_sender SET acked = 2996 WHERE id = 1');
+			$kept = array_values(array_filter(range(1, 3000), static fn (int $id): bool => $id > 2996 || ($id % 2 === 0 && $id % 20 !== 14)));
+
+			$log = new class {
+				/** @var list<array<mixed>> */
+				public array $selects = [];
+			};
+			$statement = new class extends PDOStatement {
+				public static ?object $log = null;
+
+				public function execute(?array $params = null): bool {
+					if (str_contains($this->queryString, 'SELECT o.id')) {
+						self::$log->selects[] = $params;
+					}
+
+					return parent::execute($params);
+				}
+			};
+			$statement::$log = $log;
+			$db->setAttribute(PDO::ATTR_STATEMENT_CLASS, [$statement::class]);
+			$GLOBALS['config']['poller_id'] = 3;
+			alarmmanager_prune_sync_outbox();
+
+			$removed = array_values(array_diff(range(1, 3000), $kept));
+			expect(array_map(intval(...), $db->query('SELECT id FROM plugin_alarmmanager_sync_outbox ORDER BY id')->fetchAll(PDO::FETCH_COLUMN)))->toBe($kept);
+			expect($log->selects)->toBe([[0, 2996, 0], [$removed[999], 2996, 0]]);
+		});
 	});
 })->group('db');
