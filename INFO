@@ -3,8 +3,8 @@
 name = alarmmanager
 version = 1.0.3
 longname = Alarm Manager
-author = Sean Mancini
-email =
+author = The Cacti Group, Sean Mancini
+email = developers@cacti.net, sean@seanmancini.com
 homepage = https://github.com/Cacti/plugin_alarmmanager
 compat = 1.2.29
 capabilities = online_view:1, online_mgmt:1, offline_view:1, offline_mgmt:0, remote_collect:1, remote_poller:1
