@@ -56,6 +56,11 @@ function alarmmanager_view_filters(string $session = 'sess_am'): array {
 	$prefix = $session === '' ? '' : $session . '_' . $tab;
 	$fresh  = alarmmanager_default_search($tab);
 
+	// Reject invalid input before Cacti's validator exits with HTML or stores it in the session.
+	if ($tab === 'dashboard' && isset_request_var('range')) {
+		alarmmanager_report_filters(['range' => get_nfilter_request_var('range')]);
+	}
+
 	// The dashboard has a time range and no search. Each report page remembers its own search, because their fields differ.
 	$spec = $tab === 'dashboard'
 		? ['range' => ['filter' => FILTER_VALIDATE_INT, 'pageset' => true, 'default' => 86400, 'options' => ['options' => ['min_range' => 0, 'max_range' => PHP_INT_MAX]]]]
@@ -233,6 +238,9 @@ function alarmmanager_web_filters(array $filters, string $tab): void {
  * @param int                   $refresh Automatic refresh interval in seconds; 0 is off.
  */
 function alarmmanager_dashboard_toolbar(array $filters, array $absent, int $refresh): void {
+	html_start_box(__esc('Alarm statistics', 'alarmmanager'), '100%', false, 3, 'center', '');
+	print '<tr class="even noprint"><td>';
+
 	// The time range applies as soon as it changes, so the toolbar needs no Go button.
 	print '<form id="alarmmanager_filters" class="ccToolbar" method="get" action="alarmmanager.php"><input type="hidden" name="tab" value="dashboard">';
 	print '<label class="ccToolbarLabel" for="alarmmanager_filter_range">' . __esc('Time range', 'alarmmanager') . '</label>' . alarmmanager_web_select('alarmmanager_filter_range', 'range', [3600 => __('Last hour', 'alarmmanager'), 21600 => __('Last 6 hours', 'alarmmanager'), 86400 => __('Last 24 hours', 'alarmmanager'), 604800 => __('Last 7 days', 'alarmmanager'), 2592000 => __('Last 30 days', 'alarmmanager')], (string) $filters['range']);
@@ -252,6 +260,8 @@ function alarmmanager_dashboard_toolbar(array $filters, array $absent, int $refr
 
 	print '</select><button type="button" id="alarmmanager_refresh_now" class="ccTool" aria-label="' . __esc('Refresh', 'alarmmanager') . '" title="' . __esc('Refresh', 'alarmmanager') . '"><i class="fas fa-sync-alt" aria-hidden="true"></i></button></div>';
 	print '</form><p class="alarmmanagerHint">' . __esc('Historical window uses UTC. Current conditions and queues ignore the time window.', 'alarmmanager') . '</p>';
+	print '</td></tr>';
+	html_end_box(false);
 }
 /**
  * This poller and the collectors with mirrored history.

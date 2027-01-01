@@ -599,6 +599,7 @@ function alarmmanager_admin_markup(array $state, string $section): void {
 	} elseif ($section === 'health') {
 		// Same shared metrics used by cli/status.php; rendered as Cacti tables.
 		$metrics = alarmmanager_metrics();
+		print '<div class="alarmmanagerTableScroll" tabindex="0" role="region" aria-label="' . __esc('Local queue health', 'alarmmanager') . '">';
 		html_start_box(__esc('Local queue health', 'alarmmanager'), '100%', false, 3, 'center', '');
 		html_header([__esc('Queue', 'alarmmanager'), __esc('Status', 'alarmmanager'), __esc('Jobs', 'alarmmanager'), __esc('Oldest job age (seconds)', 'alarmmanager'), __esc('Retries', 'alarmmanager')], 1);
 
@@ -618,6 +619,7 @@ function alarmmanager_admin_markup(array $state, string $section): void {
 			print "<tr class='odd'><td>" . __esc('No queue activity recorded.', 'alarmmanager') . '</td></tr>';
 		}
 		html_end_box(true);
+		print '</div><div class="alarmmanagerTableScroll" tabindex="0" role="region" aria-label="' . __esc('Local worker health', 'alarmmanager') . '">';
 		html_start_box(__esc('Local worker health', 'alarmmanager'), '100%', false, 3, 'center', '');
 		html_header([__esc('Worker', 'alarmmanager'), __esc('Role', 'alarmmanager'), __esc('Poller', 'alarmmanager'), __esc('PID', 'alarmmanager'), __esc('Status', 'alarmmanager'), __esc('Current job', 'alarmmanager'), __esc('Heartbeat age (seconds)', 'alarmmanager')], 1);
 
@@ -637,6 +639,7 @@ function alarmmanager_admin_markup(array $state, string $section): void {
 			print "<tr class='odd'><td>" . __esc('No local worker heartbeats recorded.', 'alarmmanager') . '</td></tr>';
 		}
 		html_end_box(true);
+		print '</div>';
 		print '<p class="alarmmanagerHint">' . __esc('Completed processing jobs in the last 300 seconds', 'alarmmanager') . ': ' . $metrics['completed_last_300_seconds']['processing'] . ' — ' . __esc('Completed delivery jobs in the last 300 seconds', 'alarmmanager') . ': ' . $metrics['completed_last_300_seconds']['delivery'] . ' — ' . __esc('Processing streams blocked behind a failed predecessor', 'alarmmanager') . ': ' . $metrics['processing_blocked_by_failed_predecessor'] . '</p>';
 
 		if ($metrics['blocked_destination_types'] !== []) {

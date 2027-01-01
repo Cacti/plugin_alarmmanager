@@ -121,12 +121,26 @@ const render=()=>execFileSync('php',[fixture],{env,encoding:'utf8'});
   check((await saved.locator('[name=alarm_query]').inputValue()).includes('retired_source'),'Saved source remains selectable after its history is gone');
   check((await saved.locator('[name=alarm_query]').inputValue()).includes('999'),'Saved devices outside the picker remain selected');
   check(await page.locator('img').count()===0,'Saved rule names are escaped');
+  // Cacti hides horizontal overflow around a table-layout main pane, so document width alone misses clipped actions.
+  await page.locator('#alarmmanager_app').evaluate(app=>{
+   const pane=document.createElement('div'),main=document.createElement('div');
+   pane.id='navigation_right';pane.style.cssText='position:static;width:100%;height:auto;overflow-x:hidden';
+   main.style.cssText='display:table;width:100%';app.before(pane);pane.append(main);main.append(app);
+  });
   for(const theme of ['modern','dark']){
    await page.locator('#alarmmanager_app').evaluate((app,value)=>app.dataset.theme=value,theme);
    for(const width of [1280,390]){
     await page.setViewportSize({width,height:1000});
     if(!(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))){console.log(await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,nodes:[...document.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,12).map(e=>({tag:e.tagName,cls:e.className,width:e.getBoundingClientRect().width,right:e.getBoundingClientRect().right}))})));await page.screenshot({path:path.join(shots,'am-rule-overflow.png'),fullPage:true});}
     check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),theme+' fits '+width+'px');
+    check(await page.evaluate(()=>{
+     const edge=document.querySelector('#navigation_right').getBoundingClientRect().right;
+     return document.querySelector('#alarmmanager_app').getBoundingClientRect().right<=edge+1&&[...document.querySelectorAll('.alarmmanagerRuleActions button')].every(e=>e.getBoundingClientRect().right<=edge+1);
+    }),theme+' rule actions fit inside the Cacti content pane at '+width+'px');
+    check(await page.locator('.alarmmanagerRuleSection > label').evaluateAll(labels=>labels.every(label=>[...label.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE).every(n=>{
+     const range=document.createRange();range.selectNode(n);
+     return [...range.getClientRects()].every(r=>r.right<=label.getBoundingClientRect().right+1);
+    }))),theme+' rule labels wrap inside their fields at '+width+'px');
    }
   }
   await saved.locator('summary').first().click();

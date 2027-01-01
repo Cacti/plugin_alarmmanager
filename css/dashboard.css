@@ -63,10 +63,11 @@
 	color: var(--search-text);
 }
 
-#alarmmanager_app { padding:12px; max-width:1800px; box-sizing:border-box; }
+/* Contain intrinsic form widths so Cacti's table-layout main pane cannot grow behind its hidden overflow. */
+#alarmmanager_app { padding:12px; max-width:1800px; box-sizing:border-box; contain:inline-size; overflow-wrap:anywhere; }
 #alarmmanager_app h1 { font-size:22px; margin:0 0 12px; }
 #alarmmanager_app a:not(.tab), #alarmmanager_dashboard_dialog a { color:var(--search-accent); text-decoration:underline; overflow-wrap:anywhere; }
-#alarmmanager_app label { display:inline-flex; flex-wrap:wrap; align-items:center; gap:6px; }
+#alarmmanager_app label { display:inline-flex; flex-wrap:wrap; align-items:center; gap:6px; white-space:normal; }
 #alarmmanager_app input, #alarmmanager_app select, #alarmmanager_app textarea { box-sizing:border-box; max-width:100%; color:var(--search-text); background:var(--search-card); border:1px solid var(--search-border); border-radius:4px; padding:6px; font:inherit; }
 #alarmmanager_app input[type=checkbox] { width:auto; }
 /* Card tools and drag handles keep the shared chrome look; :where() leaves this rule's specificity unchanged. */
@@ -174,7 +175,7 @@ body:has(#alarmmanager_app :is(.select2-container--open, .ui-selectmenu-button-o
 #alarmmanager_app .alarmmanagerRule .alarmmanagerEditor { display:block; }
 #alarmmanager_app .alarmmanagerRuleSection { margin:0 0 20px; padding:16px; min-width:0; border:1px solid var(--search-border); }
 #alarmmanager_app .alarmmanagerRuleSection > legend { font-weight:bold; padding:0 6px; }
-#alarmmanager_app .alarmmanagerRuleSection > label { display:flex; flex-direction:column; align-items:flex-start; margin:0 0 14px; width:100%; min-width:0; }
+#alarmmanager_app .alarmmanagerRuleSection > label { display:flex; flex-direction:column; align-items:stretch; margin:0 0 14px; width:100%; min-width:0; }
 #alarmmanager_app .alarmmanagerRuleSection label:has(> input[type=checkbox]) { display:grid; grid-template-columns:18px minmax(0,1fr); align-items:start; }
 #alarmmanager_app .alarmmanagerRuleSection input:not([type=checkbox]), #alarmmanager_app .alarmmanagerRuleSection select { width:100%; max-width:600px; }
 #alarmmanager_app .alarmmanagerRuleOption { min-width:0; margin-bottom:12px; }
