@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/Cacti/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-31 02:09+0000\n"
+"POT-Creation-Date: 2026-12-31 23:43+0000\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Latvian <https://translate.cacti.net/projects/cacti/core/lv/>\n"
@@ -585,7 +585,7 @@ msgstr "Pirms pirmā noteikuma saglabāšanas izveidojiet integrāciju."
 msgid "Create integration"
 msgstr "Izveidot integrāciju"
 
-#: includes/admin_view.php:515 includes/web_view.php:207
+#: includes/admin_view.php:515 includes/web_view.php:212
 msgid "Clear"
 msgstr "Notīrīt"
 
@@ -723,99 +723,99 @@ msgstr "Aizstāj maršrutēšanas konfigurāciju, izmantojot failā norādītos 
 msgid "Import configuration"
 msgstr "Importēt konfigurāciju"
 
-#: includes/admin_view.php:602
+#: includes/admin_view.php:602 includes/admin_view.php:603
 msgid "Local queue health"
 msgstr "Lokālās rindas stāvoklis"
 
-#: includes/admin_view.php:603
+#: includes/admin_view.php:604
 msgid "Jobs"
 msgstr "Uzdevumi"
 
-#: includes/admin_view.php:603
+#: includes/admin_view.php:604
 msgid "Oldest job age (seconds)"
 msgstr "Vecākā darba vecums (sekundes)"
 
-#: includes/admin_view.php:603
+#: includes/admin_view.php:604
 msgid "Queue"
 msgstr "Rinda"
 
-#: includes/admin_view.php:603
+#: includes/admin_view.php:604
 msgid "Retries"
 msgstr "Atkārtoti mēģinājumi"
 
-#: includes/admin_view.php:603 includes/admin_view.php:622
+#: includes/admin_view.php:604 includes/admin_view.php:624
 msgid "Status"
 msgstr "Statuss"
 
-#: includes/admin_view.php:618
+#: includes/admin_view.php:619
 msgid "No queue activity recorded."
 msgstr "Nav reģistrēta rindas aktivitāte."
 
-#: includes/admin_view.php:621
+#: includes/admin_view.php:622 includes/admin_view.php:623
 msgid "Local worker health"
 msgstr "Lokālo darba procesu stāvoklis"
 
-#: includes/admin_view.php:622
+#: includes/admin_view.php:624
 msgid "Current job"
 msgstr "Pašreizējais darbs"
 
-#: includes/admin_view.php:622
+#: includes/admin_view.php:624
 msgid "Heartbeat age (seconds)"
 msgstr "Darbības signāla vecums (sekundes)"
 
-#: includes/admin_view.php:622
+#: includes/admin_view.php:624
 msgid "PID"
 msgstr "PID"
 
-#: includes/admin_view.php:622
+#: includes/admin_view.php:624
 msgid "Poller"
 msgstr "Aptaujātajs"
 
-#: includes/admin_view.php:622
+#: includes/admin_view.php:624
 msgid "Role"
 msgstr "Loma"
 
-#: includes/admin_view.php:622
+#: includes/admin_view.php:624
 msgid "Worker"
 msgstr "Darba process"
 
-#: includes/admin_view.php:637
+#: includes/admin_view.php:639
 msgid "No local worker heartbeats recorded."
 msgstr "Nav reģistrētu lokālo darba procesu darbības signālu."
 
-#: includes/admin_view.php:640
+#: includes/admin_view.php:643
 msgid "Completed delivery jobs in the last 300 seconds"
 msgstr "Pabeigtie piegādes darbi pēdējās 300 sekundēs"
 
-#: includes/admin_view.php:640
+#: includes/admin_view.php:643
 msgid "Completed processing jobs in the last 300 seconds"
 msgstr "Pabeigtie apstrādes darbi pēdējās 300 sekundēs"
 
-#: includes/admin_view.php:640
+#: includes/admin_view.php:643
 msgid "Processing streams blocked behind a failed predecessor"
 msgstr "Apstrādes plūsmas bloķētas aiz neveiksmīga priekšteča"
 
-#: includes/admin_view.php:643
+#: includes/admin_view.php:646
 msgid "Pending jobs for destination types without a qualified transport"
 msgstr "Gaidošie darbi galamērķu tipiem bez atbilstoša transporta"
 
-#: includes/admin_view.php:652
+#: includes/admin_view.php:655
 msgid "Failed deliveries and replay"
 msgstr "Neveiksmīgās piegādes un atkārtošana"
 
-#: includes/admin_view.php:652
+#: includes/admin_view.php:655
 msgid "Failed processing jobs and replay"
 msgstr "Neveiksmīgie apstrādes darbi un atkārtošana"
 
-#: includes/admin_view.php:657
+#: includes/admin_view.php:660
 msgid "Authentication"
 msgstr "Autentifikācija"
 
-#: includes/admin_view.php:657
+#: includes/admin_view.php:660
 msgid "Authentication type"
 msgstr "Autentifikācijas tips"
 
-#: includes/admin_view.php:683
+#: includes/admin_view.php:686
 msgid "Saved credentials are encrypted and never displayed. New values replace the saved credential record."
 msgstr "Saglabātie akreditācijas dati tiek šifrēti un nekad netiek rādīti. Jaunas vērtības aizstāj saglabāto akreditācijas datu ierakstu."
 
@@ -965,7 +965,7 @@ msgstr "Apstrādes darba procesi"
 msgid "%s, poller %d, PID %d, heartbeat %ds ago"
 msgstr ""
 
-#: includes/dashboard_cards.php:360 includes/web_view.php:323
+#: includes/dashboard_cards.php:360 includes/web_view.php:333
 msgid "No matching records."
 msgstr "Nav atbilstošu ierakstu."
 
@@ -979,7 +979,7 @@ msgid "%d/%d ok, %d ms"
 msgstr ""
 
 #: includes/dashboard_cards.php:371 includes/reports.php:468
-#: includes/web_view.php:317
+#: includes/web_view.php:327
 msgid "Processing"
 msgstr "Apstrāde"
 
@@ -1020,8 +1020,8 @@ msgstr ""
 msgid "Open in a dialog"
 msgstr ""
 
-#: includes/dashboard_cards.php:500 includes/web_view.php:247
-#: includes/web_view.php:253
+#: includes/dashboard_cards.php:500 includes/web_view.php:255
+#: includes/web_view.php:261
 msgid "Refresh"
 msgstr "Atsvaidzināt"
 
@@ -1217,223 +1217,227 @@ msgstr "Ierīce"
 msgid "Device tag"
 msgstr "Ierīces birka"
 
-#: includes/web_view.php:113
+#: includes/web_view.php:118
 msgid "Report unavailable or permission denied."
 msgstr "Pārskats nav pieejams vai trūkst atļauju."
 
-#: includes/web_view.php:139
+#: includes/web_view.php:144
 msgid "Statistics could not be rendered."
 msgstr "Statistiku neizdevās attēlot."
 
-#: includes/web_view.php:152 setup.php:136 setup.php:264 setup.php:270
+#: includes/web_view.php:157 setup.php:136 setup.php:264 setup.php:270
 #: setup.php:278 setup.php:294 setup.php:295
 msgid "Alarm Manager"
 msgstr "Trauksmju pārvaldnieks"
 
-#: includes/web_view.php:159
+#: includes/web_view.php:164
 msgid "Alarm Manager pages"
 msgstr "Trauksmju pārvaldnieka lapas"
 
-#: includes/web_view.php:201
+#: includes/web_view.php:206
 #, fuzzy
 #| msgid "Collapse"
 msgid "Collapse filters"
 msgstr "Sakļaut"
 
-#: includes/web_view.php:202
+#: includes/web_view.php:207
 #, fuzzy
 #| msgid "Search conditions"
 msgid "Search active conditions"
 msgstr "Meklēšanas nosacījumi"
 
-#: includes/web_view.php:202
+#: includes/web_view.php:207
 #, fuzzy
 #| msgid "Search conditions"
 msgid "Search events"
 msgstr "Meklēšanas nosacījumi"
 
-#: includes/web_view.php:203
+#: includes/web_view.php:208
 #, fuzzy
 #| msgid "Quick filters"
 msgid "Edit filters"
 msgstr "Ātrie filtri"
 
-#: includes/web_view.php:206
+#: includes/web_view.php:211
 msgid "Search conditions"
 msgstr "Meklēšanas nosacījumi"
 
-#: includes/web_view.php:207
+#: includes/web_view.php:212
 #, fuzzy
 #| msgid "Filters"
 msgid "Clear Filters"
 msgstr "Filtri"
 
-#: includes/web_view.php:207
+#: includes/web_view.php:212
 msgid "Search"
 msgstr ""
 
-#: includes/web_view.php:208
+#: includes/web_view.php:213
 msgid "Choose a field, an operator and a value. AND takes precedence over OR; use Group to combine conditions another way, and NOT to exclude one. Times are in UTC."
 msgstr ""
 
-#: includes/web_view.php:208
+#: includes/web_view.php:213
 msgid "Search help"
 msgstr ""
 
-#: includes/web_view.php:211
+#: includes/web_view.php:216
 #, fuzzy
 #| msgid "Mirrored events carry no Record ID and no detail view."
 msgid "Mirrored collector events are included; they carry no Record ID and no detail view."
 msgstr "Spoguļotajiem notikumiem nav ieraksta ID un detalizēta skata."
 
-#: includes/web_view.php:211
+#: includes/web_view.php:216
 msgid "Without a Received condition, Events searches all time."
 msgstr ""
 
-#: includes/web_view.php:222
+#: includes/web_view.php:227
 msgid "Filters"
 msgstr "Filtri"
 
-#: includes/web_view.php:238
+#: includes/web_view.php:241
+msgid "Alarm statistics"
+msgstr "Trauksmju statistika"
+
+#: includes/web_view.php:246
 msgid "Last 24 hours"
 msgstr ""
 
-#: includes/web_view.php:238
+#: includes/web_view.php:246
 msgid "Last 30 days"
 msgstr ""
 
-#: includes/web_view.php:238
+#: includes/web_view.php:246
 msgid "Last 6 hours"
 msgstr ""
 
-#: includes/web_view.php:238
+#: includes/web_view.php:246
 msgid "Last 7 days"
 msgstr ""
 
-#: includes/web_view.php:238
+#: includes/web_view.php:246
 msgid "Last hour"
 msgstr ""
 
-#: includes/web_view.php:238
+#: includes/web_view.php:246
 msgid "Time range"
 msgstr "Laika diapazons"
 
-#: includes/web_view.php:241
+#: includes/web_view.php:249
 msgid "Add a card…"
 msgstr ""
 
-#: includes/web_view.php:241
+#: includes/web_view.php:249
 msgid "Add card"
 msgstr ""
 
-#: includes/web_view.php:249
+#: includes/web_view.php:257
 msgid "1 Minute"
 msgstr ""
 
-#: includes/web_view.php:249
+#: includes/web_view.php:257
 msgid "30 Seconds"
 msgstr ""
 
-#: includes/web_view.php:249
+#: includes/web_view.php:257
 msgid "5 Minutes"
 msgstr ""
 
-#: includes/web_view.php:249
+#: includes/web_view.php:257
 #, fuzzy
 #| msgid "Refresh"
 msgid "No Refresh"
 msgstr "Atsvaidzināt"
 
-#: includes/web_view.php:254
+#: includes/web_view.php:262
 msgid "Historical window uses UTC. Current conditions and queues ignore the time window."
 msgstr "Vēsturiskais laika logs izmanto UTC. Pašreizējie stāvokļi un rindas ignorē laika logu."
 
-#: includes/web_view.php:314
+#: includes/web_view.php:324
 msgid "Integration results"
 msgstr "Integrācijas rezultāti"
 
-#: includes/web_view.php:315
+#: includes/web_view.php:325
 msgid "Delivery attempts"
 msgstr "Piegādes mēģinājumi"
 
-#: includes/web_view.php:316
+#: includes/web_view.php:326
 msgid "Routing decisions"
 msgstr "Maršrutēšanas lēmumi"
 
-#: includes/web_view.php:318
+#: includes/web_view.php:328
 msgid "conditions"
 msgstr "nosacījumi"
 
-#: includes/web_view.php:343
+#: includes/web_view.php:353
 msgid "Integration status"
 msgstr "Integrācijas statuss"
 
-#: includes/web_view.php:344
+#: includes/web_view.php:354
 msgid "Collector Name"
 msgstr "Kolekcionāra vārds"
 
-#: includes/web_view.php:345
+#: includes/web_view.php:355
 msgid "Attempts in current retry cycle"
 msgstr "Mēģinājumi pašreizējā atkārtošanas ciklā"
 
-#: includes/web_view.php:351
+#: includes/web_view.php:361
 msgid "Action"
 msgstr "Darbība"
 
-#: includes/web_view.php:367
+#: includes/web_view.php:377
 msgid "Display"
 msgstr "Displejs"
 
-#: includes/web_view.php:390
+#: includes/web_view.php:400
 #, fuzzy
 #| msgid "Acknowledged"
 msgid "Acknowledge"
 msgstr "Apstiprināta"
 
-#: includes/web_view.php:390
+#: includes/web_view.php:400
 #, fuzzy
 #| msgid "Acknowledged"
 msgid "Clear acknowledgment"
 msgstr "Apstiprināta"
 
-#: includes/web_view.php:393
+#: includes/web_view.php:403
 msgid "Replay failed job"
 msgstr ""
 
-#: includes/web_view.php:407
+#: includes/web_view.php:417
 msgid "Latest 100 records for this event."
 msgstr "Pēdējie 100 ieraksti šim notikumam."
 
-#: includes/web_view.php:412
+#: includes/web_view.php:422
 msgid "Showing at most 50 records per page."
 msgstr "Lapā tiek rādīti ne vairāk kā 50 ieraksti."
 
-#: includes/web_view.php:413
+#: includes/web_view.php:423
 msgid "Pages"
 msgstr "Lapas"
 
-#: includes/web_view.php:416
+#: includes/web_view.php:426
 msgid "Previous"
 msgstr "Iepriekšējais"
 
-#: includes/web_view.php:419
+#: includes/web_view.php:429
 #, php-format
 msgid "Page %d"
 msgstr "Lapa %d"
 
-#: includes/web_view.php:422
+#: includes/web_view.php:432
 msgid "Next"
 msgstr "Nākamie"
 
-#: includes/web_view.php:429
+#: includes/web_view.php:439
 msgid "Selected event details"
 msgstr "Atlasītā notikuma informācija"
 
-#: includes/web_view.php:436
+#: includes/web_view.php:446
 msgid "Show metadata"
 msgstr "Rādīt metadatus"
 
-#: includes/web_view.php:458
+#: includes/web_view.php:468
 msgid "Confirm replay may repeat an external effect"
 msgstr "Apstipriniet, ka atkārtošana var atkārtot ārēju ietekmi"
 
@@ -1549,9 +1553,6 @@ msgstr "Dēmona darba procesu skaits, kas piegādā paziņojumus."
 #: setup.php:262
 msgid "Import/Export"
 msgstr "Ievietot/Izgūt"
-
-#~ msgid "Alarm statistics"
-#~ msgstr "Trauksmju statistika"
 
 #~ msgid "Off"
 #~ msgstr "Izslēgts"
