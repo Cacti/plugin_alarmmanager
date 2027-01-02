@@ -1,5 +1,13 @@
 ## ChangeLog
 
+--- 1.1 ---
+
+* feature: Add mirrored remote-collector alarms to Active conditions and dashboard totals, with collector history recovery and synchronization improvements
+* feature: Refresh live dashboard data, improve mobile event dialogs and dropdowns, and expand Alarm Manager administration and panel integration
+* fix: Repair schema tables when the recorded schema version is current, preserve profile routes during upgrades, and retain queued work across uninstall and reinstall
+* fix: Keep daemon worker options when Cacti loads settings and improve worker startup behavior
+* dev: Refactor the Pest suite and update translations and CI dependencies
+
 --- 1.0.3 ---
 
 * issue#90: Prune the backlog of the history sync outbox in repeated batches per poller run, for at most 10 seconds, instead of 1000 rows per run

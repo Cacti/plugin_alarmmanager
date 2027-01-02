@@ -1,7 +1,7 @@
 ; SPDX-License-Identifier: GPL-2.0-or-later
 [info]
 name = alarmmanager
-version = 1.0.3
+version = 1.1
 longname = Alarm Manager
 author = The Cacti Group, Sean Mancini
 email = developers@cacti.net, sean@seanmancini.com
