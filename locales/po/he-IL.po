@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/Cacti/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-31 02:09+0000\n"
+"POT-Creation-Date: 2026-12-31 23:43+0000\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Hebrew (Israel) <https://translate.cacti.net/projects/cacti/core/he_IL/>\n"
@@ -585,7 +585,7 @@ msgstr "צור אינטגרציה לפני שמירת הכלל הראשון של
 msgid "Create integration"
 msgstr "צור אינטגרציה"
 
-#: includes/admin_view.php:515 includes/web_view.php:207
+#: includes/admin_view.php:515 includes/web_view.php:212
 msgid "Clear"
 msgstr "נקה"
 
@@ -723,99 +723,99 @@ msgstr "מחליף את תצורת הניתוב באמצעות המזהים שב
 msgid "Import configuration"
 msgstr "ייבוא תצורה"
 
-#: includes/admin_view.php:602
+#: includes/admin_view.php:602 includes/admin_view.php:603
 msgid "Local queue health"
 msgstr "תקינות תור מקומי"
 
-#: includes/admin_view.php:603
+#: includes/admin_view.php:604
 msgid "Jobs"
 msgstr "משימות"
 
-#: includes/admin_view.php:603
+#: includes/admin_view.php:604
 msgid "Oldest job age (seconds)"
 msgstr "גיל העבודה הישנה ביותר (שניות)"
 
-#: includes/admin_view.php:603
+#: includes/admin_view.php:604
 msgid "Queue"
 msgstr "תור"
 
-#: includes/admin_view.php:603
+#: includes/admin_view.php:604
 msgid "Retries"
 msgstr "נסה שוב"
 
-#: includes/admin_view.php:603 includes/admin_view.php:622
+#: includes/admin_view.php:604 includes/admin_view.php:624
 msgid "Status"
 msgstr "סטטוס"
 
-#: includes/admin_view.php:618
+#: includes/admin_view.php:619
 msgid "No queue activity recorded."
 msgstr "לא נרשמה פעילות תור."
 
-#: includes/admin_view.php:621
+#: includes/admin_view.php:622 includes/admin_view.php:623
 msgid "Local worker health"
 msgstr "תקינות תהליכי עבודה מקומיים"
 
-#: includes/admin_view.php:622
+#: includes/admin_view.php:624
 msgid "Current job"
 msgstr "עבודה נוכחית"
 
-#: includes/admin_view.php:622
+#: includes/admin_view.php:624
 msgid "Heartbeat age (seconds)"
 msgstr "גיל אות חיים (שניות)"
 
-#: includes/admin_view.php:622
+#: includes/admin_view.php:624
 msgid "PID"
 msgstr "PID"
 
-#: includes/admin_view.php:622
+#: includes/admin_view.php:624
 msgid "Poller"
 msgstr "פולר"
 
-#: includes/admin_view.php:622
+#: includes/admin_view.php:624
 msgid "Role"
 msgstr "תפקיד"
 
-#: includes/admin_view.php:622
+#: includes/admin_view.php:624
 msgid "Worker"
 msgstr "תהליך עבודה"
 
-#: includes/admin_view.php:637
+#: includes/admin_view.php:639
 msgid "No local worker heartbeats recorded."
 msgstr "לא נרשמו אותות חיים של תהליכי עבודה מקומיים."
 
-#: includes/admin_view.php:640
+#: includes/admin_view.php:643
 msgid "Completed delivery jobs in the last 300 seconds"
 msgstr "עבודות מסירה שהושלמו ב-300 השניות האחרונות"
 
-#: includes/admin_view.php:640
+#: includes/admin_view.php:643
 msgid "Completed processing jobs in the last 300 seconds"
 msgstr "עבודות עיבוד שהושלמו ב-300 השניות האחרונות"
 
-#: includes/admin_view.php:640
+#: includes/admin_view.php:643
 msgid "Processing streams blocked behind a failed predecessor"
 msgstr "זרמי עיבוד החסומים מאחורי קודם שנכשל"
 
-#: includes/admin_view.php:643
+#: includes/admin_view.php:646
 msgid "Pending jobs for destination types without a qualified transport"
 msgstr "עבודות ממתינות לסוגי יעדים ללא תעבורה מתאימה"
 
-#: includes/admin_view.php:652
+#: includes/admin_view.php:655
 msgid "Failed deliveries and replay"
 msgstr "מסירות שנכשלו ושליחה חוזרת"
 
-#: includes/admin_view.php:652
+#: includes/admin_view.php:655
 msgid "Failed processing jobs and replay"
 msgstr "עבודות עיבוד שנכשלו והפעלה חוזרת"
 
-#: includes/admin_view.php:657
+#: includes/admin_view.php:660
 msgid "Authentication"
 msgstr "אימות"
 
-#: includes/admin_view.php:657
+#: includes/admin_view.php:660
 msgid "Authentication type"
 msgstr "סוג אימות"
 
-#: includes/admin_view.php:683
+#: includes/admin_view.php:686
 msgid "Saved credentials are encrypted and never displayed. New values replace the saved credential record."
 msgstr "אישורי הגישה השמורים מוצפנים ואינם מוצגים לעולם. ערכים חדשים מחליפים את רשומת אישור הגישה השמורה."
 
@@ -965,7 +965,7 @@ msgstr "תהליכי עיבוד"
 msgid "%s, poller %d, PID %d, heartbeat %ds ago"
 msgstr ""
 
-#: includes/dashboard_cards.php:360 includes/web_view.php:323
+#: includes/dashboard_cards.php:360 includes/web_view.php:333
 msgid "No matching records."
 msgstr "אין רשומות תואמות."
 
@@ -979,7 +979,7 @@ msgid "%d/%d ok, %d ms"
 msgstr ""
 
 #: includes/dashboard_cards.php:371 includes/reports.php:468
-#: includes/web_view.php:317
+#: includes/web_view.php:327
 msgid "Processing"
 msgstr "בעיבוד"
 
@@ -1020,8 +1020,8 @@ msgstr ""
 msgid "Open in a dialog"
 msgstr ""
 
-#: includes/dashboard_cards.php:500 includes/web_view.php:247
-#: includes/web_view.php:253
+#: includes/dashboard_cards.php:500 includes/web_view.php:255
+#: includes/web_view.php:261
 msgid "Refresh"
 msgstr "רענן"
 
@@ -1217,223 +1217,227 @@ msgstr "התקן"
 msgid "Device tag"
 msgstr "תג התקן"
 
-#: includes/web_view.php:113
+#: includes/web_view.php:118
 msgid "Report unavailable or permission denied."
 msgstr "הדוח אינו זמין או שההרשאה נדחתה."
 
-#: includes/web_view.php:139
+#: includes/web_view.php:144
 msgid "Statistics could not be rendered."
 msgstr "לא ניתן היה להציג את הסטטיסטיקות."
 
-#: includes/web_view.php:152 setup.php:136 setup.php:264 setup.php:270
+#: includes/web_view.php:157 setup.php:136 setup.php:264 setup.php:270
 #: setup.php:278 setup.php:294 setup.php:295
 msgid "Alarm Manager"
 msgstr "מנהל אזעקות"
 
-#: includes/web_view.php:159
+#: includes/web_view.php:164
 msgid "Alarm Manager pages"
 msgstr "דפי מנהל ההתראות"
 
-#: includes/web_view.php:201
+#: includes/web_view.php:206
 #, fuzzy
 #| msgid "Collapse"
 msgid "Collapse filters"
 msgstr "כווץ"
 
-#: includes/web_view.php:202
+#: includes/web_view.php:207
 #, fuzzy
 #| msgid "Search conditions"
 msgid "Search active conditions"
 msgstr "תנאי חיפוש"
 
-#: includes/web_view.php:202
+#: includes/web_view.php:207
 #, fuzzy
 #| msgid "Search conditions"
 msgid "Search events"
 msgstr "תנאי חיפוש"
 
-#: includes/web_view.php:203
+#: includes/web_view.php:208
 #, fuzzy
 #| msgid "Quick filters"
 msgid "Edit filters"
 msgstr "מסננים מהירים"
 
-#: includes/web_view.php:206
+#: includes/web_view.php:211
 msgid "Search conditions"
 msgstr "תנאי חיפוש"
 
-#: includes/web_view.php:207
+#: includes/web_view.php:212
 #, fuzzy
 #| msgid "Filters"
 msgid "Clear Filters"
 msgstr "מסננים"
 
-#: includes/web_view.php:207
+#: includes/web_view.php:212
 msgid "Search"
 msgstr ""
 
-#: includes/web_view.php:208
+#: includes/web_view.php:213
 msgid "Choose a field, an operator and a value. AND takes precedence over OR; use Group to combine conditions another way, and NOT to exclude one. Times are in UTC."
 msgstr ""
 
-#: includes/web_view.php:208
+#: includes/web_view.php:213
 msgid "Search help"
 msgstr ""
 
-#: includes/web_view.php:211
+#: includes/web_view.php:216
 #, fuzzy
 #| msgid "Mirrored events carry no Record ID and no detail view."
 msgid "Mirrored collector events are included; they carry no Record ID and no detail view."
 msgstr "אירועים משוקפים אינם כוללים מזהה רשומה או תצוגת פרטים."
 
-#: includes/web_view.php:211
+#: includes/web_view.php:216
 msgid "Without a Received condition, Events searches all time."
 msgstr ""
 
-#: includes/web_view.php:222
+#: includes/web_view.php:227
 msgid "Filters"
 msgstr "מסננים"
 
-#: includes/web_view.php:238
+#: includes/web_view.php:241
+msgid "Alarm statistics"
+msgstr "סטטיסטיקת התראות"
+
+#: includes/web_view.php:246
 msgid "Last 24 hours"
 msgstr ""
 
-#: includes/web_view.php:238
+#: includes/web_view.php:246
 msgid "Last 30 days"
 msgstr ""
 
-#: includes/web_view.php:238
+#: includes/web_view.php:246
 msgid "Last 6 hours"
 msgstr ""
 
-#: includes/web_view.php:238
+#: includes/web_view.php:246
 msgid "Last 7 days"
 msgstr ""
 
-#: includes/web_view.php:238
+#: includes/web_view.php:246
 msgid "Last hour"
 msgstr ""
 
-#: includes/web_view.php:238
+#: includes/web_view.php:246
 msgid "Time range"
 msgstr "טווח זמן"
 
-#: includes/web_view.php:241
+#: includes/web_view.php:249
 msgid "Add a card…"
 msgstr ""
 
-#: includes/web_view.php:241
+#: includes/web_view.php:249
 msgid "Add card"
 msgstr ""
 
-#: includes/web_view.php:249
+#: includes/web_view.php:257
 msgid "1 Minute"
 msgstr ""
 
-#: includes/web_view.php:249
+#: includes/web_view.php:257
 msgid "30 Seconds"
 msgstr ""
 
-#: includes/web_view.php:249
+#: includes/web_view.php:257
 msgid "5 Minutes"
 msgstr ""
 
-#: includes/web_view.php:249
+#: includes/web_view.php:257
 #, fuzzy
 #| msgid "Refresh"
 msgid "No Refresh"
 msgstr "רענן"
 
-#: includes/web_view.php:254
+#: includes/web_view.php:262
 msgid "Historical window uses UTC. Current conditions and queues ignore the time window."
 msgstr "חלון ההיסטוריה משתמש ב-UTC. מצבים נוכחיים ותורים מתעלמים מחלון הזמן."
 
-#: includes/web_view.php:314
+#: includes/web_view.php:324
 msgid "Integration results"
 msgstr "תוצאות אינטגרציה"
 
-#: includes/web_view.php:315
+#: includes/web_view.php:325
 msgid "Delivery attempts"
 msgstr "ניסיונות מסירה"
 
-#: includes/web_view.php:316
+#: includes/web_view.php:326
 msgid "Routing decisions"
 msgstr "החלטות ניתוב"
 
-#: includes/web_view.php:318
+#: includes/web_view.php:328
 msgid "conditions"
 msgstr "תנאים"
 
-#: includes/web_view.php:343
+#: includes/web_view.php:353
 msgid "Integration status"
 msgstr "סטטוס אינטגרציה"
 
-#: includes/web_view.php:344
+#: includes/web_view.php:354
 msgid "Collector Name"
 msgstr "שם אספן"
 
-#: includes/web_view.php:345
+#: includes/web_view.php:355
 msgid "Attempts in current retry cycle"
 msgstr "ניסיונות במחזור הניסיונות החוזרים הנוכחי"
 
-#: includes/web_view.php:351
+#: includes/web_view.php:361
 msgid "Action"
 msgstr "פעולה"
 
-#: includes/web_view.php:367
+#: includes/web_view.php:377
 msgid "Display"
 msgstr "הצג"
 
-#: includes/web_view.php:390
+#: includes/web_view.php:400
 #, fuzzy
 #| msgid "Acknowledged"
 msgid "Acknowledge"
 msgstr "אושר"
 
-#: includes/web_view.php:390
+#: includes/web_view.php:400
 #, fuzzy
 #| msgid "Acknowledged"
 msgid "Clear acknowledgment"
 msgstr "אושר"
 
-#: includes/web_view.php:393
+#: includes/web_view.php:403
 msgid "Replay failed job"
 msgstr ""
 
-#: includes/web_view.php:407
+#: includes/web_view.php:417
 msgid "Latest 100 records for this event."
 msgstr "100 הרשומות האחרונות עבור אירוע זה."
 
-#: includes/web_view.php:412
+#: includes/web_view.php:422
 msgid "Showing at most 50 records per page."
 msgstr "מציג לכל היותר 50 רשומות בדף."
 
-#: includes/web_view.php:413
+#: includes/web_view.php:423
 msgid "Pages"
 msgstr "דפים"
 
-#: includes/web_view.php:416
+#: includes/web_view.php:426
 msgid "Previous"
 msgstr "הקודם"
 
-#: includes/web_view.php:419
+#: includes/web_view.php:429
 #, php-format
 msgid "Page %d"
 msgstr "דף %d"
 
-#: includes/web_view.php:422
+#: includes/web_view.php:432
 msgid "Next"
 msgstr "הבא"
 
-#: includes/web_view.php:429
+#: includes/web_view.php:439
 msgid "Selected event details"
 msgstr "פרטי האירוע שנבחר"
 
-#: includes/web_view.php:436
+#: includes/web_view.php:446
 msgid "Show metadata"
 msgstr "הצג מטא-נתונים"
 
-#: includes/web_view.php:458
+#: includes/web_view.php:468
 msgid "Confirm replay may repeat an external effect"
 msgstr "אשר כי שליחה חוזרת עלולה לחזור על השפעה חיצונית"
 
@@ -1549,9 +1553,6 @@ msgstr "מספר תהליכי העבודה של תהליך הרקע המוסרי
 #: setup.php:262
 msgid "Import/Export"
 msgstr "ייבוא/ייצוא"
-
-#~ msgid "Alarm statistics"
-#~ msgstr "סטטיסטיקת התראות"
 
 #~ msgid "Off"
 #~ msgstr "כבוי"
