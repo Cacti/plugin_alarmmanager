@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/Cacti/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-31 02:09+0000\n"
+"POT-Creation-Date: 2026-12-31 23:43+0000\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Yoruba <developers@cacti.net>\n"
@@ -585,7 +585,7 @@ msgstr "Ṣẹ̀dá ìsopọ̀mọ́ra kan kí o tó fi òfin àkọ́kọ́ r�
 msgid "Create integration"
 msgstr "Ṣẹ̀dá ìsopọ̀mọ́ra"
 
-#: includes/admin_view.php:515 includes/web_view.php:207
+#: includes/admin_view.php:515 includes/web_view.php:212
 msgid "Clear"
 msgstr "Nu Kúrò"
 
@@ -723,99 +723,99 @@ msgstr "Ó ń rọ́pò ìṣètò ìdarí nípa lílo àwọn ìdánimọ̀ ID 
 msgid "Import configuration"
 msgstr "Kó ìṣètò wọlé"
 
-#: includes/admin_view.php:602
+#: includes/admin_view.php:602 includes/admin_view.php:603
 msgid "Local queue health"
 msgstr "Ìlera ìlà ìdúró abẹ́lé"
 
-#: includes/admin_view.php:603
+#: includes/admin_view.php:604
 msgid "Jobs"
 msgstr "Àwọn Iṣẹ́"
 
-#: includes/admin_view.php:603
+#: includes/admin_view.php:604
 msgid "Oldest job age (seconds)"
 msgstr "Ọjọ́-orí iṣẹ́ àtijọ́ jùlọ (ìṣẹ́jú-àáyá)"
 
-#: includes/admin_view.php:603
+#: includes/admin_view.php:604
 msgid "Queue"
 msgstr "Ìlà ìdúró"
 
-#: includes/admin_view.php:603
+#: includes/admin_view.php:604
 msgid "Retries"
 msgstr "Àwọn Àtúngbìyànjú"
 
-#: includes/admin_view.php:603 includes/admin_view.php:622
+#: includes/admin_view.php:604 includes/admin_view.php:624
 msgid "Status"
 msgstr "Ipò"
 
-#: includes/admin_view.php:618
+#: includes/admin_view.php:619
 msgid "No queue activity recorded."
 msgstr "A kò tíì kọ iṣẹ́ ìlà ìdúró kankan sílẹ̀."
 
-#: includes/admin_view.php:621
+#: includes/admin_view.php:622 includes/admin_view.php:623
 msgid "Local worker health"
 msgstr "Ìlera òṣìṣẹ́ abẹ́lé"
 
-#: includes/admin_view.php:622
+#: includes/admin_view.php:624
 msgid "Current job"
 msgstr "Iṣẹ́ lọ́wọ́lọ́wọ́"
 
-#: includes/admin_view.php:622
+#: includes/admin_view.php:624
 msgid "Heartbeat age (seconds)"
 msgstr "Ọjọ́-orí ìlù-ọkàn (ìṣẹ́jú-àáyá)"
 
-#: includes/admin_view.php:622
+#: includes/admin_view.php:624
 msgid "PID"
 msgstr "PID"
 
-#: includes/admin_view.php:622
+#: includes/admin_view.php:624
 msgid "Poller"
 msgstr "Olùṣàyẹ̀wò"
 
-#: includes/admin_view.php:622
+#: includes/admin_view.php:624
 msgid "Role"
 msgstr "Ipa"
 
-#: includes/admin_view.php:622
+#: includes/admin_view.php:624
 msgid "Worker"
 msgstr "Òṣìṣẹ́"
 
-#: includes/admin_view.php:637
+#: includes/admin_view.php:639
 msgid "No local worker heartbeats recorded."
 msgstr "A kò tíì kọ ìlù-ọkàn òṣìṣẹ́ abẹ́lé kankan sílẹ̀."
 
-#: includes/admin_view.php:640
+#: includes/admin_view.php:643
 msgid "Completed delivery jobs in the last 300 seconds"
 msgstr "Àwọn iṣẹ́ ìfijiṣẹ́ tí a parí ní ìṣẹ́jú-àáyá 300 sẹ́yìn"
 
-#: includes/admin_view.php:640
+#: includes/admin_view.php:643
 msgid "Completed processing jobs in the last 300 seconds"
 msgstr "Àwọn iṣẹ́ ìṣiṣẹ́ tí a parí ní ìṣẹ́jú-àáyá 300 sẹ́yìn"
 
-#: includes/admin_view.php:640
+#: includes/admin_view.php:643
 msgid "Processing streams blocked behind a failed predecessor"
 msgstr "Àwọn ṣíṣàn ìṣiṣẹ́ tí a dí lẹ́yìn aṣáájú tí ó kùnà"
 
-#: includes/admin_view.php:643
+#: includes/admin_view.php:646
 msgid "Pending jobs for destination types without a qualified transport"
 msgstr "Àwọn iṣẹ́ tí ó ń dúró fún àwọn irú ibùdó ìfijiṣẹ́ láìsí ọ̀nà ìgbérù tí ó yẹ"
 
-#: includes/admin_view.php:652
+#: includes/admin_view.php:655
 msgid "Failed deliveries and replay"
 msgstr "Àwọn ìfijiṣẹ́ tí ó kùnà àti àtúnṣiṣẹ́"
 
-#: includes/admin_view.php:652
+#: includes/admin_view.php:655
 msgid "Failed processing jobs and replay"
 msgstr "Àwọn iṣẹ́ ìṣiṣẹ́ tí ó kùnà àti àtúnṣiṣẹ́"
 
-#: includes/admin_view.php:657
+#: includes/admin_view.php:660
 msgid "Authentication"
 msgstr "Ìjẹ́rìísí"
 
-#: includes/admin_view.php:657
+#: includes/admin_view.php:660
 msgid "Authentication type"
 msgstr "Irú ìfìdímúlẹ̀"
 
-#: includes/admin_view.php:683
+#: includes/admin_view.php:686
 msgid "Saved credentials are encrypted and never displayed. New values replace the saved credential record."
 msgstr "Àwọn ìwé-ẹ̀rí ìwọlé tí a fi pamọ́ wà ní ìkọ̀kọ̀ a kì í sì í fi wọ́n hàn rí. Àwọn iye tuntun rọ́pò àkọsílẹ̀ ìwé-ẹ̀rí ìwọlé tí a fi pamọ́."
 
@@ -965,7 +965,7 @@ msgstr "Àwọn Òṣìṣẹ́ Ìṣiṣẹ́"
 msgid "%s, poller %d, PID %d, heartbeat %ds ago"
 msgstr ""
 
-#: includes/dashboard_cards.php:360 includes/web_view.php:323
+#: includes/dashboard_cards.php:360 includes/web_view.php:333
 msgid "No matching records."
 msgstr "Kò sí àkọsílẹ̀ tí ó báramu."
 
@@ -979,7 +979,7 @@ msgid "%d/%d ok, %d ms"
 msgstr ""
 
 #: includes/dashboard_cards.php:371 includes/reports.php:468
-#: includes/web_view.php:317
+#: includes/web_view.php:327
 msgid "Processing"
 msgstr "Ń ṣiṣẹ́ lọ́wọ́"
 
@@ -1020,8 +1020,8 @@ msgstr ""
 msgid "Open in a dialog"
 msgstr ""
 
-#: includes/dashboard_cards.php:500 includes/web_view.php:247
-#: includes/web_view.php:253
+#: includes/dashboard_cards.php:500 includes/web_view.php:255
+#: includes/web_view.php:261
 msgid "Refresh"
 msgstr "Sọdọ̀tun"
 
@@ -1217,223 +1217,227 @@ msgstr "Ẹ̀rọ"
 msgid "Device tag"
 msgstr "Àmì ẹ̀rọ"
 
-#: includes/web_view.php:113
+#: includes/web_view.php:118
 msgid "Report unavailable or permission denied."
 msgstr "Ìròyìn kò sí tàbí a kọ̀ ìyọ̀ǹda."
 
-#: includes/web_view.php:139
+#: includes/web_view.php:144
 msgid "Statistics could not be rendered."
 msgstr "A kò lè ṣàfihàn àwọn ìṣirò."
 
-#: includes/web_view.php:152 setup.php:136 setup.php:264 setup.php:270
+#: includes/web_view.php:157 setup.php:136 setup.php:264 setup.php:270
 #: setup.php:278 setup.php:294 setup.php:295
 msgid "Alarm Manager"
 msgstr "Olùṣàkóso Ìtanijì"
 
-#: includes/web_view.php:159
+#: includes/web_view.php:164
 msgid "Alarm Manager pages"
 msgstr "Àwọn Ojú-ìwé Olùṣàkóso Ìtanijí"
 
-#: includes/web_view.php:201
+#: includes/web_view.php:206
 #, fuzzy
 #| msgid "Collapse"
 msgid "Collapse filters"
 msgstr "Ká a pa"
 
-#: includes/web_view.php:202
+#: includes/web_view.php:207
 #, fuzzy
 #| msgid "Search conditions"
 msgid "Search active conditions"
 msgstr "Ṣàwárí àwọn ipò"
 
-#: includes/web_view.php:202
+#: includes/web_view.php:207
 #, fuzzy
 #| msgid "Search conditions"
 msgid "Search events"
 msgstr "Ṣàwárí àwọn ipò"
 
-#: includes/web_view.php:203
+#: includes/web_view.php:208
 #, fuzzy
 #| msgid "Quick filters"
 msgid "Edit filters"
 msgstr "Àwọn àlẹ̀mọ́ kíákíá"
 
-#: includes/web_view.php:206
+#: includes/web_view.php:211
 msgid "Search conditions"
 msgstr "Ṣàwárí àwọn ipò"
 
-#: includes/web_view.php:207
+#: includes/web_view.php:212
 #, fuzzy
 #| msgid "Filters"
 msgid "Clear Filters"
 msgstr "Àwọn Àlẹ̀mọ́"
 
-#: includes/web_view.php:207
+#: includes/web_view.php:212
 msgid "Search"
 msgstr ""
 
-#: includes/web_view.php:208
+#: includes/web_view.php:213
 msgid "Choose a field, an operator and a value. AND takes precedence over OR; use Group to combine conditions another way, and NOT to exclude one. Times are in UTC."
 msgstr ""
 
-#: includes/web_view.php:208
+#: includes/web_view.php:213
 msgid "Search help"
 msgstr ""
 
-#: includes/web_view.php:211
+#: includes/web_view.php:216
 #, fuzzy
 #| msgid "Mirrored events carry no Record ID and no detail view."
 msgid "Mirrored collector events are included; they carry no Record ID and no detail view."
 msgstr "Àwọn ìṣẹ̀lẹ̀ tí a ṣe àwòkọ rẹ̀ kò ní Ìdánimọ̀ Àkọsílẹ̀ àti ìwòye àlàyé kíkún."
 
-#: includes/web_view.php:211
+#: includes/web_view.php:216
 msgid "Without a Received condition, Events searches all time."
 msgstr ""
 
-#: includes/web_view.php:222
+#: includes/web_view.php:227
 msgid "Filters"
 msgstr "Àwọn Àlẹ̀mọ́"
 
-#: includes/web_view.php:238
+#: includes/web_view.php:241
+msgid "Alarm statistics"
+msgstr "Àwọn ìṣirò ìtanijí"
+
+#: includes/web_view.php:246
 msgid "Last 24 hours"
 msgstr ""
 
-#: includes/web_view.php:238
+#: includes/web_view.php:246
 msgid "Last 30 days"
 msgstr ""
 
-#: includes/web_view.php:238
+#: includes/web_view.php:246
 msgid "Last 6 hours"
 msgstr ""
 
-#: includes/web_view.php:238
+#: includes/web_view.php:246
 msgid "Last 7 days"
 msgstr ""
 
-#: includes/web_view.php:238
+#: includes/web_view.php:246
 msgid "Last hour"
 msgstr ""
 
-#: includes/web_view.php:238
+#: includes/web_view.php:246
 msgid "Time range"
 msgstr "Àkókò àárín"
 
-#: includes/web_view.php:241
+#: includes/web_view.php:249
 msgid "Add a card…"
 msgstr ""
 
-#: includes/web_view.php:241
+#: includes/web_view.php:249
 msgid "Add card"
 msgstr ""
 
-#: includes/web_view.php:249
+#: includes/web_view.php:257
 msgid "1 Minute"
 msgstr ""
 
-#: includes/web_view.php:249
+#: includes/web_view.php:257
 msgid "30 Seconds"
 msgstr ""
 
-#: includes/web_view.php:249
+#: includes/web_view.php:257
 msgid "5 Minutes"
 msgstr ""
 
-#: includes/web_view.php:249
+#: includes/web_view.php:257
 #, fuzzy
 #| msgid "Refresh"
 msgid "No Refresh"
 msgstr "Sọdọ̀tun"
 
-#: includes/web_view.php:254
+#: includes/web_view.php:262
 msgid "Historical window uses UTC. Current conditions and queues ignore the time window."
 msgstr "Àkókò ìtàn ń lo UTC. Àwọn ipò lọ́wọ́lọ́wọ́ àti ìlà ìdúró kì í ka àkókò náà sí."
 
-#: includes/web_view.php:314
+#: includes/web_view.php:324
 msgid "Integration results"
 msgstr "Àwọn èsì ìsopọ̀mọ́ra"
 
-#: includes/web_view.php:315
+#: includes/web_view.php:325
 msgid "Delivery attempts"
 msgstr "Àwọn ìgbìyànjú ìfijiṣẹ́"
 
-#: includes/web_view.php:316
+#: includes/web_view.php:326
 msgid "Routing decisions"
 msgstr "Àwọn ìpinnu ìdarí"
 
-#: includes/web_view.php:318
+#: includes/web_view.php:328
 msgid "conditions"
 msgstr "àwọn ipò"
 
-#: includes/web_view.php:343
+#: includes/web_view.php:353
 msgid "Integration status"
 msgstr "Ipò ìsopọ̀mọ́ra"
 
-#: includes/web_view.php:344
+#: includes/web_view.php:354
 msgid "Collector Name"
 msgstr "Orúkọ Olùkójọpọ̀"
 
-#: includes/web_view.php:345
+#: includes/web_view.php:355
 msgid "Attempts in current retry cycle"
 msgstr "Àwọn ìgbìyànjú nínú ìyípo ìtúngbìyànjú lọ́wọ́lọ́wọ́"
 
-#: includes/web_view.php:351
+#: includes/web_view.php:361
 msgid "Action"
 msgstr "Ìṣe"
 
-#: includes/web_view.php:367
+#: includes/web_view.php:377
 msgid "Display"
 msgstr "Ìfihàn"
 
-#: includes/web_view.php:390
+#: includes/web_view.php:400
 #, fuzzy
 #| msgid "Acknowledged"
 msgid "Acknowledge"
 msgstr "Ti gbà á wọlé"
 
-#: includes/web_view.php:390
+#: includes/web_view.php:400
 #, fuzzy
 #| msgid "Acknowledged"
 msgid "Clear acknowledgment"
 msgstr "Ti gbà á wọlé"
 
-#: includes/web_view.php:393
+#: includes/web_view.php:403
 msgid "Replay failed job"
 msgstr ""
 
-#: includes/web_view.php:407
+#: includes/web_view.php:417
 msgid "Latest 100 records for this event."
 msgstr "Àwọn àkọsílẹ̀ 100 tuntun jùlọ fún ìṣẹ̀lẹ̀ yìí."
 
-#: includes/web_view.php:412
+#: includes/web_view.php:422
 msgid "Showing at most 50 records per page."
 msgstr "Ń fi àkọsílẹ̀ 50 pọ̀ jùlọ hàn ní ojú-ìwé kọ̀ọ̀kan."
 
-#: includes/web_view.php:413
+#: includes/web_view.php:423
 msgid "Pages"
 msgstr "Àwọn Ojú-ìwé"
 
-#: includes/web_view.php:416
+#: includes/web_view.php:426
 msgid "Previous"
 msgstr "Tẹ́lẹ̀"
 
-#: includes/web_view.php:419
+#: includes/web_view.php:429
 #, php-format
 msgid "Page %d"
 msgstr "Ojú-ìwé %d"
 
-#: includes/web_view.php:422
+#: includes/web_view.php:432
 msgid "Next"
 msgstr "Tókàn"
 
-#: includes/web_view.php:429
+#: includes/web_view.php:439
 msgid "Selected event details"
 msgstr "Àlàyé kíkún ti ìṣẹ̀lẹ̀ tí a yan"
 
-#: includes/web_view.php:436
+#: includes/web_view.php:446
 msgid "Show metadata"
 msgstr "Fi metadata hàn"
 
-#: includes/web_view.php:458
+#: includes/web_view.php:468
 msgid "Confirm replay may repeat an external effect"
 msgstr "Fìdímúlẹ̀ pé àtúnṣiṣẹ́ lè tún ipa ìta ṣe"
 
@@ -1549,9 +1553,6 @@ msgstr "Iye àwọn òṣìṣẹ́ daemon tí ó ń fi ìfitónilétí ránṣ�
 #: setup.php:262
 msgid "Import/Export"
 msgstr "Ìgbàwọlé/Ìfìjáde"
-
-#~ msgid "Alarm statistics"
-#~ msgstr "Àwọn ìṣirò ìtanijí"
 
 #~ msgid "Off"
 #~ msgstr "Pa"
