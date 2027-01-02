@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/Cacti/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-31 02:09+0000\n"
+"POT-Creation-Date: 2026-12-31 23:43+0000\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Hausa <developers@cacti.net>\n"
@@ -585,7 +585,7 @@ msgstr "Ƙirƙiri haɗin tsari kafin ajiye ƙa'idar ku ta farko."
 msgid "Create integration"
 msgstr "Ƙirƙiri haɗin tsari"
 
-#: includes/admin_view.php:515 includes/web_view.php:207
+#: includes/admin_view.php:515 includes/web_view.php:212
 msgid "Clear"
 msgstr "Share"
 
@@ -723,99 +723,99 @@ msgstr "Yana maye gurbin saitin turawa ta amfani da lambobin ID a cikin fayil ɗ
 msgid "Import configuration"
 msgstr "Shigar da saiti"
 
-#: includes/admin_view.php:602
+#: includes/admin_view.php:602 includes/admin_view.php:603
 msgid "Local queue health"
 msgstr "Lafiyar layin gida"
 
-#: includes/admin_view.php:603
+#: includes/admin_view.php:604
 msgid "Jobs"
 msgstr "Ayyuka"
 
-#: includes/admin_view.php:603
+#: includes/admin_view.php:604
 msgid "Oldest job age (seconds)"
 msgstr "Shekarun aiki mafi tsufa (daƙiƙu)"
 
-#: includes/admin_view.php:603
+#: includes/admin_view.php:604
 msgid "Queue"
 msgstr "Layi"
 
-#: includes/admin_view.php:603
+#: includes/admin_view.php:604
 msgid "Retries"
 msgstr "Maimaita Gwaji"
 
-#: includes/admin_view.php:603 includes/admin_view.php:622
+#: includes/admin_view.php:604 includes/admin_view.php:624
 msgid "Status"
 msgstr "Matsayi"
 
-#: includes/admin_view.php:618
+#: includes/admin_view.php:619
 msgid "No queue activity recorded."
 msgstr "Ba a rubuta aikin layi ba."
 
-#: includes/admin_view.php:621
+#: includes/admin_view.php:622 includes/admin_view.php:623
 msgid "Local worker health"
 msgstr "Lafiyar ma'aikacin gida"
 
-#: includes/admin_view.php:622
+#: includes/admin_view.php:624
 msgid "Current job"
 msgstr "Aikin yanzu"
 
-#: includes/admin_view.php:622
+#: includes/admin_view.php:624
 msgid "Heartbeat age (seconds)"
 msgstr "Shekarun bugun zuciya (daƙiƙu)"
 
-#: includes/admin_view.php:622
+#: includes/admin_view.php:624
 msgid "PID"
 msgstr "PID"
 
-#: includes/admin_view.php:622
+#: includes/admin_view.php:624
 msgid "Poller"
 msgstr "Mai Tattara Bayanai"
 
-#: includes/admin_view.php:622
+#: includes/admin_view.php:624
 msgid "Role"
 msgstr "Matsayin aiki"
 
-#: includes/admin_view.php:622
+#: includes/admin_view.php:624
 msgid "Worker"
 msgstr "Ma'aikaci"
 
-#: includes/admin_view.php:637
+#: includes/admin_view.php:639
 msgid "No local worker heartbeats recorded."
 msgstr "Ba a rubuta bugun zuciyar ma'aikacin gida ba."
 
-#: includes/admin_view.php:640
+#: includes/admin_view.php:643
 msgid "Completed delivery jobs in the last 300 seconds"
 msgstr "Ayyukan isarwa da aka kammala a cikin daƙiƙu 300 da suka wuce"
 
-#: includes/admin_view.php:640
+#: includes/admin_view.php:643
 msgid "Completed processing jobs in the last 300 seconds"
 msgstr "Ayyukan sarrafawa da aka kammala a cikin daƙiƙu 300 da suka wuce"
 
-#: includes/admin_view.php:640
+#: includes/admin_view.php:643
 msgid "Processing streams blocked behind a failed predecessor"
 msgstr "Rafukan sarrafawa da aka toshe a bayan wanda ya gabata da ya gaza"
 
-#: includes/admin_view.php:643
+#: includes/admin_view.php:646
 msgid "Pending jobs for destination types without a qualified transport"
 msgstr "Ayyuka masu jira don nau'ikan makoma ba tare da ingantacciyar hanyar sufuri ba"
 
-#: includes/admin_view.php:652
+#: includes/admin_view.php:655
 msgid "Failed deliveries and replay"
 msgstr "Isarwa da ta gaza da sake kunnawa"
 
-#: includes/admin_view.php:652
+#: includes/admin_view.php:655
 msgid "Failed processing jobs and replay"
 msgstr "Ayyukan sarrafawa da suka gaza da sake kunnawa"
 
-#: includes/admin_view.php:657
+#: includes/admin_view.php:660
 msgid "Authentication"
 msgstr "Tantancewa"
 
-#: includes/admin_view.php:657
+#: includes/admin_view.php:660
 msgid "Authentication type"
 msgstr "Nau'in tabbatarwa"
 
-#: includes/admin_view.php:683
+#: includes/admin_view.php:686
 msgid "Saved credentials are encrypted and never displayed. New values replace the saved credential record."
 msgstr "Shaidun shiga da aka ajiye an ɓoye su kuma ba a taɓa nuna su ba. Sabbin ƙimomi suna maye gurbin rikodin shaidar shiga da aka ajiye."
 
@@ -965,7 +965,7 @@ msgstr "Ma'aikatan Sarrafawa"
 msgid "%s, poller %d, PID %d, heartbeat %ds ago"
 msgstr ""
 
-#: includes/dashboard_cards.php:360 includes/web_view.php:323
+#: includes/dashboard_cards.php:360 includes/web_view.php:333
 msgid "No matching records."
 msgstr "Babu rikodi masu dacewa."
 
@@ -979,7 +979,7 @@ msgid "%d/%d ok, %d ms"
 msgstr ""
 
 #: includes/dashboard_cards.php:371 includes/reports.php:468
-#: includes/web_view.php:317
+#: includes/web_view.php:327
 msgid "Processing"
 msgstr "Ana sarrafawa"
 
@@ -1020,8 +1020,8 @@ msgstr ""
 msgid "Open in a dialog"
 msgstr ""
 
-#: includes/dashboard_cards.php:500 includes/web_view.php:247
-#: includes/web_view.php:253
+#: includes/dashboard_cards.php:500 includes/web_view.php:255
+#: includes/web_view.php:261
 msgid "Refresh"
 msgstr "Sabunta"
 
@@ -1217,223 +1217,227 @@ msgstr "Na'ura"
 msgid "Device tag"
 msgstr "Alamar na'ura"
 
-#: includes/web_view.php:113
+#: includes/web_view.php:118
 msgid "Report unavailable or permission denied."
 msgstr "Rahoto ba ya samuwa ko an hana izini."
 
-#: includes/web_view.php:139
+#: includes/web_view.php:144
 msgid "Statistics could not be rendered."
 msgstr "Ba a iya zana ƙididdiga ba."
 
-#: includes/web_view.php:152 setup.php:136 setup.php:264 setup.php:270
+#: includes/web_view.php:157 setup.php:136 setup.php:264 setup.php:270
 #: setup.php:278 setup.php:294 setup.php:295
 msgid "Alarm Manager"
 msgstr "Mai Gudanar da Ƙararrawa"
 
-#: includes/web_view.php:159
+#: includes/web_view.php:164
 msgid "Alarm Manager pages"
 msgstr "Shafukan Mai Gudanar da Ƙararrawa"
 
-#: includes/web_view.php:201
+#: includes/web_view.php:206
 #, fuzzy
 #| msgid "Collapse"
 msgid "Collapse filters"
 msgstr "Ninka"
 
-#: includes/web_view.php:202
+#: includes/web_view.php:207
 #, fuzzy
 #| msgid "Search conditions"
 msgid "Search active conditions"
 msgstr "Bincika sharuɗɗa"
 
-#: includes/web_view.php:202
+#: includes/web_view.php:207
 #, fuzzy
 #| msgid "Search conditions"
 msgid "Search events"
 msgstr "Bincika sharuɗɗa"
 
-#: includes/web_view.php:203
+#: includes/web_view.php:208
 #, fuzzy
 #| msgid "Quick filters"
 msgid "Edit filters"
 msgstr "Matatu masu sauri"
 
-#: includes/web_view.php:206
+#: includes/web_view.php:211
 msgid "Search conditions"
 msgstr "Bincika sharuɗɗa"
 
-#: includes/web_view.php:207
+#: includes/web_view.php:212
 #, fuzzy
 #| msgid "Filters"
 msgid "Clear Filters"
 msgstr "Abubuwan Tacewa"
 
-#: includes/web_view.php:207
+#: includes/web_view.php:212
 msgid "Search"
 msgstr ""
 
-#: includes/web_view.php:208
+#: includes/web_view.php:213
 msgid "Choose a field, an operator and a value. AND takes precedence over OR; use Group to combine conditions another way, and NOT to exclude one. Times are in UTC."
 msgstr ""
 
-#: includes/web_view.php:208
+#: includes/web_view.php:213
 msgid "Search help"
 msgstr ""
 
-#: includes/web_view.php:211
+#: includes/web_view.php:216
 #, fuzzy
 #| msgid "Mirrored events carry no Record ID and no detail view."
 msgid "Mirrored collector events are included; they carry no Record ID and no detail view."
 msgstr "Lamurran da aka kwafa ba su da Lambar Rikodi kuma ba su da kallon cikakken bayani."
 
-#: includes/web_view.php:211
+#: includes/web_view.php:216
 msgid "Without a Received condition, Events searches all time."
 msgstr ""
 
-#: includes/web_view.php:222
+#: includes/web_view.php:227
 msgid "Filters"
 msgstr "Abubuwan Tacewa"
 
-#: includes/web_view.php:238
+#: includes/web_view.php:241
+msgid "Alarm statistics"
+msgstr "Ƙididdigar ƙararrawa"
+
+#: includes/web_view.php:246
 msgid "Last 24 hours"
 msgstr ""
 
-#: includes/web_view.php:238
+#: includes/web_view.php:246
 msgid "Last 30 days"
 msgstr ""
 
-#: includes/web_view.php:238
+#: includes/web_view.php:246
 msgid "Last 6 hours"
 msgstr ""
 
-#: includes/web_view.php:238
+#: includes/web_view.php:246
 msgid "Last 7 days"
 msgstr ""
 
-#: includes/web_view.php:238
+#: includes/web_view.php:246
 msgid "Last hour"
 msgstr ""
 
-#: includes/web_view.php:238
+#: includes/web_view.php:246
 msgid "Time range"
 msgstr "Kewayon lokaci"
 
-#: includes/web_view.php:241
+#: includes/web_view.php:249
 msgid "Add a card…"
 msgstr ""
 
-#: includes/web_view.php:241
+#: includes/web_view.php:249
 msgid "Add card"
 msgstr ""
 
-#: includes/web_view.php:249
+#: includes/web_view.php:257
 msgid "1 Minute"
 msgstr ""
 
-#: includes/web_view.php:249
+#: includes/web_view.php:257
 msgid "30 Seconds"
 msgstr ""
 
-#: includes/web_view.php:249
+#: includes/web_view.php:257
 msgid "5 Minutes"
 msgstr ""
 
-#: includes/web_view.php:249
+#: includes/web_view.php:257
 #, fuzzy
 #| msgid "Refresh"
 msgid "No Refresh"
 msgstr "Sabunta"
 
-#: includes/web_view.php:254
+#: includes/web_view.php:262
 msgid "Historical window uses UTC. Current conditions and queues ignore the time window."
 msgstr "Tagar tarihi tana amfani da UTC. Yanayi na yanzu da layuka suna yin watsi da tagar lokaci."
 
-#: includes/web_view.php:314
+#: includes/web_view.php:324
 msgid "Integration results"
 msgstr "Sakamakon haɗin tsari"
 
-#: includes/web_view.php:315
+#: includes/web_view.php:325
 msgid "Delivery attempts"
 msgstr "Ƙoƙarin isarwa"
 
-#: includes/web_view.php:316
+#: includes/web_view.php:326
 msgid "Routing decisions"
 msgstr "Shawarwarin turawa"
 
-#: includes/web_view.php:318
+#: includes/web_view.php:328
 msgid "conditions"
 msgstr "sharuɗɗa"
 
-#: includes/web_view.php:343
+#: includes/web_view.php:353
 msgid "Integration status"
 msgstr "Matsayin haɗin tsari"
 
-#: includes/web_view.php:344
+#: includes/web_view.php:354
 msgid "Collector Name"
 msgstr "Sunan Mai Tattarawa"
 
-#: includes/web_view.php:345
+#: includes/web_view.php:355
 msgid "Attempts in current retry cycle"
 msgstr "Ƙoƙari a zagayen sake gwadawa na yanzu"
 
-#: includes/web_view.php:351
+#: includes/web_view.php:361
 msgid "Action"
 msgstr "Aiki"
 
-#: includes/web_view.php:367
+#: includes/web_view.php:377
 msgid "Display"
 msgstr "Nuni"
 
-#: includes/web_view.php:390
+#: includes/web_view.php:400
 #, fuzzy
 #| msgid "Acknowledged"
 msgid "Acknowledge"
 msgstr "An karɓa"
 
-#: includes/web_view.php:390
+#: includes/web_view.php:400
 #, fuzzy
 #| msgid "Acknowledged"
 msgid "Clear acknowledgment"
 msgstr "An karɓa"
 
-#: includes/web_view.php:393
+#: includes/web_view.php:403
 msgid "Replay failed job"
 msgstr ""
 
-#: includes/web_view.php:407
+#: includes/web_view.php:417
 msgid "Latest 100 records for this event."
 msgstr "Rikodi 100 na baya-bayan nan don wannan lamari."
 
-#: includes/web_view.php:412
+#: includes/web_view.php:422
 msgid "Showing at most 50 records per page."
 msgstr "Ana nuna rikodi mafi yawa 50 a kowane shafi."
 
-#: includes/web_view.php:413
+#: includes/web_view.php:423
 msgid "Pages"
 msgstr "Shafuka"
 
-#: includes/web_view.php:416
+#: includes/web_view.php:426
 msgid "Previous"
 msgstr "Na baya"
 
-#: includes/web_view.php:419
+#: includes/web_view.php:429
 #, php-format
 msgid "Page %d"
 msgstr "Shafi %d"
 
-#: includes/web_view.php:422
+#: includes/web_view.php:432
 msgid "Next"
 msgstr "Na gaba"
 
-#: includes/web_view.php:429
+#: includes/web_view.php:439
 msgid "Selected event details"
 msgstr "Cikakken bayanin lamarin da aka zaɓa"
 
-#: includes/web_view.php:436
+#: includes/web_view.php:446
 msgid "Show metadata"
 msgstr "Nuna metadata"
 
-#: includes/web_view.php:458
+#: includes/web_view.php:468
 msgid "Confirm replay may repeat an external effect"
 msgstr "Tabbatar da sake kunnawa na iya maimaita tasiri na waje"
 
@@ -1549,9 +1553,6 @@ msgstr "Adadin ma'aikatan daemon da ke isar da sanarwa."
 #: setup.php:262
 msgid "Import/Export"
 msgstr "Shigarwa/Fitarwa"
-
-#~ msgid "Alarm statistics"
-#~ msgstr "Ƙididdigar ƙararrawa"
 
 #~ msgid "Off"
 #~ msgstr "A kashe"
