@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alarm Manager 0.12.2\n"
 "Report-Msgid-Bugs-To: https://github.com/Cacti/plugin_alarmmanager/issues\n"
-"POT-Creation-Date: 2026-12-31 02:09+0000\n"
+"POT-Creation-Date: 2026-12-31 23:43+0000\n"
 "PO-Revision-Date: 2026-11-28 02:15+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.cacti.net/projects/cacti/core/zh_Hans/>\n"
@@ -585,7 +585,7 @@ msgstr "在保存第一条规则前，请先创建一个集成。"
 msgid "Create integration"
 msgstr "创建集成"
 
-#: includes/admin_view.php:515 includes/web_view.php:207
+#: includes/admin_view.php:515 includes/web_view.php:212
 msgid "Clear"
 msgstr "清除"
 
@@ -723,99 +723,99 @@ msgstr "使用文件中的 ID 替换路由配置。文件中缺失的端点和�
 msgid "Import configuration"
 msgstr "导入配置"
 
-#: includes/admin_view.php:602
+#: includes/admin_view.php:602 includes/admin_view.php:603
 msgid "Local queue health"
 msgstr "本地队列健康状态"
 
-#: includes/admin_view.php:603
+#: includes/admin_view.php:604
 msgid "Jobs"
 msgstr "任务"
 
-#: includes/admin_view.php:603
+#: includes/admin_view.php:604
 msgid "Oldest job age (seconds)"
 msgstr "最旧作业停留时间（秒）"
 
-#: includes/admin_view.php:603
+#: includes/admin_view.php:604
 msgid "Queue"
 msgstr "队列"
 
-#: includes/admin_view.php:603
+#: includes/admin_view.php:604
 msgid "Retries"
 msgstr "重试"
 
-#: includes/admin_view.php:603 includes/admin_view.php:622
+#: includes/admin_view.php:604 includes/admin_view.php:624
 msgid "Status"
 msgstr "状态"
 
-#: includes/admin_view.php:618
+#: includes/admin_view.php:619
 msgid "No queue activity recorded."
 msgstr "未记录队列活动。"
 
-#: includes/admin_view.php:621
+#: includes/admin_view.php:622 includes/admin_view.php:623
 msgid "Local worker health"
 msgstr "本地工作进程健康状态"
 
-#: includes/admin_view.php:622
+#: includes/admin_view.php:624
 msgid "Current job"
 msgstr "当前作业"
 
-#: includes/admin_view.php:622
+#: includes/admin_view.php:624
 msgid "Heartbeat age (seconds)"
 msgstr "心跳间隔（秒）"
 
-#: includes/admin_view.php:622
+#: includes/admin_view.php:624
 msgid "PID"
 msgstr "PID"
 
-#: includes/admin_view.php:622
+#: includes/admin_view.php:624
 msgid "Poller"
 msgstr "轮询器"
 
-#: includes/admin_view.php:622
+#: includes/admin_view.php:624
 msgid "Role"
 msgstr "角色"
 
-#: includes/admin_view.php:622
+#: includes/admin_view.php:624
 msgid "Worker"
 msgstr "工作进程"
 
-#: includes/admin_view.php:637
+#: includes/admin_view.php:639
 msgid "No local worker heartbeats recorded."
 msgstr "未记录本地工作进程心跳。"
 
-#: includes/admin_view.php:640
+#: includes/admin_view.php:643
 msgid "Completed delivery jobs in the last 300 seconds"
 msgstr "过去 300 秒内已完成的投递作业数"
 
-#: includes/admin_view.php:640
+#: includes/admin_view.php:643
 msgid "Completed processing jobs in the last 300 seconds"
 msgstr "过去 300 秒内已完成的处理作业数"
 
-#: includes/admin_view.php:640
+#: includes/admin_view.php:643
 msgid "Processing streams blocked behind a failed predecessor"
 msgstr "因前序任务失败而被阻塞的处理流"
 
-#: includes/admin_view.php:643
+#: includes/admin_view.php:646
 msgid "Pending jobs for destination types without a qualified transport"
 msgstr "目标类型缺少合格传输方式的待处理作业"
 
-#: includes/admin_view.php:652
+#: includes/admin_view.php:655
 msgid "Failed deliveries and replay"
 msgstr "失败的投递与重放"
 
-#: includes/admin_view.php:652
+#: includes/admin_view.php:655
 msgid "Failed processing jobs and replay"
 msgstr "失败的处理作业与重放"
 
-#: includes/admin_view.php:657
+#: includes/admin_view.php:660
 msgid "Authentication"
 msgstr "认证"
 
-#: includes/admin_view.php:657
+#: includes/admin_view.php:660
 msgid "Authentication type"
 msgstr "认证类型"
 
-#: includes/admin_view.php:683
+#: includes/admin_view.php:686
 msgid "Saved credentials are encrypted and never displayed. New values replace the saved credential record."
 msgstr "已保存的凭据均已加密，永不显示。输入的新值将替换已保存的凭据记录。"
 
@@ -965,7 +965,7 @@ msgstr "处理工作进程"
 msgid "%s, poller %d, PID %d, heartbeat %ds ago"
 msgstr ""
 
-#: includes/dashboard_cards.php:360 includes/web_view.php:323
+#: includes/dashboard_cards.php:360 includes/web_view.php:333
 msgid "No matching records."
 msgstr "无匹配记录。"
 
@@ -979,7 +979,7 @@ msgid "%d/%d ok, %d ms"
 msgstr ""
 
 #: includes/dashboard_cards.php:371 includes/reports.php:468
-#: includes/web_view.php:317
+#: includes/web_view.php:327
 msgid "Processing"
 msgstr "正在处理"
 
@@ -1020,8 +1020,8 @@ msgstr ""
 msgid "Open in a dialog"
 msgstr ""
 
-#: includes/dashboard_cards.php:500 includes/web_view.php:247
-#: includes/web_view.php:253
+#: includes/dashboard_cards.php:500 includes/web_view.php:255
+#: includes/web_view.php:261
 msgid "Refresh"
 msgstr "刷新"
 
@@ -1217,223 +1217,227 @@ msgstr "设备"
 msgid "Device tag"
 msgstr "设备标签"
 
-#: includes/web_view.php:113
+#: includes/web_view.php:118
 msgid "Report unavailable or permission denied."
 msgstr "报告不可用或权限被拒绝。"
 
-#: includes/web_view.php:139
+#: includes/web_view.php:144
 msgid "Statistics could not be rendered."
 msgstr "无法呈现统计信息。"
 
-#: includes/web_view.php:152 setup.php:136 setup.php:264 setup.php:270
+#: includes/web_view.php:157 setup.php:136 setup.php:264 setup.php:270
 #: setup.php:278 setup.php:294 setup.php:295
 msgid "Alarm Manager"
 msgstr "告警管理器"
 
-#: includes/web_view.php:159
+#: includes/web_view.php:164
 msgid "Alarm Manager pages"
 msgstr "告警管理器页面"
 
-#: includes/web_view.php:201
+#: includes/web_view.php:206
 #, fuzzy
 #| msgid "Collapse"
 msgid "Collapse filters"
 msgstr "折叠"
 
-#: includes/web_view.php:202
+#: includes/web_view.php:207
 #, fuzzy
 #| msgid "Search conditions"
 msgid "Search active conditions"
 msgstr "搜索条件"
 
-#: includes/web_view.php:202
+#: includes/web_view.php:207
 #, fuzzy
 #| msgid "Search conditions"
 msgid "Search events"
 msgstr "搜索条件"
 
-#: includes/web_view.php:203
+#: includes/web_view.php:208
 #, fuzzy
 #| msgid "Quick filters"
 msgid "Edit filters"
 msgstr "快速筛选"
 
-#: includes/web_view.php:206
+#: includes/web_view.php:211
 msgid "Search conditions"
 msgstr "搜索条件"
 
-#: includes/web_view.php:207
+#: includes/web_view.php:212
 #, fuzzy
 #| msgid "Filters"
 msgid "Clear Filters"
 msgstr "过滤器"
 
-#: includes/web_view.php:207
+#: includes/web_view.php:212
 msgid "Search"
 msgstr ""
 
-#: includes/web_view.php:208
+#: includes/web_view.php:213
 msgid "Choose a field, an operator and a value. AND takes precedence over OR; use Group to combine conditions another way, and NOT to exclude one. Times are in UTC."
 msgstr ""
 
-#: includes/web_view.php:208
+#: includes/web_view.php:213
 msgid "Search help"
 msgstr ""
 
-#: includes/web_view.php:211
+#: includes/web_view.php:216
 #, fuzzy
 #| msgid "Mirrored events carry no Record ID and no detail view."
 msgid "Mirrored collector events are included; they carry no Record ID and no detail view."
 msgstr "镜像事件不包含记录 ID，也没有详情视图。"
 
-#: includes/web_view.php:211
+#: includes/web_view.php:216
 msgid "Without a Received condition, Events searches all time."
 msgstr ""
 
-#: includes/web_view.php:222
+#: includes/web_view.php:227
 msgid "Filters"
 msgstr "过滤器"
 
-#: includes/web_view.php:238
+#: includes/web_view.php:241
+msgid "Alarm statistics"
+msgstr "告警统计"
+
+#: includes/web_view.php:246
 msgid "Last 24 hours"
 msgstr ""
 
-#: includes/web_view.php:238
+#: includes/web_view.php:246
 msgid "Last 30 days"
 msgstr ""
 
-#: includes/web_view.php:238
+#: includes/web_view.php:246
 msgid "Last 6 hours"
 msgstr ""
 
-#: includes/web_view.php:238
+#: includes/web_view.php:246
 msgid "Last 7 days"
 msgstr ""
 
-#: includes/web_view.php:238
+#: includes/web_view.php:246
 msgid "Last hour"
 msgstr ""
 
-#: includes/web_view.php:238
+#: includes/web_view.php:246
 msgid "Time range"
 msgstr "时间范围"
 
-#: includes/web_view.php:241
+#: includes/web_view.php:249
 msgid "Add a card…"
 msgstr ""
 
-#: includes/web_view.php:241
+#: includes/web_view.php:249
 msgid "Add card"
 msgstr ""
 
-#: includes/web_view.php:249
+#: includes/web_view.php:257
 msgid "1 Minute"
 msgstr ""
 
-#: includes/web_view.php:249
+#: includes/web_view.php:257
 msgid "30 Seconds"
 msgstr ""
 
-#: includes/web_view.php:249
+#: includes/web_view.php:257
 msgid "5 Minutes"
 msgstr ""
 
-#: includes/web_view.php:249
+#: includes/web_view.php:257
 #, fuzzy
 #| msgid "Refresh"
 msgid "No Refresh"
 msgstr "刷新"
 
-#: includes/web_view.php:254
+#: includes/web_view.php:262
 msgid "Historical window uses UTC. Current conditions and queues ignore the time window."
 msgstr "历史时间窗口使用 UTC。当前状态和队列不受时间窗口限制。"
 
-#: includes/web_view.php:314
+#: includes/web_view.php:324
 msgid "Integration results"
 msgstr "集成结果"
 
-#: includes/web_view.php:315
+#: includes/web_view.php:325
 msgid "Delivery attempts"
 msgstr "投递尝试"
 
-#: includes/web_view.php:316
+#: includes/web_view.php:326
 msgid "Routing decisions"
 msgstr "路由决策"
 
-#: includes/web_view.php:318
+#: includes/web_view.php:328
 msgid "conditions"
 msgstr "个条件"
 
-#: includes/web_view.php:343
+#: includes/web_view.php:353
 msgid "Integration status"
 msgstr "集成状态"
 
-#: includes/web_view.php:344
+#: includes/web_view.php:354
 msgid "Collector Name"
 msgstr "采集器名称"
 
-#: includes/web_view.php:345
+#: includes/web_view.php:355
 msgid "Attempts in current retry cycle"
 msgstr "当前重试周期的尝试次数"
 
-#: includes/web_view.php:351
+#: includes/web_view.php:361
 msgid "Action"
 msgstr "启动"
 
-#: includes/web_view.php:367
+#: includes/web_view.php:377
 msgid "Display"
 msgstr "显示"
 
-#: includes/web_view.php:390
+#: includes/web_view.php:400
 #, fuzzy
 #| msgid "Acknowledged"
 msgid "Acknowledge"
 msgstr "已确认"
 
-#: includes/web_view.php:390
+#: includes/web_view.php:400
 #, fuzzy
 #| msgid "Acknowledged"
 msgid "Clear acknowledgment"
 msgstr "已确认"
 
-#: includes/web_view.php:393
+#: includes/web_view.php:403
 msgid "Replay failed job"
 msgstr ""
 
-#: includes/web_view.php:407
+#: includes/web_view.php:417
 msgid "Latest 100 records for this event."
 msgstr "此事件的最新 100 条记录。"
 
-#: includes/web_view.php:412
+#: includes/web_view.php:422
 msgid "Showing at most 50 records per page."
 msgstr "每页最多显示 50 条记录。"
 
-#: includes/web_view.php:413
+#: includes/web_view.php:423
 msgid "Pages"
 msgstr "页数"
 
-#: includes/web_view.php:416
+#: includes/web_view.php:426
 msgid "Previous"
 msgstr "上一页"
 
-#: includes/web_view.php:419
+#: includes/web_view.php:429
 #, php-format
 msgid "Page %d"
 msgstr "第 %d 页"
 
-#: includes/web_view.php:422
+#: includes/web_view.php:432
 msgid "Next"
 msgstr "下一页"
 
-#: includes/web_view.php:429
+#: includes/web_view.php:439
 msgid "Selected event details"
 msgstr "所选事件详情"
 
-#: includes/web_view.php:436
+#: includes/web_view.php:446
 msgid "Show metadata"
 msgstr "显示元数据"
 
-#: includes/web_view.php:458
+#: includes/web_view.php:468
 msgid "Confirm replay may repeat an external effect"
 msgstr "确认重放可能会重复产生外部影响"
 
@@ -1549,9 +1553,6 @@ msgstr "用于投递通知的守护进程工作进程数量。"
 #: setup.php:262
 msgid "Import/Export"
 msgstr "导入/导出"
-
-#~ msgid "Alarm statistics"
-#~ msgstr "告警统计"
 
 #~ msgid "Off"
 #~ msgstr "关闭"
